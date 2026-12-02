@@ -205,12 +205,12 @@ def test_an_unknown_override_raises(monkeypatch):
 
 
 class _FakeGigatoken:
-    """``corrupt=None`` and ``corrupt_batch=None`` are a faithful backend: its HF-compatible call and its flat batch
-    encoder, whose layout mirrors the offsets and content buffers of gigatoken's ragged array."""
+    """``corrupt=None`` and ``corrupt_encode=None`` are a faithful backend: its HF-compatible call and its per-text
+    encoder, which returns ``uint32`` ids as gigatoken's does."""
 
-    def __init__(self, corrupt=None, corrupt_batch=None):
+    def __init__(self, corrupt=None, corrupt_encode=None):
         self._corrupt = corrupt
-        self._corrupt_batch = corrupt_batch
+        self._corrupt_encode = corrupt_encode
         self.as_hf_calls = 0
         outer = self
 
@@ -230,15 +230,11 @@ class _FakeGigatoken:
 
                 return _encode
 
-            def encode_batch(self, texts):
-                rows = [self._hf(text, add_special_tokens=False)["input_ids"] for text in texts]
-                if outer._corrupt_batch is not None:
-                    rows = [outer._corrupt_batch(list(row)) for row in rows]
-                offsets = np.concatenate(([0], np.cumsum([len(row) for row in rows]))).astype(np.int64)
-                ids = np.array([token for row in rows for token in row], dtype=np.uint32)
-                buffers = types.SimpleNamespace(offsets=types.SimpleNamespace(data=offsets))
-                buffers.content = types.SimpleNamespace(data=ids)
-                return types.SimpleNamespace(layout=buffers)
+            def encode(self, text):
+                ids = self._hf(text, add_special_tokens=False)["input_ids"]
+                if outer._corrupt_encode is not None:
+                    ids = outer._corrupt_encode(list(ids))
+                return np.array(ids, dtype=np.uint32)
 
         self.Tokenizer = Tokenizer
 
@@ -298,11 +294,11 @@ def test_the_environment_override_reaches_a_processor(monkeypatch):
     assert type(tb.install_processor_backend(processor, "hf").tokenizer) is tb.GigatokenTokenizerProxy
 
 
-def test_a_backend_whose_batch_encoder_diverges_is_rejected(monkeypatch):
-    """The text bake encodes through the flat batch encoder, so it is probed as the per-text call is."""
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt_batch=lambda ids: ids[:-1]))
+def test_a_backend_whose_per_document_encoder_diverges_is_rejected(monkeypatch):
+    """The text bake encodes through the per-document encoder, so it is probed as the per-text call is."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt_encode=lambda ids: ids[:-1]))
     tokenizer = load_cached_tokenizer(MODEL_NAME)
-    with pytest.raises(ValueError, match="batch encoder diverges"):
+    with pytest.raises(ValueError, match="per-document encoder diverges"):
         tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
 
 
