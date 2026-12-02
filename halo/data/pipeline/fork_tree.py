@@ -39,7 +39,7 @@ def _flushed_fork() -> int:
     return os.fork()
 
 
-def _die_with(parent: int) -> None:
+def die_with(parent: int) -> None:
     """Have the kernel kill this freshly forked process once ``parent`` ends, or end it now if ``parent`` has."""
     if ctypes.CDLL(None, use_errno=True).prctl(_PR_SET_PDEATHSIG, signal.SIGKILL):
         raise OSError(ctypes.get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
@@ -110,7 +110,7 @@ def _map_tree_shards(
     children and exit, whatever is raised."""
     lowest, highest, children, watchers = 0, num_proc, [], []
     try:
-        _die_with(caller)
+        die_with(caller)
         for number in _CALLER_SIGNALS:
             handler = signal.getsignal(number)
             if handler is signal.default_int_handler:
@@ -128,7 +128,7 @@ def _map_tree_shards(
             child = _flushed_fork()
             if child == 0:
                 lowest, children = middle, []
-                _die_with(parent)
+                die_with(parent)
             else:
                 children.append((child, middle))
                 highest = middle
@@ -174,6 +174,10 @@ def map_shards_in_fork_tree(
     # A killed root's shards die a moment after it, so one may still write a record while the directory goes.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as records:
         caller, held = os.getpid(), signal.pthread_sigmask(signal.SIG_BLOCK, ())
+        # The root starts once this process holds its pid. Another thread can take a signal this one blocks, and the
+        # handler then raises here as the fork returns, before the pid is kept: the gate closes unopened, and the root
+        # exits unstarted.
+        gate_out, gate_in = os.pipe()
         root = 0
         try:
             # Every signal waits out the fork. A handler may run as the mask changes and raise, so this sits in the try.
@@ -181,9 +185,13 @@ def map_shards_in_fork_tree(
             root = _flushed_fork()
             if root == 0:
                 try:
-                    _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, records, caller, held)
+                    os.close(gate_in)
+                    if os.read(gate_out, 1):
+                        os.close(gate_out)
+                        _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, records, caller, held)
                 finally:
                     os._exit(1)
+            os.write(gate_in, b"1")
             # A signal that landed during the fork raises here, where the root is known and is killed.
             signal.pthread_sigmask(signal.SIG_SETMASK, held)
             with contextlib.suppress(ChildProcessError):  # a caller ignoring SIGCHLD has the kernel reap the root
@@ -196,7 +204,15 @@ def map_shards_in_fork_tree(
                     os.waitpid(root, 0)
             raise
         finally:
-            signal.pthread_sigmask(signal.SIG_SETMASK, held)
+            # The write end first: the mask change can run handlers due during the fork, and a root still at the gate
+            # must read EOF whichever of them raises.
+            try:
+                os.close(gate_in)
+            finally:
+                try:
+                    os.close(gate_out)
+                finally:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, held)
         outcomes = sorted(os.listdir(records))
         # A shard's own exception says more than its parent's record that it ended.
         failed = [name for suffix in (".failed", ".ended") for name in outcomes if name.endswith(suffix)]

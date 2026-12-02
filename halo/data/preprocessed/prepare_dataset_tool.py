@@ -20,7 +20,7 @@ from halo.checkpoint.atomic import DISPLACED_SUFFIX, clear_staging_path
 from halo.data.collators.collator_rules import reject_unpackable_family
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS
 from halo.data.pipeline.coordinated_map import dataset_num_proc_override, ensure_cache_dir, scratch_dataset_maps
-from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.metadata import PreprocessingConfig, is_chat_bake
 from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.render_columns import reject_missing_render_column
 from halo.data.sources.loading import load_dataset_from_source, split_train_test
@@ -28,6 +28,7 @@ from halo.data.sources.paths import EVAL_SPLIT_NAMES, METADATA_FILE, parse_datas
 from halo.data.sources.s3_client import S3Client
 from halo.data.vlm_render import apply_image_pixel_bounds
 from halo.hardware import available_cpu_count
+from halo.model_loading.tokenizer_backend import build_offered_encoder, has_offered_encoder_build, offer_encoder_build
 from halo.model_loading.tokenizer_setup import (
     adopt_tokenizer_chat_template,
     cyclic_collector_paused,
@@ -93,12 +94,15 @@ def _log_vocab_size(tokenizer) -> None:
 
 
 def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
+    """The bake's tokenizer with its overrides applied. Under the gigatoken backend the encoder the bake reads is
+    offered for building while the input loads (:func:`offer_encoder_build`)."""
     logger.info(f"Loading tokenizer from {config.model_name_or_path}")
     with cyclic_collector_paused():
         tokenizer = AutoTokenizer.from_pretrained(
             config.model_name_or_path, trust_remote_code=config.trust_remote_code
         )
     apply_tokenizer_overrides(tokenizer, config)
+    offer_encoder_build(tokenizer, config.tokenizer_backend, per_text=is_chat_bake(config.mode, config.is_vlm))
 
     _log_vocab_size(tokenizer)
     logger.info(f"Pad token: {tokenizer.pad_token}")
@@ -125,10 +129,13 @@ def load_vlm_processor(config: PreprocessingConfig):
 
 
 def load_input_dataset(args: PrepareDatasetArguments) -> DatasetDict:
-    """A DatasetDict with a ``train`` split, its test split cut by ``test_size`` when set."""
+    """A DatasetDict with a ``train`` split, its test split cut by ``test_size`` when set. A gigatoken encoder the
+    tokenizer load offered is built while a parquet input converts (:func:`load_parquet_file`)."""
     logger.info(f"Loading dataset from {args.input}")
 
-    dataset = load_dataset_from_source(args.input)
+    dataset = load_dataset_from_source(
+        args.input, alongside=build_offered_encoder if has_offered_encoder_build() else None
+    )
 
     if isinstance(dataset, Dataset):
         if args.test_size:
