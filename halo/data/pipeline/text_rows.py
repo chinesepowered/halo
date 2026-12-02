@@ -178,9 +178,9 @@ def _build_text_rows(
     cap: int | None,
     eos_id: int | None,
 ) -> pa.Table:
-    """A batch's ``input_ids`` and ``attention_mask`` from its documents' row ``offsets`` and flat ``ids``: the document
-    at row ``documents_at[i]`` capped at ``cap`` (``None`` keeps it whole) and closed by ``eos_id`` (``None`` appends
-    nothing), every other row the rejection row. Typed as a list map stores those columns: ``int32`` ids and an
+    """A batch's ``input_ids`` and ``attention_mask`` from its documents' row ``offsets`` and flat ``ids``: the
+    document at row ``documents_at[i]`` capped at ``cap`` (``None`` keeps it whole) and closed by ``eos_id`` (``None``
+    appends nothing), every other row the rejection row. Typed as a list map stores those columns: ``int32`` ids and an
     ``int8`` mask."""
     rejection = build_rejection_row()
     lengths = np.diff(offsets)
