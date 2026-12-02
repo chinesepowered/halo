@@ -30,9 +30,9 @@ Gigatoken was already a Halo backend, and already faster than HF on the base; th
 ## Result
 
 text-tokens/s over the reference row's whole pinned FineWeb-Edu sample on 16 pinned CPUs, 3 interleaved
-repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`. The base runs the row's config as written,
+repeats per side after one discarded warm-up launch each, base `db5cca3f2f52`. The base runs the row's config as written,
 `tokenizer_backend: hf`; this commit runs with `HALO_TOKENIZER_BACKEND=gigatoken`, which the base does not read:
-**2,522,184.5 without the change, 47,552,714.0 with it (18.85x)**. Every repeat
+**2,678,333.6 without the change, 24,218,731.3 with it (9.04x)**. Every repeat
 passed the kit's `inputs` and `batch_digests` checks, so the baked token ids match the base bit for bit.
 
 Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 8.33M text-tokens/s and this change 41.79M (5.02x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 2.88M and 5.60M (1.95x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. 
@@ -45,7 +45,7 @@ HALO_TOKENIZER_BACKEND=gigatoken python scripts/benchmarks/reference/compare.py 
 
 Run it in a checkout of the base commit and in this one, on 16 CPUs: about 2 minutes from an empty
 scratch root, downloads included, with no GPU work. `HALO_TOKENIZER_BACKEND=gigatoken python
-scripts/benchmarks/reference/compare.py run qwen3-4b-tokenization-cpu16 --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f` measures both sides
+scripts/benchmarks/reference/compare.py run qwen3-4b-tokenization-cpu16 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32` measures both sides
 together. We ran that on Modal with `competition/harness/cpu_row.py`, which ships a checkout to a 16-CPU container on
 the public image and runs the kit's `run` and `report` there.
 
@@ -58,7 +58,7 @@ the public image and runs the kit's `run` and `report` there.
 
 The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
 
-Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run; the final runs measure the final commit again.
+Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run of an earlier commit, and the like-for-like pairs date from before the base moved to db5cca3; the final runs measure the final commit and both pairs again, each in a container capped at 16 CPUs.
 
 ## Acknowledgment
 
