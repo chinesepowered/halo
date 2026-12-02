@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 # The dropped share of a corpus past which the drop is a likely config bug, reported as a WARNING.
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 
-# Rows judged at once while checking a whole split, whose mask values are copied out of the Arrow column.
+# Rows judged at once while checking a whole split, which bounds the memory one judgment takes.
 _JUDGED_BATCH_ROWS = 10_000
 
 
