@@ -2,6 +2,7 @@
 """The gigatoken tokenizer backend. Equivalence-probe tests drive a fake backend, so the guard is pinned without the
 optional extra."""
 
+import copy
 import pickle
 import types
 
@@ -10,6 +11,7 @@ import pytest
 from datasets import Dataset
 from PIL import Image
 
+from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
 from halo.distributed.tensor_parallel.hf_plan import is_input_embedding_tp_sharded
@@ -209,13 +211,17 @@ class _FakeGigatoken:
     def __init__(self, corrupt=None, corrupt_batch=None):
         self._corrupt = corrupt
         self._corrupt_batch = corrupt_batch
+        self.as_hf_calls = 0
         outer = self
 
         class Tokenizer:
             def __init__(self, hf):
-                self._hf = hf
+                # Its own copy, as gigatoken's encoders never touch the HF tokenizer's truncation or padding.
+                self._hf = copy.deepcopy(hf)
 
             def as_hf(self):
+                outer.as_hf_calls += 1
+
                 def _encode(text, **kwargs):
                     out = dict(self._hf(text, **kwargs))
                     if outer._corrupt is not None:
@@ -246,13 +252,14 @@ def test_a_faithful_backend_is_accepted_without_the_package(monkeypatch):
 
 
 def test_a_backend_that_diverges_only_under_truncation_is_rejected(monkeypatch):
-    """One token off at the ``max_length`` boundary silently shifts every label in a packed dataset."""
+    """One token off at the ``max_length`` boundary silently shifts every label in a packed dataset. The per-text
+    call is verified when it is first built, before it encodes anything."""
     monkeypatch.setattr(
         tb, "gigatoken", _FakeGigatoken(corrupt=lambda ids, kw: ids[:-1] if kw.get("truncation") and ids else ids)
     )
-    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    proxy = tb.resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "gigatoken")
     with pytest.raises(ValueError, match="diverges"):
-        tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+        proxy("any text")
 
 
 def test_a_backend_that_diverges_on_special_tokens_is_rejected(monkeypatch):
@@ -262,9 +269,23 @@ def test_a_backend_that_diverges_on_special_tokens_is_rejected(monkeypatch):
         "gigatoken",
         _FakeGigatoken(corrupt=lambda ids, kw: ([0] + ids) if kw.get("add_special_tokens") else ids),
     )
-    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    proxy = tb.resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "gigatoken")
     with pytest.raises(ValueError, match="diverges"):
-        tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+        proxy("any text")
+
+
+def test_a_raw_text_bake_never_builds_the_per_text_encoder(monkeypatch):
+    """The bake encodes through the batch encoder alone, so the per-text call costs it nothing until a call."""
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    proxy = tb.resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "gigatoken")
+    process = build_text_batch_processor(proxy, max_length=64)
+    process({"text": ["A raw pretraining document.", "Another one."]})
+    assert backend.as_hf_calls == 0
+
+    proxy("first call")
+    proxy("second call")
+    assert backend.as_hf_calls == 1
 
 
 def test_a_backend_whose_batch_encoder_diverges_is_rejected(monkeypatch):
@@ -285,11 +306,11 @@ def test_verification_leaves_the_tokenizer_as_it_found_it(monkeypatch, backend):
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     tokenizer.backend_tokenizer.enable_truncation(max_length=1024)
     before = tokenizer.backend_tokenizer.to_str()
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")("verifies the per-text call")
     assert tokenizer.backend_tokenizer.to_str() == before
     tokenizer.backend_tokenizer.no_truncation()
     untruncated = tokenizer.backend_tokenizer.to_str()
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")("verifies the per-text call")
     assert tokenizer.backend_tokenizer.to_str() == untruncated
 
 

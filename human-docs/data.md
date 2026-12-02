@@ -99,9 +99,9 @@ chat template. Four rules decide whether the output trains:
   adds tokens bakes from a checkpoint that already holds them (`patch_vocab.py`).
 
 `--tokenizer_backend gigatoken` swaps in a faster Rust encoder whose IDs are
-checked against the HF tokenizer at startup; training configs take the same
-choice through `tokenizer_backend`. Every flag and the packing strategies:
-[Pre-Processing](../agent-docs/data/dataset-preparation.md#parameters) ↗.
+checked against the HF tokenizer before it encodes anything; training configs
+take the same choice through `tokenizer_backend`. Every flag and the packing
+strategies: [Pre-Processing](../agent-docs/data/dataset-preparation.md#parameters) ↗.
 
 ## Train on datatrove token folders
 
