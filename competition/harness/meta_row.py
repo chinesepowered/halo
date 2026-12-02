@@ -10,7 +10,7 @@ revision and the FineWeb-Edu sample is fetched by the kit. Results go to the `ha
 meta/<label>/ (result.json, report.txt).
 
 Usage (from this directory):
-  modal run --detach meta_row.py --base-tree <dir at e4048dd> --head-tree <dir> --label <name> [--gpu RTX-PRO-6000] \
+  modal run --detach meta_row.py --base-tree <dir at the base commit> --head-tree <dir> --label <name> [--gpu RTX-PRO-6000] \
       [--model <hub id> --revision <sha>] [--overrides --tokenizer_backend=gigatoken] [--env K=V,K=V]
 """
 
@@ -26,7 +26,7 @@ import tarfile
 import modal
 
 HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
-BASE_COMMIT = "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
+BASE_COMMIT = "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 MODEL = "meta-models/Muse-Glimmer-30B"
 REVISION = "1297fd7dfeac4598948a5d15886968435c81c2b7"
 CONFIG = "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
@@ -53,9 +53,11 @@ def _launch(tree: pathlib.Path, root: pathlib.Path, name: str, extra_env: dict[s
         "HALO_DATASET_NUM_PROC": "16",
         "HF_HUB_OFFLINE": "1",
     }
+    # Its own copy of the sample, as the kit gives each launch.
+    shutil.copy(root / "sample.parquet", run / "sample.parquet")
     command = [
         "python", "scripts/benchmarks/reference/preparation.py", "tokenization", CONFIG,
-        f"--input={root / 'sample.parquet'}", f"--output={run / 'out' / 'prepared'}", f"--model_name_or_path={root / 'model'}",
+        f"--input={run / 'sample.parquet'}", f"--output={run / 'out' / 'prepared'}", f"--model_name_or_path={root / 'model'}",
         *overrides,
     ]
     done = subprocess.run(command, cwd=tree, env=env, capture_output=True, text=True)
@@ -66,7 +68,7 @@ def _launch(tree: pathlib.Path, root: pathlib.Path, name: str, extra_env: dict[s
     return json.loads((run / "result.json").read_text()) | {"backend_log": backend}
 
 
-@app.function(image=image, cpu=(16.0, 16.0), memory=32768, timeout=60 * 60, volumes={"/results": results})
+@app.function(image=image, cpu=(16.0, 16.0), memory=32768, timeout=30 * 60, volumes={"/results": results})
 def measure(
     base_tar: bytes, head_tar: bytes, extra_env: dict[str, str], repeats: int, label: str, model: str, revision: str,
     overrides: list[str], head_commit: str,
@@ -99,6 +101,7 @@ def measure(
     head_rate = statistics.median(r["tokens_per_second"] for r in launches["head"])
     summary = {
         "model": model, "revision": revision, "base_commit": BASE_COMMIT, "head_commit": head_commit, "repeats": repeats, "gpu": gpu,
+        "cpu_count": os.cpu_count(), "affinity": len(os.sched_getaffinity(0)),
         "extra_env": extra_env, "overrides": overrides, "base_rate": base_rate, "head_rate": head_rate, "speedup": head_rate / base_rate,
         "digests_identical": len(digests) == 1, "tokenizer_identical": len(tokenizers) == 1, "launches": launches,
     }

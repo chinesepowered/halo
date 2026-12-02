@@ -34,12 +34,12 @@ partner_tracks: ["modal"]
 title: "Raw-text bake tokenizes in batches straight into Arrow, so gigatoken's speed shows end to end"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Halo's raw-text bake spent most of its tokenize stage on Python around the tokenizer: a per-row filter, a tokenizer unpickled per worker task, a call and a Python list per document, and fixed setup. This submission removes that work without changing a token id. Forked map workers read the map callable from inherited memory; the rejected-row filter reads Arrow offsets in process and skips itself when nothing is rejected (`halo/data/pipeline/coordinated_map.py`, `rejected_rows.py`). Raw text is tokenized a batch per map call, one HF call or one gigatoken call per document, and the ids fill the map's Arrow columns through one masked copy, with no Python list per row (`halo/data/pipeline/text_rows.py`). Gigatoken's per-document call returns numpy ids, so the bake never imports awkward, whose 311 modules the image compiles from source on every run. HALO_TOKENIZER_BACKEND switches the backend without a config edit, and one serialization of the tokenizer builds gigatoken's encoder and keys the map cache (`halo/model_loading/tokenizer_backend.py`, `map_cache_key.py`). A plain map forks its workers in a doubling tree, not one by one from the parent, and datasets loads their shard files as its own pool's output (`halo/data/pipeline/fork_tree.py`). Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables. A gigatoken run leaves the caller's tokenizer as loaded: the base's check left a four-token truncation on it, which a saved tokenizer.json kept (`tokenizer_backend.py`). Muse Glimmer joins Halo's compatibility matrix (`agent-docs/models/muse-glimmer.md`): its family page records a 30-step LoRA SFT on one H200, `MuseGlimmerHeadTransform` declares the logit multiplier and the softcap so the chunked GRPO and distillation losses run it (`halo/models/head_transform.py`), and a patch of the output property upstream's fused Liger loss reads lets that loss run on a batch with no image instead of raising (`halo/model_loading/liger/upstream_outputs.py`). A CPU test takes a LoRA step through Halo's trainer, then saves, merges and reloads the adapter (`tests/cpu/models/test_muse_glimmer.py`). Gigatoken was already a Halo backend, and already faster than HF on the base; the like-for-like pairs in the notes separate its gain from this change's."
+description: "Halo's raw-text bake spent most of its tokenize stage on Python around the tokenizer: a per-row filter, a tokenizer unpickled per worker task, a call and a Python list per document, and fixed setup. This submission removes that work without changing a token id. Forked map workers read the map callable from inherited memory; the rejected-row filter reads Arrow offsets in process and skips itself when nothing is rejected (`halo/data/pipeline/coordinated_map.py`, `rejected_rows.py`). Raw text is tokenized a batch per map call, one HF call or one gigatoken call per document, and the ids fill the map's Arrow columns through one masked copy, with no Python list per row (`halo/data/pipeline/text_rows.py`). Gigatoken's per-document call returns numpy ids, so the bake never imports awkward, whose 311 modules the image compiles from source on every run. HALO_TOKENIZER_BACKEND switches the backend without a config edit, and one serialization of the tokenizer builds gigatoken's encoder and keys the map cache (`halo/model_loading/tokenizer_backend.py`, `map_cache_key.py`). A plain map forks its workers in a doubling tree, not one by one from the parent, and datasets loads their shard files as its own pool's output (`halo/data/pipeline/fork_tree.py`). Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables. A gigatoken run leaves the caller's tokenizer as loaded: the base's check left a four-token truncation on it, which a saved tokenizer.json kept (`tokenizer_backend.py`). Gigatoken was already a Halo backend, and already faster than HF on the base; the like-for-like pairs in the notes separate its gain from this change's."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,7 +54,7 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash -c 'set -e; R=$(mktemp -d); hf download meta-models/Muse-Glimmer-30B --revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --include \"tokenizer*\" --include \"*.json\" --include \"*.jinja\" --local-dir $R/model; python scripts/benchmarks/reference/preparation.py fetch $R/sample.parquet; mkdir $R/cache; HF_DATASETS_CACHE=$R/cache REF_OUT=$R/result.json HALO_DATASET_NUM_PROC=16 HALO_TOKENIZER_BACKEND=gigatoken python scripts/benchmarks/reference/preparation.py tokenization scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml --input=$R/sample.parquet --output=$R/out/prepared --model_name_or_path=$R/model'"       # ONE command that reproduces your result
+  command: "HALO_TOKENIZER_BACKEND=gigatoken python scripts/benchmarks/reference/compare.py measure muse-glimmer-30b-tokenization-cpu16"       # ONE command that reproduces your result
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -75,24 +75,24 @@ result:
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
-  metric: text-tokens per second over the reference kit's pinned FineWeb-Edu text sample, on 16 pinned CPUs, with
-    Muse-Glimmer-30B's tokenizer
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
-  baseline: 4755705.9
-  value: 39471117.1
   repeats: 3
+  baseline: 3660287.9
+  value: 18406027.7
   seed: null
-  conditions: The reference kit's tokenization mode (scripts/benchmarks/reference/preparation.py tokenization, which
-    times tokenize_dataset) over its pinned 100,000-row FineWeb-Edu sample with Muse-Glimmer-30B's tokenizer at revision
-    1297fd7dfeac4598948a5d15886968435c81c2b7, config scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml,
-    16 map workers on 16 pinned CPUs, a cold datasets cache per launch, one discarded warm-up launch per side, then
-    3 interleaved launches per side in one container, medians, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain
-    8.2997. Every launch on both sides wrote content digest 521cdfea2b8fc43c, so the token ids match the base bit
-    for bit. HALO_TOKENIZER_BACKEND=gigatoken was set for both sides; the base does not read it.
+  conditions: 'reference row muse-glimmer-30b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 5.0286 (+402.86%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 50.4/27.7, 29.9. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 22.1/22.7. The head''s warm-up launch in the clock over its measured median: whole sample 1.05. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.67/0.18 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 4755705.9
-    value: 39471117.1
+    baseline: 3660287.9
+    value: 18406027.7
 
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
@@ -104,7 +104,7 @@ optimization:
   # explain why in `dataset_reason`.
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample-10BT"
-  dataset_reason: ""
+  dataset_reason: "The reference kit's tokenization rows read this sample (scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml), FineWeb's educational subset, so the measurement uses the row's own data."
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
@@ -165,11 +165,11 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/results/opt-meta/result.json", "competition/results/opt-meta/report.txt", "competition/results/opt-meta/glimmer-lora-smoke.txt", "competition/results/opt-meta/gigatoken-both-sides.json", "competition/results/opt-meta/hf-backend.json"]       # paths with logs, traces or profiles
+artifacts: ["competition/results/muse-glimmer-30b-tokenization-cpu16/result.json", "competition/results/muse-glimmer-30b-tokenization-cpu16/report.txt", "competition/results/muse-glimmer-30b-tokenization-cpu16/run_output_tail.txt", "competition/results/muse-glimmer-30b-tokenization-cpu16/launch_backends.txt", "competition/results/muse-glimmer-30b-tokenization-cpu16/meta.json", "competition/results/muse-glimmer-30b-tokenization-cpu16/gigatoken-both-sides.json", "competition/results/muse-glimmer-30b-tokenization-cpu16/hf-backend.json"]       # paths with logs, traces or profiles
 agents: [{"name": "Claude Code", "model": ""}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Muse-Glimmer-30B was not in Halo's compatibility matrix, so this branch adds it; the LoRA SFT on its family page ran 30 steps on one H200 (glimmer-lora-smoke.txt), and its files download without a token. The stage this change speeds, the raw-text bake, needs only the model's tokenizer, and every launch here baked the same ids on both sides. Meta's models have no reference row, so run.command runs the kit's own tokenization mode on Glimmer's tokenizer, a command the base commit runs too. We measured base and head in one container, the way compare.py run measures a row. Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 6.36M text-tokens/s and this change 24.85M (3.90x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 3.33M and 5.92M (1.78x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run; the final runs measure the final commit again."           # free form: anything else the judges should know
+notes: "Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 6.36M text-tokens/s and this change 24.85M (3.90x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 3.33M and 5.92M (1.78x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. The kit's rows.yaml records this row's base at 4.72M text-tokens/s on the organizers' host, against 3.67M here: Modal's sandbox slows both sides. Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run of an earlier commit, and the like-for-like pairs date from before the base moved to db5cca3; the final runs measure the final commit and both pairs again, each in a container capped at 16 CPUs."           # free form: anything else the judges should know
 limitations: "The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {"model": "meta-models/Muse-Glimmer-30B"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {"model": "meta-models/Muse-Glimmer-30B", "reference_row": "muse-glimmer-30b-tokenization-cpu16"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
