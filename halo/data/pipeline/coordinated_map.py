@@ -41,7 +41,7 @@ from halo.data.sources.dataset_cache import publish_cached_download
 from halo.env import env_int
 from halo.hardware import available_cpu_count
 from halo.runtime.collectives import broadcast_from_rank0
-from halo.runtime.consensus import rank_max, store_join_recorded_failure
+from halo.runtime.consensus import barrier_on_exit, rank_max, store_join_recorded_failure
 from halo.runtime.filesystem import fs_aware_makedirs, is_fs_load_rank
 from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process
 
@@ -343,9 +343,12 @@ def coordinated_filter_rejected_rows(
     judged off their Arrow offsets, in process, since a worker pool costs more to start than that judgment; when no
     rank holds a row to drop, every rank returns its dataset as it was, with no filter pass and no indices mapping.
     Any other row type goes through the per-row predicate on ``num_proc`` workers."""
-    judgeable = is_batch_judgeable(dataset, filter_field)
-    # A rank judges its own rows, which differ across a presharded corpus, so a skip needs every rank's verdict.
-    if not rank_max([int(not judgeable or has_rejected_rows(dataset, filter_field))])[0]:
+    # A rank judges its own rows, which differ across a presharded corpus, so a skip needs every rank's verdict, and a
+    # judgment that raises on one rank must raise on all before the verdicts are reduced.
+    with barrier_on_exit(f"Judging the rows of {desc or 'a dataset'} for the rejected-row filter"):
+        judgeable = is_batch_judgeable(dataset, filter_field)
+        rejects = not judgeable or has_rejected_rows(dataset, filter_field)
+    if not rank_max([int(rejects)])[0]:
         return dataset
     if not judgeable:
         return coordinated_filter(

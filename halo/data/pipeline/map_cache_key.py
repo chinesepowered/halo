@@ -16,7 +16,7 @@ from datasets import Dataset, DatasetDict
 from transformers import ProcessorMixin
 
 from halo.log import warn_once
-from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy, serialized_tokenizer
+from halo.model_loading.tokenizer_backend import serialized_tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -84,8 +84,7 @@ def _tokenizer_content_sig(val: Any) -> str | None:
         if getattr(val, "backend_tokenizer", None) is not None:
             # Truncation and padding stay out: a call rewrites them, so hashed they would split the writer rank from
             # its peers. A gigatoken proxy keeps the serialization its encoder was built from.
-            serialized = val.serialized if type(val) is GigatokenTokenizerProxy else serialized_tokenizer(val)
-            return hashlib.md5(serialized.encode()).hexdigest()[:16]
+            return hashlib.md5(serialized_tokenizer(val).encode()).hexdigest()[:16]
         get_vocab = getattr(val, "get_vocab", None)
         if callable(get_vocab):
             return hashlib.md5(json.dumps(sorted(get_vocab().items())).encode()).hexdigest()[:16]

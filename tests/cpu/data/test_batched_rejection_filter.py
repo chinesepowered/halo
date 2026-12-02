@@ -66,7 +66,6 @@ def test_filter_keeps_the_row_predicates_rows_in_the_callers_format():
     filtered = coordinated_filter_rejected_rows(dataset, num_proc=4)
 
     assert filtered.format == dataset.format
-    assert filtered.with_format(None)["row"] == _KEPT
     assert filtered.with_format(None)[:] == dataset.with_format(None).filter(is_valid_example)[:]
 
 

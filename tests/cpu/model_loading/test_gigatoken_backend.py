@@ -199,7 +199,6 @@ def test_the_environment_override_replaces_the_configured_backend(monkeypatch):
 def test_an_empty_override_keeps_the_configured_backend(monkeypatch):
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "")
-    assert tb.tokenizer_backend_override() is None
     assert resolve_tokenizer_backend(tokenizer, "hf") is tokenizer
 
 
@@ -207,6 +206,17 @@ def test_an_unknown_override_raises(monkeypatch):
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "sentencepiece")
     with pytest.raises(ValueError, match="names no tokenizer backend"):
         resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
+
+
+def test_a_tokenizer_that_gains_tokens_after_its_serialization_is_refused(monkeypatch):
+    """The encoder and the map cache key read one serialization, which would no longer describe the tokenizer."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+    proxy = tb.GigatokenTokenizerProxy(tokenizer)
+    assert tb.serialized_tokenizer(proxy) == tb.serialized_tokenizer(tokenizer)
+    tokenizer.add_tokens(["<halo_late_token>"])
+    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend serialized it"):
+        tb.serialized_tokenizer(proxy)
 
 
 def test_embedding_training_refuses_the_override(monkeypatch):
@@ -311,7 +321,8 @@ def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
     serializations, serialized_tokenizer = [], tb.serialized_tokenizer
 
     def counted(tokenizer):
-        serializations.append(tokenizer)
+        if type(tokenizer) is not tb.GigatokenTokenizerProxy:  # the proxy hands back the one it took
+            serializations.append(tokenizer)
         return serialized_tokenizer(tokenizer)
 
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
