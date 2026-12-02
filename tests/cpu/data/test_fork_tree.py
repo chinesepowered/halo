@@ -128,7 +128,7 @@ def test_a_callable_returning_none_keeps_the_rows(monkeypatch):
     assert coordinated_map(_ROWS, _kept, desc="tree", num_proc=_WORKERS)["x"] == _ROWS["x"]
 
 
-def test_a_killed_shard_stops_the_tree_before_the_caller_raises(tmp_path):
+def test_a_killed_root_takes_its_shards_with_it(tmp_path):
     """The orphaned shards would otherwise write their files after the caller already holds the error."""
     with pytest.raises(RuntimeError, match="neither a cache file nor an error record"):
         coordinated_map(_ROWS, _root_killed, desc="tree", num_proc=_WORKERS)
@@ -136,16 +136,17 @@ def test_a_killed_shard_stops_the_tree_before_the_caller_raises(tmp_path):
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
 
 
-@pytest.mark.parametrize(
-    ("fn", "expected"),
-    [(_exiting, "RuntimeError: SystemExit"), (_reading_stdin, "EOFError"), (_signalled, "RuntimeError: Map shards")],
-)
-def test_a_shard_cannot_end_stall_or_interrupt_the_caller(fn, expected):
-    """A shard's SystemExit comes back as an error, its stdin is /dev/null as a pool worker's is, and SIGINT kills it
-    at the default action: an exception there would run the caller's code in a forked copy."""
+@pytest.mark.parametrize(("fn", "expected"), [(_exiting, "RuntimeError: SystemExit"), (_reading_stdin, "EOFError")])
+def test_a_shard_can_neither_end_nor_stall_the_caller(fn, expected):
+    """A shard's SystemExit comes back as an error, and its stdin is /dev/null as a pool worker's is."""
     with pytest.raises(BaseException) as raised:
         coordinated_map(_ROWS, fn, desc="tree", num_proc=_WORKERS)
     assert f"{type(raised.value).__name__}: {raised.value}".startswith(expected)
+
+
+def test_a_shard_ignores_a_signal_its_caller_handles_in_python():
+    """The caller's handler would run the caller's code in a forked copy: the caller decides, and the map completes."""
+    assert coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS)["y"] == _ROWS["x"]
 
 
 @pytest.mark.parametrize(("target", "number"), [("pid", signal.SIGKILL), ("group", signal.SIGTERM)])
@@ -171,6 +172,33 @@ def test_the_tree_dies_with_its_caller(tmp_path, target, number):
         time.sleep(0.05)
 
 
+def test_a_caller_that_outlives_a_group_signal_gets_its_shards(tmp_path):
+    """A scheduler's SIGTERM to the whole group, which a caller only logs, leaves the map running."""
+    pids = tmp_path / "pids"
+    pids.mkdir()
+    script = (
+        "import signal, sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import "
+        "coordinated_map; from tests.cpu.data.test_fork_tree import _recording_pids; "
+        "signal.signal(signal.SIGTERM, lambda number, frame: print('logged', flush=True)); "
+        "rows = coordinated_map(Dataset.from_dict({'x': list(range(8))}), _recording_pids, desc='tree', num_proc=4, "
+        "fn_kwargs={'pids': sys.argv[1]}); print(len(rows))"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-c", script, str(pids)],
+        cwd=REPO_ROOT,
+        start_new_session=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as caller:
+        deadline = time.monotonic() + 120
+        while len(os.listdir(pids)) < _WORKERS:
+            assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
+            time.sleep(0.05)
+        os.killpg(caller.pid, signal.SIGTERM)
+        output, _ = caller.communicate(timeout=120)
+    assert caller.returncode == 0 and output.split() == ["logged", "8"], output
+
+
 def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path):
     """Ctrl-C while the caller forks the root raises once the fork returns, and the root dies with the raise."""
     caller, fork = os.getpid(), fork_tree._flushed_fork
@@ -183,8 +211,8 @@ def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path):
 
     monkeypatch.setattr(fork_tree, "_flushed_fork", interrupted_fork)
     with pytest.raises(KeyboardInterrupt):
-        coordinated_map(_ROWS, _root_killed, desc="tree", num_proc=_WORKERS)
-    time.sleep(2.5)
+        coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)
+    time.sleep(1)  # left running, the tree would write every shard in a fraction of that
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
 
 
