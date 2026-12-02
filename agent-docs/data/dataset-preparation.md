@@ -284,10 +284,13 @@ reads the rows without an indices mapping.
 Under the fork start method, a multi-worker map of one split, and the pack, fork their workers in a doubling tree
 (`halo/data/pipeline/fork_tree.py`) instead of `datasets`' pool, which forks every worker from the parent in turn;
 `datasets` then loads the shard files as its own workers' output. A map that reads a row index or worker rank stays on
-the pool, as do a `DatasetDict` map, a filter and a map whose cache files an earlier run left. A tree process dies with
-the process that forked it, ignores the SIGINT and SIGTERM its caller handles in Python and reads `/dev/null` as stdin;
-a shard's exception raises in the caller, and shard 0's progress bar stands for the map. Before a multi-worker
-operation forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+the pool, as do a `DatasetDict` map, a filter and a map whose cache files an earlier run left.
+
+A tree process dies with the process that forked it, reads `/dev/null` as stdin and ignores the SIGINT and SIGTERM its
+caller handles in Python, except Ctrl-C under Python's default handler, which ends it as it ends a pool worker. A
+shard's exception raises in the caller, a shard that ends without recording how, killed by the kernel out of memory
+say, stops the whole tree at once, and shard 0's progress bar stands for the map. Before a multi-worker operation
+forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no

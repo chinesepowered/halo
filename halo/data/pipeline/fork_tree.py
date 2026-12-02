@@ -11,6 +11,7 @@ import pickle
 import signal
 import sys
 import tempfile
+import threading
 import traceback
 from collections.abc import Callable
 from typing import NoReturn
@@ -21,8 +22,10 @@ from datasets import Dataset
 # How ``Dataset.map`` names each worker's shard cache file, which it loads back instead of mapping that shard again.
 _SHARD_CACHE_SUFFIX = inspect.signature(Dataset.map).parameters["suffix_template"].default
 
-# Signals a caller may answer in Python. A tree process ignores each the caller handles so, since the handler would run
-# the caller's code in a forked copy: the caller decides, and the tree dies with it or with its root.
+# The signals a scheduler or a terminal sends to stop a whole process group. A tree process ignores each the caller
+# handles in Python, since the handler would run the caller's code in a forked copy, except Ctrl-C under Python's
+# default handler, which only raises KeyboardInterrupt and so ends a tree process as it ends a pool worker. Every other
+# signal keeps the caller's handler: a timer's, for one, comes only from the shard's own timer, as a fork inherits none.
 _CALLER_SIGNALS = {signal.SIGINT, signal.SIGTERM}
 
 # prctl(2)'s option that has the kernel signal a process when the thread that forked it ends.
@@ -69,6 +72,27 @@ def _record_outcome(records: str, rank: int, outcome: str, payload: bytes = b"")
     os.replace(f"{path}.partial", path)
 
 
+def _await_child(child: int, shard: int, num_proc: int, records: str) -> None:
+    """Reap ``child``, which maps from ``shard``, and end this process too unless the child exited cleanly, so the
+    tree stops at once, as datasets' pool does, instead of after every other shard. Status 1 is a descendant's that
+    left its record already; any other end is recorded here, beside the shard's own record of an exception."""
+    code = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
+    try:
+        if code < 0 or code > 1:
+            how = (
+                f"was killed by signal {-code} ({signal.strsignal(-code)})"
+                if code < 0
+                else f"exited with status {code}"
+            )
+            ended = RuntimeError(f"Map shard {shard} of {num_proc} {how} before recording how its map ended.")
+            if code == -signal.SIGKILL:
+                ended.add_note("SIGKILL most often comes from the kernel out of memory: lower HALO_DATASET_NUM_PROC.")
+            _record_outcome(records, shard, "ended", pickle.dumps(ended))
+    finally:
+        if code:
+            os._exit(1)
+
+
 def _map_tree_shards(
     dataset: Dataset,
     fn: Callable,
@@ -79,16 +103,19 @@ def _map_tree_shards(
     caller: int,
     held: set[signal.Signals],
 ) -> NoReturn:
-    """In the tree's root, forked by ``caller`` with its signals blocked: die with the caller, ignore those signals
-    the caller handles in Python, take SIGCHLD at its default, read ``/dev/null`` as stdin as a pool worker does, and
-    resume the signal mask ``held``. Then cover shards ``[0, num_proc)`` by handing the upper half of the range to a
-    new child until one shard is left, map that shard into its cache file, record how it ended, reap the children and
-    exit, whatever is raised."""
-    lowest, highest, children = 0, num_proc, []
+    """In the tree's root, forked by ``caller`` with every signal blocked: die with the caller, take ``_CALLER_SIGNALS``
+    as their comment says and SIGCHLD at its default, read ``/dev/null`` as stdin as a pool worker does, and resume the
+    signal mask ``held``. Then cover shards ``[0, num_proc)`` by handing the upper half of the range to a new child
+    until one shard is left, watch the children, map that shard into its cache file, record how it ended, reap the
+    children and exit, whatever is raised."""
+    lowest, highest, children, watchers = 0, num_proc, [], []
     try:
         _die_with(caller)
         for number in _CALLER_SIGNALS:
-            if callable(signal.getsignal(number)):
+            handler = signal.getsignal(number)
+            if handler is signal.default_int_handler:
+                signal.signal(number, signal.SIG_DFL)
+            elif callable(handler):
                 signal.signal(number, signal.SIG_IGN)
         signal.signal(signal.SIGCHLD, signal.SIG_DFL)
         os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
@@ -103,8 +130,12 @@ def _map_tree_shards(
                 lowest, children = middle, []
                 _die_with(parent)
             else:
-                children.append(child)
+                children.append((child, middle))
                 highest = middle
+        # Started once this process forks no more, as a fork copies no thread but the one calling it.
+        watchers = [threading.Thread(target=_await_child, args=(*child, num_proc, records)) for child in children]
+        for watcher in watchers:
+            watcher.start()
         if lowest:  # shard 0's progress bar stands for the map: one per shard would interleave on the terminal
             datasets.disable_progress_bars()
         dataset.shard(num_shards=num_proc, index=lowest, contiguous=True).map(
@@ -116,8 +147,8 @@ def _map_tree_shards(
         _record_outcome(records, lowest, "failed", _failure_record(error, f"shard {lowest} of {num_proc}"))
     finally:
         try:
-            for child in children:
-                os.waitpid(child, 0)
+            for watcher in watchers:
+                watcher.join()
             sys.stdout.flush()
             sys.stderr.flush()
         finally:
@@ -142,9 +173,11 @@ def map_shards_in_fork_tree(
 
     # A killed root's shards die a moment after it, so one may still write a record while the directory goes.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as records:
-        caller, held = os.getpid(), signal.pthread_sigmask(signal.SIG_BLOCK, _CALLER_SIGNALS)
+        caller, held = os.getpid(), signal.pthread_sigmask(signal.SIG_BLOCK, ())
         root = 0
         try:
+            # Every signal waits out the fork. A handler may run as the mask changes and raise, so this sits in the try.
+            signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
             root = _flushed_fork()
             if root == 0:
                 try:
@@ -165,7 +198,8 @@ def map_shards_in_fork_tree(
         finally:
             signal.pthread_sigmask(signal.SIG_SETMASK, held)
         outcomes = sorted(os.listdir(records))
-        failed = [name for name in outcomes if name.endswith(".failed")]
+        # A shard's own exception says more than its parent's record that it ended.
+        failed = [name for suffix in (".failed", ".ended") for name in outcomes if name.endswith(suffix)]
         if failed:
             with open(os.path.join(records, failed[0]), "rb") as handle:
                 raise pickle.load(handle)
