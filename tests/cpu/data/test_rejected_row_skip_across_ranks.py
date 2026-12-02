@@ -19,55 +19,42 @@ from tests.common.gloo import run_gloo_ranks
 _ROWS = {0: ([[1, 2], [3], [4]], [[1, 1], [1], [0]]), 1: ([[5, 6], [7]], [[1, 1], [1]])}
 
 
-def _filter_rank(rank: int, out_dir: str) -> None:
-    PartialState()
-    ids, masks = _ROWS[rank]
-    kept = coordinated_filter_rejected_rows(Dataset.from_dict({"input_ids": ids, "attention_mask": masks}), num_proc=1)
-    dist.barrier()  # the run's next collective, which a rank that skipped alone would reach while its peer filters
-    with open(f"{out_dir}/rank{rank}.json", "w") as handle:
-        json.dump(kept[:]["input_ids"], handle)
-
-
 def _unreadable(*args, **kwargs):
     raise OSError("rank 1 cannot read its rows")
 
 
-def _judging_raises_on_rank_one(rank: int, out_dir: str) -> None:
+def _filter_rank(rank: int, out_dir: str, unreadable_rank: int | None) -> None:
     PartialState()
-    if rank == 1:
+    if rank == unreadable_rank:
         coordinated_map.has_rejected_rows = _unreadable
     ids, masks = _ROWS[rank]
     try:
-        coordinated_filter_rejected_rows(Dataset.from_dict({"input_ids": ids, "attention_mask": masks}), num_proc=1)
+        kept = coordinated_filter_rejected_rows(
+            Dataset.from_dict({"input_ids": ids, "attention_mask": masks}), num_proc=1
+        )
     except BaseException as error:
         pathlib.Path(out_dir, f"rank{rank}.txt").write_text(f"{type(error).__name__}: {error}")
         raise
+    dist.barrier()  # the run's next collective, which a rank that skipped alone would reach while its peer filters
+    pathlib.Path(out_dir, f"rank{rank}.json").write_text(json.dumps(kept[:]["input_ids"]))
+
+
+def _filter_on_two_ranks(tmp_path: pathlib.Path, unreadable_rank: int | None = None) -> None:
+    timeout, env = datetime.timedelta(seconds=30), {"HF_DATASETS_CACHE": str(tmp_path / "cache")}
+    run_gloo_ranks(_filter_rank, 2, str(tmp_path), unreadable_rank, pg_timeout=timeout, env=env)
 
 
 def test_a_rank_whose_judgment_raises_takes_its_peers_down(tmp_path):
     """Its peers raise its cause with it, where NCCL would leave them waiting in the reduce of the verdicts and gloo
     reports only a closed connection."""
     with pytest.raises(Exception):  # noqa: B017 - which rank's exception the harness raises is its own choice
-        run_gloo_ranks(
-            _judging_raises_on_rank_one,
-            2,
-            str(tmp_path),
-            pg_timeout=datetime.timedelta(seconds=30),
-            env={"HF_DATASETS_CACHE": str(tmp_path / "cache")},
-        )
+        _filter_on_two_ranks(tmp_path, unreadable_rank=1)
     assert "rank 1 cannot read its rows" in (tmp_path / "rank0.txt").read_text()
     assert (tmp_path / "rank1.txt").read_text() == "OSError: rank 1 cannot read its rows"
 
 
 def test_ranks_with_different_rows_filter_together(tmp_path):
-    run_gloo_ranks(
-        _filter_rank,
-        2,
-        str(tmp_path),
-        pg_timeout=datetime.timedelta(seconds=30),
-        env={"HF_DATASETS_CACHE": str(tmp_path / "cache")},
-    )
-
+    _filter_on_two_ranks(tmp_path)
     assert json.loads((tmp_path / "rank0.json").read_text()) == [[1, 2], [3]]
     assert json.loads((tmp_path / "rank1.json").read_text()) == [[5, 6], [7]]
 
