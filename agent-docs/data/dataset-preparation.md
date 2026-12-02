@@ -126,6 +126,15 @@ directory, so a relative path such as `preprocessed/my_dataset` is never publish
 `./preprocessed/my_dataset` or an absolute path: a Hub-shaped source that names a local directory is
 refused as ambiguous ([S3 Utilities → Dataset path formats](s3-utilities.md#dataset-path-formats)).
 
+One local `.parquet` file is converted to an Arrow file under `HF_DATASETS_CACHE/halo-parquet/` and
+memory-mapped from it (`load_parquet_file`, `halo/data/sources/parquet_file.py`), here and in a training
+run alike. The rows, features and record batches are the ones `datasets`' parquet builder writes; each
+batch is decoded while the one before it is written, two batches in memory at most. The cache file and
+the split's fingerprint are named after the file's resolved path, size and modification time, so every
+rank keys its maps alike and a changed file is converted again. A file without rows is refused. A
+pattern over several parquet files and the other data files (`.jsonl`, `.json`, `.csv`, `.arrow`) load
+through `datasets`' builders.
+
 The output holds two splits, `train` and `test`. A multi-split input must carry `train`; with no
 `test` split its `validation` split is baked as `test`. Any other split (`validation` next to
 `test`, an `unsupervised` split) is left out, with a warning that names it. To prepare one of those,

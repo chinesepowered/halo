@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import contextlib
+import gc
 import logging
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING
 
 from jinja2 import TemplateError
@@ -39,6 +40,20 @@ _PROCESSOR_RENDERS_ROWS_ATTR = "_halo_processor_renders_rows"
 _GROWN_VOCABULARY_ATTR = "_halo_grown_vocabulary"
 
 _TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "vocab.json", "tokenizer.model")
+
+
+@contextlib.contextmanager
+def cyclic_collector_paused() -> Iterator[None]:
+    """Hold Python's cyclic collector off for the block and leave it as it was found. A tokenizer load allocates a
+    container per vocabulary entry and merge, and each full collection those trigger walks every object the process
+    has imported and frees nothing."""
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was_enabled:
+            gc.enable()
 
 
 def _holds_no_tokenizer(processing_class, path: str, revision: str | None) -> bool:
