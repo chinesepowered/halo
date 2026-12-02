@@ -83,7 +83,7 @@ def _tokenizer_content_sig(val: Any) -> str | None:
     try:
         if getattr(val, "backend_tokenizer", None) is not None:
             # Truncation and padding stay out: a call rewrites them, so hashed they would split the writer rank from
-            # its peers. A gigatoken proxy keeps the serialization its encoder was built from.
+            # its peers.
             return hashlib.md5(serialized_tokenizer(val).encode()).hexdigest()[:16]
         get_vocab = getattr(val, "get_vocab", None)
         if callable(get_vocab):

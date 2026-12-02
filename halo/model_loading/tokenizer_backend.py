@@ -1,6 +1,6 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
 encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
-``HALO_TOKENIZER_BACKEND`` override, and a fast tokenizer's serialization without its per-call truncation and padding."""
+``HALO_TOKENIZER_BACKEND`` override, and a fast tokenizer's serialization without per-call truncation and padding."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ _TRUNCATION_PROBE_LENGTH = 4
 
 
 # The proxy's own attributes; every other name reads and writes the wrapped tokenizer.
-_PROXY_ATTRIBUTES = ("_wrapped", "_encoder", "_compat", "_serialization")
+_PROXY_ATTRIBUTES = ("_wrapped", "_encoder", "_compat", "_serialization", "_added_tokens")
 
 
 def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
@@ -131,6 +131,12 @@ def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encoder: Any) -> N
                 )
 
 
+def _added_token_count(tokenizer: PreTrainedTokenizer) -> int | None:
+    """How many added tokens a fast tokenizer holds, which adding one changes; ``None`` for a Python-backed one."""
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    return None if backend is None else len(backend.get_added_tokens_decoder())
+
+
 class GigatokenTokenizerProxy:
     """Stand-in for an HF tokenizer encoding via gigatoken. Only ``__call__`` and :meth:`encode_batch_offsets` reach
     Rust, each through its own encoder, built and verified against the HF tokenizer at most once, by
@@ -147,52 +153,32 @@ class GigatokenTokenizerProxy:
         object.__setattr__(self, "_encoder", None)
         object.__setattr__(self, "_compat", None)
         object.__setattr__(self, "_serialization", None)
+        object.__setattr__(self, "_added_tokens", _added_token_count(tokenizer))
 
     @property
     def serialized(self) -> str:
-        """:func:`serialized_tokenizer` of the wrapped tokenizer, taken once; raises once tokens were added since, which
-        it would no longer describe."""
-        added = len(self._wrapped.backend_tokenizer.get_added_tokens_decoder())
-        if self._serialization is None:
-            object.__setattr__(self, "_serialization", (added, serialized_tokenizer(self._wrapped)))
-        taken_with, serialized = self._serialization
-        if added != taken_with:
+        """:func:`serialized_tokenizer` of the wrapped tokenizer, taken once. Raises once the tokenizer has gained
+        tokens since its backend was resolved, which neither encoder nor that serialization would know."""
+        if _added_token_count(self._wrapped) != self._added_tokens:
             raise RuntimeError(
-                f"{self._wrapped.name_or_path} gained tokens after its gigatoken backend serialized it. Resolve the "
+                f"{self._wrapped.name_or_path} gained tokens after its gigatoken backend was resolved. Resolve the "
                 f"backend after the tokenizer's last added token."
             )
-        return serialized
+        if self._serialization is None:
+            object.__setattr__(self, "_serialization", serialized_tokenizer(self._wrapped))
+        return self._serialization
 
     def __call__(self, text: Any = None, **kwargs: Any) -> Any:
         return self._require_compat()(text, **kwargs)
 
     def encode_batch_offsets(self, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """Every text's ids without special tokens: the ``len(texts) + 1`` row offsets and the flat ``uint32`` ids. One
-        call per text, since gigatoken's batch call returns an awkward array, an import that costs more than it saves."""
+        call per text, since gigatoken's batch call returns an awkward array, an import costing more than it saves."""
         encoder = self._require_encoder()
         pieces = [encoder.encode(text) for text in texts]
         offsets = np.zeros(len(pieces) + 1, dtype=np.int64)
         np.cumsum([len(piece) for piece in pieces], out=offsets[1:])
         return offsets, np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.uint32)
-
-    def _require_encoder(self) -> Any:
-        if self._encoder is None:
-            # A fast tokenizer builds from its serialization; gigatoken converts a Python one itself.
-            if getattr(self._wrapped, "backend_tokenizer", None) is None:
-                encoder = gigatoken.Tokenizer(self._wrapped)
-            else:
-                encoder = gigatoken.Tokenizer.from_json(self.serialized)
-            _verify_batch_equivalence(self._wrapped, encoder)
-            object.__setattr__(self, "_encoder", encoder)
-        return self._encoder
-
-    def _require_compat(self) -> Any:
-        if self._compat is None:
-            # From the tokenizer itself, whose named special tokens the HF-compatible call pads and converts with.
-            compat = gigatoken.Tokenizer(self._wrapped).as_hf()
-            _verify_call_equivalence(self._wrapped, compat)
-            object.__setattr__(self, "_compat", compat)
-        return self._compat
 
     @property  # type: ignore[misc]
     def __class__(self) -> type:
@@ -215,10 +201,29 @@ class GigatokenTokenizerProxy:
     def __reduce__(self):
         return (GigatokenTokenizerProxy, (self._wrapped,))
 
+    def _require_encoder(self) -> Any:
+        if self._encoder is None:
+            # A fast tokenizer builds from its serialization; gigatoken converts a Python one itself.
+            if getattr(self._wrapped, "backend_tokenizer", None) is None:
+                encoder = gigatoken.Tokenizer(self._wrapped)
+            else:
+                encoder = gigatoken.Tokenizer.from_json(self.serialized)
+            _verify_batch_equivalence(self._wrapped, encoder)
+            object.__setattr__(self, "_encoder", encoder)
+        return self._encoder
+
+    def _require_compat(self) -> Any:
+        if self._compat is None:
+            # From the tokenizer itself, whose named special tokens the HF-compatible call pads and converts with.
+            compat = gigatoken.Tokenizer(self._wrapped).as_hf()
+            _verify_call_equivalence(self._wrapped, compat)
+            object.__setattr__(self, "_compat", compat)
+        return self._compat
+
 
 def tokenizer_backend_override() -> str | None:
-    """``HALO_TOKENIZER_BACKEND``, which replaces every configured ``tokenizer_backend`` while set; ``None`` while unset
-    or empty. An unknown backend raises."""
+    """``HALO_TOKENIZER_BACKEND``, which replaces every configured ``tokenizer_backend`` while set; ``None`` while
+    unset or empty. An unknown backend raises."""
     name = "HALO_TOKENIZER_BACKEND"
     override = env_str(name) or None
     if override is not None and override not in TOKENIZER_BACKENDS:

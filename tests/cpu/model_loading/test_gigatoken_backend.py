@@ -208,14 +208,14 @@ def test_an_unknown_override_raises(monkeypatch):
         resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
 
 
-def test_a_tokenizer_that_gains_tokens_after_its_serialization_is_refused(monkeypatch):
-    """The encoder and the map cache key read one serialization, which would no longer describe the tokenizer."""
+def test_a_tokenizer_that_gains_tokens_after_its_backend_is_resolved_is_refused(monkeypatch):
+    """Neither encoder would know the new token, nor would the map cache key, whichever of them read the tokenizer
+    first."""
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
     proxy = tb.GigatokenTokenizerProxy(tokenizer)
-    assert tb.serialized_tokenizer(proxy) == tb.serialized_tokenizer(tokenizer)
     tokenizer.add_tokens(["<halo_late_token>"])
-    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend serialized it"):
+    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend was resolved"):
         tb.serialized_tokenizer(proxy)
 
 
