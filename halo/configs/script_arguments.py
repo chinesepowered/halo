@@ -246,7 +246,7 @@ class CommonScriptArguments(TorchProfilerArguments, CheckpointArguments, ModelLo
     tokenizer_backend: TokenizerBackend = field(
         default="hf",
         metadata={
-            "help": "Text→ids backend: 'hf' or 'gigatoken' (optional extra; token IDs verified identical at startup)."
+            "help": "Text→ids backend: 'hf' or 'gigatoken' (optional extra; token IDs verified before each encoder's first use)."
         },
     )
     tools_field: str | None = field(

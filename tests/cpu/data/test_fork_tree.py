@@ -1,18 +1,23 @@
 #!/usr/bin/env python
 """A plain multi-worker coordinated map writes its shards from a fork tree that ``datasets`` loads in place of its own
-pool. A shard's exception reaches the caller, a killed or signalled tree dies whole without running any of the
-caller's code, and a callable returning None keeps the rows, as the pool does."""
+pool. A shard's exception reaches the caller, the tree dies with its caller without running any of the caller's code,
+and a callable returning None keeps the rows, as the pool does."""
 
 import glob
 import os
+import pathlib
 import signal
+import subprocess
+import sys
 import time
 
 import datasets
 import pytest
 from datasets import Dataset
 
+from halo.data.pipeline import fork_tree
 from halo.data.pipeline.coordinated_map import coordinated_map
+from tests.common.repo import REPO_ROOT
 
 _ROWS = Dataset.from_dict({"x": list(range(32))})
 
@@ -60,11 +65,37 @@ def _root_killed(row):
     return {"y": row["x"]}
 
 
-def _signalling_the_tree(row, caller_group):
+def _exiting(row):
     if row["x"] == 9:
-        assert os.getpgid(0) != caller_group, "the tree shares the caller's process group"
-        os.killpg(os.getpgid(0), signal.SIGINT)
+        sys.exit(0)
     return {"y": row["x"]}
+
+
+def _reading_stdin(row):
+    if row["x"] == 9:
+        input()
+    return {"y": row["x"]}
+
+
+def _signalled(row):
+    if row["x"] == 9:
+        os.kill(os.getpid(), signal.SIGINT)
+    return {"y": row["x"]}
+
+
+def _recording_pids(row, pids):
+    """Eight seconds a shard, so a process left running is still mapping well after its caller died."""
+    pathlib.Path(pids, str(os.getpid())).touch()
+    time.sleep(1)
+    return {"y": row["x"]}
+
+
+def _ended(pid: int) -> bool:
+    """Gone, or a zombie nobody reaps: a container's init may not."""
+    try:
+        return pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z"
+    except FileNotFoundError:
+        return True
 
 
 def _refused(*args, **kwargs):
@@ -92,7 +123,8 @@ def test_an_error_that_cannot_unpickle_comes_back_as_its_summary():
     assert "_refusing_unpicklably" in raised.value.__notes__[0]
 
 
-def test_a_callable_returning_none_keeps_the_rows():
+def test_a_callable_returning_none_keeps_the_rows(monkeypatch):
+    monkeypatch.setattr(datasets.arrow_dataset.mp, "Pool", _refused)
     assert coordinated_map(_ROWS, _kept, desc="tree", num_proc=_WORKERS)["x"] == _ROWS["x"]
 
 
@@ -104,17 +136,65 @@ def test_a_killed_shard_stops_the_tree_before_the_caller_raises(tmp_path):
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
 
 
-def test_a_signal_to_the_tree_kills_it_and_nothing_else():
-    """A tree process takes SIGINT at its default, in a group of its own: an exception there would run the caller's
-    code in a forked copy, and a shared group would interrupt the caller too."""
-    raised = None
+@pytest.mark.parametrize(
+    ("fn", "expected"),
+    [(_exiting, "RuntimeError: SystemExit"), (_reading_stdin, "EOFError"), (_signalled, "RuntimeError: Map shards")],
+)
+def test_a_shard_cannot_end_stall_or_interrupt_the_caller(fn, expected):
+    """A shard's SystemExit comes back as an error, its stdin is /dev/null as a pool worker's is, and SIGINT kills it
+    at the default action: an exception there would run the caller's code in a forked copy."""
+    with pytest.raises(BaseException) as raised:
+        coordinated_map(_ROWS, fn, desc="tree", num_proc=_WORKERS)
+    assert f"{type(raised.value).__name__}: {raised.value}".startswith(expected)
+
+
+@pytest.mark.parametrize(("target", "number"), [("pid", signal.SIGKILL), ("group", signal.SIGTERM)])
+def test_the_tree_dies_with_its_caller(tmp_path, target, number):
+    """torchrun tears a rank down with SIGTERM to its process group, then SIGKILL: no shard may outlive it."""
+    pids = tmp_path / "pids"
+    pids.mkdir()
+    script = (
+        "import sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import coordinated_map; "
+        "from tests.cpu.data.test_fork_tree import _recording_pids; "
+        "coordinated_map(Dataset.from_dict({'x': list(range(32))}), _recording_pids, desc='tree', num_proc=4, "
+        "fn_kwargs={'pids': sys.argv[1]})"
+    )
+    with subprocess.Popen([sys.executable, "-c", script, str(pids)], cwd=REPO_ROOT, start_new_session=True) as caller:
+        deadline = time.monotonic() + 120
+        while len(os.listdir(pids)) < _WORKERS:
+            assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
+            time.sleep(0.05)
+        (os.killpg if target == "group" else os.kill)(caller.pid, number)
+    deadline = time.monotonic() + 2
+    while not all(_ended(int(pid)) for pid in os.listdir(pids)):
+        assert time.monotonic() < deadline, "a tree process outlived its caller"
+        time.sleep(0.05)
+
+
+def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path):
+    """Ctrl-C while the caller forks the root raises once the fork returns, and the root dies with the raise."""
+    caller, fork = os.getpid(), fork_tree._flushed_fork
+
+    def interrupted_fork():
+        child = fork()
+        if child and os.getpid() == caller:
+            os.kill(caller, signal.SIGINT)
+        return child
+
+    monkeypatch.setattr(fork_tree, "_flushed_fork", interrupted_fork)
+    with pytest.raises(KeyboardInterrupt):
+        coordinated_map(_ROWS, _root_killed, desc="tree", num_proc=_WORKERS)
+    time.sleep(2.5)
+    assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
+
+
+def test_a_caller_ignoring_sigchld_gets_its_shards():
+    """The kernel reaps the root of such a caller, so the wait ends in ChildProcessError once the tree is done."""
+    held = signal.signal(signal.SIGCHLD, signal.SIG_IGN)
     try:
-        coordinated_map(
-            _ROWS, _signalling_the_tree, desc="tree", num_proc=_WORKERS, fn_kwargs={"caller_group": os.getpgid(0)}
-        )
-    except BaseException as error:  # a KeyboardInterrupt here would mean the signal raised inside the tree
-        raised = error
-    assert isinstance(raised, RuntimeError) and "neither a cache file nor an error record" in str(raised)
+        assert coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
+    finally:
+        signal.signal(signal.SIGCHLD, held)
 
 
 if __name__ == "__main__":
