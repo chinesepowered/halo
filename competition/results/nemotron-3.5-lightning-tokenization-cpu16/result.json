@@ -27,9 +27,9 @@
  ],
  "warm_up": "run",
  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
- "head_commit": "eeb519c0893f2bfbd34fcf2ff73f11d624481c1d",
+ "head_commit": "2bb2bf89f7373d17294adec22ce514e19982db77",
  "head": {
-  "commit": "eeb519c0893f2bfbd34fcf2ff73f11d624481c1d",
+  "commit": "2bb2bf89f7373d17294adec22ce514e19982db77",
   "modified": false,
   "changes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
  },
@@ -140,49 +140,49 @@
    "fit_problems": [],
    "base_fits": true,
    "head_fits": true,
-   "base_rate": 5038616.476029191,
+   "base_rate": 3737771.542532021,
    "base_repeats": [
-    4929049.841020334,
-    5038616.476029191,
-    5182903.700208139
+    3668209.453715261,
+    3791694.98979185,
+    3737771.542532021
    ],
    "base_launches": [
     {
-     "tokens_per_second": 4929049.841020334,
+     "tokens_per_second": 3668209.453715261,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-1"
     },
     {
-     "tokens_per_second": 5038616.476029191,
+     "tokens_per_second": 3791694.98979185,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-2"
     },
     {
-     "tokens_per_second": 5182903.700208139,
+     "tokens_per_second": 3737771.542532021,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-3"
     }
    ],
-   "head_rate": 27843676.629724238,
+   "head_rate": 50202398.37536231,
    "head_repeats": [
-    24266726.707450602,
-    27843676.629724238,
-    30683223.81515001
+    48193790.6482221,
+    50202398.37536231,
+    50409087.95267199
    ],
    "head_launches": [
     {
-     "tokens_per_second": 24266726.707450602,
+     "tokens_per_second": 48193790.6482221,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-1"
     },
     {
-     "tokens_per_second": 27843676.629724238,
+     "tokens_per_second": 50202398.37536231,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-2"
     },
     {
-     "tokens_per_second": 30683223.81515001,
+     "tokens_per_second": 50409087.95267199,
      "dir": "/tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-3"
     }
    ],
-   "noise_margin": 0.2612360795273108,
+   "noise_margin": 0.06607441609068387,
    "within_noise": false,
-   "speedup": 5.526055964407743,
+   "speedup": 13.431104015884948,
    "checks": {
     "inputs": {
      "pass": true,
@@ -222,14 +222,14 @@
   }
  ],
  "verdict": {
-  "gain": 5.526055964407743,
+  "gain": 13.431104015884948,
   "points_measured": 1,
   "points_outside_noise": 1,
   "points_fit_on_head_only": [],
   "failed": [],
   "pass": true
  },
- "wall_seconds": 357.0,
- "launch_seconds": 273.8,
+ "wall_seconds": 426.5,
+ "launch_seconds": 339.6,
  "launches": 8
 }
