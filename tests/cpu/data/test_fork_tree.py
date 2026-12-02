@@ -204,6 +204,33 @@ def test_the_tree_dies_with_its_caller(tmp_path, target, number):
         time.sleep(0.05)
 
 
+def test_a_raise_before_the_caller_holds_the_root_leaves_it_unstarted(monkeypatch, tmp_path):
+    """Another thread can take a signal the caller blocks, so its handler may raise in the caller as the fork returns,
+    before the root's pid is kept and with nothing to kill: the root must exit unstarted, not map and not wait."""
+    caller, fork, roots = os.getpid(), fork_tree._flushed_fork, []
+
+    def fork_then_raise():
+        child = fork()
+        if child and os.getpid() == caller:
+            roots.append(child)
+            raise KeyboardInterrupt
+        return child
+
+    monkeypatch.setattr(fork_tree, "_flushed_fork", fork_then_raise)
+    with pytest.raises(KeyboardInterrupt):
+        # A quarter second a row: a root left to run writes its first shard two seconds in.
+        coordinated_map(
+            _ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": None, "at": -1, "pause": 0.25}
+        )
+    deadline = time.monotonic() + 2
+    while not _ended(roots[0]) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert _ended(roots[0]), "the root is still waiting at the gate"
+    assert os.waitstatus_to_exitcode(os.waitpid(roots[0], 0)[1]) == 1
+    time.sleep(3)
+    assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
+
+
 def test_a_caller_that_outlives_a_group_signal_gets_its_shards(tmp_path):
     """A scheduler's SIGTERM to the whole group, which a caller only logs, leaves the map running."""
     logging = "signal.signal(signal.SIGTERM, lambda number, frame: print('logged', flush=True)); "

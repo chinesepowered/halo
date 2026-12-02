@@ -3,7 +3,7 @@
 import hashlib
 import os
 import pickle
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from datasets import Dataset, DatasetDict, concatenate_datasets, load_dataset, load_from_disk
 
@@ -59,8 +59,9 @@ _DEFAULT_DATA_SEED = 42
 _UNDECLARED = object()
 
 
-def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
-    """S3 URI, Hub (``id:config`` suffix) or local path, auto-detected."""
+def load_dataset_from_source(path: str, *, alongside: Callable[[], None] | None = None) -> Dataset | DatasetDict:
+    """S3 URI, Hub (``id:config`` suffix) or local path, auto-detected. ``alongside`` is work a local parquet file's
+    conversion overlaps (:func:`load_parquet_file`); every other source ignores it."""
     source_type, _bucket, key = parse_dataset_source(path)
 
     if source_type == "s3":
@@ -92,7 +93,7 @@ def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
             logger.info(f"Loading dataset from local {'file' if builder else 'path'}: {key}")
         try:
             if builder == "parquet" and os.path.isfile(key):
-                return load_parquet_file(key)
+                return load_parquet_file(key, alongside)
             if builder is not None:
                 return load_dataset(builder, data_files=key, keep_in_memory=False)
             return load_from_disk(key, keep_in_memory=False)
