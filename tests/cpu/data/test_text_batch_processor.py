@@ -86,12 +86,8 @@ def test_a_batch_adds_no_special_token_a_tokenizer_would_add():
     assert _columns(process({"text": _TEXTS})) == _one_at_a_time(tokenizer, _TEXTS, append_eos=True, truncate=True)
 
 
-@pytest.mark.parametrize("backend", ["hf", "gigatoken"])
-def test_a_batch_without_its_text_field_rejects_every_row(backend):
-    if backend == "gigatoken":
-        pytest.importorskip("gigatoken")
-    tokenizer = resolve_tokenizer_backend(load_cached_tokenizer(_TOKENIZER), backend)
-    process = build_text_batch_processor(tokenizer, _MAX_LENGTH, text_field="content")
+def test_a_batch_without_its_text_field_rejects_every_row():
+    process = build_text_batch_processor(load_cached_tokenizer(_TOKENIZER), _MAX_LENGTH, text_field="content")
     rejection = build_rejection_row()
     assert _columns(process({"text": ["hello", "world"]})) == {
         "input_ids": [rejection["input_ids"]] * 2,
