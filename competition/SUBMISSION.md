@@ -17,13 +17,13 @@ update this file in the same commit as the manifest, and state no number here th
 
 Halo's raw-text bake spent most of its tokenize stage on Python around the tokenizer: a per-row filter, a tokenizer unpickled per worker task, a call and a Python list per document, and fixed setup. This submission removes that work without changing a token id.
 
-- Forked map workers read the map callable from inherited memory, and the rejected-row filter reads Arrow offsets in process, skipping itself when nothing is rejected (`halo/data/pipeline/coordinated_map.py`, `rejected_rows.py`).
-- Raw text is tokenized a batch per map call, as one HF tokenizer call or one gigatoken call per document, and the flat offsets and ids fill the Arrow columns the map stores through one masked copy, with no Python list per row (`halo/data/pipeline/text_rows.py`).
+- Forked map workers read the map callable from inherited memory; the rejected-row filter reads Arrow offsets in process and skips itself when nothing is rejected (`halo/data/pipeline/coordinated_map.py`, `rejected_rows.py`).
+- Raw text is tokenized a batch per map call, one HF call or one gigatoken call per document, and the ids fill the map's Arrow columns through one masked copy, with no Python list per row (`halo/data/pipeline/text_rows.py`).
 - Gigatoken's per-document call returns numpy ids, so the bake never imports awkward, whose 311 modules the image compiles from source on every run.
-- HALO_TOKENIZER_BACKEND switches a run to gigatoken without a config edit, and the tokenizer is serialized once, both to build gigatoken's encoder and to key the map cache (`halo/model_loading/tokenizer_backend.py`, `halo/data/pipeline/map_cache_key.py`).
-- A plain map forks its workers in a doubling tree, each mapping its shard once it has forked its own children, where datasets' pool forks them one after another and starts a manager first; datasets then loads the shard files as its own workers' output (`halo/data/pipeline/fork_tree.py`).
+- HALO_TOKENIZER_BACKEND switches the backend without a config edit, and one serialization of the tokenizer builds gigatoken's encoder and keys the map cache (`halo/model_loading/tokenizer_backend.py`, `map_cache_key.py`).
+- A plain map forks its workers in a doubling tree, not one by one from the parent, and datasets loads their shard files as its own pool's output (`halo/data/pipeline/fork_tree.py`).
 - Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
-- A gigatoken run leaves the caller's tokenizer as it was loaded. The base's check left its four-token truncation on it, so a tokenizer.json saved from it stopped every encode at four tokens when loaded with the tokenizers library (`halo/model_loading/tokenizer_backend.py`).
+- A gigatoken run leaves the caller's tokenizer as loaded: the base's check left a four-token truncation on it, which a saved tokenizer.json kept (`tokenizer_backend.py`).
 
 Gigatoken was already a Halo backend, and already faster than HF on the base; the like-for-like pairs in the notes separate its gain from this change's.
 
@@ -35,7 +35,7 @@ repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`. T
 **2,705,845.6 without the change, 32,739,883.3 with it (12.09x)**. Every repeat
 passed the kit's `inputs` and `batch_digests` checks, so the baked token ids match the base bit for bit.
 
-Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 3.85M text-tokens/s and this change 23.70M (6.16x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 3.38M and 6.85M (2.03x, `hf-backend.json`), with no third-party library. 
+Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 3.85M text-tokens/s and this change 23.70M (6.16x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 3.38M and 6.85M (2.03x, `hf-backend.json`), with no third-party library. Rates are rounded against this change: bases up, ours down. 
 
 ## How to reproduce
 
