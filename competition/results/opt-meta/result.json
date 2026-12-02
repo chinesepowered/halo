@@ -7,17 +7,18 @@
  "extra_env": {
   "HALO_TOKENIZER_BACKEND": "gigatoken"
  },
- "base_rate": 3493380.7783487807,
- "head_rate": 23630972.19604666,
- "speedup": 6.764499404847682,
+ "overrides": [],
+ "base_rate": 4755705.801493279,
+ "head_rate": 39471117.19563688,
+ "speedup": 8.299739059393257,
  "digests_identical": true,
  "tokenizer_identical": true,
  "launches": {
   "base": [
    {
-    "tokens_per_second": 3493380.7783487807,
-    "tokenize_s": 28.899,
-    "load_s": 1.223,
+    "tokens_per_second": 4762199.764166194,
+    "tokenize_s": 21.199,
+    "load_s": 1.036,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
@@ -42,9 +43,9 @@
     "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
    },
    {
-    "tokens_per_second": 3449599.50148703,
-    "tokenize_s": 29.266,
-    "load_s": 1.602,
+    "tokens_per_second": 4755705.801493279,
+    "tokenize_s": 21.228,
+    "load_s": 1.023,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
@@ -69,9 +70,9 @@
     "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
    },
    {
-    "tokens_per_second": 3663804.1884042374,
-    "tokenize_s": 27.555,
-    "load_s": 1.247,
+    "tokens_per_second": 4628441.601138938,
+    "tokenize_s": 21.812,
+    "load_s": 1.003,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
@@ -98,9 +99,9 @@
   ],
   "head": [
    {
-    "tokens_per_second": 21321615.830118127,
-    "tokenize_s": 4.735,
-    "load_s": 1.259,
+    "tokens_per_second": 49684546.98387452,
+    "tokenize_s": 2.032,
+    "load_s": 1.021,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
@@ -125,9 +126,9 @@
     "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
    },
    {
-    "tokens_per_second": 24166375.14218292,
-    "tokenize_s": 4.177,
-    "load_s": 1.225,
+    "tokens_per_second": 39305402.278299555,
+    "tokenize_s": 2.568,
+    "load_s": 1.027,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
@@ -152,9 +153,9 @@
     "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
    },
    {
-    "tokens_per_second": 23630972.19604666,
-    "tokenize_s": 4.272,
-    "load_s": 1.231,
+    "tokens_per_second": 39471117.19563688,
+    "tokenize_s": 2.558,
+    "load_s": 1.163,
     "total_tokens": 100954325,
     "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
     "workers": 16,
