@@ -295,6 +295,7 @@
   "Qwen4ExpTextModel"
  ],
  "head transform claims": {
+  "MuseGlimmerForConditionalGeneration": "MuseGlimmerHeadTransform",
   "MiniCPM3ForCausalLM": "MiniCPM3HeadTransform",
   "FalconH1ForCausalLM": "FalconH1HeadTransform",
   "GraniteForCausalLM": "GraniteHeadTransform",

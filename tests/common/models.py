@@ -505,6 +505,41 @@ TINY_MINICPM3_CONFIG = {
     "tie_word_embeddings": False,
 }
 
+# Head-transform contract: the forward multiplies its logits by ``output_multiplier``, then caps them, at a cap low
+# enough for random-init logits to saturate. Four layers hold one period of the sliding/full interleave.
+TINY_MUSE_GLIMMER_TEXT_CONFIG = {
+    "vocab_size": 256,
+    "hidden_size": 64,
+    "intermediate_size": 128,
+    "num_hidden_layers": 4,
+    "num_attention_heads": 4,
+    "num_key_value_heads": 2,
+    "head_dim": 16,
+    "max_position_embeddings": 256,
+    "sliding_window": 8,
+    "bos_token_id": 1,
+    "eos_token_id": 2,
+    "output_multiplier": 0.5,
+    "final_logit_softcapping": 0.02,
+}
+# ``out_hidden_size`` is the tower width times ``merge_size`` squared.
+TINY_MUSE_GLIMMER_CONFIG = {
+    "text_config": TINY_MUSE_GLIMMER_TEXT_CONFIG,
+    "vision_config": {
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 2,
+        "num_attention_heads": 2,
+        "pos_emb_height": 4,
+        "pos_emb_width": 4,
+        "max_position_embeddings": 16,
+    },
+    "out_hidden_size": 128,
+    "projector_hidden_size": 32,
+    "image_token_id": 3,
+    "video_token_id": 4,
+}
+
 # Head-transform contract: ``final_logit_softcapping`` is small enough for random-init logits to saturate the cap. Four
 # layers cut on a whole period of the sliding/full interleave; untied (PP).
 TINY_GEMMA2_CONFIG = {

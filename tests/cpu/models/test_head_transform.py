@@ -38,6 +38,7 @@ from tests.common.models import (
     TINY_LAGUNA_CONFIG,
     TINY_LFM2_MOE_CONFIG,
     TINY_MINICPM3_CONFIG,
+    TINY_MUSE_GLIMMER_CONFIG,
     TINY_NEMOTRON_H_CONFIG,
     TINY_QWEN3_CONFIG,
     TINY_QWEN3_MOE_CONFIG,
@@ -55,7 +56,7 @@ from tests.common.tokenizers import load_cached_config
 apply_remote_code_compat_shims()
 
 # The dense half of the roster; the MoE half is every model_type the EP layer registry claims.
-_DENSE_ROSTER = ("qwen3", "qwen3_5_text", "qwen3_vl")
+_DENSE_ROSTER = ("qwen3", "qwen3_5_text", "qwen3_vl", "muse_glimmer")
 
 # Defaults that build no model; the tiny config stands in. Qwen3.8-Flash-Next's declare QSA without an indexer budget.
 _DEFAULT_CONFIG_OVERRIDES = {
@@ -142,12 +143,24 @@ _TINY_MODELS = {
     "gemma4": lambda: _model("Gemma4ForConditionalGeneration", "Gemma4Config", text_config=_GEMMA4_SATURATED_TEXT),
     "granite": lambda: _model("GraniteForCausalLM", "GraniteConfig", **TINY_GRANITE_CONFIG),
     "minicpm3": lambda: _model("MiniCPM3ForCausalLM", "MiniCPM3Config", **TINY_MINICPM3_CONFIG),
+    "muse_glimmer": lambda: _model(
+        "MuseGlimmerForConditionalGeneration", "MuseGlimmerConfig", **TINY_MUSE_GLIMMER_CONFIG
+    ),
     "nemotron_h": lambda: _tiny("nemotron_h", TINY_MOE_FAMILIES),
     "nemotron_h_omni": lambda: _tiny("nemotron_h_omni", TINY_MOE_VLM_FAMILIES),
     "llama4": lambda: _tiny("llama4", {"llama4": TINY_LLAMA4_FAMILY}),
 }
 
-_TRANSFORM_FAMILIES = ("inkling", "inkling2", "cohere2_moe", "gemma4_text", "gemma4", "granite", "minicpm3")
+_TRANSFORM_FAMILIES = (
+    "inkling",
+    "inkling2",
+    "cohere2_moe",
+    "gemma4_text",
+    "gemma4",
+    "granite",
+    "minicpm3",
+    "muse_glimmer",
+)
 
 
 class _ForwardParityHarness(LogprobScoringMixin):
@@ -235,6 +248,12 @@ _GRANITE_TRANSFORM = HeadTransform(logit_scale=1 / 8)
             "FalconH1ForCausalLM", {"lm_head_multiplier": 0.5}, HeadTransform(logit_scale=0.5), id="falcon_h1"
         ),
         pytest.param("MiniCPM3ForCausalLM", TINY_MINICPM3_CONFIG, HeadTransform(hidden_scale=24 / 64), id="minicpm3"),
+        pytest.param(
+            "MuseGlimmerForConditionalGeneration",
+            {},
+            HeadTransform(logit_scale=0.19611613513818404, softcap=20.0),
+            id="muse_glimmer",
+        ),
         pytest.param("Gemma2ForCausalLM", {}, HeadTransform(softcap=30.0), id="gemma2"),
         pytest.param(
             "Gemma4ForConditionalGeneration", {"text_config": _GEMMA4_TEXT}, HeadTransform(softcap=30.0), id="gemma4"
