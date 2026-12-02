@@ -6,6 +6,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
+from halo.env import env_str
+
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizer
 
@@ -117,8 +119,23 @@ def _verify_backend_equivalence(tokenizer: PreTrainedTokenizer, proxy: Gigatoken
                     )
 
 
+def tokenizer_backend_override() -> str | None:
+    """``HALO_TOKENIZER_BACKEND``, which replaces every configured ``tokenizer_backend`` while set; ``None`` while unset
+    or empty. An unknown backend raises."""
+    name = "HALO_TOKENIZER_BACKEND"
+    override = env_str(name) or None
+    if override is not None and override not in TOKENIZER_BACKENDS:
+        raise ValueError(f"{name}={override!r} names no tokenizer backend: use one of {TOKENIZER_BACKENDS}.")
+    return override
+
+
 def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> PreTrainedTokenizer:
-    """Return the tokenizer to encode with under ``backend`` ("hf" passes through)."""
+    """Return the tokenizer to encode with under ``backend`` ("hf" passes through), or under
+    :func:`tokenizer_backend_override` where it is set."""
+    override = tokenizer_backend_override()
+    if override is not None and override != backend:
+        logger.warning("HALO_TOKENIZER_BACKEND=%s replaces the configured tokenizer_backend=%s.", override, backend)
+        backend = override
     if backend == "hf":
         return tokenizer
     if backend != "gigatoken":

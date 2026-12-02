@@ -179,6 +179,28 @@ def test_tokenize_dataset_backend_parity(mode):
     assert results["gigatoken"] == results["hf"], "the backends baked different columns"
 
 
+def test_the_environment_override_replaces_the_configured_backend(monkeypatch):
+    pytest.importorskip("gigatoken")
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
+    assert type(resolve_tokenizer_backend(tokenizer, "hf")) is GigatokenTokenizerProxy
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "hf")
+    assert resolve_tokenizer_backend(tokenizer, "gigatoken") is tokenizer
+
+
+def test_an_empty_override_keeps_the_configured_backend(monkeypatch):
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "")
+    assert tb.tokenizer_backend_override() is None
+    assert resolve_tokenizer_backend(tokenizer, "hf") is tokenizer
+
+
+def test_an_unknown_override_raises(monkeypatch):
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "sentencepiece")
+    with pytest.raises(ValueError, match="names no tokenizer backend"):
+        resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
+
+
 class _FakeGigatoken:
     """``corrupt=None`` is a faithful backend."""
 
