@@ -60,6 +60,7 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--env", default="HALO_TOKENIZER_BACKEND=gigatoken", help="for the rows only")
     parser.add_argument("--flavor", default="rtx-pro-6000x8")
+    parser.add_argument("--base", default=BASE_COMMIT, help="the rows' base commit, for an A/B of two of our own")
     args = parser.parse_args()
     api = HfApi(token=os.environ["HF_TOKEN"])
     repo, tree = upload_tree(api, args.checkout)
@@ -67,7 +68,7 @@ def main() -> None:
     tasks = []
     for row in filter(None, args.rows.split(",")):
         tasks.append({"name": row, "script": "row", "env": {
-            "RUN_REPO": repo, "RUN_TREE": tree, "RUN_LABEL": args.label, "RUN_ROW": row, "RUN_BASE": BASE_COMMIT,
+            "RUN_REPO": repo, "RUN_TREE": tree, "RUN_LABEL": args.label, "RUN_ROW": row, "RUN_BASE": args.base,
             "RUN_FLAVOR": args.flavor, "RUN_EXTRA_ENV": json.dumps(extra_env)}})
     for track in filter(None, args.tracks.split(",")):
         model, revision = hf_pairs.TRACKS[track]
