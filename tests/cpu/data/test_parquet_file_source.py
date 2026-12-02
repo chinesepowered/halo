@@ -1,8 +1,12 @@
 """A local parquet file loads as ``datasets`` loads it (rows, order, features, storage types, memory-mapped), under a
-fingerprint and a cache directory every process derives alike, and a failed conversion publishes nothing."""
+fingerprint and a cache directory every process derives alike, and a failed conversion publishes nothing. Given
+work to overlap, the conversion runs in a child while that work runs here, as the bake's offered encoder build does."""
 
+import errno
+import multiprocessing
 import os
 import shutil
+import signal
 import threading
 import time
 import uuid
@@ -14,6 +18,7 @@ import pytest
 from datasets import ClassLabel, Dataset, Features, Value, load_dataset
 
 from halo.data.pipeline.map_cache_key import rank_stable_dataset_id
+from halo.data.preprocessed import prepare_dataset_tool
 from halo.data.preprocessed.prepare_dataset_tool import PrepareDatasetArguments, load_input_dataset
 from halo.data.sources import parquet_file
 from halo.data.sources.loading import load_dataset_from_source
@@ -253,6 +258,191 @@ def test_a_failed_decode_stops_the_conversion_and_its_thread(tmp_path, datasets_
 
     assert _cache_entries(datasets_cache) == []
     assert threading.active_count() == threads_before
+
+
+def _await(marker, what: str) -> None:
+    deadline = time.monotonic() + 30
+    while not marker.exists():
+        if time.monotonic() > deadline:
+            raise TimeoutError(what)
+        time.sleep(0.01)
+
+
+@pytest.fixture
+def overlapped(tmp_path, monkeypatch):
+    """Work that waits for the conversion to start, and a conversion that waits for that work to end, recording its
+    process: each side finishes only if both run at once. Returns the work and the file naming the converter."""
+    started, done, converter = tmp_path / "started", tmp_path / "done", tmp_path / "converter"
+    convert = parquet_file._convert_to_arrow
+
+    def convert_once_done(*args):
+        started.touch()
+        _await(done, "the work did not run while the conversion ran")
+        converter.write_text(str(os.getpid()))
+        convert(*args)
+
+    def work():
+        _await(started, "the conversion did not start before the work ended")
+        done.touch()
+
+    monkeypatch.setattr(parquet_file, "_convert_to_arrow", convert_once_done)
+    return work, converter
+
+
+def test_work_alongside_runs_here_while_a_child_converts(tmp_path, datasets_cache, overlapped):
+    path = _write(tmp_path / "sample.parquet")
+    reference = _reference(path, tmp_path)
+    work, converter = overlapped
+
+    train = load_parquet_file(path, alongside=work)["train"]
+
+    assert int(converter.read_text()) != os.getpid(), "the conversion ran in the process that ran the work"
+    assert train.data.table.equals(reference.data.table)
+    assert len(_cache_entries(datasets_cache)) == 1, "a publish temp was left behind"
+    assert multiprocessing.active_children() == []
+
+
+def test_the_bake_builds_its_offered_encoder_while_its_parquet_input_converts(tmp_path, overlapped, monkeypatch):
+    """The preparation tool's own load: the tokenizer load offered the build, the input load runs it beside the
+    conversion."""
+    path = _write(tmp_path / "sample.parquet")
+    work, converter = overlapped
+    monkeypatch.setattr(prepare_dataset_tool, "has_offered_encoder_build", lambda: True)
+    monkeypatch.setattr(prepare_dataset_tool, "build_offered_encoder", work)
+
+    loaded = load_input_dataset(PrepareDatasetArguments(input=path, output=str(tmp_path / "out")))
+
+    assert int(converter.read_text()) != os.getpid()
+    assert len(loaded["train"]) == ROWS
+
+
+def test_a_bake_with_no_offered_encoder_converts_in_its_own_process(tmp_path, monkeypatch):
+    path = _write(tmp_path / "sample.parquet")
+    monkeypatch.setattr(prepare_dataset_tool, "has_offered_encoder_build", lambda: False)
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a bake with nothing to overlap asked for a process context")
+
+    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
+
+    loaded = load_input_dataset(PrepareDatasetArguments(input=path, output=str(tmp_path / "out")))
+
+    assert len(loaded["train"]) == ROWS
+
+
+def test_a_conversion_that_fails_in_the_child_raises_its_own_error_here(tmp_path, datasets_cache, monkeypatch):
+    """The child can only print what it raised; the caller is owed the error a conversion in its process raises."""
+    path = _write(tmp_path / "sample.parquet")
+    decode = pq.ParquetFile.iter_batches
+
+    def fail_on_second_batch(self, *args, **kwargs):
+        batches = decode(self, *args, **kwargs)
+        yield next(batches)
+        raise OSError("decode failed")
+
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", fail_on_second_batch)
+
+    with pytest.raises(OSError, match="decode failed"):
+        load_parquet_file(path, alongside=lambda: None)
+
+    assert _cache_entries(datasets_cache) == []
+    assert multiprocessing.active_children() == []
+
+
+def test_interrupted_work_alongside_leaves_no_child_and_no_file(tmp_path, datasets_cache, monkeypatch):
+    path = _write(tmp_path / "sample.parquet")
+
+    def interrupt():
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(parquet_file, "_convert_to_arrow", lambda *args: time.sleep(20))
+    began = time.monotonic()
+
+    with pytest.raises(KeyboardInterrupt):
+        load_parquet_file(path, alongside=interrupt)
+
+    assert time.monotonic() - began < 10, "the work waited for the conversion to end"
+
+    assert multiprocessing.active_children() == []
+    assert _cache_entries(datasets_cache) == []
+
+
+def test_a_child_killed_by_a_signal_is_converted_again_here(tmp_path, datasets_cache, monkeypatch):
+    """The kernel's SIGKILL out of memory leaves a partial file: this process converts again rather than publish it."""
+    path, here = _write(tmp_path / "sample.parquet"), os.getpid()
+    decode, decoded = pq.ParquetFile.iter_batches, []
+
+    def die_in_the_child(self, *args, **kwargs):
+        for batch in decode(self, *args, **kwargs):
+            decoded.append(batch.num_rows)
+            if os.getpid() != here and len(decoded) == 2:
+                os.kill(os.getpid(), signal.SIGKILL)
+            yield batch
+
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", die_in_the_child)
+
+    assert len(load_parquet_file(path, alongside=lambda: None)["train"]) == ROWS
+    assert len(load_parquet_file(path)["train"]) == ROWS, "the cache holds a partial conversion"
+
+
+def test_the_work_alongside_runs_in_the_calling_process(tmp_path):
+    ran_in = []
+
+    load_parquet_file(_write(tmp_path / "sample.parquet"), alongside=lambda: ran_in.append(os.getpid()))
+
+    assert ran_in == [os.getpid()]
+
+
+def test_the_shared_source_loader_never_forks(tmp_path, monkeypatch):
+    """Training ranks load through it: a fork there would copy a process that holds a GPU context."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the shared loader asked for a process context")
+
+    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
+
+    assert len(load_dataset_from_source(_write(tmp_path / "sample.parquet"))["train"]) == ROWS
+
+
+def test_the_converting_child_dies_with_this_process(tmp_path, monkeypatch):
+    """Killed here, by SIGKILL or the kernel out of memory, this process must not leave a conversion running."""
+    path = _write(tmp_path / "sample.parquet")
+    tied = tmp_path / "tied"
+    monkeypatch.setattr(parquet_file, "die_with", lambda parent: tied.write_text(str(parent)))
+
+    load_parquet_file(path, alongside=lambda: None)
+
+    assert tied.read_text() == str(os.getpid())
+
+
+def test_a_failed_fork_converts_here_and_leaves_the_work(tmp_path, monkeypatch, caplog):
+    """A pids limit can refuse the fork: the load still returns its rows, and the work stays its caller's."""
+    path = _write(tmp_path / "sample.parquet")
+    ran = []
+
+    def refuse(self):
+        raise OSError(errno.EAGAIN, "Resource temporarily unavailable")
+
+    monkeypatch.setattr(multiprocessing.context.ForkProcess, "start", refuse)
+
+    with caplog.at_level("WARNING", logger=parquet_file.__name__):
+        train = load_parquet_file(path, alongside=lambda: ran.append(True))["train"]
+
+    assert train.data.table.equals(_reference(path, tmp_path).data.table)
+    assert ran == []
+    assert "converting in this process" in caplog.text
+
+
+def test_nothing_forks_without_work_alongside(tmp_path, monkeypatch):
+    """A training rank converts in its own process: a fork there would copy a process that holds a GPU context."""
+    path = _write(tmp_path / "sample.parquet")
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a load with no work alongside asked for a process context")
+
+    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
+
+    assert len(load_parquet_file(path)["train"]) == ROWS
 
 
 def test_test_size_cuts_the_same_split_on_every_load(tmp_path, monkeypatch):

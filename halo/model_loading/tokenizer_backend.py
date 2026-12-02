@@ -1,11 +1,14 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
 encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
-``HALO_TOKENIZER_BACKEND`` override, and a fast tokenizer's serialization without per-call truncation and padding."""
+``HALO_TOKENIZER_BACKEND`` override, a fast tokenizer's serialization without per-call truncation and padding, and the
+encoder a loader offers for building ahead of the resolve."""
 
 from __future__ import annotations
 
 import contextlib
 import logging
+from collections import deque
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import numpy as np
@@ -46,6 +49,18 @@ _CALL_PROBES = tuple(
 
 # The proxy's own attributes; every other name reads and writes the wrapped tokenizer.
 _PROXY_ATTRIBUTES = ("_wrapped", "_encoder", "_compat", "_serialization", "_added_tokens")
+
+# The latest offer alone: a loader's next one replaces it, so an offer nobody takes holds one tokenizer at most.
+_encoder_offers: deque[_EncoderOffer] = deque(maxlen=1)
+
+
+@dataclass
+class _EncoderOffer:
+    """A proxy whose encoder may be built before its tokenizer is resolved, and whether that build is still owed."""
+
+    proxy: GigatokenTokenizerProxy
+    per_text: bool
+    pending: bool = True
 
 
 def _equivalence_probes(tokenizer: PreTrainedTokenizer, rendered: bool) -> list[str]:
@@ -230,6 +245,13 @@ class GigatokenTokenizerProxy:
             object.__setattr__(self, "_compat", compat)
         return self._compat
 
+    def _require(self, per_text: bool) -> None:
+        """Build and verify the encoder a caller reads: the per-text call, or the per-document one of a raw-text bake."""
+        if per_text:
+            self._require_compat()
+        else:
+            self._require_encoder()
+
 
 def tokenizer_backend_override() -> str | None:
     """``HALO_TOKENIZER_BACKEND``, which replaces every configured ``tokenizer_backend`` while set; ``None`` while
@@ -241,13 +263,51 @@ def tokenizer_backend_override() -> str | None:
     return override
 
 
+def offer_encoder_build(tokenizer: PreTrainedTokenizer, backend: str, *, per_text: bool = True) -> None:
+    """Offer the encoder :func:`resolve_tokenizer_backend` would build for these arguments to whichever caller waits
+    on other work before that resolve (:func:`build_offered_encoder`). Builds nothing itself, and offers nothing
+    under the "hf" backend or without the gigatoken package, whose absence the resolve reports."""
+    if (tokenizer_backend_override() or backend) != "gigatoken" or gigatoken is None:
+        return
+    if type(tokenizer) is not GigatokenTokenizerProxy:
+        _encoder_offers.append(_EncoderOffer(GigatokenTokenizerProxy(tokenizer), per_text))
+
+
+def has_offered_encoder_build() -> bool:
+    """Whether an encoder was offered that :func:`build_offered_encoder` has yet to build."""
+    return bool(_encoder_offers) and _encoder_offers[0].pending
+
+
+def build_offered_encoder() -> None:
+    """Build and verify the offered encoder, once. A build that raises leaves the proxy without it, so the resolve
+    builds it again and raises where a run without the offer does."""
+    if not has_offered_encoder_build():
+        return
+    offer = _encoder_offers[0]
+    offer.pending = False
+    try:
+        offer.proxy._require(offer.per_text)
+    except Exception as exc:
+        logger.debug("The encoder offered ahead failed to build (%s); the resolve builds it again.", exc)
+
+
+def _take_offered_proxy(tokenizer: PreTrainedTokenizer) -> GigatokenTokenizerProxy | None:
+    """The proxy offered for ``tokenizer``, withdrawn from the offer; ``None`` when none was, or when the tokenizer
+    has gained tokens since, which the offered proxy's encoder would not know."""
+    if not _encoder_offers or _encoder_offers[0].proxy._wrapped is not tokenizer:
+        return None
+    proxy = _encoder_offers.pop().proxy
+    return proxy if _added_token_count(tokenizer) == proxy._added_tokens else None
+
+
 def resolve_tokenizer_backend(
     tokenizer: PreTrainedTokenizer, backend: str, *, per_text: bool = True
 ) -> PreTrainedTokenizer:
     """Return the tokenizer to encode with under ``backend`` ("hf" passes through), or under
     :func:`tokenizer_backend_override` where it is set. A gigatoken encoder is verified against the HF tokenizer
     before it encodes: here the one the caller reads, the per-text call or with ``per_text=False`` the per-document
-    encoder of a raw-text bake, so forked map workers inherit it built; the other at its first use."""
+    encoder of a raw-text bake, so forked map workers inherit it built; the other at its first use. A proxy offered
+    for this tokenizer (:func:`offer_encoder_build`) is the one returned, with whatever was built ahead."""
     override = tokenizer_backend_override()
     if override is not None and override != backend:
         logger.warning("HALO_TOKENIZER_BACKEND=%s replaces the configured tokenizer_backend=%s.", override, backend)
@@ -260,15 +320,14 @@ def resolve_tokenizer_backend(
     if type(tokenizer) is GigatokenTokenizerProxy:
         proxy = tokenizer
     else:
-        proxy = GigatokenTokenizerProxy(tokenizer)
+        proxy = _take_offered_proxy(tokenizer)
+        if proxy is None:
+            proxy = GigatokenTokenizerProxy(tokenizer)
         logger.info(
             "Tokenizing with the gigatoken backend, each encoder verified against %s before its first use.",
             tokenizer.name_or_path,
         )
-    if per_text:
-        proxy._require_compat()
-    else:
-        proxy._require_encoder()
+    proxy._require(per_text)
     return proxy
 
 
