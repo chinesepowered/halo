@@ -46,7 +46,8 @@ HALO_TOKENIZER_BACKEND=gigatoken python scripts/benchmarks/reference/compare.py 
 Run it in a checkout of the base commit and in this one, on 16 CPUs: about 2 minutes from an empty
 scratch root, downloads included, with no GPU work. `HALO_TOKENIZER_BACKEND=gigatoken python
 scripts/benchmarks/reference/compare.py run qwen3-4b-tokenization-cpu16 --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f` measures both sides
-together.
+together. We ran that on Modal with `competition/harness/cpu_row.py`, which ships a checkout to a 16-CPU container on
+the public image and runs the kit's `run` and `report` there.
 
 ## What it builds on
 
