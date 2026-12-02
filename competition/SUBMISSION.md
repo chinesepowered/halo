@@ -36,7 +36,7 @@ The base runs the config's `tokenizer_backend: hf`; this commit runs with `HALO_
 base does not read: **4,755,705.9 without the change, 39,471,117.1 with it (8.29x)**. Every launch of both
 sides wrote the same content digest, so the baked token ids match the base bit for bit.
 
-Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 6.36M text-tokens/s and this change 24.85M (3.90x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 3.33M and 5.92M (1.78x, `hf-backend.json`), with no third-party library. Rates are rounded against this change: bases up, ours down. 
+Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 6.36M text-tokens/s and this change 24.85M (3.90x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 3.33M and 5.92M (1.78x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. 
 
 ## How to reproduce
 
