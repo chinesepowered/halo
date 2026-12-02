@@ -1,4 +1,5 @@
-"""Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
+"""Text row processors: the chat render and tokenization a coordinated map runs over a text corpus, a row per call
+for a conversation and a batch per call for raw text."""
 
 import functools
 import itertools
