@@ -16,7 +16,7 @@ from datasets import Dataset, DatasetDict
 from transformers import ProcessorMixin
 
 from halo.log import warn_once
-from halo.model_loading.tokenizer_backend import truncation_and_padding_kept
+from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy, serialized_tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -81,14 +81,10 @@ def _tokenizer_content_sig(val: Any) -> str | None:
     the ``name_or_path`` fallback then misses the cache on every resume leg and reuses it across a same-path content
     change."""
     try:
-        backend = getattr(val, "backend_tokenizer", None)
-        if backend is not None:
-            # A call with ``truncation=`` or ``padding=`` rewrites that state: hashed, it would key on the last call
-            # and split the writer rank from its peers. The rest serializes in a fixed order in every process.
-            with truncation_and_padding_kept(val):
-                backend.no_truncation()
-                backend.no_padding()
-                serialized = backend.to_str()
+        if getattr(val, "backend_tokenizer", None) is not None:
+            # Truncation and padding stay out: a call rewrites them, so hashed they would split the writer rank from
+            # its peers. A gigatoken proxy keeps the serialization its encoder was built from.
+            serialized = val.serialized if type(val) is GigatokenTokenizerProxy else serialized_tokenizer(val)
             return hashlib.md5(serialized.encode()).hexdigest()[:16]
         get_vocab = getattr(val, "get_vocab", None)
         if callable(get_vocab):
