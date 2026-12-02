@@ -119,15 +119,17 @@ def _leaf_tokenizer_identity(val: Any) -> str | None:
     vocab_size = getattr(val, "vocab_size", None)
     if name_or_path is None and vocab_size is None:
         return None
+    content = _tokenizer_content_sig(val)
     try:
-        length = len(val)
+        # The content hash holds every token, added ones included, so only a tokenizer without one keys on its length.
+        length = len(val) if content is None else None
     except TypeError:
         length = None
     specials = ":".join(
         str(getattr(val, attr, None))
         for attr in ("bos_token_id", "eos_token_id", "pad_token_id", "padding_side", "truncation_side")
     )
-    source = _tokenizer_content_sig(val) or name_or_path
+    source = content or name_or_path
     return f"{type(val).__name__}:{source}:{vocab_size}:{length}:{_template_sig(getattr(val, 'chat_template', None))}:{specials}"
 
 
