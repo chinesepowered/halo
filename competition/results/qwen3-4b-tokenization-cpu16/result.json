@@ -27,9 +27,9 @@
  ],
  "warm_up": "run",
  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
- "head_commit": "df7167c5de22a5d70bf2cf30c8e0da2cc4da6629",
+ "head_commit": "d0d7e42e45d38b1bda90c742517e1126c5f81dd7",
  "head": {
-  "commit": "df7167c5de22a5d70bf2cf30c8e0da2cc4da6629",
+  "commit": "d0d7e42e45d38b1bda90c742517e1126c5f81dd7",
   "modified": false,
   "changes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
  },
@@ -140,49 +140,49 @@
    "fit_problems": [],
    "base_fits": true,
    "head_fits": true,
-   "base_rate": 4235536.441881289,
+   "base_rate": 3082447.7003211216,
    "base_repeats": [
-    4300737.999064241,
-    4225351.667013684,
-    4235536.441881289
+    2964870.2273435676,
+    3082447.7003211216,
+    3198935.380969811
    ],
    "base_launches": [
     {
-     "tokens_per_second": 4300737.999064241,
+     "tokens_per_second": 2964870.2273435676,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/base-1"
     },
     {
-     "tokens_per_second": 4225351.667013684,
+     "tokens_per_second": 3082447.7003211216,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/base-2"
     },
     {
-     "tokens_per_second": 4235536.441881289,
+     "tokens_per_second": 3198935.380969811,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/base-3"
     }
    ],
-   "head_rate": 4894868.17715991,
+   "head_rate": 4116097.5712672547,
    "head_repeats": [
-    4755675.567015565,
-    4894868.17715991,
-    4911167.845020774
+    4020406.2283911635,
+    4116097.5712672547,
+    4140158.637392066
    ],
    "head_launches": [
     {
-     "tokens_per_second": 4755675.567015565,
+     "tokens_per_second": 4020406.2283911635,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/head-1"
     },
     {
-     "tokens_per_second": 4894868.17715991,
+     "tokens_per_second": 4116097.5712672547,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/head-2"
     },
     {
-     "tokens_per_second": 4911167.845020774,
+     "tokens_per_second": 4140158.637392066,
      "dir": "/tmp/ref/results/qwen3-4b-tokenization-cpu16/sample/head-3"
     }
    ],
-   "noise_margin": 0.03744776332730098,
+   "noise_margin": 0.12207743497229957,
    "within_noise": false,
-   "speedup": 1.1556666420713801,
+   "speedup": 1.3353341147810716,
    "checks": {
     "inputs": {
      "pass": true,
@@ -222,14 +222,14 @@
   }
  ],
  "verdict": {
-  "gain": 1.1556666420713801,
+  "gain": 1.3353341147810716,
   "points_measured": 1,
   "points_outside_noise": 1,
   "points_fit_on_head_only": [],
   "failed": [],
   "pass": true
  },
- "wall_seconds": 393.9,
- "launch_seconds": 342.3,
+ "wall_seconds": 536.0,
+ "launch_seconds": 463.2,
  "launches": 8
 }
