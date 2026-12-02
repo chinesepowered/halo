@@ -93,13 +93,23 @@ def is_batch_judgeable(dataset: Dataset | DatasetDict, filter_field: str = "inpu
     )
 
 
-def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
-    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero. A row holds a
-    nonzero unless every value in it is zero, so only the zeros are mapped to their rows."""
-    lengths = pc.fill_null(pc.list_value_length(lists), 0).to_numpy()
+def _holds_nonzero_counted(lists: pa.ChunkedArray, lengths: np.ndarray) -> np.ndarray:
+    """Per row of ``lengths`` values, whether fewer of them are zero than it holds, a null value counting as zero."""
     values = pc.fill_null(pc.list_flatten(lists), 0).to_numpy(zero_copy_only=False)
     zero_rows = np.searchsorted(np.cumsum(lengths), np.flatnonzero(values == 0), side="right")
     return np.bincount(zero_rows, minlength=len(lengths)) < lengths
+
+
+def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
+    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero. A row whose first
+    value is nonzero holds one, so only the rows that open on a zero are read value by value."""
+    lengths = pc.fill_null(pc.list_value_length(lists), 0).to_numpy()
+    opened = lengths > 0
+    holds = np.zeros(len(lengths), dtype=bool)
+    holds[opened] = pc.fill_null(pc.list_flatten(pc.list_slice(lists, 0, 1)), 0).to_numpy(zero_copy_only=False) != 0
+    unsure = np.flatnonzero(opened & ~holds)
+    holds[unsure] = _holds_nonzero_counted(lists.take(unsure), lengths[unsure])
+    return holds
 
 
 def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> np.ndarray:
