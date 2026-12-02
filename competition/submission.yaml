@@ -39,7 +39,7 @@ description: "Halo's raw-text bake spent most of its tokenize stage on Python ar
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -78,18 +78,21 @@ result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 4296126.5
-  value: 46594310.4
+  baseline: 4309137.3
+  value: 26699991.9
   seed: null
   conditions: 'reference row mistral-small-4-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
     workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 10.8457 (+984.57%): the geometric mean of the speedups
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 6.1961 (+519.61%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
-    repeat: inputs, batch_digests.'
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 46.9/25.6, 27.6. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 20.4/21.3. The head''s warm-up launch in the clock over its measured median: whole sample 1.10. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.71/0.21 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 4296126.5
-    value: 46594310.4
+    baseline: 4309137.3
+    value: 26699991.9
 
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
@@ -101,7 +104,7 @@ optimization:
   # explain why in `dataset_reason`.
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample-10BT"
-  dataset_reason: ""
+  dataset_reason: "The reference kit's tokenization rows read this sample (scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml), FineWeb's educational subset, so the measurement uses the row's own data."
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
@@ -162,9 +165,9 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/results/mistral-small-4-tokenization-cpu16/result.json", "competition/results/mistral-small-4-tokenization-cpu16/report.txt", "competition/results/mistral-small-4-tokenization-cpu16/run_output_tail.txt", "competition/results/mistral-small-4-tokenization-cpu16/gigatoken-both-sides.json", "competition/results/mistral-small-4-tokenization-cpu16/hf-backend.json"]       # paths with logs, traces or profiles
+artifacts: ["competition/results/mistral-small-4-tokenization-cpu16/result.json", "competition/results/mistral-small-4-tokenization-cpu16/report.txt", "competition/results/mistral-small-4-tokenization-cpu16/run_output_tail.txt", "competition/results/mistral-small-4-tokenization-cpu16/launch_backends.txt", "competition/results/mistral-small-4-tokenization-cpu16/meta.json", "competition/results/mistral-small-4-tokenization-cpu16/gigatoken-both-sides.json", "competition/results/mistral-small-4-tokenization-cpu16/hf-backend.json"]       # paths with logs, traces or profiles
 agents: [{"name": "Claude Code", "model": ""}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 8.01M text-tokens/s and this change 26.91M (3.36x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 4.48M and 7.64M (1.71x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. The kit's rows.yaml records this row's base at 6.28M text-tokens/s on the organizers' host, against 4.30M here: Modal's sandbox slows both sides. Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run; the final runs measure the final commit again."           # free form: anything else the judges should know
+notes: "Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 8.01M text-tokens/s and this change 26.91M (3.36x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 4.48M and 7.64M (1.71x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. The kit's rows.yaml records this row's base at 6.28M text-tokens/s on the organizers' host, against 4.31M here: Modal's sandbox slows both sides. Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run of an earlier commit, and the like-for-like pairs date from before the base moved to db5cca3; the final runs measure the final commit and both pairs again, each in a container capped at 16 CPUs."           # free form: anything else the judges should know
 limitations: "The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
