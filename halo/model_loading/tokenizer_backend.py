@@ -1,6 +1,6 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
 encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
-``HALO_TOKENIZER_BACKEND`` override, and the guard that hands an HF tokenizer back with its truncation and padding."""
+``HALO_TOKENIZER_BACKEND`` override, and the serialization gigatoken builds from and the map cache key hashes."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
 
 
 @contextlib.contextmanager
-def truncation_and_padding_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
+def _truncation_and_padding_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
     """The HF tokenizer's truncation and padding as the block found them: a call leaves its own on the Rust tokenizer,
     and the caller's tokenizer must come back encoding as it did."""
     backend = getattr(tokenizer, "backend_tokenizer", None)
@@ -90,7 +90,7 @@ def serialized_tokenizer(tokenizer: PreTrainedTokenizer) -> str:
     """The fast tokenizer's serialized state with its truncation and padding cleared: a call with ``truncation=`` or
     ``padding=`` leaves its own there, and the rest serializes in a fixed order in every process."""
     backend = tokenizer.backend_tokenizer
-    with truncation_and_padding_kept(tokenizer):
+    with _truncation_and_padding_kept(tokenizer):
         backend.no_truncation()
         backend.no_padding()
         return backend.to_str()
@@ -108,7 +108,7 @@ def _encode_offsets(encoder: Any, texts: list[str]) -> tuple[np.ndarray, np.ndar
 def _verify_call_equivalence(tokenizer: PreTrainedTokenizer, compat: Any) -> None:
     """Raise if gigatoken's HF-compatible call and the HF tokenizer disagree on any probe's token IDs, untruncated or
     truncated."""
-    with truncation_and_padding_kept(tokenizer):
+    with _truncation_and_padding_kept(tokenizer):
         for text in _equivalence_probes(tokenizer):
             for add_special_tokens in (False, True):
                 for extra in ({}, {"truncation": True, "max_length": _TRUNCATION_PROBE_LENGTH}):
@@ -128,7 +128,7 @@ def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encoder: Any) -> N
     """Raise if gigatoken's per-document encoder and the HF tokenizer disagree on any probe's token IDs."""
     probes = _equivalence_probes(tokenizer)
     offsets, ids = _encode_offsets(encoder, probes)
-    with truncation_and_padding_kept(tokenizer):
+    with _truncation_and_padding_kept(tokenizer):
         for index, text in enumerate(probes):
             expected = tokenizer(text, add_special_tokens=False)["input_ids"]
             actual = ids[offsets[index] : offsets[index + 1]].tolist()
