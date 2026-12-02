@@ -8,9 +8,12 @@ import types
 
 import numpy as np
 import pytest
+import tokenizers
 from datasets import Dataset
 from PIL import Image
+from transformers import PreTrainedTokenizerFast
 
+from halo.data.pipeline import map_cache_key
 from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
@@ -219,6 +222,10 @@ class _FakeGigatoken:
                 # Its own copy, as gigatoken's encoders never touch the HF tokenizer's truncation or padding.
                 self._hf = copy.deepcopy(hf)
 
+            @classmethod
+            def from_json(cls, data):
+                return cls(PreTrainedTokenizerFast(tokenizer_object=tokenizers.Tokenizer.from_str(data)))
+
             def as_hf(self):
                 outer.as_hf_calls += 1
 
@@ -287,6 +294,24 @@ def test_a_deferred_per_text_call_is_built_and_verified_at_its_first_call(monkey
         deferred("any text")
 
 
+def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
+    """The per-document encoder and the map cache key read one serialization, which keys as the HF tokenizer's."""
+    serializations, serialized_tokenizer = [], tb.serialized_tokenizer
+
+    def counted(tokenizer):
+        serializations.append(tokenizer)
+        return serialized_tokenizer(tokenizer)
+
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    expected = map_cache_key._tokenizer_content_sig(tokenizer)
+    monkeypatch.setattr(tb, "serialized_tokenizer", counted)
+    monkeypatch.setattr(map_cache_key, "serialized_tokenizer", counted)
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    assert map_cache_key._tokenizer_content_sig(proxy) == expected
+    assert len(serializations) == 1
+
+
 def test_the_environment_override_reaches_a_processor(monkeypatch):
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
@@ -299,7 +324,9 @@ def test_a_backend_whose_per_document_encoder_diverges_is_rejected(monkeypatch):
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt_encode=lambda ids: ids[:-1]))
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     with pytest.raises(ValueError, match="per-document encoder diverges"):
-        tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+        tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    with pytest.raises(ValueError, match="per-document encoder diverges"):
+        tb.resolve_tokenizer_backend(tokenizer, "gigatoken").encode_batch_offsets(["read at its first use"])
 
 
 @pytest.mark.parametrize("backend", ["gigatoken", "fake"])
