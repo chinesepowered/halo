@@ -35,7 +35,7 @@ repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`. T
 **2,705,845.6 without the change, 32,739,883.3 with it (12.09x)**. Every repeat
 passed the kit's `inputs` and `batch_digests` checks, so the baked token ids match the base bit for bit.
 
-Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 3.85M text-tokens/s and this change 23.70M (6.16x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 3.38M and 6.85M (2.03x, `hf-backend.json`), with no third-party library. Rates are rounded against this change: bases up, ours down. 
+Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 3.85M text-tokens/s and this change 23.70M (6.16x, `gigatoken-both-sides.json`); with both sides on the default HF backend, 3.38M and 6.85M (2.03x, `hf-backend.json`), with no third-party library. Both pairs come from competition/harness/meta_row.py, which runs the kit's tokenization mode on both trees, interleaved, in one Modal container. Rates are rounded against this change: bases up, ours down. 
 
 ## How to reproduce
 
