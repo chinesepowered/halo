@@ -304,7 +304,9 @@ Under the fork start method, a multi-worker map of one split, and the pack, fork
 the pool, as do a `DatasetDict` map, a filter and a map whose cache files an earlier run left.
 
 A tree process dies with the process that forked it, reads `/dev/null` as stdin and ignores the SIGINT and SIGTERM its
-caller handles in Python, except Ctrl-C under Python's default handler, which ends it as it ends a pool worker. A
+caller handles in Python, except Ctrl-C under Python's default handler, which ends it as it ends a pool worker. The
+root starts only once its caller holds its pid, so a caller whose handler raises as the fork returns (another of its
+threads took the signal) leaves no tree mapping. A
 shard's exception raises in the caller, a shard that ends without recording how, killed by the kernel out of memory
 say, stops the whole tree at once, and shard 0's progress bar stands for the map. Before a multi-worker operation
 forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.

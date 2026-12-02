@@ -174,6 +174,10 @@ def map_shards_in_fork_tree(
     # A killed root's shards die a moment after it, so one may still write a record while the directory goes.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as records:
         caller, held = os.getpid(), signal.pthread_sigmask(signal.SIG_BLOCK, ())
+        # The root starts once this process holds its pid. Another thread can take a signal this one blocks, and the
+        # handler then raises here as the fork returns, before the pid is kept: the gate closes unopened, and the root
+        # exits unstarted.
+        gate_out, gate_in = os.pipe()
         root = 0
         try:
             # Every signal waits out the fork. A handler may run as the mask changes and raise, so this sits in the try.
@@ -181,9 +185,14 @@ def map_shards_in_fork_tree(
             root = _flushed_fork()
             if root == 0:
                 try:
-                    _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, records, caller, held)
+                    os.close(gate_in)
+                    if os.read(gate_out, 1):
+                        os.close(gate_out)
+                        _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, records, caller, held)
                 finally:
                     os._exit(1)
+            with contextlib.suppress(BrokenPipeError):  # a root killed already reads as missing shards below
+                os.write(gate_in, b"1")
             # A signal that landed during the fork raises here, where the root is known and is killed.
             signal.pthread_sigmask(signal.SIG_SETMASK, held)
             with contextlib.suppress(ChildProcessError):  # a caller ignoring SIGCHLD has the kernel reap the root
@@ -197,6 +206,8 @@ def map_shards_in_fork_tree(
             raise
         finally:
             signal.pthread_sigmask(signal.SIG_SETMASK, held)
+            os.close(gate_in)
+            os.close(gate_out)
         outcomes = sorted(os.listdir(records))
         # A shard's own exception says more than its parent's record that it ended.
         failed = [name for suffix in (".failed", ".ended") for name in outcomes if name.endswith(suffix)]
