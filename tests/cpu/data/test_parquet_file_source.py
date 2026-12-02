@@ -6,6 +6,7 @@ import errno
 import multiprocessing
 import os
 import shutil
+import signal
 import threading
 import time
 import uuid
@@ -354,13 +355,53 @@ def test_interrupted_work_alongside_leaves_no_child_and_no_file(tmp_path, datase
     def interrupt():
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(parquet_file, "_convert_to_arrow", lambda *args: time.sleep(600))
+    monkeypatch.setattr(parquet_file, "_convert_to_arrow", lambda *args: time.sleep(20))
+    began = time.monotonic()
 
     with pytest.raises(KeyboardInterrupt):
         load_parquet_file(path, alongside=interrupt)
 
+    assert time.monotonic() - began < 10, "the work waited for the conversion to end"
+
     assert multiprocessing.active_children() == []
     assert _cache_entries(datasets_cache) == []
+
+
+def test_a_child_killed_by_a_signal_is_converted_again_here(tmp_path, datasets_cache, monkeypatch):
+    """The kernel's SIGKILL out of memory leaves a partial file: this process converts again rather than publish it."""
+    path, here = _write(tmp_path / "sample.parquet"), os.getpid()
+    decode, decoded = pq.ParquetFile.iter_batches, []
+
+    def die_in_the_child(self, *args, **kwargs):
+        for batch in decode(self, *args, **kwargs):
+            decoded.append(batch.num_rows)
+            if os.getpid() != here and len(decoded) == 2:
+                os.kill(os.getpid(), signal.SIGKILL)
+            yield batch
+
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", die_in_the_child)
+
+    assert len(load_parquet_file(path, alongside=lambda: None)["train"]) == ROWS
+    assert len(load_parquet_file(path)["train"]) == ROWS, "the cache holds a partial conversion"
+
+
+def test_the_work_alongside_runs_in_the_calling_process(tmp_path):
+    ran_in = []
+
+    load_parquet_file(_write(tmp_path / "sample.parquet"), alongside=lambda: ran_in.append(os.getpid()))
+
+    assert ran_in == [os.getpid()]
+
+
+def test_the_shared_source_loader_never_forks(tmp_path, monkeypatch):
+    """Training ranks load through it: a fork there would copy a process that holds a GPU context."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the shared loader asked for a process context")
+
+    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
+
+    assert len(load_dataset_from_source(_write(tmp_path / "sample.parquet"))["train"]) == ROWS
 
 
 def test_the_converting_child_dies_with_this_process(tmp_path, monkeypatch):

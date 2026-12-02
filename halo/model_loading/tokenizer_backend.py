@@ -54,6 +54,15 @@ _PROXY_ATTRIBUTES = ("_wrapped", "_encoder", "_compat", "_serialization", "_adde
 _encoder_offers: deque[_EncoderOffer] = deque(maxlen=1)
 
 
+@dataclass
+class _EncoderOffer:
+    """A proxy whose encoder may be built before its tokenizer is resolved, and whether that build is still owed."""
+
+    proxy: GigatokenTokenizerProxy
+    per_text: bool
+    pending: bool = True
+
+
 def _equivalence_probes(tokenizer: PreTrainedTokenizer, rendered: bool) -> list[str]:
     """The probe texts; ``rendered`` adds a conversation through the chat template, which only an encoder of rendered
     conversations is owed: compiling a large template costs more than every other probe together."""
@@ -236,14 +245,12 @@ class GigatokenTokenizerProxy:
             object.__setattr__(self, "_compat", compat)
         return self._compat
 
-
-@dataclass
-class _EncoderOffer:
-    """A proxy whose encoder may be built before its tokenizer is resolved, and whether that build is still owed."""
-
-    proxy: GigatokenTokenizerProxy
-    per_text: bool
-    pending: bool = True
+    def _require(self, per_text: bool) -> None:
+        """Build and verify the encoder a caller reads: the per-text call, or the per-document one of a raw-text bake."""
+        if per_text:
+            self._require_compat()
+        else:
+            self._require_encoder()
 
 
 def tokenizer_backend_override() -> str | None:
@@ -279,10 +286,7 @@ def build_offered_encoder() -> None:
     offer = _encoder_offers[0]
     offer.pending = False
     try:
-        if offer.per_text:
-            offer.proxy._require_compat()
-        else:
-            offer.proxy._require_encoder()
+        offer.proxy._require(offer.per_text)
     except Exception as exc:
         logger.debug("The encoder offered ahead failed to build (%s); the resolve builds it again.", exc)
 
@@ -323,10 +327,7 @@ def resolve_tokenizer_backend(
             "Tokenizing with the gigatoken backend, each encoder verified against %s before its first use.",
             tokenizer.name_or_path,
         )
-    if per_text:
-        proxy._require_compat()
-    else:
-        proxy._require_encoder()
+    proxy._require(per_text)
     return proxy
 
 
