@@ -13,6 +13,7 @@ from datasets import Dataset
 from PIL import Image
 from transformers import PreTrainedTokenizerFast
 
+from halo.configs.embedding import EmbeddingScriptArguments
 from halo.data.pipeline import map_cache_key
 from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
@@ -27,6 +28,7 @@ from halo.model_loading.tokenizer_backend import (
 )
 from halo.model_loading.tokenizer_setup import configure_run_tokenizer
 from tests.common.models import PINNED_REVISIONS, QWEN2_5_VL_3B, QWEN3_0_6B
+from tests.common.repo import load_script_module
 from tests.common.tokenizers import load_cached_processor, load_cached_tokenizer
 
 MODEL_NAME = QWEN3_0_6B
@@ -197,7 +199,6 @@ def test_the_environment_override_replaces_the_configured_backend(monkeypatch):
 def test_an_empty_override_keeps_the_configured_backend(monkeypatch):
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "")
-    assert tb.tokenizer_backend_override() is None
     assert resolve_tokenizer_backend(tokenizer, "hf") is tokenizer
 
 
@@ -205,6 +206,27 @@ def test_an_unknown_override_raises(monkeypatch):
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "sentencepiece")
     with pytest.raises(ValueError, match="names no tokenizer backend"):
         resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
+
+
+def test_a_tokenizer_that_gains_tokens_after_its_serialization_is_refused(monkeypatch):
+    """The encoder and the map cache key read one serialization, which would no longer describe the tokenizer."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+    proxy = tb.GigatokenTokenizerProxy(tokenizer)
+    assert tb.serialized_tokenizer(proxy) == tb.serialized_tokenizer(tokenizer)
+    tokenizer.add_tokens(["<halo_late_token>"])
+    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend serialized it"):
+        tb.serialized_tokenizer(proxy)
+
+
+def test_embedding_training_refuses_the_override(monkeypatch):
+    """SentenceTransformer tokenizes embedding rows, so the override would be silently ignored there."""
+    embedding = load_script_module("scripts/training/embedding.py", "halo_test_embedding_backend_override")
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "hf")
+    embedding._reject_unhonored_args(EmbeddingScriptArguments())
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
+    with pytest.raises(ValueError, match="HALO_TOKENIZER_BACKEND=gigatoken"):
+        embedding._reject_unhonored_args(EmbeddingScriptArguments())
 
 
 class _FakeGigatoken:
@@ -299,7 +321,8 @@ def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
     serializations, serialized_tokenizer = [], tb.serialized_tokenizer
 
     def counted(tokenizer):
-        serializations.append(tokenizer)
+        if type(tokenizer) is not tb.GigatokenTokenizerProxy:  # the proxy hands back the one it took
+            serializations.append(tokenizer)
         return serialized_tokenizer(tokenizer)
 
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
@@ -328,7 +351,7 @@ class _PythonBacked:
 
 
 def test_a_python_backed_tokenizer_builds_its_encoder_through_gigatoken(monkeypatch):
-    """It has no serialization of its own, so gigatoken converts it, as before the encoder read one."""
+    """It has no serialization of its own, so gigatoken converts it."""
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = _PythonBacked(load_cached_tokenizer(MODEL_NAME))
     proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)

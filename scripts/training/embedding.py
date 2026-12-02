@@ -43,6 +43,7 @@ from halo.model_loading.model_preparation import apply_family_patches, apply_run
 from halo.model_loading.parallel.model_source import fetch_checkpoint_config, resolve_model_source
 from halo.model_loading.parallel.peft_setup import build_peft_config
 from halo.model_loading.parallel.whole_model import warm_attention_kernels
+from halo.model_loading.tokenizer_backend import tokenizer_backend_override
 from halo.models.attention.gpt_oss_sinks import SinksPolicy, reject_trainable_sinks_without_sinks
 from halo.models.external_tables import EXTERNAL_TABLES_STAMP
 from halo.models.introspection.config_access import drop_toolkit_stamps
@@ -419,8 +420,14 @@ def _reject_unhonored_args(args: EmbeddingScriptArguments) -> None:
         # The parallel loader pins model_class=AutoModel and the SentenceTransformer branch never reads the flag.
         text_only_model=args.text_only_model,
     )
-    # SentenceTransformer owns tokenization, so only the default backend is accepted.
+    # SentenceTransformer owns tokenization, so only the default backend is accepted, configured or overridden.
     reject_non_default_args("Embedding training", args, "tokenizer_backend")
+    override = tokenizer_backend_override()
+    if override not in (None, "hf"):
+        raise ValueError(
+            f"Embedding training tokenizes through SentenceTransformer, so HALO_TOKENIZER_BACKEND={override} would be "
+            f"silently ignored. Unset it for this run."
+        )
 
 
 def main():
