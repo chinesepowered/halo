@@ -286,10 +286,11 @@ Under the fork start method, a multi-worker map of one split forks its workers i
 `datasets`' pool (`halo/data/pipeline/fork_tree.py`), and so does the pack. The pool forks every worker from the
 parent in turn. A map that reads a row index or worker rank stays on the pool, as do a `DatasetDict` map, a filter
 and a map whose cache files an earlier run left. Each process maps its shard once it has forked its own children,
-and `datasets` loads the shard files as its own workers' output. The tree runs in a process group of its own, with
-SIGINT and SIGTERM at their defaults, so a signal meant for the caller never raises in a forked copy. A shard's
-exception raises in the caller, and any other early end kills the whole group first. Before a multi-worker operation
-forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+and `datasets` loads the shard files as its own workers' output. Tree processes take SIGINT and SIGTERM at their
+defaults, so a signal never raises in a forked copy of the caller, and each dies with the process that forked it, so no
+shard outlives the caller, however the caller ends. Like a pool worker, a tree process reads `/dev/null` as stdin. A
+shard's exception raises in the caller. Before a multi-worker operation forks, it returns the memory Arrow's allocator
+kept from the load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
