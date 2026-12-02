@@ -279,9 +279,11 @@ Arrow offsets in the calling process, and when no rank holds a row to drop, ever
 and no indices mapping for the pack to read through.
 
 A map that reads no row index or worker rank forks its workers in a doubling tree instead of `datasets`' pool, which
-forks every worker from the parent in turn. Each worker maps its shard as soon as it starts, `datasets` loads the shard
-files as its own workers' output, and a shard's exception raises in the caller. Before forking, the map returns the
-memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+forks every worker from the parent in turn (`halo/data/pipeline/fork_tree.py`). Each worker maps its shard as soon as
+it starts, and `datasets` loads the shard files as its own workers' output. The tree runs in a process group of its
+own, with SIGINT and SIGTERM at their defaults, so a signal meant for the caller never raises in a forked copy. A
+shard's exception raises in the caller, and any other early end kills the whole group first. Before forking, the map
+returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
