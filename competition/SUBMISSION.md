@@ -24,7 +24,8 @@ Halo's raw-text bake spent most of its tokenize stage on Python around the token
 - A plain map forks its workers in a doubling tree, not one by one from the parent, and datasets loads their shard files as its own pool's output (`halo/data/pipeline/fork_tree.py`).
 - Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
 - The stage's sample load converts one local parquet file to its memory-mapped Arrow cache, each batch decoded while the one before it is written, and publishes it through the dataset cache protocol (`halo/data/sources/parquet_file.py`).
-- Its tokenizer load runs with Python's cyclic collector paused, which the objects allocated for each merge and vocabulary entry would otherwise wake, and counts the vocabulary for a DEBUG log only (`prepare_dataset_tool.py`, `tokenizer_setup.py`).
+- The stage's tokenizer load runs with Python's cyclic collector paused, which the objects allocated for each merge and vocabulary entry would otherwise wake, and counts the vocabulary for a DEBUG log only (`prepare_dataset_tool.py`, `tokenizer_setup.py`).
+- While a parquet input converts in a forked child, the bake builds and verifies gigatoken's encoder in its own process. Both hold the GIL, so a second thread could not overlap them (`halo/data/sources/parquet_file.py`, `tokenizer_backend.py`).
 - A gigatoken run leaves the caller's tokenizer as loaded: the base's check left a four-token truncation on it, which a saved tokenizer.json kept (`tokenizer_backend.py`).
 
 ## Result
