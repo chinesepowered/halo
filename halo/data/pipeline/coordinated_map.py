@@ -394,6 +394,9 @@ def coordinated_dataset_operation(
     # None, not 1: HF still spawns a subprocess at num_proc=1.
     effective_num_proc = num_proc if _maps_in_workers(num_proc) else None
     operation_kwargs = {"num_proc": effective_num_proc, "load_from_cache_file": True}
+    if effective_num_proc is not None:
+        # Arrow's allocator keeps what a load freed, and each forked worker copies the page tables that hold it.
+        pa.default_memory_pool().release_unused()
 
     if isinstance(dataset, DatasetDict):
         split_cache_names = {split: cache_file_name.replace(".arrow", f"_{split}.arrow") for split in dataset}

@@ -8,12 +8,13 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
+import numpy as np
+
 from halo.env import env_str
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    import numpy as np
     from transformers import PreTrainedTokenizer
 
 try:
@@ -104,7 +105,7 @@ def _verify_call_equivalence(tokenizer: PreTrainedTokenizer, compat: Any) -> Non
 
 
 def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encode_batch_offsets: Any) -> None:
-    """Raise if gigatoken's flat batch encoder and the HF tokenizer disagree on any probe's token IDs."""
+    """Raise if gigatoken's per-document encoder and the HF tokenizer disagree on any probe's token IDs."""
     probes = _equivalence_probes(tokenizer)
     offsets, ids = encode_batch_offsets(probes)
     with truncation_and_padding_kept(tokenizer):
@@ -113,8 +114,8 @@ def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encode_batch_offse
             actual = ids[offsets[index] : offsets[index + 1]].tolist()
             if expected != actual:
                 raise ValueError(
-                    f"gigatoken's batch encoder diverges from the HF tokenizer ({tokenizer.name_or_path}) on probe "
-                    f"{text[:60]!r}: {expected[:10]}... != {actual[:10]}... "
+                    f"gigatoken's per-document encoder diverges from the HF tokenizer ({tokenizer.name_or_path}) "
+                    f"on probe {text[:60]!r}: {expected[:10]}... != {actual[:10]}... "
                     f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
                 )
 
@@ -160,10 +161,14 @@ class GigatokenTokenizerProxy:
         return self._require_compat()(text, **kwargs)
 
     def encode_batch_offsets(self, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
-        """Every text's ids without special tokens, as gigatoken lays them out: the ``len(texts) + 1`` row offsets and
-        the flat ``uint32`` ids."""
-        layout = self._require_backend().encode_batch(texts).layout
-        return layout.offsets.data, layout.content.data
+        """Every text's ids without special tokens: the ``len(texts) + 1`` row offsets and the flat ``uint32`` ids.
+        One call per text, since gigatoken's batch call returns an awkward array, an import that costs more than it
+        saves."""
+        backend = self._require_backend()
+        pieces = [backend.encode(text) for text in texts]
+        offsets = np.zeros(len(pieces) + 1, dtype=np.int64)
+        np.cumsum([len(piece) for piece in pieces], out=offsets[1:])
+        return offsets, np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.uint32)
 
     @property  # type: ignore[misc]
     def __class__(self) -> type:
