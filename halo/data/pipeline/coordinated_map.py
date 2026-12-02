@@ -41,7 +41,7 @@ from halo.data.sources.dataset_cache import publish_cached_download
 from halo.env import env_int
 from halo.hardware import available_cpu_count
 from halo.runtime.collectives import broadcast_from_rank0
-from halo.runtime.consensus import rank_max, store_join_recorded_failure
+from halo.runtime.consensus import barrier_on_exit, rank_max, store_join_recorded_failure
 from halo.runtime.filesystem import fs_aware_makedirs, is_fs_load_rank
 from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process
 
@@ -119,6 +119,11 @@ def _maps_in_workers(num_proc: int | None) -> bool:
     return num_proc is not None and num_proc > 1
 
 
+def _forks_workers() -> bool:
+    """Whether map workers start by fork, and so inherit the caller's memory."""
+    return multiprocess.get_context().get_start_method() == "fork"
+
+
 def datasets_cache_dir() -> str:
     return os.environ.get("HF_DATASETS_CACHE") or str(datasets.config.HF_DATASETS_CACHE)
 
@@ -152,7 +157,7 @@ def _load_map_callable(payload: bytes, cache_key: str) -> Callable:
 
 
 def _require_inherited_callable(cache_key: str) -> Callable:
-    """The callable :func:`_inherited_by_forked_workers` registered under ``cache_key`` before this worker forked."""
+    """The callable registered under ``cache_key`` before this worker forked."""
     try:
         return _fork_inherited_callables[cache_key]
     except KeyError:
@@ -189,7 +194,7 @@ class _PickledOnceCallable:
 def _inherited_by_forked_workers(fn: Callable):
     """Under the fork start method, workers forked inside the block take a :class:`_PickledOnceCallable`'s callable
     from the memory they inherit, so the parent never pickles it and no worker unpickles it; otherwise a no-op."""
-    if not isinstance(fn, _PickledOnceCallable) or multiprocess.get_context().get_start_method() != "fork":
+    if not isinstance(fn, _PickledOnceCallable) or not _forks_workers():
         yield
         return
     if fn._cache_key in _fork_inherited_callables:
@@ -206,8 +211,8 @@ def _map_with_shards_from_fork_tree(
 ) -> Dataset:
     """``dataset.map``, whose worker shards :func:`map_shards_in_fork_tree` writes first when it would fork workers
     and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
-    forks = multiprocess.get_context().get_start_method() == "fork"
-    tree = _maps_in_workers(num_proc) and forks and not any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
+    pool_only = any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
+    tree = _maps_in_workers(num_proc) and _forks_workers() and not pool_only
     # Every shard unchanged means the callable returned None, and datasets' map then returns its input.
     if tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
         return dataset
@@ -325,12 +330,7 @@ def _with_format_of(result: Dataset | DatasetDict, source: Dataset | DatasetDict
     if isinstance(source, DatasetDict):
         return DatasetDict({name: _with_format_of(result[name], split) for name, split in source.items()})
     source_format = source.format
-    return result.with_format(
-        source_format["type"],
-        columns=source_format["columns"],
-        output_all_columns=source_format["output_all_columns"],
-        **source_format["format_kwargs"],
-    )
+    return result.with_format(**source_format.pop("format_kwargs"), **source_format)
 
 
 def coordinated_filter_rejected_rows(
@@ -343,9 +343,12 @@ def coordinated_filter_rejected_rows(
     judged off their Arrow offsets, in process, since a worker pool costs more to start than that judgment; when no
     rank holds a row to drop, every rank returns its dataset as it was, with no filter pass and no indices mapping.
     Any other row type goes through the per-row predicate on ``num_proc`` workers."""
-    judgeable = is_batch_judgeable(dataset, filter_field)
-    # A rank judges its own rows, which differ across a presharded corpus, so a skip needs every rank's verdict.
-    if not rank_max([int(not judgeable or has_rejected_rows(dataset, filter_field))])[0]:
+    # A rank judges its own rows, which differ across a presharded corpus, so a skip needs every rank's verdict, and a
+    # judgment that raises on one rank must raise on all before the verdicts are reduced.
+    with barrier_on_exit(f"Judging the rows of {desc or 'a dataset'} for the rejected-row filter"):
+        judgeable = is_batch_judgeable(dataset, filter_field)
+        rejects = not judgeable or has_rejected_rows(dataset, filter_field)
+    if not rank_max([int(rejects)])[0]:
         return dataset
     if not judgeable:
         return coordinated_filter(
