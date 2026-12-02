@@ -2,6 +2,7 @@
 """The batched raw-text processor emits, document for document, what tokenizing each text alone gives under the
 truncation and EOS rules: one tokenizer call per batch changes no id, on either tokenizer backend."""
 
+import pyarrow as pa
 import pytest
 
 from halo.data.pipeline.rejected_rows import build_rejection_row
@@ -12,6 +13,9 @@ from tests.common.tokenizers import load_cached_tokenizer
 _TOKENIZER = "Qwen/Qwen3-0.6B"
 
 _MAX_LENGTH = 64
+
+# The column types the list map infers, which a batch assembled as Arrow columns must hold too.
+_TEXT_SCHEMA = pa.schema([("input_ids", pa.list_(pa.int32())), ("attention_mask", pa.list_(pa.int8()))])
 
 # Short, long, unicode, whitespace-led and code documents beside the empty and non-text values that reject.
 _TEXTS = [
@@ -24,6 +28,13 @@ _TEXTS = [
     " ".join(["token"] * 300),
     "x",
 ]
+
+
+def _columns(batch) -> dict[str, list]:
+    if isinstance(batch, pa.Table):
+        assert batch.schema == _TEXT_SCHEMA
+        return batch.to_pydict()
+    return batch
 
 
 def _one_at_a_time(tokenizer, texts: list, append_eos: bool, truncate: bool) -> dict[str, list]:
@@ -58,13 +69,17 @@ def test_a_batch_matches_each_document_tokenized_alone(backend, append_eos, trun
 
     batch = process({"text": _TEXTS, "id": list(range(len(_TEXTS)))})
 
-    assert batch == _one_at_a_time(hf_tokenizer, _TEXTS, append_eos, truncate)
+    assert _columns(batch) == _one_at_a_time(hf_tokenizer, _TEXTS, append_eos, truncate)
 
 
-def test_a_batch_without_its_text_field_rejects_every_row():
-    process = build_text_batch_processor(load_cached_tokenizer(_TOKENIZER), _MAX_LENGTH, text_field="content")
+@pytest.mark.parametrize("backend", ["hf", "gigatoken"])
+def test_a_batch_without_its_text_field_rejects_every_row(backend):
+    if backend == "gigatoken":
+        pytest.importorskip("gigatoken")
+    tokenizer = resolve_tokenizer_backend(load_cached_tokenizer(_TOKENIZER), backend)
+    process = build_text_batch_processor(tokenizer, _MAX_LENGTH, text_field="content")
     rejection = build_rejection_row()
-    assert process({"text": ["hello", "world"]}) == {
+    assert _columns(process({"text": ["hello", "world"]})) == {
         "input_ids": [rejection["input_ids"]] * 2,
         "attention_mask": [rejection["attention_mask"]] * 2,
     }
