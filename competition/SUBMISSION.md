@@ -15,25 +15,27 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Halo's raw-text bake spent most of its tokenize stage on Python around the tokenizer: a per-row filter, a tokenizer unpickled per worker task, a call and a Python list per document, and fixed setup. This submission removes that work without changing a token id: the reference kit's batch digests match the base on every repeat.
+Halo's raw-text bake spent most of its tokenize stage on Python around the tokenizer: a per-row filter, a tokenizer unpickled per worker task, a call and a Python list per document, and fixed setup. This submission removes that work without changing a token id.
 
-- Forked map workers read the map callable from inherited memory, and the rejected-row filter reads Arrow offsets in process, skipping itself when nothing is rejected (halo/data/pipeline/coordinated_map.py, rejected_rows.py).
-- Raw text is tokenized a batch per map call, as one HF tokenizer call or one gigatoken call per document, and the flat offsets and ids fill the Arrow columns the map stores through one masked copy, with no Python list per row (halo/data/pipeline/text_rows.py).
+- Forked map workers read the map callable from inherited memory, and the rejected-row filter reads Arrow offsets in process, skipping itself when nothing is rejected (`halo/data/pipeline/coordinated_map.py`, `rejected_rows.py`).
+- Raw text is tokenized a batch per map call, as one HF tokenizer call or one gigatoken call per document, and the flat offsets and ids fill the Arrow columns the map stores through one masked copy, with no Python list per row (`halo/data/pipeline/text_rows.py`).
 - Gigatoken's per-document call returns numpy ids, so the bake never imports awkward, whose 311 modules the image compiles from source on every run.
-- HALO_TOKENIZER_BACKEND switches a run to gigatoken without a config edit, and the tokenizer is serialized once, both to build gigatoken's encoder and to key the map cache (halo/model_loading/tokenizer_backend.py, halo/data/pipeline/map_cache_key.py).
-- A plain map forks its workers in a doubling tree, each mapping its shard as soon as it starts, where datasets' pool forks them one after another and starts a manager first; datasets then loads the shard files as its own workers' output.
-- Before forking, the map returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+- HALO_TOKENIZER_BACKEND switches a run to gigatoken without a config edit, and the tokenizer is serialized once, both to build gigatoken's encoder and to key the map cache (`halo/model_loading/tokenizer_backend.py`, `halo/data/pipeline/map_cache_key.py`).
+- A plain map forks its workers in a doubling tree, each mapping its shard once it has forked its own children, where datasets' pool forks them one after another and starts a manager first; datasets then loads the shard files as its own workers' output (`halo/data/pipeline/fork_tree.py`).
+- Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+- A gigatoken run leaves the caller's tokenizer as it was loaded. The base's check left its four-token truncation on it, so a tokenizer.json saved from it stopped every encode at four tokens when loaded with the tokenizers library (`halo/model_loading/tokenizer_backend.py`).
 
-Gigatoken was already a Halo backend, and the row's notes record it as not faster before this change.
+Gigatoken was already a Halo backend, and already faster than HF on the base; the like-for-like pairs in the notes separate its gain from this change's.
 
 ## Result
 
 text-tokens/s over the reference row's whole pinned FineWeb-Edu sample on 16 pinned CPUs, 3 interleaved
-repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`: **3,534,785.6 without the
-change, 38,367,463.5 with it (10.85x)**. Every repeat passed the kit's `inputs` and `batch_digests`
-checks, so the baked token ids match the base bit for bit.
+repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`. The base runs the row's config as written,
+`tokenizer_backend: hf`; this commit runs with `HALO_TOKENIZER_BACKEND=gigatoken`, which the base does not read:
+**3,534,785.6 without the change, 38,367,463.5 with it (10.85x)**. Every repeat
+passed the kit's `inputs` and `batch_digests` checks, so the baked token ids match the base bit for bit.
 
-- whole sample: 3,534,785.6 text-tokens/s without the change, 38,367,463.5 with it
+Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 4.56M text-tokens/s and this change 19.86M (4.35x, `gigatoken-both-sides.json`; its tokenizer hashes differ by side because the base's gigatoken check leaves a four-token truncation on the tokenizer the kit hashes after the run, which this change puts back); with both sides on the default HF backend, 3.45M and 5.72M (1.66x, `hf-backend.json`), with no third-party library. 
 
 ## How to reproduce
 
@@ -41,23 +43,21 @@ checks, so the baked token ids match the base bit for bit.
 HALO_TOKENIZER_BACKEND=gigatoken python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-tokenization-cpu16
 ```
 
-No GPU work: the row runs on 16 CPUs and the manifest's `run.gpus` is 1, as the kit asks of a tokenization row. It takes
-about 2 minutes from an empty scratch root, the sample and tokenizer downloads included. Run it in a
-checkout of the base commit and in this one; `python scripts/benchmarks/reference/compare.py run gpt-oss-20b-tokenization-cpu16
---base e4048dd7cbbfbc71dacf58281fa0f9063675af9f` measures both sides together.
+Run it in a checkout of the base commit and in this one, on 16 CPUs: about 2 minutes from an empty
+scratch root, downloads included, with no GPU work. `HALO_TOKENIZER_BACKEND=gigatoken python
+scripts/benchmarks/reference/compare.py run gpt-oss-20b-tokenization-cpu16 --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f` measures both sides
+together.
 
 ## What it builds on
 
-- [gigatoken](https://github.com/marcelroed/gigatoken), the Rust tokenizer Halo already offered as a backend. This
-  submission adds what makes it pay in the bake: map workers forked in a doubling tree that inherit the map function,
-  one gigatoken call per document with no awkward import, batches filled into Arrow by one masked copy, the offset
-  filter and its skip, and a single serialization of the tokenizer.
+- [gigatoken](https://github.com/marcelroed/gigatoken), the Rust tokenizer Halo already offered as a backend. What this
+  submission adds is the list under "What changed and why".
 
 ## Limits
 
-The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates; the like-for-like pairs in the notes give it per track. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
+The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
 
-Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 4.56M text-tokens/s and this change 19.87M (4.36x, gigatoken-both-sides.json); with both sides on the default HF backend, 3.45M and 5.73M (1.66x, hf-backend.json), with no third-party library. So most of the headline is this change, not gigatoken. Measured in Modal's 16-CPU containers. Their sandbox makes process forks and imports slower than a native host does, and most of this change's remaining time is that kind of fixed cost; we have not measured on a native host. This result block is an interim CPU-only run: the final run attaches an RTX PRO 6000, so run.hardware names the machine measured.
+Every kit run here was measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; most of this change's remaining time is that kind of fixed cost. This result block is an interim CPU-only run; the final runs measure the final commit again.
 
 ## Acknowledgment
 
