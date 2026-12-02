@@ -12,7 +12,6 @@
  "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
  "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
 }
-12/02/2026 12:03:13 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/warm-up-head
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/warm-up-base
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-1
@@ -21,17 +20,17 @@
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-2
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-3
 [compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-3
-nemotron-3.5-lightning-tokenization-cpu16: base e4048dd7cbbf, head 2bb2bf89f737
+nemotron-3.5-lightning-tokenization-cpu16: base db5cca3f2f52, head 0049880d60c7
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,737,771.5        50,202,398.4   13.431  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 13.431 (+1243.1%, 1 points outside noise)
+whole sample                   2,643,521.9        17,259,158.8    6.529  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 6.529 (+552.9%, 1 points outside noise)
 [compare] wrote /tmp/ref/results/nemotron-3.5-lightning-tokenization-cpu16/result.json
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
 
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  5.44it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  7.35it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  7.23it/s]
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:00,  7.70it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  6.66it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  6.69it/s]

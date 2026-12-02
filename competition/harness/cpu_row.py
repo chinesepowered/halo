@@ -8,7 +8,7 @@ entrypoint also copies them next to --out when it is still attached at the end.
 Usage (from this directory):
   modal run --detach cpu_row.py --row qwen3-4b-tokenization-cpu16 --checkout <halo checkout> --out <dir> \
       --label <name> [--env HALO_TOKENIZER_BACKEND=gigatoken] [--gpu RTX-PRO-6000]
---gpu attaches an idle GPU so the machine's GPU type, which a CPU row's manifest names, is the one measured on.
+--gpu attaches an idle GPU of the type the manifest names: a CPU row's run.hardware gives the measuring machine's GPU.
   modal volume get halo-results <row>/<label> <local dir>      # fetch a detached run's files later
 """
 
@@ -23,14 +23,14 @@ import tarfile
 import modal
 
 HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
-BASE_COMMIT = "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
+BASE_COMMIT = "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 app = modal.App("halo-cpu-row")
 image = modal.Image.from_registry(HALO_IMAGE).entrypoint([]).env({"HALO_IN_CONTAINER": "1"})
 results = modal.Volume.from_name("halo-results", create_if_missing=True, version=2)
 
 
-@app.function(image=image, cpu=16.0, memory=32768, timeout=60 * 60, volumes={"/results": results})
+@app.function(image=image, cpu=(16.0, 16.0), memory=32768, timeout=30 * 60, volumes={"/results": results})
 def run_row(checkout_tar: bytes, row: str, base: str, extra_env: dict[str, str], label: str) -> dict:
     src = pathlib.Path("/tmp/halo")
     with tarfile.open(fileobj=io.BytesIO(checkout_tar)) as tar:
@@ -78,6 +78,9 @@ def run_row(checkout_tar: bytes, row: str, base: str, extra_env: dict[str, str],
 
 @app.local_entrypoint()
 def main(row: str, checkout: str, out: str, label: str, base: str = BASE_COMMIT, env: str = "", gpu: str = "") -> None:
+    if not (pathlib.Path(checkout) / ".git").is_dir():
+        # A worktree's .git is a file naming a directory on this host, which the container cannot read.
+        raise SystemExit(f"{checkout} is not a full clone: the kit resolves the base commit with git")
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
         tar.add(checkout, arcname=".", filter=lambda info: None if "__pycache__" in info.name else info)
