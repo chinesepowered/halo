@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 
 # Rows judged at once while checking a whole split, which bounds the memory one judgment takes.
-_JUDGED_BATCH_ROWS = 100_000
+_JUDGED_BATCH_ROWS = 10_000
 
 
 def build_rejection_row(tokenizer=None, **tokenizer_kwargs) -> dict[str, list]:
