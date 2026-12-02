@@ -1,2 +1,0 @@
-tokenization: meta-models/Muse-Glimmer-30B@1297fd7dfeac , base e4048dd7cbbf, 3 interleaved repeats per side
-base 4,755,705.8 text-tokens/s, head 39,471,117.2 text-tokens/s, speedup 8.300; one content digest across every launch: True; one tokenizer sha256: True; gpu: None

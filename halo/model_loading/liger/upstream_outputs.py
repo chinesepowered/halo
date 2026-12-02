@@ -4,7 +4,6 @@ some only as the generic outputs and bases others on multimodal outputs without 
 
 from __future__ import annotations
 
-import functools
 import sys
 from dataclasses import dataclass, field, fields, make_dataclass
 
@@ -17,7 +16,6 @@ from transformers.modeling_outputs import (
     MultimodalBaseModelOutputWithPast,
     MultimodalMoeBaseModelOutputWithPast,
 )
-from transformers.models.muse_glimmer.modeling_muse_glimmer import MuseGlimmerModelOutputWithPast
 
 
 @dataclass
@@ -84,26 +82,10 @@ def _rebind_in_fused_forwards(name: str, defined: type, replacement: type) -> No
             setattr(module, name, replacement)
 
 
-def patch_muse_glimmer_image_hidden_states() -> None:
-    """Make ``MuseGlimmerModelOutputWithPast.image_hidden_states`` ``None`` on a batch with no image. transformers'
-    property reads ``image_outputs.pooler_output`` and upstream's fused forward reads the property on every batch, so
-    a text batch raises ``AttributeError``. Idempotent."""
-    stock = MuseGlimmerModelOutputWithPast.image_hidden_states.fget
-    if hasattr(stock, "__wrapped__"):
-        return
-
-    @functools.wraps(stock)
-    def image_hidden_states(self):
-        return None if self.image_outputs is None else stock(self)
-
-    MuseGlimmerModelOutputWithPast.image_hidden_states = property(image_hidden_states)
-
-
 def ensure_folded_output_classes() -> None:
     """Bind each missing name to its generic output, give each defined class the fields its forward passes and it
-    lacks, bind a ``None`` ``rope_deltas`` to each model output without one, and patch Muse Glimmer's
-    ``image_hidden_states``. Idempotent; run before an upstream applier, which imports its fused forward when called.
-    A fused-forward module already imported is rebound too."""
+    lacks, and bind a ``None`` ``rope_deltas`` to each model output without one. Idempotent; run before an upstream
+    applier, which imports its fused forward when called. A fused-forward module already imported is rebound too."""
     for name, generic in _FOLDED_OUTPUT_CLASSES.items():
         if not hasattr(output_classes, name):
             setattr(output_classes, name, generic)
@@ -120,4 +102,3 @@ def ensure_folded_output_classes() -> None:
     for model_output in _FOLDED_MODEL_OUTPUTS:
         if not hasattr(model_output, "rope_deltas"):
             model_output.rope_deltas = None
-    patch_muse_glimmer_image_hidden_states()

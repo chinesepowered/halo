@@ -1,6 +1,5 @@
 """After ``ensure_folded_output_classes`` every fused forward liger-kernel ships imports, constructs its output with
-keywords the bound class takes, and runs on a family whose decoder output transformers folded into the generic one,
-and Muse Glimmer's runs a batch with no image."""
+keywords the bound class takes, and runs on a family whose decoder output transformers folded into the generic one."""
 
 import ast
 import importlib
@@ -13,15 +12,12 @@ import pytest
 import torch
 from liger_kernel.transformers import model as upstream_models
 from liger_kernel.transformers.model import output_classes
-from liger_kernel.transformers.model.muse_glimmer import lce_forward as muse_glimmer_lce_forward
-from transformers import MuseGlimmerConfig, MuseGlimmerForConditionalGeneration, Qwen3Config
-from transformers.modeling_outputs import BaseModelOutputWithPooling
-from transformers.models.muse_glimmer.modeling_muse_glimmer import MuseGlimmerModelOutputWithPast
+from transformers import Qwen3Config
 from transformers.utils import ModelOutput
 
 from halo.model_loading.liger import dispatch
 from halo.model_loading.liger.upstream_outputs import ensure_folded_output_classes
-from tests.common.models import TINY_MUSE_GLIMMER_CONFIG, TINY_QWEN3_CONFIG
+from tests.common.models import TINY_QWEN3_CONFIG
 from tests.common.tiny_models import TINY_MOE_VLM_FAMILIES, tiny_family_model
 
 FUSED_FORWARD_MODULES = sorted(
@@ -91,30 +87,6 @@ def test_a_folded_family_fused_forward_returns_the_stock_loss(family):
     assert fused.rope_deltas is None
     torch.testing.assert_close(fused.loss, stock.loss)
     torch.testing.assert_close(fused.logits, stock.logits)
-
-
-def test_muse_glimmers_fused_forward_returns_the_stock_loss_on_a_batch_with_no_image():
-    """``skip_logits=False`` as above: the path that skips the logits plane is the Triton kernel, which no CPU runs."""
-    ensure_folded_output_classes()
-    torch.manual_seed(0)
-    config = MuseGlimmerConfig(**TINY_MUSE_GLIMMER_CONFIG)
-    model = MuseGlimmerForConditionalGeneration(config).eval()
-    input_ids = torch.randint(5, config.text_config.vocab_size, (2, 8))
-    stock = model(input_ids=input_ids, labels=input_ids)
-    fused = muse_glimmer_lce_forward(model, input_ids=input_ids, labels=input_ids, skip_logits=False)
-    assert fused.image_hidden_states is None
-    assert torch.equal(fused.loss, stock.loss) and torch.equal(fused.logits, stock.logits)
-    pooled = torch.ones(1, 2)
-    image_outputs = BaseModelOutputWithPooling(pooler_output=pooled)
-    assert MuseGlimmerModelOutputWithPast(image_outputs=image_outputs).image_hidden_states is pooled
-
-
-def test_transformers_still_raises_on_muse_glimmers_image_hidden_states_without_an_image():
-    """The canary of ``patch_muse_glimmer_image_hidden_states``: once the stock property returns, the patch goes."""
-    ensure_folded_output_classes()
-    stock = MuseGlimmerModelOutputWithPast.image_hidden_states.fget.__wrapped__
-    with pytest.raises(AttributeError, match="pooler_output"):
-        stock(MuseGlimmerModelOutputWithPast())
 
 
 def test_sanitizing_a_liger_config_supplies_the_classes_upstream_appliers_import(monkeypatch):

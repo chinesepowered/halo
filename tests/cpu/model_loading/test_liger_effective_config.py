@@ -11,7 +11,7 @@ import torch
 import torch.nn.functional as F
 from liger_kernel.transformers import _apply_liger_kernel_to_instance
 from liger_kernel.transformers.auto_model import MODEL_TYPE_TO_APPLY_LIGER_FN
-from transformers import AutoConfig, MuseGlimmerConfig
+from transformers import AutoConfig
 from transformers.loss import loss_utils
 from transformers.models.auto.configuration_auto import CONFIG_MAPPING
 from transformers.utils import CONFIG_NAME
@@ -32,7 +32,6 @@ from halo.models.introspection.config_access import (
 )
 from halo.models.moe.family_specs import find_moe_family_spec_for_config
 from tests.common.liger_appliers import liger_applier
-from tests.common.models import TINY_MUSE_GLIMMER_CONFIG
 from tests.common.prefix_lm import tiny_paligemma_config, tiny_paligemma_processor
 from tests.common.tiny_models import TINY_DENSE_FAMILY, TINY_MOE_FAMILIES, TINY_QWEN3_VL_FAMILY, tiny_family_model
 
@@ -168,21 +167,6 @@ def test_a_prefix_lm_never_gets_the_fused_loss(monkeypatch, caplog):
         types.SimpleNamespace(model_type="family_upstream_covers", text_config=None), request
     )
     assert applied["fused_linear_cross_entropy"] is True and applier.calls[1]["fused_linear_cross_entropy"] is True
-
-
-def test_muse_glimmer_takes_the_fused_loss_it_requests_and_tp_forces_it_off(monkeypatch, caplog):
-    applier = _RecordingApplier()
-    monkeypatch.setitem(MODEL_TYPE_TO_APPLY_LIGER_FN, "muse_glimmer", applier)
-    config = MuseGlimmerConfig(**TINY_MUSE_GLIMMER_CONFIG)
-    request = {"fused_linear_cross_entropy": True}
-    applied = dispatch.apply_liger_kernel(config, request)
-    assert applied["fused_linear_cross_entropy"] is True and applied["cross_entropy"] is False
-    assert applier.calls[0]["fused_linear_cross_entropy"] is True
-    assert dispatch.sanitize_liger_config(applied, needs_ep_layers=False, model_config=config) == applied
-    with caplog.at_level(logging.WARNING, logger=dispatch.__name__):
-        sharded = dispatch.sanitize_liger_config(request, needs_ep_layers=False, model_config=config, tp_size=2)
-    assert sharded["fused_linear_cross_entropy"] is False
-    assert "TP (tp_size=2) shards lm_head" in caplog.text
 
 
 def test_per_model_defaults_recorded_as_effective(monkeypatch):
