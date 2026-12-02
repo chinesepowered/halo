@@ -188,35 +188,20 @@ def test_tokenize_dataset_backend_parity(mode):
 
 
 def test_the_environment_override_replaces_the_configured_backend(monkeypatch):
-    pytest.importorskip("gigatoken")
+    """On a tokenizer and on a processor; an empty one keeps the configured backend and an unknown one raises."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
-    assert type(resolve_tokenizer_backend(tokenizer, "hf")) is GigatokenTokenizerProxy
+    assert type(tb.resolve_tokenizer_backend(tokenizer, "hf")) is tb.GigatokenTokenizerProxy
+    processor = types.SimpleNamespace(tokenizer=tokenizer)
+    assert type(tb.install_processor_backend(processor, "hf").tokenizer) is tb.GigatokenTokenizerProxy
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "hf")
-    assert resolve_tokenizer_backend(tokenizer, "gigatoken") is tokenizer
-
-
-def test_an_empty_override_keeps_the_configured_backend(monkeypatch):
-    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    assert tb.resolve_tokenizer_backend(tokenizer, "gigatoken") is tokenizer
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "")
-    assert resolve_tokenizer_backend(tokenizer, "hf") is tokenizer
-
-
-def test_an_unknown_override_raises(monkeypatch):
+    assert tb.resolve_tokenizer_backend(tokenizer, "hf") is tokenizer
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "sentencepiece")
     with pytest.raises(ValueError, match="names no tokenizer backend"):
-        resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
-
-
-def test_a_tokenizer_that_gains_tokens_after_its_backend_is_resolved_is_refused(monkeypatch):
-    """Neither encoder would know the new token, nor would the map cache key, whichever of them read the tokenizer
-    first."""
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
-    tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
-    proxy = tb.GigatokenTokenizerProxy(tokenizer)
-    tokenizer.add_tokens(["<halo_late_token>"])
-    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend was resolved"):
-        tb.serialized_tokenizer(proxy)
+        tb.resolve_tokenizer_backend(tokenizer, "hf")
 
 
 def test_embedding_training_refuses_the_override(monkeypatch):
@@ -299,45 +284,11 @@ def test_a_backend_that_diverges_on_special_tokens_is_rejected(monkeypatch):
 
 
 def test_a_deferred_per_text_call_is_built_and_verified_at_its_first_call(monkeypatch):
-    """Batches alone never build it; the first call builds and verifies it once, and a divergence raises there."""
+    """Batches alone never build it, and a raw-text bake's resolve renders no conversation, so it compiles no chat
+    template; the first call builds and verifies it once, on a rendered conversation too, and a divergence raises
+    there."""
     backend = _FakeGigatoken()
     monkeypatch.setattr(tb, "gigatoken", backend)
-    proxy = tb.resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "gigatoken", per_text=False)
-    build_text_batch_processor(proxy, max_length=64)({"text": ["A raw pretraining document.", "Another one."]})
-    assert backend.as_hf_calls == 0
-
-    proxy("first call")
-    proxy("second call")
-    assert backend.as_hf_calls == 1
-
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt=lambda ids, kw: ids[:-1] if ids else ids))
-    deferred = tb.resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "gigatoken", per_text=False)
-    with pytest.raises(ValueError, match="diverges"):
-        deferred("any text")
-
-
-def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
-    """The per-document encoder and the map cache key read one serialization, which keys as the HF tokenizer's."""
-    serializations, serialized_tokenizer = [], tb.serialized_tokenizer
-
-    def counted(tokenizer):
-        if type(tokenizer) is not tb.GigatokenTokenizerProxy:  # the proxy hands back the one it took
-            serializations.append(tokenizer)
-        return serialized_tokenizer(tokenizer)
-
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
-    tokenizer = load_cached_tokenizer(MODEL_NAME)
-    expected = map_cache_key._tokenizer_content_sig(tokenizer)
-    monkeypatch.setattr(tb, "serialized_tokenizer", counted)
-    monkeypatch.setattr(map_cache_key, "serialized_tokenizer", counted)
-    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
-    assert map_cache_key._tokenizer_content_sig(proxy) == expected
-    assert len(serializations) == 1
-
-
-def test_only_the_per_text_call_is_probed_on_a_rendered_conversation(monkeypatch):
-    """A raw-text bake renders nothing, so its resolve compiles no chat template; the per-text call still does."""
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = load_cached_tokenizer(MODEL_NAME)
     renders, apply_chat_template = [], type(tokenizer).apply_chat_template
 
@@ -347,21 +298,48 @@ def test_only_the_per_text_call_is_probed_on_a_rendered_conversation(monkeypatch
 
     monkeypatch.setattr(type(tokenizer), "apply_chat_template", counted)
     proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
-    assert not renders
-    proxy("the per-text call verifies here")
-    assert len(renders) == 1
+    build_text_batch_processor(proxy, max_length=64)({"text": ["A raw pretraining document.", "Another one."]})
+    assert backend.as_hf_calls == 0 and not renders
+
+    proxy("first call")
+    proxy("second call")
+    assert backend.as_hf_calls == 1 and len(renders) == 1
+
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt=lambda ids, kw: ids[:-1] if ids else ids))
+    deferred = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    with pytest.raises(ValueError, match="diverges"):
+        deferred("any text")
+
+
+def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
+    """The per-document encoder and the map cache key read one serialization, which keys as the HF tokenizer's.
+    Neither would know a token the tokenizer gains afterwards, so the next read refuses."""
+    serializations, serialized_tokenizer = [], tb.serialized_tokenizer
+
+    def counted(tokenizer):
+        if type(tokenizer) is not tb.GigatokenTokenizerProxy:  # the proxy hands back the one it took
+            serializations.append(tokenizer)
+        return serialized_tokenizer(tokenizer)
+
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+    expected = map_cache_key._tokenizer_content_sig(tokenizer)
+    monkeypatch.setattr(tb, "serialized_tokenizer", counted)
+    monkeypatch.setattr(map_cache_key, "serialized_tokenizer", counted)
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    assert map_cache_key._tokenizer_content_sig(proxy) == expected
+    assert len(serializations) == 1
+    tokenizer.add_tokens(["<halo_late_token>"])
+    with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend was resolved"):
+        tb.serialized_tokenizer(proxy)
 
 
 class _PythonBacked:
     """An HF tokenizer as a Python-backed one presents itself: no ``backend_tokenizer`` to serialize."""
 
     def __init__(self, tokenizer):
-        self._tokenizer = tokenizer
-
-    def __getattr__(self, name):
-        if name.startswith("_") or name == "backend_tokenizer":
-            raise AttributeError(name)
-        return getattr(self._tokenizer, name)
+        self._tokenizer, self.name_or_path = tokenizer, tokenizer.name_or_path
+        self.all_special_tokens = tokenizer.all_special_tokens
 
     def __call__(self, *args, **kwargs):
         return self._tokenizer(*args, **kwargs)
@@ -374,13 +352,6 @@ def test_a_python_backed_tokenizer_builds_its_encoder_through_gigatoken(monkeypa
     proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
     _, ids = proxy.encode_batch_offsets(["A Python-backed tokenizer's document."])
     assert ids.tolist() == tokenizer("A Python-backed tokenizer's document.", add_special_tokens=False)["input_ids"]
-
-
-def test_the_environment_override_reaches_a_processor(monkeypatch):
-    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
-    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
-    processor = types.SimpleNamespace(tokenizer=load_cached_tokenizer(MODEL_NAME))
-    assert type(tb.install_processor_backend(processor, "hf").tokenizer) is tb.GigatokenTokenizerProxy
 
 
 def test_a_backend_whose_per_document_encoder_diverges_is_rejected(monkeypatch):

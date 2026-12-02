@@ -129,15 +129,11 @@ def test_the_pack_is_trls_single_process_pack_at_any_worker_count(documents, tmp
         assert packed.format["type"] == reference.format["type"], f"{strategy} at num_proc={num_proc}: {packed.format}"
 
 
-def _no_pool(*args, **kwargs):
-    raise AssertionError("the pack was to map its batches in the fork tree, with no worker pool")
-
-
 def test_wrapped_rows_carry_the_lengths_of_their_documents(documents, tmp_path, monkeypatch):
     """Each row's ``seq_lengths`` sum to its length and cut the row exactly where its source documents end, so the
     packing collator isolates them."""
     monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "cache"))
-    monkeypatch.setattr(datasets.arrow_dataset.mp, "Pool", _no_pool)
+    monkeypatch.delattr(datasets.arrow_dataset.mp, "Pool")  # the fork tree maps the batches: a pool would raise
     packed = _rows(coordinated_pack(documents, _SEQ_LENGTH, "wrapped", num_proc=2))
     row_lengths = packed["seq_lengths"]
     assert [sum(pieces) for pieces in row_lengths] == [len(ids) for ids in packed["input_ids"]]
