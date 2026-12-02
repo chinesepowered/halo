@@ -278,6 +278,11 @@ tokenized a batch of documents per tokenizer call. The rejected-row filter judge
 Arrow offsets in the calling process, and when no rank holds a row to drop, every rank skips it: no filter pass,
 and no indices mapping for the pack to read through.
 
+A map that reads no row index or worker rank forks its workers in a doubling tree instead of `datasets`' pool, which
+forks every worker from the parent in turn. Each worker maps its shard as soon as it starts, `datasets` loads the shard
+files as its own workers' output, and a shard's exception raises in the caller. Before forking, the map returns the
+memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
 `attention_mask` (the packing collator builds its own and drops it), so a packed full-sequence text artifact
