@@ -88,23 +88,38 @@ def is_batch_judgeable(dataset: Dataset | DatasetDict, filter_field: str = "inpu
 
 
 def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
-    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero."""
+    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero. A row holds a
+    nonzero unless every value in it is zero, so only the zeros are mapped to their rows."""
     lengths = pc.fill_null(pc.list_value_length(lists), 0).to_numpy()
-    nonzero = pc.fill_null(pc.not_equal(pc.list_flatten(lists), 0), False).to_numpy(zero_copy_only=False)
-    seen = np.concatenate(([0], np.cumsum(nonzero, dtype=np.int64)))
-    ends = np.cumsum(lengths)
-    return seen[ends] > seen[ends - lengths]
+    values = pc.fill_null(pc.list_flatten(lists), 0).to_numpy(zero_copy_only=False)
+    zero_rows = np.searchsorted(np.cumsum(lengths), np.flatnonzero(values == 0), side="right")
+    return np.bincount(zero_rows, minlength=len(lengths)) < lengths
 
 
-def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> list[bool]:
-    """:func:`is_valid_example` over a batch of the rows :func:`is_batch_judgeable` accepts, read off the Arrow list
-    offsets instead of a Python list per row."""
+def _valid_example_flags(batch: pa.Table, filter_field: str) -> np.ndarray:
     lengths = pc.list_value_length(batch.column(filter_field))
     keep = pc.fill_null(pc.greater(lengths, 0), False).to_numpy(zero_copy_only=False)
     if "attention_mask" in batch.column_names:
         mask = batch.column("attention_mask")
         keep &= pc.is_null(mask).to_numpy(zero_copy_only=False) | _holds_nonzero(mask)
-    return keep.tolist()
+    return keep
+
+
+def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> list[bool]:
+    """:func:`is_valid_example` over a batch of the rows :func:`is_batch_judgeable` accepts, read off the Arrow list
+    offsets instead of a Python list per row."""
+    return _valid_example_flags(batch, filter_field).tolist()
+
+
+def has_rejected_rows(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
+    """Whether :func:`is_valid_example` rejects any row of a dataset :func:`is_batch_judgeable` accepts, judged over
+    each split's whole columns at once."""
+    splits = dataset.values() if isinstance(dataset, DatasetDict) else [dataset]
+    for split in splits:
+        columns = [column for column in (filter_field, "attention_mask") if column in split.column_names]
+        if not _valid_example_flags(split.select_columns(columns).with_format("arrow")[:], filter_field).all():
+            return True
+    return False
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:

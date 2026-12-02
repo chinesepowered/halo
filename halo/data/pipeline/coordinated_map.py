@@ -30,6 +30,7 @@ from halo.data.pipeline.map_cache_key import (
 )
 from halo.data.pipeline.rejected_rows import (
     dataset_total_size,
+    has_rejected_rows,
     is_batch_judgeable,
     is_valid_example,
     report_rejected_rows,
@@ -320,12 +321,16 @@ def coordinated_filter_rejected_rows(
     num_proc: int = DATASET_NUM_PROC,
 ) -> Dataset | DatasetDict:
     """COLLECTIVE: :func:`coordinated_filter` dropping the rows :func:`is_valid_example` rejects. Integer-list rows are
-    judged a batch at a time off their Arrow offsets, in process, since a worker pool costs more to start than that
-    judgment; any other row type goes through the per-row predicate on ``num_proc`` workers."""
+    judged off their Arrow offsets, in process, since a worker pool costs more to start than that judgment; a dataset
+    with nothing to drop comes back as it was, with no filter pass and no indices mapping. Any other row type goes
+    through the per-row predicate on ``num_proc`` workers."""
     if not is_batch_judgeable(dataset, filter_field):
         return coordinated_filter(
             dataset, functools.partial(is_valid_example, filter_field=filter_field), desc=desc, num_proc=num_proc
         )
+    # Every rank reads the same rows to the same verdict, so all of them skip the filter together.
+    if not has_rejected_rows(dataset, filter_field):
+        return dataset
     filtered = coordinated_filter(
         dataset.with_format("arrow"),
         valid_example_mask,

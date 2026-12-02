@@ -1,13 +1,19 @@
 #!/usr/bin/env python
 """The batched Arrow judgment of rejected rows keeps exactly the rows :func:`is_valid_example` keeps, in order, at every
-integer width and list layout, and the coordinated filter returns them in the caller's format."""
+integer width and list layout, the coordinated filter returns them in the caller's format, and a dataset with nothing
+to drop skips the filter."""
 
 import pyarrow as pa
 import pytest
 from datasets import Dataset, DatasetDict
 
 from halo.data.pipeline.coordinated_map import coordinated_filter_rejected_rows
-from halo.data.pipeline.rejected_rows import is_batch_judgeable, is_valid_example, valid_example_mask
+from halo.data.pipeline.rejected_rows import (
+    has_rejected_rows,
+    is_batch_judgeable,
+    is_valid_example,
+    valid_example_mask,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -16,11 +22,12 @@ def _isolated_datasets_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "hf_datasets"))
 
 
-# Every rejection shape beside kept rows: empty and null ids, all-zero, empty and null masks, a mask whose only nonzero
-# is its last value, and null values inside a list.
-_IDS = [[5, 6], [], None, [7], [8, 9, 10], [11], [12], [13, None], [14], [15, 16]]
-_MASKS = [[1, 1], [], [1], [0], [0, 0, 1], None, [], [1, 1], [None], [0, 0]]
-_KEPT = [0, 4, 5, 7]
+# Every rejection shape beside kept rows: empty and null ids, all-zero, empty and null masks, masks whose zeros sit
+# before, after and around their nonzero, an all-zero mask between rows that end and start nonzero, and null values
+# inside a list.
+_IDS = [[5, 6], [], None, [7], [8, 9, 10], [11], [12], [13, None], [14], [15, 16], [17, 18, 19], [20, 21], [22], [23]]
+_MASKS = [[1, 1], [], [1], [0], [0, 0, 1], None, [], [1, 1], [None], [0, 0], [0, 1, 0], [1, 0], [0, 0], [1]]
+_KEPT = [0, 4, 5, 7, 10, 11, 13]
 
 
 def _table(value_type: pa.DataType, list_type=pa.list_, with_mask: bool = True) -> pa.Table:
@@ -70,6 +77,25 @@ def test_filter_judges_every_split():
 
     assert filtered["train"]["row"] == _KEPT
     assert filtered["test"]["row"] == [row for row in _KEPT if row < 5]
+
+
+def test_rejected_row_check_reads_the_datasets_own_rows():
+    """Each row as :func:`is_valid_example` judges it, through an indices mapping and across splits."""
+    dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS})
+
+    for row in range(len(_IDS)):
+        assert has_rejected_rows(dataset.select([row])) == (row not in _KEPT)
+    assert not has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select(_KEPT[:2])}))
+    assert has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select([1])}))
+
+
+def test_filter_returns_a_dataset_with_nothing_to_drop_as_it_was():
+    """No filter pass, so no cache file and no indices mapping for the later stages to read through."""
+    dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS}).select(_KEPT)
+    splits = DatasetDict({"train": dataset, "test": dataset})
+
+    assert coordinated_filter_rejected_rows(dataset) is dataset
+    assert coordinated_filter_rejected_rows(splits) is splits
 
 
 def test_other_row_types_keep_the_row_predicate():
