@@ -11,9 +11,8 @@ from tokenizers import processors
 from halo.data.pipeline.rejected_rows import build_rejection_row
 from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.model_loading.tokenizer_backend import resolve_tokenizer_backend
+from tests.common.models import QWEN3_0_6B as _TOKENIZER
 from tests.common.tokenizers import load_cached_tokenizer
-
-_TOKENIZER = "Qwen/Qwen3-0.6B"
 
 _MAX_LENGTH = 64
 
@@ -40,22 +39,16 @@ def _columns(batch: pa.Table) -> dict[str, list]:
 
 def _one_at_a_time(tokenizer, texts: list, append_eos: bool, truncate: bool) -> dict[str, list]:
     """The per-document contract: each text tokenized alone, capped to leave room for EOS, then EOS appended."""
-    columns = {"input_ids": [], "attention_mask": []}
-    add_eos = append_eos and tokenizer.eos_token_id is not None
-    cap = _MAX_LENGTH - 1 if add_eos else _MAX_LENGTH
+    eos = [tokenizer.eos_token_id] if append_eos else []
+    rows = []
     for text in texts:
         if not isinstance(text, str) or not text:
-            row = build_rejection_row()
-        else:
-            ids = list(tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"])
-            if truncate:
-                ids = ids[:cap]
-            if add_eos:
-                ids = ids + [tokenizer.eos_token_id]
-            row = {"input_ids": ids, "attention_mask": [1] * len(ids)}
-        for key in columns:
-            columns[key].append(row[key])
-    return columns
+            rows.append(build_rejection_row())
+            continue
+        ids = list(tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"])
+        ids = ids[: _MAX_LENGTH - len(eos) if truncate else None] + eos
+        rows.append({"input_ids": ids, "attention_mask": [1] * len(ids)})
+    return {key: [row[key] for row in rows] for key in ("input_ids", "attention_mask")}
 
 
 @pytest.mark.parametrize("backend", ["hf", "gigatoken"])
@@ -87,12 +80,9 @@ def test_a_batch_adds_no_special_token_a_tokenizer_would_add():
 
 
 def test_a_batch_without_its_text_field_rejects_every_row():
-    process = build_text_batch_processor(load_cached_tokenizer(_TOKENIZER), _MAX_LENGTH, text_field="content")
-    rejection = build_rejection_row()
-    assert _columns(process({"text": ["hello", "world"]})) == {
-        "input_ids": [rejection["input_ids"]] * 2,
-        "attention_mask": [rejection["attention_mask"]] * 2,
-    }
+    tokenizer = load_cached_tokenizer(_TOKENIZER)
+    process = build_text_batch_processor(tokenizer, _MAX_LENGTH, text_field="content")
+    assert _columns(process({"text": ["hello", "world"]})) == _one_at_a_time(tokenizer, [None, None], True, True)
 
 
 if __name__ == "__main__":
