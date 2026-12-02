@@ -1,8 +1,10 @@
 """A local parquet file loads as ``datasets`` loads it (rows, order, features, storage types, memory-mapped), under a
-fingerprint and a cache file every process derives alike, and a failed conversion publishes nothing."""
+fingerprint and a cache directory every process derives alike, and a failed conversion publishes nothing."""
 
 import os
 import threading
+import time
+import uuid
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -44,17 +46,33 @@ def _write(path, table: pa.Table | None = None, **kwargs) -> str:
     return str(path)
 
 
+def _write_groups(path, sizes: list[int]) -> str:
+    """One row group per entry of ``sizes``, in order."""
+    table, start = _table(), 0
+    with pq.ParquetWriter(str(path), table.schema) as writer:
+        for size in sizes:
+            writer.write_table(table.slice(start, size), row_group_size=size)
+            start += size
+    return str(path)
+
+
 def _reference(path: str, tmp_path) -> Dataset:
     return load_dataset("parquet", data_files=path, cache_dir=str(tmp_path / "reference-cache"))["train"]
 
 
 def _cache_entries(cache) -> list[str]:
+    """What the cache holds besides the lock files: published directories and any publish temp left behind."""
     directory = cache / "halo-parquet"
-    return sorted(os.listdir(directory)) if directory.is_dir() else []
+    return sorted(name for name in os.listdir(directory) if not name.endswith(".lock")) if directory.is_dir() else []
 
 
-def test_rows_features_and_storage_match_datasets_own_load(tmp_path):
-    path = _write(tmp_path / "sample.parquet")
+@pytest.mark.parametrize(
+    "groups",
+    [[700, 700, 700, 400], [300, 2200], [ROWS]],
+    ids=["even-groups", "first-group-smaller", "one-group"],
+)
+def test_rows_features_and_storage_match_datasets_own_load(tmp_path, groups):
+    path = _write_groups(tmp_path / "sample.parquet", groups)
     reference = _reference(path, tmp_path)
 
     loaded = load_dataset_from_source(path)
@@ -64,9 +82,6 @@ def test_rows_features_and_storage_match_datasets_own_load(tmp_path):
     assert train.features == reference.features
     assert train.data.schema == reference.data.schema, "a column's storage type or the schema metadata differs"
     assert train.data.table.equals(reference.data.table), "a row, a null or the row order differs"
-    assert [batch.num_rows for batch in train.data.to_batches()] == [
-        batch.num_rows for batch in reference.data.to_batches()
-    ]
     assert train.split == reference.split
 
 
@@ -96,9 +111,10 @@ def test_the_split_is_memory_mapped_from_the_datasets_cache(tmp_path, datasets_c
     train = load_parquet_file(path)["train"]
 
     files = [entry["filename"] for entry in train.cache_files]
-    assert len(files) == 1 and os.path.dirname(files[0]) == str(datasets_cache / "halo-parquet")
+    published = os.path.dirname(files[0])
+    assert len(files) == 1 and os.path.dirname(published) == str(datasets_cache / "halo-parquet")
     assert pa.total_allocated_bytes() < _table().nbytes, "the rows were read into memory"
-    assert _cache_entries(datasets_cache) == [os.path.basename(files[0])], "a staged file was left behind"
+    assert _cache_entries(datasets_cache) == [os.path.basename(published)], "a publish temp was left behind"
 
 
 def test_fingerprint_and_cache_name_are_the_same_in_every_cache(tmp_path, monkeypatch):
@@ -110,7 +126,8 @@ def test_fingerprint_and_cache_name_are_the_same_in_every_cache(tmp_path, monkey
     second = load_parquet_file(path)["train"]
 
     assert first._fingerprint == second._fingerprint
-    assert os.path.basename(first.cache_files[0]["filename"]) == os.path.basename(second.cache_files[0]["filename"])
+    published = [os.path.basename(os.path.dirname(train.cache_files[0]["filename"])) for train in (first, second)]
+    assert published[0] == published[1]
 
 
 def test_a_second_load_reads_the_published_file_and_keys_alike(tmp_path, monkeypatch):
@@ -142,6 +159,22 @@ def test_a_rewritten_file_gets_a_new_fingerprint_and_its_own_rows(tmp_path):
     assert second._fingerprint != first._fingerprint
     assert rank_stable_dataset_id(second) != rank_stable_dataset_id(first)
     assert second["id"][:2] == ["new-0", "new-1"]
+
+
+def test_a_crashed_conversion_is_swept_and_never_served(tmp_path, datasets_cache):
+    """A writer killed mid-conversion leaves its publish temp; the next load converts afresh and reaps it."""
+    path = _write(tmp_path / "sample.parquet")
+    version = parquet_file._file_version(path)
+    orphan = datasets_cache / "halo-parquet" / f"{version}.tmp-{uuid.uuid4().hex}"
+    orphan.mkdir(parents=True)
+    (orphan / "train.arrow").write_bytes(b"half a file")
+    day_ago = time.time() - 2 * 24 * 60 * 60
+    os.utime(orphan, (day_ago, day_ago))
+
+    train = load_parquet_file(path)["train"]
+
+    assert len(train) == ROWS
+    assert _cache_entries(datasets_cache) == [version]
 
 
 def test_a_truncated_file_raises_and_publishes_nothing(tmp_path, datasets_cache):

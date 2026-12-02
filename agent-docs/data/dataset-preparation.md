@@ -128,12 +128,14 @@ refused as ambiguous ([S3 Utilities → Dataset path formats](s3-utilities.md#da
 
 One local `.parquet` file is converted to an Arrow file under `HF_DATASETS_CACHE/halo-parquet/` and
 memory-mapped from it (`load_parquet_file`, `halo/data/sources/parquet_file.py`), here and in a training
-run alike. The rows, features and record batches are the ones `datasets`' parquet builder writes; each
-batch is decoded while the one before it is written, two batches in memory at most. The cache file and
-the split's fingerprint are named after the file's resolved path, size and modification time, so every
-rank keys its maps alike and a changed file is converted again. A file without rows is refused. A
-pattern over several parquet files and the other data files (`.jsonl`, `.json`, `.csv`, `.arrow`) load
-through `datasets`' builders.
+run alike. The rows, features and schema are the ones `datasets`' parquet builder writes, and the split's
+`info` holds its features alone; each batch is decoded while the one before it is written, two batches in
+memory at most. The converted file's directory and the split's fingerprint are named after the file's
+resolved path, size and modification time, so every rank keys its maps alike and a changed file is
+converted again. It is published through the dataset cache protocol (`dataset_cache.py`): a lock per
+file, a completion marker, and a sweep of the temp a crashed conversion left. A file without rows is
+refused. A pattern over several parquet files and the other data files (`.jsonl`, `.json`, `.csv`,
+`.arrow`) load through `datasets`' builders.
 
 The output holds two splits, `train` and `test`. A multi-split input must carry `train`; with no
 `test` split its `validation` split is baked as `test`. Any other split (`validation` next to
