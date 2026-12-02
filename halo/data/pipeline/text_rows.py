@@ -158,8 +158,8 @@ def build_chat_row_processor(
 
 def _encode_documents(tokenizer: PreTrainedTokenizer, documents: list[str]) -> tuple[np.ndarray, np.ndarray]:
     """Every document's ids without special tokens, as the ``len(documents) + 1`` row offsets and the flat ids: from
-    the tokenizer's flat batch encoder (``encode_batch_offsets``, the gigatoken backend's) where it has one, else from
-    one tokenizer call, which a fast tokenizer encodes as it would each document alone."""
+    the tokenizer's flat batch encoder (``encode_batch_offsets``) where it has one, else from one tokenizer call, which
+    a fast tokenizer encodes as it would each document alone."""
     if not documents:
         return np.zeros(1, np.int64), np.zeros(0, np.int64)
     encode_batch_offsets = getattr(tokenizer, "encode_batch_offsets", None)

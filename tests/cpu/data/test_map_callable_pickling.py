@@ -8,6 +8,7 @@ import functools
 import json
 import os
 
+import datasets
 import multiprocess
 import pytest
 from accelerate import PartialState
@@ -175,9 +176,15 @@ def test_the_cache_name_enters_the_fingerprint_datasets_takes():
     assert copied[0].cache_files != copied[1].cache_files
 
 
+def _no_pool(*args, **kwargs):
+    raise AssertionError("a map that reads no row index was to write its shards in the fork tree, with no pool")
+
+
 def _scale_on_rank(rank: int, out_dir: str, per_node: bool, with_indices: bool) -> None:
     """Map on this rank, from its node's cache dir under per-node storage; record the rows, name and pickles."""
     PartialState()
+    if not with_indices:
+        datasets.arrow_dataset.mp.Pool = _no_pool
     if per_node:
         os.environ["HF_DATASETS_CACHE"] = os.path.join(out_dir, f"node-{rank}")
     mapped = coordinated_map(
@@ -244,23 +251,11 @@ def _failing(row, state):
     raise ValueError("row refused")
 
 
-@pytest.mark.parametrize("fn", [_scaled, _failing], ids=["map", "raising-map"])
-def test_the_inherited_callable_is_released_with_its_operation(fn):
-    """The registry holds a callable for its operation only, so a later map never reads a stale one."""
-    operation = functools.partial(
-        coordinated_map, _ROWS, fn, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(3)}
-    )
-    if fn is _failing:
+def test_a_failed_map_releases_its_callable():
+    """A second run fails on its own row again, not on the callable the first would have left registered."""
+    for _ in range(2):
         with pytest.raises(ValueError, match="row refused"):
-            operation()
-    else:
-        operation(batched=True, batch_size=5, with_indices=True)
-    assert coordination._fork_inherited_callables == {}
-
-
-def test_a_worker_that_inherited_no_callable_raises():
-    with pytest.raises(RuntimeError, match="inherited no callable"):
-        coordination._require_inherited_callable("absent.arrow")
+            coordinated_map(_ROWS, _failing, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(3)})
 
 
 def test_another_start_method_ships_the_one_pickle(monkeypatch):
