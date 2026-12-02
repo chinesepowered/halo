@@ -1,0 +1,183 @@
+{
+ "model": "meta-models/Muse-Glimmer-30B",
+ "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "repeats": 3,
+ "gpu": null,
+ "extra_env": {
+  "HALO_TOKENIZER_BACKEND": "gigatoken"
+ },
+ "base_rate": 3493380.7783487807,
+ "head_rate": 23630972.19604666,
+ "speedup": 6.764499404847682,
+ "digests_identical": true,
+ "tokenizer_identical": true,
+ "launches": {
+  "base": [
+   {
+    "tokens_per_second": 3493380.7783487807,
+    "tokenize_s": 28.899,
+    "load_s": 1.223,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   },
+   {
+    "tokens_per_second": 3449599.50148703,
+    "tokenize_s": 29.266,
+    "load_s": 1.602,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   },
+   {
+    "tokens_per_second": 3663804.1884042374,
+    "tokenize_s": 27.555,
+    "load_s": 1.247,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   }
+  ],
+  "head": [
+   {
+    "tokens_per_second": 21321615.830118127,
+    "tokenize_s": 4.735,
+    "load_s": 1.259,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   },
+   {
+    "tokens_per_second": 24166375.14218292,
+    "tokenize_s": 4.177,
+    "load_s": 1.225,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   },
+   {
+    "tokens_per_second": 23630972.19604666,
+    "tokenize_s": 4.272,
+    "load_s": 1.231,
+    "total_tokens": 100954325,
+    "content_sha256": "521cdfea2b8fc43c96c9ed0c69183e1e1dce074e732816d5b64642a25f40e9d6",
+    "workers": 16,
+    "cpus_pinned": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "tokenizer_sha256": "7ca7bd18015536698dfdf8bc372502d1d9325071ecd18613b9dae533277d328e"
+   }
+  ]
+ }
+}
