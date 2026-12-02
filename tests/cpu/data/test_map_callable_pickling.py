@@ -1,12 +1,14 @@
 #!/usr/bin/env python
-"""A multi-worker coordinated map or filter pickles its callable once (``datasets`` does per worker task, about a
-second each for a captured tokenizer) and writes what a single-process run writes. The cache name comes from the
-bare callable, so ranks at different worker counts name one file."""
+"""A multi-worker coordinated map or filter pickles its callable at most once (``datasets`` does per worker task, about
+a second each for a captured tokenizer), and not at all for workers forked from the process holding it, and writes
+what a single-process run writes. The cache name comes from the bare callable, so ranks at different worker counts
+name one file."""
 
 import functools
 import json
 import os
 
+import multiprocess
 import pytest
 from accelerate import PartialState
 from datasets import Dataset, DatasetDict
@@ -21,6 +23,9 @@ _ROWS = Dataset.from_dict({"x": list(range(32))})
 _WORKERS = 4
 
 _RANKS = 2
+
+# A forked worker pool reads the map's state from inherited memory; under another start method it is pickled once.
+_WORKER_POOL_PICKLES = 0 if multiprocess.get_context().get_start_method() == "fork" else 1
 
 # Each rank its own node on its own storage.
 _PER_NODE_ENV = {"LOCAL_RANK": "0", "LOCAL_WORLD_SIZE": "1", "DIST_SHARED_FILESYSTEM": "0"}
@@ -77,7 +82,8 @@ def _isolated_cache(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("num_proc", [1, _WORKERS])
-def test_a_map_pickles_its_state_once_whatever_the_worker_count(num_proc):
+def test_a_map_pickles_its_state_at_most_once_whatever_the_worker_count(num_proc):
+    """In process ``datasets`` pickles it for the fingerprint; a worker pool never pickles it per task."""
     mapped = coordinated_map(
         _ROWS,
         _scaled,
@@ -89,17 +95,17 @@ def test_a_map_pickles_its_state_once_whatever_the_worker_count(num_proc):
         fn_kwargs={"state": _CountedState(3)},
     )
     assert mapped["y"] == [3 * x + x for x in _ROWS["x"]]
-    assert _CountedState.pickles == 1
+    assert _CountedState.pickles == (1 if num_proc == 1 else _WORKER_POOL_PICKLES)
 
 
-def test_every_split_of_a_dataset_dict_shares_the_one_pickle():
+def test_every_split_of_a_dataset_dict_shares_the_callable():
     splits = DatasetDict({"train": _ROWS, "test": _ROWS.select(range(8))})
     filtered = coordinated_filter(
         splits, _divisible, desc="divisible", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(4)}
     )
     assert filtered["train"]["x"] == [x for x in _ROWS["x"] if x % 4 == 0]
     assert filtered["test"]["x"] == [0, 4]
-    assert _CountedState.pickles == 1
+    assert _CountedState.pickles == _WORKER_POOL_PICKLES
 
 
 def _rows_and_names(result: Dataset | DatasetDict) -> tuple:
@@ -203,7 +209,11 @@ def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path,
     run_gloo_ranks(_scale_on_rank, _RANKS, str(tmp_path), per_node, env=env)
     for rank in range(_RANKS):
         record = json.loads((tmp_path / f"rank-{rank}.json").read_text())
-        assert record == {"y": list(reference["y"]), "name": getattr(reference, CACHE_KEY_ATTR), "pickles": 1}
+        assert record == {
+            "y": list(reference["y"]),
+            "name": getattr(reference, CACHE_KEY_ATTR),
+            "pickles": _WORKER_POOL_PICKLES,
+        }
 
 
 @pytest.mark.parametrize(
@@ -223,6 +233,47 @@ def test_a_coroutine_function_keeps_its_async_path(monkeypatch, load_rank, opera
     monkeypatch.setattr(coordination, "is_fs_load_rank", lambda: load_rank)
     monkeypatch.setattr(coordination, "get_local_world_size", lambda: 2 * _WORKERS)
     assert operation(_ROWS, fn, desc="async", num_proc=_WORKERS)[column] == expected
+
+
+def _failing(row, state):
+    raise ValueError("row refused")
+
+
+@pytest.mark.parametrize("fn", [_scaled, _failing], ids=["map", "raising-map"])
+def test_the_inherited_callable_is_released_with_its_operation(fn):
+    """The registry holds a callable for its operation only, so a later map never reads a stale one."""
+    operation = functools.partial(
+        coordinated_map, _ROWS, fn, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(3)}
+    )
+    if fn is _failing:
+        with pytest.raises(ValueError, match="row refused"):
+            operation()
+    else:
+        operation(batched=True, batch_size=5, with_indices=True)
+    assert coordination._fork_inherited_callables == {}
+
+
+def test_a_worker_that_inherited_no_callable_raises():
+    with pytest.raises(RuntimeError, match="inherited no callable"):
+        coordination._require_inherited_callable("absent.arrow")
+
+
+def test_another_start_method_ships_the_one_pickle(monkeypatch):
+    """Where workers would not inherit the parent's memory, the callable is pickled once and every task carries it."""
+    spawn = multiprocess.get_context("spawn")
+    monkeypatch.setattr(coordination.multiprocess, "get_context", lambda: spawn)
+    mapped = coordinated_map(
+        _ROWS,
+        _scaled,
+        desc="spawn",
+        num_proc=_WORKERS,
+        batched=True,
+        batch_size=5,
+        with_indices=True,
+        fn_kwargs={"state": _CountedState(3)},
+    )
+    assert mapped["y"] == [3 * x + x for x in _ROWS["x"]]
+    assert _CountedState.pickles == 1
 
 
 if __name__ == "__main__":

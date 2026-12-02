@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import Any
 
 import datasets
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -46,6 +47,9 @@ logger = logging.getLogger(__name__)
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
+
+# The callables workers forked during a coordinated operation read from inherited memory, by cache name.
+_fork_inherited_callables: dict[str, Callable] = {}
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
@@ -142,10 +146,22 @@ def _load_map_callable(payload: bytes, cache_key: str) -> Callable:
     return ForkingPickler.loads(payload)
 
 
+def _require_inherited_callable(cache_key: str) -> Callable:
+    """The callable :func:`_inherited_by_forked_workers` registered under ``cache_key`` before this worker forked."""
+    try:
+        return _fork_inherited_callables[cache_key]
+    except KeyError:
+        raise RuntimeError(
+            f"This map worker inherited no callable for {cache_key!r}: its pool did not fork inside the "
+            f"coordinated operation that registered it. Start map workers with the fork method."
+        ) from None
+
+
 class _PickledOnceCallable:
     """A multi-worker map callable that pickles itself once: ``datasets`` pickles the callable into each task serially,
     about a second each for a captured tokenizer. ``cache_key`` rides along so the fingerprint ``datasets`` takes of
-    the bytes, which hold no helper's source, changes with the cache name."""
+    the bytes, which hold no helper's source, changes with the cache name. Registered for forked workers, it pickles
+    to that name alone."""
 
     def __init__(self, fn: Callable, fn_kwargs: dict | None, cache_key: str):
         self._fn = functools.partial(fn, **fn_kwargs) if fn_kwargs else fn
@@ -156,10 +172,28 @@ class _PickledOnceCallable:
         return self._fn(*args, **kwargs)
 
     def __reduce__(self):
+        if _fork_inherited_callables.get(self._cache_key) is self._fn:
+            return _require_inherited_callable, (self._cache_key,)
         if self._payload is None:
             # The pickler the pool's task queue uses, so a worker rebuilds what a per-task pickle would carry.
             self._payload = bytes(ForkingPickler.dumps(self._fn))
         return _load_map_callable, (self._payload, self._cache_key)
+
+
+@contextlib.contextmanager
+def _inherited_by_forked_workers(fn: Callable):
+    """Under the fork start method, workers forked inside the block take a :class:`_PickledOnceCallable`'s callable
+    from the memory they inherit, so the parent never pickles it and no worker unpickles it; otherwise a no-op."""
+    if not isinstance(fn, _PickledOnceCallable) or multiprocess.get_context().get_start_method() != "fork":
+        yield
+        return
+    if fn._cache_key in _fork_inherited_callables:
+        raise RuntimeError(f"Two coordinated operations run at once under the one cache name {fn._cache_key!r}.")
+    _fork_inherited_callables[fn._cache_key] = fn._fn
+    try:
+        yield
+    finally:
+        del _fork_inherited_callables[fn._cache_key]
 
 
 def _remove_columns_by_split(
@@ -232,13 +266,14 @@ def _cached_map_or_filter(
             run_operation = functools.partial(_map_with_columns_by_split, dataset)
             op_kwargs = {**op_kwargs, "remove_columns": by_split}
 
-    return coordinated_dataset_operation(
-        lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
-        dataset=dataset,
-        operation_name=operation_name,
-        num_proc=num_proc,
-        cache_file_name=cache_file_name,
-    )
+    with _inherited_by_forked_workers(fn):
+        return coordinated_dataset_operation(
+            lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
 
 
 def coordinated_map(
@@ -503,9 +538,14 @@ def coordinated_pack(
             pack, batched=True, batch_size=1, remove_columns=["batch_start"], desc=operation_name, **operation_kwargs
         )
 
-    packed = coordinated_dataset_operation(
-        pack_rows, dataset=dataset, operation_name=operation_name, num_proc=num_proc, cache_file_name=cache_file_name
-    )
+    with _inherited_by_forked_workers(pack):
+        packed = coordinated_dataset_operation(
+            pack_rows,
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
     # TRL's own restore: the input's format, its format columns joined by the ones the packer added.
     source_format = documents.format
     added = [name for name in packed.column_names if name not in documents.column_names]
