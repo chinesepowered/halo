@@ -2,8 +2,11 @@
 """The batched raw-text processor emits, document for document, what tokenizing each text alone gives under the
 truncation and EOS rules: one tokenizer call per batch changes no id, on either tokenizer backend."""
 
+import copy
+
 import pyarrow as pa
 import pytest
+from tokenizers import processors
 
 from halo.data.pipeline.rejected_rows import build_rejection_row
 from halo.data.pipeline.text_rows import build_text_batch_processor
@@ -68,6 +71,19 @@ def test_a_batch_matches_each_document_tokenized_alone(backend, append_eos, trun
     batch = process({"text": _TEXTS, "id": list(range(len(_TEXTS)))})
 
     assert _columns(batch) == _one_at_a_time(hf_tokenizer, _TEXTS, append_eos, truncate)
+
+
+def test_a_batch_adds_no_special_token_a_tokenizer_would_add():
+    """Each document tokenizes without the tokenizer's own specials, as one did alone: Gemma's, for one, adds a BOS."""
+    tokenizer = copy.deepcopy(load_cached_tokenizer(_TOKENIZER))
+    bos = tokenizer.convert_tokens_to_ids("<|endoftext|>")
+    tokenizer.backend_tokenizer.post_processor = processors.TemplateProcessing(
+        single="<|endoftext|> $A", special_tokens=[("<|endoftext|>", bos)]
+    )
+    assert tokenizer("text")["input_ids"][0] == bos, "control: the tokenizer must add a special token"
+    process = build_text_batch_processor(tokenizer, _MAX_LENGTH, append_eos=True, truncate=True)
+
+    assert _columns(process({"text": _TEXTS})) == _one_at_a_time(tokenizer, _TEXTS, append_eos=True, truncate=True)
 
 
 @pytest.mark.parametrize("backend", ["hf", "gigatoken"])
