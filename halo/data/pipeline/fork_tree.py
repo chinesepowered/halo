@@ -191,8 +191,7 @@ def map_shards_in_fork_tree(
                         _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, records, caller, held)
                 finally:
                     os._exit(1)
-            with contextlib.suppress(BrokenPipeError):  # a root killed already reads as missing shards below
-                os.write(gate_in, b"1")
+            os.write(gate_in, b"1")
             # A signal that landed during the fork raises here, where the root is known and is killed.
             signal.pthread_sigmask(signal.SIG_SETMASK, held)
             with contextlib.suppress(ChildProcessError):  # a caller ignoring SIGCHLD has the kernel reap the root
@@ -205,9 +204,15 @@ def map_shards_in_fork_tree(
                     os.waitpid(root, 0)
             raise
         finally:
-            signal.pthread_sigmask(signal.SIG_SETMASK, held)
-            os.close(gate_in)
-            os.close(gate_out)
+            # The write end first: the mask change can run handlers due during the fork, and a root still at the gate
+            # must read EOF whichever of them raises.
+            try:
+                os.close(gate_in)
+            finally:
+                try:
+                    os.close(gate_out)
+                finally:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, held)
         outcomes = sorted(os.listdir(records))
         # A shard's own exception says more than its parent's record that it ended.
         failed = [name for suffix in (".failed", ".ended") for name in outcomes if name.endswith(suffix)]
