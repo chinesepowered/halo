@@ -66,7 +66,7 @@ def _launch(tree: pathlib.Path, root: pathlib.Path, name: str, extra_env: dict[s
     return json.loads((run / "result.json").read_text()) | {"backend_log": backend}
 
 
-@app.function(image=image, cpu=16.0, memory=32768, timeout=60 * 60, volumes={"/results": results})
+@app.function(image=image, cpu=(16.0, 16.0), memory=32768, timeout=60 * 60, volumes={"/results": results})
 def measure(
     base_tar: bytes, head_tar: bytes, extra_env: dict[str, str], repeats: int, label: str, model: str, revision: str,
     overrides: list[str], head_commit: str,
