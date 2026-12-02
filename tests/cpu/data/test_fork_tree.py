@@ -98,6 +98,13 @@ def _ended(pid: int) -> bool:
         return True
 
 
+def _await_tree(caller: subprocess.Popen, pids: pathlib.Path) -> None:
+    deadline = time.monotonic() + 120
+    while len(os.listdir(pids)) < _WORKERS:
+        assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
+        time.sleep(0.05)
+
+
 def _refused(*args, **kwargs):
     raise AssertionError("this map was to start no worker pool and fork nothing")
 
@@ -161,10 +168,7 @@ def test_the_tree_dies_with_its_caller(tmp_path, target, number):
         "fn_kwargs={'pids': sys.argv[1]})"
     )
     with subprocess.Popen([sys.executable, "-c", script, str(pids)], cwd=REPO_ROOT, start_new_session=True) as caller:
-        deadline = time.monotonic() + 120
-        while len(os.listdir(pids)) < _WORKERS:
-            assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
-            time.sleep(0.05)
+        _await_tree(caller, pids)
         (os.killpg if target == "group" else os.kill)(caller.pid, number)
     deadline = time.monotonic() + 2
     while not all(_ended(int(pid)) for pid in os.listdir(pids)):
@@ -190,10 +194,7 @@ def test_a_caller_that_outlives_a_group_signal_gets_its_shards(tmp_path):
         stdout=subprocess.PIPE,
         text=True,
     ) as caller:
-        deadline = time.monotonic() + 120
-        while len(os.listdir(pids)) < _WORKERS:
-            assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
-            time.sleep(0.05)
+        _await_tree(caller, pids)
         os.killpg(caller.pid, signal.SIGTERM)
         output, _ = caller.communicate(timeout=120)
     assert caller.returncode == 0 and output.split() == ["logged", "8"], output
