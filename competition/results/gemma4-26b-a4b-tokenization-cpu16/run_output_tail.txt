@@ -12,7 +12,6 @@
  "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
  "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
 }
-12/02/2026 12:03:25 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-head
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-base
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-1
@@ -21,18 +20,17 @@
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-2
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-3
 [compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-3
-gemma4-26b-a4b-tokenization-cpu16: base e4048dd7cbbf, head 2bb2bf89f737
+gemma4-26b-a4b-tokenization-cpu16: base db5cca3f2f52, head 0049880d60c7
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   2,705,845.6        32,739,883.3   12.100  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 12.100 (+1110.0%, 1 points outside noise)
+whole sample                   2,719,801.7        17,012,545.5    6.255  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 6.255 (+525.5%, 1 points outside noise)
 [compare] wrote /tmp/ref/results/gemma4-26b-a4b-tokenization-cpu16/result.json
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
 
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  5.45it/s]
-Fetching 7 files:  57%|█████▋    | 4/7 [00:00<00:00, 15.35it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  4.79it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  5.40it/s]
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  5.04it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:02<00:00,  3.33it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:02<00:00,  3.37it/s]
