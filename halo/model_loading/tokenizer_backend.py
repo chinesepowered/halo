@@ -169,7 +169,11 @@ class GigatokenTokenizerProxy:
 
     def _require_encoder(self) -> Any:
         if self._encoder is None:
-            encoder = gigatoken.Tokenizer.from_json(self.serialized)
+            # A fast tokenizer builds from the serialization the map cache key hashes; gigatoken converts a Python one.
+            if getattr(self._wrapped, "backend_tokenizer", None) is None:
+                encoder = gigatoken.Tokenizer(self._wrapped)
+            else:
+                encoder = gigatoken.Tokenizer.from_json(self.serialized)
             _verify_batch_equivalence(self._wrapped, encoder)
             object.__setattr__(self, "_encoder", encoder)
         return self._encoder

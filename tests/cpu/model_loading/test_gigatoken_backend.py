@@ -312,6 +312,30 @@ def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
     assert len(serializations) == 1
 
 
+class _PythonBacked:
+    """An HF tokenizer as a Python-backed one presents itself: no ``backend_tokenizer`` to serialize."""
+
+    def __init__(self, tokenizer):
+        self._tokenizer = tokenizer
+
+    def __getattr__(self, name):
+        if name.startswith("_") or name == "backend_tokenizer":
+            raise AttributeError(name)
+        return getattr(self._tokenizer, name)
+
+    def __call__(self, *args, **kwargs):
+        return self._tokenizer(*args, **kwargs)
+
+
+def test_a_python_backed_tokenizer_builds_its_encoder_through_gigatoken(monkeypatch):
+    """It has no serialization of its own, so gigatoken converts it, as before the encoder read one."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = _PythonBacked(load_cached_tokenizer(MODEL_NAME))
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    _, ids = proxy.encode_batch_offsets(["A Python-backed tokenizer's document."])
+    assert ids.tolist() == tokenizer("A Python-backed tokenizer's document.", add_special_tokens=False)["input_ids"]
+
+
 def test_the_environment_override_reaches_a_processor(monkeypatch):
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
