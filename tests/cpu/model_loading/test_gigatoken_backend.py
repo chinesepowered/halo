@@ -384,20 +384,13 @@ def test_verification_leaves_the_tokenizer_as_it_found_it(monkeypatch, backend):
     else:
         monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = load_cached_tokenizer(MODEL_NAME)
-    tokenizer.backend_tokenizer.enable_truncation(max_length=1024)
-    before = tokenizer.backend_tokenizer.to_str()
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)(
-        "verifies the per-text call at its first call"
-    )
-    assert tokenizer.backend_tokenizer.to_str() == before
-    tokenizer.backend_tokenizer.no_truncation()
-    untruncated = tokenizer.backend_tokenizer.to_str()
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
-    tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)(
-        "verifies the per-text call at its first call"
-    )
-    assert tokenizer.backend_tokenizer.to_str() == untruncated
+    backend_tokenizer = tokenizer.backend_tokenizer
+    for configure in (lambda: backend_tokenizer.enable_truncation(max_length=1024), backend_tokenizer.no_truncation):
+        configure()
+        before = backend_tokenizer.to_str()
+        tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+        tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)("verifies the per-text call here")
+        assert backend_tokenizer.to_str() == before
 
 
 if __name__ == "__main__":

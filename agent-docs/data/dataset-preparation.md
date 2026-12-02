@@ -274,24 +274,20 @@ copies, plus the baked dataset for an S3 or Hub output. The directory is named a
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).
 
-A synchronous map callable is never pickled per worker task. Forked workers read it from the memory they inherit; under
-another start method it is pickled once per map (`_PickledOnceCallable`, `halo/data/pipeline/coordinated_map.py`).
+A synchronous map callable is never pickled per worker task ([Dataset Formats → Dataset maps](dataset-formats.md#dataset-maps)).
 Pickled once per map, a 190-worker bake of `HuggingFaceH4/ultrachat_200k` took 69 s as chat rows and 50 s as packed
 text. Raw text reaches the tokenizer a batch of documents per map call: one call on the `hf` backend, one encoder call
 per document on `gigatoken`. The rejected-row filter judges rows in the calling process, `input_ids` by its Arrow
 offsets and `attention_mask` by its values. When no rank holds a row to drop, every rank skips the filter, so the pack
 reads the rows without an indices mapping.
 
-Under the fork start method, a multi-worker map of one split forks its workers in a doubling tree instead of
-`datasets`' pool (`halo/data/pipeline/fork_tree.py`), and so does the pack. The pool forks every worker from the
-parent in turn. A map that reads a row index or worker rank stays on the pool, as do a `DatasetDict` map, a filter
-and a map whose cache files an earlier run left. Each process maps its shard once it has forked its own children,
-and `datasets` loads the shard files as its own workers' output. A tree process ignores SIGINT and SIGTERM where the
-caller handles them in Python, so no handler of the caller's runs in a forked copy and the caller decides, and each
-dies with the process that forked it, so no shard outlives the caller, however the caller ends. Like a pool worker, a
-tree process reads `/dev/null` as stdin. A shard's exception raises in the caller, and shard 0's progress bar stands
-for the map. Before a multi-worker operation forks, it returns the memory Arrow's allocator kept from the load, so each
-fork copies fewer page tables.
+Under the fork start method, a multi-worker map of one split, and the pack, fork their workers in a doubling tree
+(`halo/data/pipeline/fork_tree.py`) instead of `datasets`' pool, which forks every worker from the parent in turn;
+`datasets` then loads the shard files as its own workers' output. A map that reads a row index or worker rank stays on
+the pool, as do a `DatasetDict` map, a filter and a map whose cache files an earlier run left. A tree process dies with
+the process that forked it, ignores the SIGINT and SIGTERM its caller handles in Python and reads `/dev/null` as stdin;
+a shard's exception raises in the caller, and shard 0's progress bar stands for the map. Before a multi-worker
+operation forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
