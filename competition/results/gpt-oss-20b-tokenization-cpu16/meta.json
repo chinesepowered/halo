@@ -1,0 +1,1 @@
+{"run_returncode": 0, "cpu_count": 16, "affinity": 16, "extra_env": {"HALO_TOKENIZER_BACKEND": "gigatoken"}, "gpu": null}
