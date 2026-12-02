@@ -3,7 +3,10 @@ file with each batch decoded while the one before it is written, and published t
 
 import hashlib
 import itertools
+import logging
+import multiprocessing
 import os
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 import datasets
@@ -14,7 +17,10 @@ from datasets.arrow_writer import ArrowWriter
 from datasets.table import MemoryMappedTable
 
 from halo.data.pipeline.coordinated_map import datasets_cache_dir
+from halo.data.pipeline.fork_tree import die_with
 from halo.data.sources.dataset_cache import publish_cached_download
+
+logger = logging.getLogger(__name__)
 
 # Under the datasets cache, beside the directories ``datasets`` names after its own builders.
 _CACHE_SUBDIR = "halo-parquet"
@@ -52,11 +58,47 @@ def _convert_to_arrow(path: str, features: Features, destination: str) -> None:
         writer.finalize()
 
 
-def load_parquet_file(path: str) -> DatasetDict:
+def _convert_in_child(parent: int, path: str, features: Features, destination: str) -> None:
+    """:func:`_convert_to_arrow` in a forked child that dies with ``parent``, as a fork tree's processes do."""
+    die_with(parent)
+    _convert_to_arrow(path, features, destination)
+
+
+def _convert_beside(path: str, features: Features, destination: str, alongside: Callable[[], None]) -> None:
+    """:func:`_convert_to_arrow` in a forked child while this process runs ``alongside``, work that may hold the GIL
+    the conversion's threads would wait for. A child that fails has printed its traceback; the conversion then runs
+    again here, to raise what a conversion in this process raises. With no process to fork, it converts here and
+    leaves ``alongside`` to whoever needs its result."""
+    child = multiprocessing.get_context("fork").Process(
+        target=_convert_in_child, args=(os.getpid(), path, features, destination), daemon=True
+    )
+    try:
+        child.start()
+    except OSError as error:
+        logger.warning("Could not fork a process to convert %s (%s); converting in this process.", path, error)
+        _convert_to_arrow(path, features, destination)
+        return
+    try:
+        alongside()
+        child.join()
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join()
+    if child.exitcode:
+        logger.warning(
+            "The child converting %s ended with status %s; converting in this process.", path, child.exitcode
+        )
+        _convert_to_arrow(path, features, destination)
+
+
+def load_parquet_file(path: str, alongside: Callable[[], None] | None = None) -> DatasetDict:
     """``path`` as ``load_dataset("parquet", data_files=path)`` returns it: the same rows, features and schema in a
     memory-mapped ``train`` split; a file without rows raises. The converted file is published once per state of the
     source, in a directory and under a fingerprint named after :func:`_file_version`, so every rank and every rerun
-    reads one file under one fingerprint until the source changes."""
+    reads one file under one fingerprint until the source changes. ``alongside``, when given, runs in this process
+    while a forked child converts the file; a load that finds the file converted runs nothing, and without it nothing
+    forks."""
     with pq.ParquetFile(path) as parquet:
         if parquet.metadata.num_rows == 0:
             raise ValueError(f"{path} is a parquet file without rows; point the source at one that holds the dataset.")
@@ -67,7 +109,11 @@ def load_parquet_file(path: str) -> DatasetDict:
 
     def convert_into(directory: str) -> None:
         os.makedirs(directory)
-        _convert_to_arrow(path, features, os.path.join(directory, _TRAIN_FILE))
+        destination = os.path.join(directory, _TRAIN_FILE)
+        if alongside is None:
+            _convert_to_arrow(path, features, destination)
+        else:
+            _convert_beside(path, features, destination, alongside)
 
     publish_cached_download(
         target, f"{target}.lock", path, convert_into, live_fingerprint=None, fresh_fingerprint=lambda: None
