@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """The gigatoken tokenizer backend. Equivalence-probe tests drive a fake backend, so the guard is pinned without the
-optional extra."""
+optional extra. An encoder offered ahead is built once, by the wait or by the resolve, and fails where the resolve
+does."""
 
 import copy
 import pickle
 import types
+from collections import deque
 
 import numpy as np
 import pytest
@@ -222,6 +224,7 @@ class _FakeGigatoken:
         self._corrupt = corrupt
         self._corrupt_encode = corrupt_encode
         self.as_hf_calls = 0
+        self.from_json_calls = 0
         outer = self
 
         class Tokenizer:
@@ -231,6 +234,7 @@ class _FakeGigatoken:
 
             @classmethod
             def from_json(cls, data):
+                outer.from_json_calls += 1
                 return cls(PreTrainedTokenizerFast(tokenizer_object=tokenizers.Tokenizer.from_str(data)))
 
             def as_hf(self):
@@ -379,6 +383,113 @@ def test_verification_leaves_the_tokenizer_as_it_found_it(monkeypatch, backend):
         tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
         tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)("verifies the per-text call here")
         assert backend_tokenizer.to_str() == before
+
+
+@pytest.fixture
+def no_offer(monkeypatch):
+    """No encoder offer from an earlier test, and none left for a later one."""
+    monkeypatch.setattr(tb, "_encoder_offers", deque(maxlen=1))
+
+
+def test_an_offered_encoder_is_built_once_and_resolved_as_built(monkeypatch, no_offer):
+    """The offer itself builds nothing; the wait's build is the one the resolve returns, under the HF cache key."""
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+
+    tb.offer_encoder_build(tokenizer, "gigatoken", per_text=False)
+    assert tb.has_offered_encoder_build() and backend.from_json_calls == 0
+
+    tb.build_offered_encoder()
+    assert not tb.has_offered_encoder_build() and backend.from_json_calls == 1
+    tb.build_offered_encoder()
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+
+    assert backend.from_json_calls == 1, "the encoder built ahead was built again"
+    assert type(proxy) is tb.GigatokenTokenizerProxy and proxy._wrapped is tokenizer
+    assert map_cache_key._tokenizer_content_sig(proxy) == map_cache_key._tokenizer_content_sig(tokenizer)
+    _, ids = proxy.encode_batch_offsets(["Built ahead. 🚀"])
+    assert ids.tolist() == tokenizer("Built ahead. 🚀", add_special_tokens=False)["input_ids"]
+
+
+def test_an_offered_per_text_call_is_the_one_built_ahead(monkeypatch, no_offer):
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+
+    tb.offer_encoder_build(tokenizer, "gigatoken")
+    tb.build_offered_encoder()
+    assert (backend.as_hf_calls, backend.from_json_calls) == (1, 0)
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")("resolved")
+
+    assert backend.as_hf_calls == 1
+
+
+def test_an_offered_build_that_diverges_raises_at_the_resolve(monkeypatch, no_offer):
+    """The wait loads a dataset: the backend's error belongs to the resolve, where a run without the offer gets it."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken(corrupt_encode=lambda ids: ids[:-1]))
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    tb.offer_encoder_build(tokenizer, "gigatoken", per_text=False)
+
+    tb.build_offered_encoder()
+
+    with pytest.raises(ValueError, match="per-document encoder diverges"):
+        tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+
+
+def test_an_offer_no_wait_took_is_built_by_the_resolve_alone(monkeypatch, no_offer):
+    """An input that needs no conversion waits on nothing; a later wait must not build for a resolved tokenizer."""
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    tb.offer_encoder_build(tokenizer, "gigatoken", per_text=False)
+
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    assert not tb.has_offered_encoder_build()
+    tb.build_offered_encoder()
+
+    assert backend.from_json_calls == 1
+
+
+def test_a_token_gained_after_the_offer_drops_the_encoder_built_ahead(monkeypatch, no_offer):
+    """The encoder built ahead does not know the token, so the resolve builds from the tokenizer as it is now."""
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+    tb.offer_encoder_build(tokenizer, "gigatoken", per_text=False)
+    tb.build_offered_encoder()
+    tokenizer.add_tokens(["<halo_late_token>"])
+
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+
+    assert backend.from_json_calls == 2
+    _, ids = proxy.encode_batch_offsets(["a <halo_late_token> b"])
+    assert ids.tolist() == tokenizer("a <halo_late_token> b", add_special_tokens=False)["input_ids"]
+
+
+def test_an_offer_is_taken_by_its_own_tokenizer_only(monkeypatch, no_offer):
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    offered, other = load_cached_tokenizer(MODEL_NAME), copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+    tb.offer_encoder_build(offered, "gigatoken", per_text=False)
+
+    assert tb.resolve_tokenizer_backend(other, "gigatoken", per_text=False)._wrapped is other
+    assert tb.has_offered_encoder_build()
+
+
+@pytest.mark.parametrize(
+    ("backend", "override", "package"),
+    [("hf", "", True), ("gigatoken", "hf", True), ("gigatoken", "", False)],
+    ids=["hf", "overridden-to-hf", "package-missing"],
+)
+def test_nothing_is_offered_where_the_resolve_builds_no_encoder(monkeypatch, no_offer, backend, override, package):
+    """A missing package stays the resolve's ImportError, not the tokenizer load's."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken() if package else None)
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", override)
+
+    tb.offer_encoder_build(load_cached_tokenizer(MODEL_NAME), backend)
+
+    assert not tb.has_offered_encoder_build()
 
 
 if __name__ == "__main__":

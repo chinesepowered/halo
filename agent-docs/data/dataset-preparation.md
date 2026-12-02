@@ -84,7 +84,7 @@ and last 64 rows raises when every label is `-100`.
 
 `--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Tokenization ran about 6× faster on UltraChat 200K with Qwen3-0.6B. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
 
-Each of gigatoken's encoders is verified against the HF tokenizer's token IDs before its first use, and any divergence raises. The bake verifies the one it reads at startup: the per-document encoder for raw text, the HF-compatible call for chat rows. For a fast tokenizer, the per-document encoder is built from the one serialization that the map cache key also hashes.
+Each of gigatoken's encoders is verified against the HF tokenizer's token IDs before its first use, and any divergence raises. The bake verifies the one it reads at startup: the per-document encoder for raw text, the HF-compatible call for chat rows. For a fast tokenizer, the per-document encoder is built from the one serialization that the map cache key also hashes. A bake whose `--input` is one local `.parquet` file builds and verifies that encoder while the file is converted ([Usage](#usage)); any other input builds it when tokenization starts. A divergence raises when tokenization starts either way.
 
 With `--train_on_completions_only` the completion-only `labels` are baked into the saved dataset under the span policy the artifact's own runtime collator applies (`mask_batch_to_completion_spans`): marker tokens trained, each turn's terminator bounded by the next marker start and the next turn of another role, and a span restarting after a block the template writes into the model's own turn (Gemma 4's tool reply, [Collators](collators.md#eos-pad-and-the-response-template)).
 
@@ -128,14 +128,20 @@ refused as ambiguous ([S3 Utilities → Dataset path formats](s3-utilities.md#da
 
 One local `.parquet` file is converted to an Arrow file under `HF_DATASETS_CACHE/halo-parquet/` and
 memory-mapped from it (`load_parquet_file`, `halo/data/sources/parquet_file.py`), here and in a training
-run alike. The rows, features and schema are the ones `datasets`' parquet builder writes, and the split's
-`info` holds its features alone; each batch is decoded while the one before it is written, two batches in
+run alike. The rows, features and schema are the ones `datasets`' parquet builder writes. The split's
+`info` holds its features alone. Each batch is decoded while the one before it is written, two batches in
 memory at most. The converted file's directory and the split's fingerprint are named after the file's
 resolved path, size and modification time, so every rank keys its maps alike and a changed file is
 converted again. It is published through the dataset cache protocol (`dataset_cache.py`): a lock per
 file, a completion marker, and a sweep of the temp a crashed conversion left. A file without rows is
 refused. A pattern over several parquet files and the other data files (`.jsonl`, `.json`, `.csv`,
 `.arrow`) load through `datasets`' builders.
+
+A gigatoken bake converts the file in a forked child and builds its encoder meanwhile, since the build
+holds the GIL the conversion's threads need. Its tokenizer load offers the encoder
+(`offer_encoder_build`), and its input load passes that build to `load_parquet_file` as work to overlap.
+On the 100,000-row FineWeb-Edu sample with 4 CPUs, a launch takes 0.35 s less with Qwen3's tokenizer and
+0.65 s less with Gemma 4's. No other caller forks, a training run included.
 
 The output holds two splits, `train` and `test`. A multi-split input must carry `train`; with no
 `test` split its `validation` split is baked as `test`. Any other split (`validation` next to
