@@ -191,11 +191,22 @@ def _build_text_rows(
     input_ids = np.empty(row_offsets[-1], dtype=np.int32)
     attention_mask = np.ones(row_offsets[-1], dtype=np.int8)
     starts = row_offsets[documents_at]
-    position = np.arange(kept.sum()) - np.repeat(np.cumsum(kept) - kept, kept)
-    input_ids[np.repeat(starts, kept) + position] = ids.astype(np.int32)[np.repeat(offsets[:-1], kept) + position]
+    rejected_starts = np.delete(row_offsets[:-1], documents_at)
+    # The kept ids fill every slot that is neither an EOS nor a rejection row's, in order: one pass, no index arrays.
+    holds_document = np.ones(row_offsets[-1], dtype=bool)
+    for index in range(len(rejection["input_ids"])):
+        holds_document[rejected_starts + index] = False
+    if eos_id is not None:
+        holds_document[starts + kept] = False
+    capped = np.flatnonzero(kept < lengths)
+    if len(capped):
+        keep = np.ones(len(ids), dtype=bool)
+        for start, stop in zip(offsets[capped] + kept[capped], offsets[capped + 1], strict=True):
+            keep[start:stop] = False
+        ids = ids[keep]
+    input_ids[holds_document] = ids
     if eos_id is not None:
         input_ids[starts + kept] = eos_id
-    rejected_starts = np.delete(row_offsets[:-1], documents_at)
     for index, (token, mask) in enumerate(zip(rejection["input_ids"], rejection["attention_mask"], strict=True)):
         input_ids[rejected_starts + index] = token
         attention_mask[rejected_starts + index] = mask
