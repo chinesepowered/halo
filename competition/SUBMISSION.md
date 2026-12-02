@@ -24,7 +24,7 @@ repeats per side after one discarded warm-up launch each, base `e4048dd7cbbf`: *
 change, 25,891,617.3 with it (6.20x)**. Every repeat passed the kit's `inputs` and `batch_digests`
 checks, so the baked token ids match the base bit for bit.
 
-- whole sample: 4,174,709.4 → 25,891,617.3 text-tokens/s
+- whole sample: 4,174,709.4 text-tokens/s without the change, 25,891,617.3 with it
 
 ## How to reproduce
 
@@ -47,7 +47,7 @@ checkout of the base commit and in this one; `python scripts/benchmarks/referenc
 
 The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the same change gives 1.62x on Qwen3's tokenization row, where the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer, forking the map workers, importing awkward), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
 
-Measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; the base is Python-bound, so a native host should show a larger gain. This result block is an interim CPU-only run: the final run attaches an RTX PRO 6000, so run.hardware names the machine measured.
+Measured in Modal's 16-CPU containers, whose sandbox makes process forks and imports slower than a native host does; the base is Python-bound, so a native host should show a larger gain. This result block is an interim CPU-only run: the final run attaches an RTX PRO 6000, so run.hardware names the machine measured. How the gain splits on Qwen3's row, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 8.32M text-tokens/s and this change 41.79M (5.02x), so most of the gain is this change on top of the library; on the default HF backend this change gives 1.62x with no third-party library.
 
 ## Acknowledgment
 
