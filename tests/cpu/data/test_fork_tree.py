@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """A plain multi-worker coordinated map writes its shards from a fork tree that ``datasets`` loads in place of its own
-pool. A shard's exception reaches the caller, the tree dies with its caller without running any of the caller's code,
-and a callable returning None keeps the rows, as the pool does."""
+pool. A shard's exception reaches the caller, a killed shard stops the map at once, the tree dies with its caller
+without running any of the caller's code, and a callable returning None keeps the rows, as the pool does."""
 
 import glob
 import os
@@ -65,6 +65,16 @@ def _root_killed(row):
     return {"y": row["x"]}
 
 
+def _shard_ended(row, how):
+    """Shard 1 opens at row 8 and ends there unrecorded; every other shard takes 8 s."""
+    if row["x"] == 8 and how == "killed":
+        os.kill(os.getpid(), signal.SIGKILL)
+    elif row["x"] == 8:
+        os._exit(3)
+    time.sleep(1)
+    return {"y": row["x"]}
+
+
 def _exiting(row):
     if row["x"] == 9:
         sys.exit(0)
@@ -77,10 +87,14 @@ def _reading_stdin(row):
     return {"y": row["x"]}
 
 
-def _signalled(row):
+def _signalled(row, number):
     if row["x"] == 9:
-        os.kill(os.getpid(), signal.SIGINT)
+        os.kill(os.getpid(), number)
     return {"y": row["x"]}
+
+
+def _interrupt(number, frame):
+    raise KeyboardInterrupt
 
 
 def _recording_pids(row, pids):
@@ -151,9 +165,59 @@ def test_a_shard_can_neither_end_nor_stall_the_caller(fn, expected):
     assert f"{type(raised.value).__name__}: {raised.value}".startswith(expected)
 
 
-def test_a_shard_ignores_a_signal_its_caller_handles_in_python():
+@pytest.mark.parametrize(
+    ("how", "message"), [("killed", "was killed by signal 9 "), ("exited", "exited with status 3 ")]
+)
+def test_a_shard_that_ends_early_stops_the_map_at_once(how, message):
+    """A shard the kernel kills out of memory is reported as the pool reports it, not after the other shards finish."""
+    started = time.monotonic()
+    with pytest.raises(RuntimeError, match=f"shard 1 of 4 {message}"):
+        coordinated_map(_ROWS, _shard_ended, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": how})
+    assert time.monotonic() - started < 6
+
+
+def test_a_shards_exception_outranks_its_recorded_end(monkeypatch):
+    """A shard that records its exception and is then killed, out of memory say, reports the exception."""
+    record = fork_tree._record_outcome
+
+    def record_then_die(records, rank, outcome, payload=b""):
+        record(records, rank, outcome, payload)
+        if outcome == "failed":
+            os.kill(os.getpid(), signal.SIGKILL)
+
+    monkeypatch.setattr(fork_tree, "_record_outcome", record_then_die)
+    with pytest.raises(ValueError, match="row refused"):
+        coordinated_map(_ROWS, _refusing, desc="tree", num_proc=_WORKERS)
+
+
+def test_a_shard_ignores_a_stop_signal_its_caller_handles_in_python():
     """The caller's handler would run the caller's code in a forked copy: the caller decides, and the map completes."""
-    assert coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS)["y"] == _ROWS["x"]
+    held = signal.signal(signal.SIGTERM, _interrupt)
+    try:
+        rows = coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGTERM})
+    finally:
+        signal.signal(signal.SIGTERM, held)
+    assert rows["y"] == _ROWS["x"]
+
+
+def test_a_shard_keeps_its_callers_timer_handler():
+    """A fork inherits no timer, so a timer's signal comes from the shard's own, and the caller's handler serves it."""
+    held = signal.signal(signal.SIGALRM, _interrupt)
+    try:
+        with pytest.raises(RuntimeError, match="KeyboardInterrupt"):
+            coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGALRM})
+    finally:
+        signal.signal(signal.SIGALRM, held)
+
+
+def test_a_shard_dies_of_ctrl_c_as_a_pool_worker_does():
+    """Python's default SIGINT handler only raises KeyboardInterrupt, so a map running off the main thread stops too."""
+    held = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with pytest.raises(RuntimeError, match=r"shard 1 of 4 was killed by signal 2 "):
+            coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGINT})
+    finally:
+        signal.signal(signal.SIGINT, held)
 
 
 @pytest.mark.parametrize(("target", "number"), [("pid", signal.SIGKILL), ("group", signal.SIGTERM)])
@@ -200,21 +264,49 @@ def test_a_caller_that_outlives_a_group_signal_gets_its_shards(tmp_path):
     assert caller.returncode == 0 and output.split() == ["logged", "8"], output
 
 
-def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path):
-    """Ctrl-C while the caller forks the root raises once the fork returns, and the root dies with the raise."""
+@pytest.mark.parametrize(
+    ("number", "handler"), [(signal.SIGINT, signal.default_int_handler), (signal.SIGUSR1, _interrupt)]
+)
+def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path, number, handler):
+    """A raising handler due while the caller forks the root runs once the fork returns, and the root dies with the
+    raise, whichever signal it answers."""
     caller, fork = os.getpid(), fork_tree._flushed_fork
 
     def interrupted_fork():
         child = fork()
         if child and os.getpid() == caller:
-            os.kill(caller, signal.SIGINT)
+            os.kill(caller, number)
         return child
 
     monkeypatch.setattr(fork_tree, "_flushed_fork", interrupted_fork)
-    with pytest.raises(KeyboardInterrupt):
-        coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)
+    held = signal.signal(number, handler)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)
+    finally:
+        signal.signal(number, held)
     time.sleep(1)  # left running, the tree would write every shard in a fraction of that
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
+
+
+def test_a_signal_as_the_caller_blocks_its_signals_leaves_its_mask(monkeypatch):
+    """CPython runs a pending handler right after it changes the mask, so a Ctrl-C then raises from the block itself."""
+    before, block = signal.pthread_sigmask(signal.SIG_BLOCK, ()), signal.pthread_sigmask
+
+    def interrupted_block(how, signals):
+        held = block(how, signals)
+        if how == signal.SIG_BLOCK and signals:
+            raise KeyboardInterrupt
+        return held
+
+    monkeypatch.setattr(signal, "pthread_sigmask", interrupted_block)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)
+        after = block(signal.SIG_BLOCK, ())
+    finally:
+        block(signal.SIG_SETMASK, before)
+    assert after == before
 
 
 def test_a_caller_ignoring_sigchld_gets_its_shards():
