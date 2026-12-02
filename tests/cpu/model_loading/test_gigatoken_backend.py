@@ -335,6 +335,23 @@ def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
     assert len(serializations) == 1
 
 
+def test_only_the_per_text_call_is_probed_on_a_rendered_conversation(monkeypatch):
+    """A raw-text bake renders nothing, so its resolve compiles no chat template; the per-text call still does."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    renders, apply_chat_template = [], type(tokenizer).apply_chat_template
+
+    def counted(self, conversation, **kwargs):
+        renders.append(conversation)
+        return apply_chat_template(self, conversation, **kwargs)
+
+    monkeypatch.setattr(type(tokenizer), "apply_chat_template", counted)
+    proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)
+    assert not renders
+    proxy("the per-text call verifies here")
+    assert len(renders) == 1
+
+
 class _PythonBacked:
     """An HF tokenizer as a Python-backed one presents itself: no ``backend_tokenizer`` to serialize."""
 
