@@ -119,7 +119,7 @@ def _maps_in_workers(num_proc: int | None) -> bool:
     return num_proc is not None and num_proc > 1
 
 
-def _forks_workers() -> bool:
+def _uses_fork() -> bool:
     """Whether map workers start by fork, and so inherit the caller's memory."""
     return multiprocess.get_context().get_start_method() == "fork"
 
@@ -194,7 +194,7 @@ class _PickledOnceCallable:
 def _inherited_by_forked_workers(fn: Callable):
     """Under the fork start method, workers forked inside the block take a :class:`_PickledOnceCallable`'s callable
     from the memory they inherit, so the parent never pickles it and no worker unpickles it; otherwise a no-op."""
-    if not isinstance(fn, _PickledOnceCallable) or not _forks_workers():
+    if not isinstance(fn, _PickledOnceCallable) or not _uses_fork():
         yield
         return
     if fn._cache_key in _fork_inherited_callables:
@@ -212,7 +212,7 @@ def _map_with_shards_from_fork_tree(
     """``dataset.map``, whose worker shards :func:`map_shards_in_fork_tree` writes first when it would fork workers
     and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
     pool_only = any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
-    tree = _maps_in_workers(num_proc) and _forks_workers() and not pool_only
+    tree = _maps_in_workers(num_proc) and _uses_fork() and not pool_only
     # Every shard unchanged means the callable returned None, and datasets' map then returns its input.
     if tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
         return dataset
