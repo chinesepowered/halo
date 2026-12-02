@@ -23,6 +23,8 @@ Halo's raw-text bake spent most of its tokenize stage on Python around the token
 - HALO_TOKENIZER_BACKEND switches the backend without a config edit, and one serialization of the tokenizer builds gigatoken's encoder and keys the map cache (`halo/model_loading/tokenizer_backend.py`, `map_cache_key.py`).
 - A plain map forks its workers in a doubling tree, not one by one from the parent, and datasets loads their shard files as its own pool's output (`halo/data/pipeline/fork_tree.py`).
 - Before a multi-worker map forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+- The stage's sample load converts one local parquet file to its memory-mapped Arrow cache, each batch decoded while the one before it is written, and publishes it through the dataset cache protocol (`halo/data/sources/parquet_file.py`).
+- Its tokenizer load runs with Python's cyclic collector paused, which the objects allocated for each merge and vocabulary entry would otherwise wake, and counts the vocabulary for a DEBUG log only (`prepare_dataset_tool.py`, `tokenizer_setup.py`).
 - A gigatoken run leaves the caller's tokenizer as loaded: the base's check left a four-token truncation on it, which a saved tokenizer.json kept (`tokenizer_backend.py`).
 
 ## Result
@@ -31,7 +33,7 @@ Measured in text-tokens/s over the row's pinned FineWeb-Edu sample on 16 pinned 
 after a discarded warm-up each, base `db5cca3f2f52`. The base runs the row's `tokenizer_backend: hf`; this
 commit runs with `HALO_TOKENIZER_BACKEND=gigatoken`, which the base does not read: **3,660,287.9 without the
 change, 18,406,027.7 with it (5.02x)**. Every repeat passed the kit's checks, so the token ids match
-the base bit for bit. Like for like, each pair in one container: 3.90x with both sides on gigatoken (`gigatoken-both-sides.json`) and 1.78x with both on the default HF backend (`hf-backend.json`), measured on an earlier commit and base; the manifest's notes give the rates.
+the base bit for bit. Like for like, each pair in one Modal container: 3.90x with both sides on gigatoken (`gigatoken-both-sides.json`) and 1.78x with both on the default HF backend (`hf-backend.json`), measured on an earlier commit and base; the manifest's notes give the rates. Muse Glimmer's tokenizer is a byte-level BPE of 200,000 tokens, 2,048 more added, and 439,802 merges in a 28.1 MB tokenizer.json, which both sides load inside the clock.
 
 ## How to reproduce
 
@@ -50,7 +52,7 @@ together; we ran it on Modal through `competition/harness/cpu_row.py`.
 
 ## Limits
 
-The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched. The manifest's notes say where and how we measured.
+The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates. What remains is mostly fixed cost (decoding the parquet sample on one thread, loading the tokenizer and building gigatoken's encoder from it, and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched. The manifest's notes say where and how we measured.
 
 ## Acknowledgment
 
