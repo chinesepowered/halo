@@ -1,0 +1,51 @@
+# SFT — Muse Glimmer 30B LoRA on UltraChat 200K, one GPU (base frozen, adapters mergeable after training). The release
+# is a dense muse_glimmer composite (vision tower + muse_glimmer_text tower) and loads whole.
+# Measured on 1x H200 (the 1.3.0 Hopper image, 30 steps over the first 2,000 rows): 1,629 tok/s, 62.4 GiB peak allocated.
+# See agent-docs/models/muse-glimmer.md.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+
+# --- Dataset ---
+dataset:
+- HuggingFaceH4/ultrachat_200k@train_sft
+conversation_field: messages
+test_size: 0.01
+
+# --- LoRA ---
+use_peft: true
+# The language model's projections only. A name list (q_proj, ..., down_proj) also matches the vision tower's
+# attention and the language model's attention gate (self_attn.gate_proj), 202 more modules.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+warmup_steps: 3
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+# Off: no isolation row shows packed documents stay apart on muse_glimmer.
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-muse-glimmer-30b-ultrachat-lora
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: wandb
+
+# --- Tokens & chat template ---
+# The marker immediately precedes the content of an assistant turn addressed to the user; the span ends at <|eot|>.
+# The hub template adds its default system prompt, which states the day's date, to every conversation without one.
+assistant_message_template: "<|start|>assistant to=user<|message|>"

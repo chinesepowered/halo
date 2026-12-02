@@ -16,6 +16,7 @@ recipe and GPU-validated coverage, except where a row says otherwise.
 | [Gemma 4 MoE](cookbooks/halo-gemma4-moe-cookbook.md) | `google/gemma-4-26B-A4B-it` | MoE | no flash kernel (SDPA, FlexAttention on sliding layers); no router balancing |
 | [Mistral 4 MoE](cookbooks/halo-mistral4-moe-cookbook.md) | `mistralai/Mistral-Small-4-119B-2603` | MoE | convert the fp8 release to bf16 first |
 | [Ministral 3](../agent-docs/models/ministral3.md) ↗ | `mistralai/Ministral-3-8B-Instruct-2512-BF16` | dense | composite VLM loaded whole; LoRA targets the language model by regex; the recipes run unpacked |
+| [Muse Glimmer](../agent-docs/models/muse-glimmer.md) ↗ | `meta-models/Muse-Glimmer-30B` | dense | composite VLM loaded whole; only one-GPU LoRA SFT has run; LoRA targets the language model by regex |
 | [Laguna 2.1](cookbooks/halo-laguna-2.1-cookbook.md) | `poolside/Laguna-S-2.1` | MoE | SDPA through `trust_remote_code: true`, and a flash pin is refused |
 | [LFM-2 MoE](cookbooks/halo-lfm2-moe-cookbook.md) | `LiquidAI/LFM2-24B-A2B` | MoE | hybrid short-convolution layers |
 | [ZAYA1](cookbooks/halo-zaya1-cookbook.md) | `Zyphra/ZAYA1-8B` | MoE | trains without gradient checkpointing, always |

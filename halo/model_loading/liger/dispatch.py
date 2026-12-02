@@ -71,6 +71,14 @@ _LIGER_DEFAULTS = {
 }
 LIGER_FLAGS = tuple(_LIGER_DEFAULTS)
 
+# Families whose upstream fused forward cannot run a batch with no image, by the mechanism.
+_UPSTREAM_FUSED_LOSS_REFUSALS = {
+    "muse_glimmer": (
+        "upstream liger-kernel's fused forward returns the model output's image_hidden_states, which transformers "
+        "reads off image_outputs, None on a batch with no image"
+    ),
+}
+
 
 def fused_loss_applied(model_config) -> bool:
     """Whether the classes were patched with ``fused_linear_cross_entropy`` on."""
@@ -159,6 +167,18 @@ def liger_prefix_lm_overrides(model_config) -> dict[str, str]:
     }
 
 
+def reject_unrunnable_fused_loss(liger_config: dict, model_config) -> None:
+    """Refuse a requested ``fused_linear_cross_entropy`` on a family whose upstream fused forward cannot run."""
+    model_type = getattr(model_config, "model_type", None)
+    reason = _UPSTREAM_FUSED_LOSS_REFUSALS.get(model_type)
+    if reason is not None and liger_config.get("fused_linear_cross_entropy"):
+        raise ValueError(
+            f"Liger fused_linear_cross_entropy cannot run on {model_type}: {reason}, so a text-only forward raises "
+            f"AttributeError. Set fused_linear_cross_entropy: false in liger_kernel_config; cross_entropy serves "
+            f"the loss."
+        )
+
+
 def liger_parallelism_overrides(
     *,
     has_ep_wrapped_experts: bool = False,
@@ -208,12 +228,13 @@ def sanitize_liger_config(
     pp_size: int = 1,
 ) -> dict:
     """``user_config`` with every kernel the safety rules force off turned off; both Liger applications call this, as a
-    rule at one site is undone by the other. Parallelism rules yield to an explicit ``swiglu``/``geglu``, which they
-    make inert. It also pins the Liger implementations and supplies the output classes upstream's fused forwards
-    import, as a model passed to the trainer reaches only the second site, where HF Trainer calls upstream's applier
-    itself."""
+    rule at one site is undone by the other. A fused loss the family's upstream forward cannot run raises. Parallelism
+    rules yield to an explicit ``swiglu``/``geglu``, which they make inert. It also pins the Liger implementations and
+    supplies the output classes upstream's fused forwards import, as a model passed to the trainer reaches only the
+    second site, where HF Trainer calls upstream's applier itself."""
     pin_liger_impls()
     ensure_folded_output_classes()
+    reject_unrunnable_fused_loss(user_config, model_config)
     forced_off = liger_parallelism_overrides(
         has_ep_wrapped_experts=liger_ep_disables_fused_glu(needs_ep_layers, model_config),
         tp_size=tp_size,
