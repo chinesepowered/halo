@@ -3,6 +3,8 @@ save, shipping a resized model beside a stale tokenizer; every advertised ``--dt
 
 from __future__ import annotations
 
+import gc
+
 import pytest
 import torch
 from transformers import Qwen3Config, ZayaConfig
@@ -78,6 +80,29 @@ def test_a_saved_tokenizer_of_only_special_tokens_is_kept(tmp_path):
     word_level_tokenizer().save_pretrained(tmp_path)
 
     assert tokenizer_setup.load_processing_class(str(tmp_path)).eos_token == "<eos>"
+
+
+class _CollectorSeen(_Loader):
+    """Records whether the cyclic collector ran while ``from_pretrained`` did."""
+
+    def __init__(self, error: Exception | None = None, result: object = None):
+        super().__init__(error, result)
+        self.seen: list[bool] = []
+
+    def from_pretrained(self, *args, **kwargs):
+        self.seen.append(gc.isenabled())
+        return super().from_pretrained(*args, **kwargs)
+
+
+def test_the_processing_class_loads_with_the_collector_off(monkeypatch):
+    """Each vocabulary entry and merge a load allocates would wake full collections that free nothing."""
+    processor, tokenizer = _CollectorSeen(OSError("not multimodal")), _CollectorSeen(result=object())
+    _stub_loaders(monkeypatch, processor=processor, tokenizer=tokenizer)
+
+    tokenizer_setup.load_processing_class("/text/model")
+
+    assert processor.seen == tokenizer.seen == [False]
+    assert gc.isenabled()
 
 
 def test_tokenizer_fallback_still_returns_the_tokenizer(monkeypatch):

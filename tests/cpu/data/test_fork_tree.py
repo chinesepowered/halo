@@ -229,12 +229,15 @@ def test_a_signal_during_the_fork_stops_the_tree(monkeypatch, tmp_path, number, 
 
     monkeypatch.setattr(fork_tree, "_flushed_fork", interrupted_fork)
     held = signal.signal(number, handler)
+    # A quarter second a row, so a tree left running writes its first shard two seconds in: the check below waits for
+    # that, not for the race between the caller's kill and a shard finishing first on a loaded host.
+    paced = {"how": None, "at": -1, "pause": 0.25}
     try:
         with pytest.raises(KeyboardInterrupt):
-            coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)
+            coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs=paced)
     finally:
         signal.signal(number, held)
-    time.sleep(1)  # left running, the tree would write every shard in a fraction of that
+    time.sleep(3)
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
 
 

@@ -28,7 +28,12 @@ from halo.data.sources.paths import EVAL_SPLIT_NAMES, METADATA_FILE, parse_datas
 from halo.data.sources.s3_client import S3Client
 from halo.data.vlm_render import apply_image_pixel_bounds
 from halo.hardware import available_cpu_count
-from halo.model_loading.tokenizer_setup import adopt_tokenizer_chat_template, resolve_tokenizer, set_run_chat_template
+from halo.model_loading.tokenizer_setup import (
+    adopt_tokenizer_chat_template,
+    cyclic_collector_paused,
+    resolve_tokenizer,
+    set_run_chat_template,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -81,12 +86,21 @@ def apply_tokenizer_overrides(tokenizer, config: PreprocessingConfig) -> None:
         tokenizer.pad_token = tokenizer.eos_token
 
 
+def _log_vocab_size(tokenizer) -> None:
+    """At DEBUG only: a fast tokenizer counts its vocabulary by building it whole, tens of milliseconds a call."""
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(f"Tokenizer vocab size: {len(tokenizer)}")
+
+
 def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
     logger.info(f"Loading tokenizer from {config.model_name_or_path}")
-    tokenizer = AutoTokenizer.from_pretrained(config.model_name_or_path, trust_remote_code=config.trust_remote_code)
+    with cyclic_collector_paused():
+        tokenizer = AutoTokenizer.from_pretrained(
+            config.model_name_or_path, trust_remote_code=config.trust_remote_code
+        )
     apply_tokenizer_overrides(tokenizer, config)
 
-    logger.info(f"Tokenizer vocab size: {len(tokenizer)}")
+    _log_vocab_size(tokenizer)
     logger.info(f"Pad token: {tokenizer.pad_token}")
     logger.info(f"EOS token: {tokenizer.eos_token}")
 
@@ -95,14 +109,17 @@ def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
 
 def load_vlm_processor(config: PreprocessingConfig):
     logger.info(f"Loading VLM processor from {config.model_name_or_path}")
-    processor = AutoProcessor.from_pretrained(config.model_name_or_path, trust_remote_code=config.trust_remote_code)
+    with cyclic_collector_paused():
+        processor = AutoProcessor.from_pretrained(
+            config.model_name_or_path, trust_remote_code=config.trust_remote_code
+        )
     apply_image_pixel_bounds(processor, config.min_pixels, config.max_pixels)
     tokenizer = resolve_tokenizer(processor)
     apply_tokenizer_overrides(tokenizer, config)
     adopt_tokenizer_chat_template(processor)
 
     logger.info(f"VLM processor type: {type(processor).__name__}")
-    logger.info(f"Tokenizer vocab size: {len(tokenizer)}")
+    _log_vocab_size(tokenizer)
 
     return processor
 
