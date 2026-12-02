@@ -16,6 +16,7 @@ from datasets import Dataset, DatasetDict
 from transformers import ProcessorMixin
 
 from halo.log import warn_once
+from halo.model_loading.tokenizer_backend import truncation_and_padding_kept
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +31,6 @@ _RENDER_LIBRARY_VERSIONS = f"tf{importlib.metadata.version('transformers')}-trl{
 
 # Anything else takes the one-time skip warning.
 _SCALAR_TYPES = (str, int, float, bool, type(None))
-
-# Per-call state a fast tokenizer's serialized backend carries (any call with ``truncation=``/``padding=``
-# rewrites it): hashed, it would key on the last call and split the writer rank from its peers.
-_MUTABLE_BACKEND_STATE_KEYS = ("padding", "truncation")
 
 _unfingerprintable_warned: set[tuple[str, str]] = set()
 
@@ -79,16 +76,20 @@ def _template_sig(chat_template: Any) -> str | None:
 
 
 def _tokenizer_content_sig(val: Any) -> str | None:
-    """Content hash of what a tokenizer does to text: its fast backend's state minus the per-call keys, else its
-    vocab. ``None`` when neither is readable, warned once per type when reading raised: the ``name_or_path``
-    fallback then misses the cache on every resume leg and reuses it across a same-path content change."""
+    """Content hash of what a tokenizer does to text: its fast backend's serialized state with the per-call truncation
+    and padding cleared, else its vocab. ``None`` when neither is readable, warned once per type when reading raised:
+    the ``name_or_path`` fallback then misses the cache on every resume leg and reuses it across a same-path content
+    change."""
     try:
         backend = getattr(val, "backend_tokenizer", None)
         if backend is not None:
-            state = json.loads(backend.to_str())
-            for key in _MUTABLE_BACKEND_STATE_KEYS:
-                state.pop(key, None)
-            return hashlib.md5(json.dumps(state, sort_keys=True).encode()).hexdigest()[:16]
+            # A call with ``truncation=`` or ``padding=`` rewrites that state: hashed, it would key on the last call
+            # and split the writer rank from its peers. The rest serializes in a fixed order in every process.
+            with truncation_and_padding_kept(val):
+                backend.no_truncation()
+                backend.no_padding()
+                serialized = backend.to_str()
+            return hashlib.md5(serialized.encode()).hexdigest()[:16]
         get_vocab = getattr(val, "get_vocab", None)
         if callable(get_vocab):
             return hashlib.md5(json.dumps(sorted(get_vocab().items())).encode()).hexdigest()[:16]

@@ -62,9 +62,9 @@ def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
 
 
 @contextlib.contextmanager
-def _backend_settings_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
-    """The HF tokenizer's truncation and padding as the block found them: a truncated call leaves its settings on the
-    Rust tokenizer, whose serialized form fingerprints the tokenizer for map caches."""
+def truncation_and_padding_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
+    """The HF tokenizer's truncation and padding as the block found them: a call leaves its own on the Rust tokenizer,
+    whose serialized form fingerprints the tokenizer for map caches."""
     backend = getattr(tokenizer, "backend_tokenizer", None)
     if backend is None:
         yield
@@ -149,7 +149,7 @@ class GigatokenTokenizerProxy:
     def _require_compat(self) -> Any:
         if self._compat is None:
             compat = self._require_backend().as_hf()
-            with _backend_settings_kept(self._wrapped):
+            with truncation_and_padding_kept(self._wrapped):
                 _verify_call_equivalence(self._wrapped, compat)
             object.__setattr__(self, "_compat", compat)
         return self._compat
@@ -209,7 +209,7 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
     # type(), not isinstance(): the proxy spoofs __class__ to the wrapped type.
     if type(tokenizer) is GigatokenTokenizerProxy:
         return tokenizer
-    with _backend_settings_kept(tokenizer):
+    with truncation_and_padding_kept(tokenizer):
         proxy = GigatokenTokenizerProxy(tokenizer)
         _verify_batch_equivalence(tokenizer, proxy.encode_batch_offsets)
     logger.info(

@@ -339,6 +339,19 @@ def test_tokenizer_content_sig_ignores_per_call_padding_and_truncation():
     ), "a used tokenizer keyed a different cache than a freshly loaded one"
 
 
+def test_tokenizer_content_sig_leaves_the_tokenizer_as_it_found_it():
+    """The signature reads the state with truncation and padding cleared, then puts both back: keying a map's cache
+    must not change how the tokenizer encodes afterwards."""
+    tokenizer = load_cached_tokenizer(QWEN3_0_6B)
+    tokenizer.backend_tokenizer.enable_truncation(max_length=7)
+    tokenizer.backend_tokenizer.enable_padding(length=9)
+    before = tokenizer.backend_tokenizer.to_str()
+
+    _tokenizer_content_sig(tokenizer)
+
+    assert tokenizer.backend_tokenizer.to_str() == before
+
+
 def test_tokenizer_content_sig_still_separates_different_vocabs():
     """Two backends differing only in vocab still key different caches, or dropping the state trades a race for a
     cross-model collision."""
