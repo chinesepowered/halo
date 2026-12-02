@@ -226,7 +226,9 @@ def _map_tree_shards(
     one shard is left, map that shard into its cache file, reap the children and exit. Never returns."""
     lowest, highest, children = 0, num_proc, []
     try:
+        # As datasets sets for its own workers: an HF tokenizer's thread pool does not survive a fork.
         os.environ["TOKENIZERS_PARALLELISM"] = "false"
+        # A progress bar per shard would interleave on the terminal.
         datasets.disable_progress_bars()
         while highest - lowest > 1:
             middle = (lowest + highest) // 2
@@ -248,7 +250,9 @@ def _map_tree_shards(
         os._exit(0)
 
 
-def _map_shards_in_fork_tree(dataset: Dataset, fn: Callable, num_proc: int, cache_file_name: str, map_kwargs: dict):
+def _map_shards_in_fork_tree(
+    dataset: Dataset, fn: Callable, num_proc: int, cache_file_name: str, map_kwargs: dict
+) -> None:
     """Write the shard cache files ``dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name)`` reads back,
     from processes forked in a doubling tree that each map their shard as soon as they start: ``datasets`` forks every
     pool worker from the parent in turn and starts a manager process before any worker maps a row. Any cache file of
