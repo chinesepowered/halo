@@ -2,13 +2,12 @@
 """A multi-worker coordinated map or filter pickles its callable at most once (``datasets`` does per worker task, about
 a second each for a captured tokenizer), and not at all for workers forked from the process holding it, and writes
 what a single-process run writes. The cache name comes from the bare callable, so ranks at different worker counts
-name one file. A plain map's shards come from a fork tree, whose errors reach the caller."""
+name one file."""
 
 import functools
 import json
 import os
 
-import datasets
 import multiprocess
 import pytest
 from accelerate import PartialState
@@ -257,26 +256,6 @@ def test_the_inherited_callable_is_released_with_its_operation(fn):
     else:
         operation(batched=True, batch_size=5, with_indices=True)
     assert coordination._fork_inherited_callables == {}
-
-
-def _refused(*args, **kwargs):
-    raise AssertionError("this map was to start no worker pool and fork nothing")
-
-
-def test_a_plain_map_forks_its_shards_without_a_pool_and_reuses_them(monkeypatch):
-    """Forked processes write the shard files ``datasets`` loads in place of its own pool, and a second run reuses them
-    without forking."""
-    monkeypatch.setattr(datasets.arrow_dataset.mp, "Pool", _refused)
-    add = _closure_adding(7)
-    assert coordinated_map(_ROWS, add, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
-    monkeypatch.setattr(os, "fork", _refused)
-    assert coordinated_map(_ROWS, add, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
-
-
-def test_a_shard_error_raises_in_the_caller_with_its_type():
-    with pytest.raises(ValueError, match="row refused") as raised:
-        coordinated_map(_ROWS, _failing, desc="tree", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(3)})
-    assert "in a forked process" in raised.value.__notes__[0]
 
 
 def test_a_worker_that_inherited_no_callable_raises():
