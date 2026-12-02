@@ -3,12 +3,15 @@ encoding through gigatoken's Rust encoder after verifying on a probe set that bo
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from halo.env import env_str
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     import numpy as np
     from transformers import PreTrainedTokenizer
 
@@ -122,6 +125,28 @@ def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
     return probes
 
 
+@contextlib.contextmanager
+def _backend_settings_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
+    """The HF tokenizer's truncation and padding as the block found them: a truncated call leaves its settings on the
+    Rust tokenizer, whose serialized form fingerprints the tokenizer for map caches."""
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    if backend is None:
+        yield
+        return
+    truncation, padding = backend.truncation, backend.padding
+    try:
+        yield
+    finally:
+        if truncation is None:
+            backend.no_truncation()
+        else:
+            backend.enable_truncation(**truncation)
+        if padding is None:
+            backend.no_padding()
+        else:
+            backend.enable_padding(**padding)
+
+
 def _verify_backend_equivalence(tokenizer: PreTrainedTokenizer, proxy: GigatokenTokenizerProxy) -> None:
     """Raise if the proxy and the HF tokenizer disagree on any probe's token IDs, untruncated or truncated."""
     for text in _equivalence_probes(tokenizer):
@@ -174,8 +199,9 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
     # type(), not isinstance(): the proxy spoofs __class__ to the wrapped type.
     if type(tokenizer) is GigatokenTokenizerProxy:
         return tokenizer
-    proxy = GigatokenTokenizerProxy(tokenizer)
-    _verify_backend_equivalence(tokenizer, proxy)
+    with _backend_settings_kept(tokenizer):
+        proxy = GigatokenTokenizerProxy(tokenizer)
+        _verify_backend_equivalence(tokenizer, proxy)
     logger.info("Tokenizing with the gigatoken backend (IDs verified against %s).", tokenizer.name_or_path)
     return proxy
 

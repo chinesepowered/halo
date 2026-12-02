@@ -275,5 +275,23 @@ def test_a_backend_whose_batch_encoder_diverges_is_rejected(monkeypatch):
         tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
 
 
+@pytest.mark.parametrize("backend", ["gigatoken", "fake"])
+def test_verification_leaves_the_tokenizer_as_it_found_it(monkeypatch, backend):
+    """The probes truncate, and the HF tokenizer's serialized form, truncation included, fingerprints it for caches."""
+    if backend == "gigatoken":
+        pytest.importorskip("gigatoken")
+    else:
+        monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    tokenizer.backend_tokenizer.enable_truncation(max_length=1024)
+    before = tokenizer.backend_tokenizer.to_str()
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+    assert tokenizer.backend_tokenizer.to_str() == before
+    tokenizer.backend_tokenizer.no_truncation()
+    untruncated = tokenizer.backend_tokenizer.to_str()
+    tb.resolve_tokenizer_backend(tokenizer, "gigatoken")
+    assert tokenizer.backend_tokenizer.to_str() == untruncated
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
