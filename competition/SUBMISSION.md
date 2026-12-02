@@ -49,12 +49,13 @@ in this one, on 16 CPUs; it takes about 2 minutes, downloads included. No GPU wo
 ## What it builds on
 
 - [gigatoken](https://github.com/marcelroed/gigatoken), the Rust tokenizer Halo already offered as a backend. This
-  submission adds what makes it pay in the bake: forked workers that inherit the map function, batched calls assembled
-  into Arrow, the offset filter and its skip, and the trimmed setup.
+  submission adds what makes it pay in the bake: map workers forked in a doubling tree that inherit the map function,
+  one gigatoken call per document with no awkward import, batches filled into Arrow by one masked copy, the offset
+  filter and its skip, and a single serialization of the tokenizer.
 
 ## Limits
 
-The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the same change gives 1.62x on Qwen3's tokenization row, where the HF tokenizer's own encode dominates. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
+The large gain needs HALO_TOKENIZER_BACKEND=gigatoken, from the image's gigatoken extra. On the default HF backend the gain is smaller, since the HF tokenizer's own encode dominates; the like-for-like pairs in the notes give it per track. What remains is mostly fixed cost (building gigatoken's tokenizer and forking the map workers), which a larger corpus amortizes. Only the raw-text path tokenizes in batches; chat rows still tokenize one row per call, though the forked workers and the filter speed them too. GPU training steps are untouched.
 
 Muse-Glimmer-30B is not in Halo's compatibility matrix yet. The stage this change speeds, the raw-text bake, needs only the model's tokenizer, and every launch here baked the same ids on both sides. Meta's models have no reference row, so run.command runs the kit's own tokenization mode on Glimmer's tokenizer, a command the base commit runs too. We measured base and head in one container, the way compare.py run measures a row. Like for like, each pair in one container: with both sides set to tokenizer_backend: gigatoken, the base runs 6.36M text-tokens/s and this change 24.86M (3.91x, gigatoken-both-sides.json); with both sides on the default HF backend, 3.32M and 5.92M (1.78x, hf-backend.json), with no third-party library. So most of the headline is this change, not gigatoken. Measured in Modal's 16-CPU containers. Their sandbox makes process forks and imports slower than a native host does, and most of this change's remaining time is that kind of fixed cost; we have not measured on a native host. This result block is an interim CPU-only run: the final run attaches an RTX PRO 6000, so run.hardware names the machine measured.
 
