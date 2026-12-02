@@ -13,7 +13,7 @@ import numpy as np
 from halo.env import env_str
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator, Sequence
 
     from transformers import PreTrainedTokenizer
 
@@ -36,6 +36,12 @@ _PROBE_TEXTS = (
 _MAX_SPECIAL_TOKEN_PROBES = 8
 # Shorter than every probe, so the comparison truncates; production paths encode with truncation=True.
 _TRUNCATION_PROBE_LENGTH = 4
+# The per-text call is probed with and without special tokens, untruncated and truncated.
+_CALL_PROBES = tuple(
+    {"add_special_tokens": add_special_tokens, **truncation}
+    for add_special_tokens in (False, True)
+    for truncation in ({}, {"truncation": True, "max_length": _TRUNCATION_PROBE_LENGTH})
+)
 
 
 # The proxy's own attributes; every other name reads and writes the wrapped tokenizer.
@@ -98,37 +104,22 @@ def serialized_tokenizer(tokenizer: PreTrainedTokenizer) -> str:
         return backend.to_str()
 
 
-def _verify_call_equivalence(tokenizer: PreTrainedTokenizer, compat: Any) -> None:
-    """Raise if gigatoken's HF-compatible call and the HF tokenizer disagree on any probe's token IDs, untruncated or
-    truncated."""
+def _verify_equivalence(
+    tokenizer: PreTrainedTokenizer, encode: Callable[..., Sequence[int]], calls: tuple[dict, ...], encoder: str
+) -> None:
+    """Raise if gigatoken's ``encoder``, called through ``encode``, and the HF tokenizer disagree on any probe's token
+    IDs under any argument set in ``calls``."""
     with _truncation_and_padding_kept(tokenizer):
         for text in _equivalence_probes(tokenizer):
-            for add_special_tokens in (False, True):
-                for extra in ({}, {"truncation": True, "max_length": _TRUNCATION_PROBE_LENGTH}):
-                    expected = tokenizer(text, add_special_tokens=add_special_tokens, **extra)["input_ids"]
-                    actual = list(compat(text, add_special_tokens=add_special_tokens, **extra)["input_ids"])
-                    if expected != actual:
-                        raise ValueError(
-                            f"gigatoken backend diverges from the HF tokenizer "
-                            f"({tokenizer.name_or_path}) on probe {text[:60]!r} "
-                            f"(add_special_tokens={add_special_tokens}, {extra or 'untruncated'}): "
-                            f"{expected[:10]}... != {actual[:10]}... "
-                            f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
-                        )
-
-
-def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encoder: Any) -> None:
-    """Raise if gigatoken's per-document encoder and the HF tokenizer disagree on any probe's token IDs."""
-    with _truncation_and_padding_kept(tokenizer):
-        for text in _equivalence_probes(tokenizer):
-            expected = tokenizer(text, add_special_tokens=False)["input_ids"]
-            actual = encoder.encode(text).tolist()
-            if expected != actual:
-                raise ValueError(
-                    f"gigatoken's per-document encoder diverges from the HF tokenizer ({tokenizer.name_or_path}) "
-                    f"on probe {text[:60]!r}: {expected[:10]}... != {actual[:10]}... "
-                    f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
-                )
+            for arguments in calls:
+                expected = tokenizer(text, **arguments)["input_ids"]
+                actual = list(encode(text, **arguments))
+                if expected != actual:
+                    raise ValueError(
+                        f"gigatoken's {encoder} diverges from the HF tokenizer ({tokenizer.name_or_path}) on probe "
+                        f"{text[:60]!r} ({arguments}): {expected[:10]}... != {actual[:10]}... "
+                        f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
+                    )
 
 
 def _added_token_count(tokenizer: PreTrainedTokenizer) -> int | None:
@@ -208,7 +199,12 @@ class GigatokenTokenizerProxy:
                 encoder = gigatoken.Tokenizer(self._wrapped)
             else:
                 encoder = gigatoken.Tokenizer.from_json(self.serialized)
-            _verify_batch_equivalence(self._wrapped, encoder)
+            _verify_equivalence(
+                self._wrapped,
+                lambda text, **_: encoder.encode(text).tolist(),
+                ({"add_special_tokens": False},),
+                "per-document encoder",
+            )
             object.__setattr__(self, "_encoder", encoder)
         return self._encoder
 
@@ -216,7 +212,9 @@ class GigatokenTokenizerProxy:
         if self._compat is None:
             # From the tokenizer itself, whose named special tokens the HF-compatible call pads and converts with.
             compat = gigatoken.Tokenizer(self._wrapped).as_hf()
-            _verify_call_equivalence(self._wrapped, compat)
+            _verify_equivalence(
+                self._wrapped, lambda text, **call: compat(text, **call)["input_ids"], _CALL_PROBES, "per-text call"
+            )
             object.__setattr__(self, "_compat", compat)
         return self._compat
 
