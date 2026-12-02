@@ -48,12 +48,14 @@ _CALL_PROBES = tuple(
 _PROXY_ATTRIBUTES = ("_wrapped", "_encoder", "_compat", "_serialization", "_added_tokens")
 
 
-def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
+def _equivalence_probes(tokenizer: PreTrainedTokenizer, rendered: bool) -> list[str]:
+    """The probe texts; ``rendered`` adds a conversation through the chat template, which only an encoder of rendered
+    conversations is owed: compiling a large template costs more than every other probe together."""
     probes = list(_PROBE_TEXTS)
     special_tokens = [tok for tok in tokenizer.all_special_tokens if isinstance(tok, str)]
     if special_tokens:
         probes.append(" text between ".join(special_tokens[:_MAX_SPECIAL_TOKEN_PROBES]))
-    if getattr(tokenizer, "chat_template", None):
+    if rendered and getattr(tokenizer, "chat_template", None):
         try:
             probes.append(
                 tokenizer.apply_chat_template(
@@ -105,12 +107,17 @@ def serialized_tokenizer(tokenizer: PreTrainedTokenizer) -> str:
 
 
 def _verify_equivalence(
-    tokenizer: PreTrainedTokenizer, encode: Callable[..., Sequence[int]], calls: tuple[dict, ...], encoder: str
+    tokenizer: PreTrainedTokenizer,
+    encode: Callable[..., Sequence[int]],
+    calls: tuple[dict, ...],
+    encoder: str,
+    *,
+    rendered: bool,
 ) -> None:
     """Raise if gigatoken's ``encoder``, called through ``encode``, and the HF tokenizer disagree on any probe's token
-    IDs under any argument set in ``calls``."""
+    IDs under any argument set in ``calls``; ``rendered`` probes a rendered conversation too."""
     with _truncation_and_padding_kept(tokenizer):
-        for text in _equivalence_probes(tokenizer):
+        for text in _equivalence_probes(tokenizer, rendered):
             for arguments in calls:
                 expected = tokenizer(text, **arguments)["input_ids"]
                 actual = list(encode(text, **arguments))
@@ -204,6 +211,7 @@ class GigatokenTokenizerProxy:
                 lambda text, **_: encoder.encode(text).tolist(),
                 ({"add_special_tokens": False},),
                 "per-document encoder",
+                rendered=False,
             )
             object.__setattr__(self, "_encoder", encoder)
         return self._encoder
@@ -213,7 +221,11 @@ class GigatokenTokenizerProxy:
             # From the tokenizer itself, whose named special tokens the HF-compatible call pads and converts with.
             compat = gigatoken.Tokenizer(self._wrapped).as_hf()
             _verify_equivalence(
-                self._wrapped, lambda text, **call: compat(text, **call)["input_ids"], _CALL_PROBES, "per-text call"
+                self._wrapped,
+                lambda text, **call: compat(text, **call)["input_ids"],
+                _CALL_PROBES,
+                "per-text call",
+                rendered=True,
             )
             object.__setattr__(self, "_compat", compat)
         return self._compat
