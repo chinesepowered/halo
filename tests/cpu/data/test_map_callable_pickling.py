@@ -49,6 +49,10 @@ def _scaled(batch, indices, state):
     return {"y": [x * state.scale + i for x, i in zip(batch["x"], indices, strict=True)]}
 
 
+def _scaled_alone(batch, state):
+    return {"y": [x * state.scale for x in batch["x"]]}
+
+
 def _divisible(row, state):
     return row["x"] % state.scale == 0
 
@@ -172,19 +176,19 @@ def test_the_cache_name_enters_the_fingerprint_datasets_takes():
     assert copied[0].cache_files != copied[1].cache_files
 
 
-def _scale_on_rank(rank: int, out_dir: str, per_node: bool) -> None:
+def _scale_on_rank(rank: int, out_dir: str, per_node: bool, with_indices: bool) -> None:
     """Map on this rank, from its node's cache dir under per-node storage; record the rows, name and pickles."""
     PartialState()
     if per_node:
         os.environ["HF_DATASETS_CACHE"] = os.path.join(out_dir, f"node-{rank}")
     mapped = coordinated_map(
         _ROWS,
-        _scaled,
+        _scaled if with_indices else _scaled_alone,
         desc="ranks",
         num_proc=_WORKERS,
         batched=True,
         batch_size=5,
-        with_indices=True,
+        with_indices=with_indices,
         fn_kwargs={"state": _CountedState(3)},
     )
     record = {"y": list(mapped["y"]), "name": getattr(mapped, CACHE_KEY_ATTR), "pickles": _CountedState.pickles}
@@ -192,22 +196,23 @@ def _scale_on_rank(rank: int, out_dir: str, per_node: bool) -> None:
         json.dump(record, fh)
 
 
+@pytest.mark.parametrize("with_indices", [True, False], ids=["datasets-pool", "fork-tree"])
 @pytest.mark.parametrize("per_node", [False, True], ids=["shared-filesystem", "per-node-storage"])
-def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path, per_node):
+def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path, per_node, with_indices):
     """Every rank, writing or reading, pickles the state once and ends on the rows and cache name one process
     writes without workers."""
     reference = coordinated_map(
         _ROWS,
-        _scaled,
+        _scaled if with_indices else _scaled_alone,
         desc="ranks",
         num_proc=1,
         batched=True,
         batch_size=5,
-        with_indices=True,
+        with_indices=with_indices,
         fn_kwargs={"state": _CountedState(3)},
     )
     env = {"HF_DATASETS_CACHE": str(tmp_path / "shared"), **(_PER_NODE_ENV if per_node else {})}
-    run_gloo_ranks(_scale_on_rank, _RANKS, str(tmp_path), per_node, env=env)
+    run_gloo_ranks(_scale_on_rank, _RANKS, str(tmp_path), per_node, with_indices, env=env)
     for rank in range(_RANKS):
         record = json.loads((tmp_path / f"rank-{rank}.json").read_text())
         assert record == {
