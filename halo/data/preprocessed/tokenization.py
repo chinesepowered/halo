@@ -155,24 +155,26 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
 
 def _row_processor(
     config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None
-) -> Callable:
-    """A packed raw-text artifact leaves the overflow to the strategy. Raw text maps a batch per call (see
-    :func:`tokenize_dataset`), a conversation a row."""
+) -> tuple[Callable, bool]:
+    """The tokenizing map and whether it maps a batch per call: raw text a batch of documents at a time, a conversation
+    a row. A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
-        return build_text_batch_processor(
+        process = build_text_batch_processor(
             tokenizer=tokenizer,
             max_length=config.max_length,
             text_field=config.text_field,
             append_eos=config.append_eos,
             truncate=not config.pack_sequences,
         )
-    return build_chat_row_processor(
+        return process, True
+    process = build_chat_row_processor(
         tokenizer=tokenizer,
         max_length=config.max_length,
         add_generation_prompt=False,
         eos_token_ids=eos_token_ids,
         **text_render_kwargs(config),
     )
+    return process, False
 
 
 def _bake_labels(
@@ -228,17 +230,19 @@ def tokenize_dataset(
     Refuses ``reasoning_effort_field`` under a template that renders no level, as run setup does, since a run training
     the baked rows renders none of them."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
-    tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
+    # Raw text encodes through the batch encoder alone.
+    tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend, per_text=config.mode != "text")
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    process_rows, batched = _row_processor(config, tokenizer, eos_token_ids)
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        process_rows,
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
-        batched=config.mode == "text",
+        batched=batched,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
     )

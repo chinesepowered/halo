@@ -14,7 +14,7 @@ _TOKENIZER = "Qwen/Qwen3-0.6B"
 
 _MAX_LENGTH = 64
 
-# The column types the list map infers, which a batch assembled as Arrow columns must hold too.
+# The column types a list map infers for these columns, which every batch holds on either backend.
 _TEXT_SCHEMA = pa.schema([("input_ids", pa.list_(pa.int32())), ("attention_mask", pa.list_(pa.int8()))])
 
 # Short, long, unicode, whitespace-led and code documents beside the empty and non-text values that reject.
@@ -30,11 +30,9 @@ _TEXTS = [
 ]
 
 
-def _columns(batch) -> dict[str, list]:
-    if isinstance(batch, pa.Table):
-        assert batch.schema == _TEXT_SCHEMA
-        return batch.to_pydict()
-    return batch
+def _columns(batch: pa.Table) -> dict[str, list]:
+    assert batch.schema == _TEXT_SCHEMA
+    return batch.to_pydict()
 
 
 def _one_at_a_time(tokenizer, texts: list, append_eos: bool, truncate: bool) -> dict[str, list]:
