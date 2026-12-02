@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 # The dropped share of a corpus past which the drop is a likely config bug, reported as a WARNING.
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 
+# Rows judged at once while checking a whole split, whose mask values are copied out of the Arrow column.
+_JUDGED_BATCH_ROWS = 10_000
+
 
 def build_rejection_row(tokenizer=None, **tokenizer_kwargs) -> dict[str, list]:
     """The typed row a tokenizing map emits for a dropped row, each column a one-element list of the real type. Never
@@ -76,14 +79,17 @@ def _is_integer_list_column(split: Dataset, column: str) -> bool:
     )
 
 
+def _splits(dataset: Dataset | DatasetDict) -> list[Dataset]:
+    return list(dataset.values()) if isinstance(dataset, DatasetDict) else [dataset]
+
+
 def is_batch_judgeable(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
     """Whether :func:`valid_example_mask` judges ``dataset`` as :func:`is_valid_example` does: in every split
     ``filter_field`` and any ``attention_mask`` are integer lists, whose content-bearing test is a non-empty list."""
-    splits = dataset.values() if isinstance(dataset, DatasetDict) else [dataset]
     return all(
         _is_integer_list_column(split, filter_field)
         and ("attention_mask" not in split.column_names or _is_integer_list_column(split, "attention_mask"))
-        for split in splits
+        for split in _splits(dataset)
     )
 
 
@@ -96,7 +102,9 @@ def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
     return np.bincount(zero_rows, minlength=len(lengths)) < lengths
 
 
-def _valid_example_flags(batch: pa.Table, filter_field: str) -> np.ndarray:
+def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> np.ndarray:
+    """:func:`is_valid_example` for each row of a batch :func:`is_batch_judgeable` accepts, read off its Arrow list
+    offsets."""
     lengths = pc.list_value_length(batch.column(filter_field))
     keep = pc.fill_null(pc.greater(lengths, 0), False).to_numpy(zero_copy_only=False)
     if "attention_mask" in batch.column_names:
@@ -105,19 +113,13 @@ def _valid_example_flags(batch: pa.Table, filter_field: str) -> np.ndarray:
     return keep
 
 
-def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> list[bool]:
-    """:func:`is_valid_example` over a batch of the rows :func:`is_batch_judgeable` accepts, read off the Arrow list
-    offsets instead of a Python list per row."""
-    return _valid_example_flags(batch, filter_field).tolist()
-
-
 def has_rejected_rows(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
-    """Whether :func:`is_valid_example` rejects any row of a dataset :func:`is_batch_judgeable` accepts, judged over
-    each split's whole columns at once."""
-    splits = dataset.values() if isinstance(dataset, DatasetDict) else [dataset]
-    for split in splits:
+    """Whether :func:`is_valid_example` rejects any row of a dataset :func:`is_batch_judgeable` accepts, judged
+    :data:`_JUDGED_BATCH_ROWS` rows at a time up to the first it rejects."""
+    for split in _splits(dataset):
         columns = [column for column in (filter_field, "attention_mask") if column in split.column_names]
-        if not _valid_example_flags(split.select_columns(columns).with_format("arrow")[:], filter_field).all():
+        batches = split.select_columns(columns).with_format("arrow").iter(batch_size=_JUDGED_BATCH_ROWS)
+        if not all(valid_example_mask(batch, filter_field).all() for batch in batches):
             return True
     return False
 
