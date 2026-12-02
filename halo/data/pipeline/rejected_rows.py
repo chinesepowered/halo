@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 
 # Rows judged at once while checking a whole split, which bounds the memory one judgment takes.
-_JUDGED_BATCH_ROWS = 10_000
+_JUDGED_BATCH_ROWS = 100_000
 
 
 def build_rejection_row(tokenizer=None, **tokenizer_kwargs) -> dict[str, list]:
@@ -108,7 +108,8 @@ def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
     holds = np.zeros(len(lengths), dtype=bool)
     holds[opened] = pc.fill_null(pc.list_flatten(pc.list_slice(lists, 0, 1)), 0).to_numpy(zero_copy_only=False) != 0
     unsure = np.flatnonzero(opened & ~holds)
-    holds[unsure] = _holds_nonzero_counted(lists.take(unsure), lengths[unsure])
+    if unsure.size:  # an empty take still costs a few Arrow calls per batch
+        holds[unsure] = _holds_nonzero_counted(lists.take(unsure), lengths[unsure])
     return holds
 
 
