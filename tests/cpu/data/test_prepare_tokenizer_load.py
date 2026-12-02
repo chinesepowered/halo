@@ -85,13 +85,15 @@ def test_the_tokenizer_loads_with_the_collector_off(collector_during_load):
     assert gc.isenabled()
 
 
-def test_the_vlm_processor_loads_with_the_collector_off(collector_during_load, monkeypatch):
+def test_the_vlm_processor_loads_with_the_collector_off(collector_during_load, monkeypatch, caplog):
     monkeypatch.setattr(prepare_dataset_tool, "apply_image_pixel_bounds", lambda *args: None)
 
-    prepare_dataset_tool.load_vlm_processor(_config())
+    with caplog.at_level(logging.INFO, logger=prepare_dataset_tool.__name__):
+        processor = prepare_dataset_tool.load_vlm_processor(_config())
 
     assert collector_during_load == [False]
     assert gc.isenabled()
+    assert processor.tokenizer.counted == 0, "an INFO run paid for the vocabulary count"
 
 
 def test_the_vocabulary_is_counted_for_a_debug_log_only(collector_during_load, caplog):

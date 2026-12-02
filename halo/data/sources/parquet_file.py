@@ -22,8 +22,8 @@ _TRAIN_FILE = "train.arrow"
 
 
 def _file_version(path: str) -> str:
-    """What names one state of the file at ``path`` in every process that reads it: its resolved path, size and
-    modification time, the identity ``datasets`` keys a local data file's cache on."""
+    """What names one state of the file at ``path`` in every process that reads it: its resolved path and modification
+    time, which ``datasets`` keys a local data file's cache on, and its size."""
     stat = os.stat(path)
     identity = f"{os.path.realpath(path)}|{stat.st_size}|{stat.st_mtime_ns}"
     return hashlib.md5(identity.encode()).hexdigest()[:16]

@@ -72,17 +72,18 @@ def load_processing_class(path: str, *, trust_remote_code: bool = False, revisio
     Re-save utilities must persist this, as a tokenizer-only VLM save is unloadable; any other failure must propagate
     rather than ship a resized model beside the checkpoint's stale tokenizer."""
     try:
-        try:
-            processing_class = AutoProcessor.from_pretrained(
-                path, trust_remote_code=trust_remote_code, revision=revision
-            )
-        except (OSError, ValueError) as e:
-            # The two ways a repo reports no processor, the ordinary text-only path, hence info.
-            if is_global_main_process():
-                logger.info(f"No processor at {path} ({type(e).__name__}: {e}); falling back to the tokenizer.")
-            processing_class = AutoTokenizer.from_pretrained(
-                path, trust_remote_code=trust_remote_code, revision=revision
-            )
+        with cyclic_collector_paused():
+            try:
+                processing_class = AutoProcessor.from_pretrained(
+                    path, trust_remote_code=trust_remote_code, revision=revision
+                )
+            except (OSError, ValueError) as e:
+                # The two ways a repo reports no processor, the ordinary text-only path, hence info.
+                if is_global_main_process():
+                    logger.info(f"No processor at {path} ({type(e).__name__}: {e}); falling back to the tokenizer.")
+                processing_class = AutoTokenizer.from_pretrained(
+                    path, trust_remote_code=trust_remote_code, revision=revision
+                )
     except (OSError, ValueError) as e:
         reason = f"{type(e).__name__}: {e}"
     else:

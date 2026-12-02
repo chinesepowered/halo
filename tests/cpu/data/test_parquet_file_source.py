@@ -2,10 +2,12 @@
 fingerprint and a cache directory every process derives alike, and a failed conversion publishes nothing."""
 
 import os
+import shutil
 import threading
 import time
 import uuid
 
+import datasets
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -159,6 +161,51 @@ def test_a_rewritten_file_gets_a_new_fingerprint_and_its_own_rows(tmp_path):
     assert second._fingerprint != first._fingerprint
     assert rank_stable_dataset_id(second) != rank_stable_dataset_id(first)
     assert second["id"][:2] == ["new-0", "new-1"]
+
+
+def test_a_file_rewritten_to_another_size_under_its_old_mtime_gets_its_own_rows(tmp_path):
+    """A copy tool that restores the modification time leaves the size to tell the two states apart."""
+    path = _write(tmp_path / "sample.parquet")
+    first = load_parquet_file(path)["train"]
+    stamp = os.stat(path)
+    _write(path, _table().slice(0, ROWS // 2))
+    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+
+    second = load_parquet_file(path)["train"]
+
+    assert second._fingerprint != first._fingerprint
+    assert len(second) == ROWS // 2
+
+
+def test_a_copy_at_another_path_is_its_own_source_and_a_symlink_is_its_target(tmp_path):
+    path = _write(tmp_path / "sample.parquet")
+    copy = shutil.copy2(path, tmp_path / "copy.parquet")
+    link = tmp_path / "link.parquet"
+    link.symlink_to(path)
+
+    fingerprints = [load_parquet_file(str(source))["train"]._fingerprint for source in (path, copy, link)]
+
+    assert fingerprints[0] != fingerprints[1], "two files that differ only in their path share one cache"
+    assert fingerprints[0] == fingerprints[2], "a symlink converts its target a second time"
+
+
+def test_a_large_row_group_decodes_a_bounded_batch_at_a_time(tmp_path, monkeypatch):
+    """Two batches in memory at most: a row group is never decoded whole."""
+    path = _write_groups(tmp_path / "sample.parquet", [ROWS])
+    decoded = []
+    decode = pq.ParquetFile.iter_batches
+
+    def recording(self, *args, **kwargs):
+        for batch in decode(self, *args, **kwargs):
+            decoded.append(batch.num_rows)
+            yield batch
+
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", recording)
+
+    load_parquet_file(path)
+
+    assert sum(decoded) == ROWS
+    assert max(decoded) <= datasets.config.DEFAULT_MAX_BATCH_SIZE < ROWS
 
 
 def test_a_crashed_conversion_is_swept_and_never_served(tmp_path, datasets_cache):
