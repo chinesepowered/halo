@@ -283,9 +283,10 @@ def _map_shards_in_fork_tree(dataset: Dataset, fn: Callable, num_proc: int, cach
 def _map_with_shards_from_fork_tree(
     dataset: Dataset, fn: Callable, *, num_proc: int | None, cache_file_name: str, **map_kwargs
 ) -> Dataset:
-    """``dataset.map``, whose worker shards :func:`_map_shards_in_fork_tree` writes first when it would fork workers;
-    ``datasets`` then loads them as its own workers' output."""
-    if _maps_in_workers(num_proc):
+    """``dataset.map``, whose worker shards :func:`_map_shards_in_fork_tree` writes first when it would fork workers
+    and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
+    forks = multiprocess.get_context().get_start_method() == "fork"
+    if _maps_in_workers(num_proc) and forks and not any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS):
         _map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs)
     return dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name, **map_kwargs)
 
@@ -354,10 +355,7 @@ def _cached_map_or_filter(
         fn = _PickledOnceCallable(fn, op_kwargs.pop("fn_kwargs", None), cache_file_name)
 
     run_operation = getattr(dataset, operation)
-    maps_in_fork_tree = multiprocess.get_context().get_start_method() == "fork" and not any(
-        op_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS
-    )
-    if operation == "map" and isinstance(dataset, Dataset) and maps_in_fork_tree:
+    if operation == "map" and isinstance(dataset, Dataset):
         run_operation = functools.partial(_map_with_shards_from_fork_tree, dataset)
     if operation == "map" and isinstance(dataset, DatasetDict):
         by_split = _remove_columns_by_split(dataset, op_kwargs.get("remove_columns"))
@@ -641,8 +639,14 @@ def coordinated_pack(
     def pack_rows(**operation_kwargs) -> Dataset:
         if not len(dataset):  # inside the work, so a rank's empty shard raises on every rank
             raise ValueError(f"Cannot pack the {split} split: it has no rows.")
-        return batch_starts.with_format("arrow").map(
-            pack, batched=True, batch_size=1, remove_columns=["batch_start"], desc=operation_name, **operation_kwargs
+        return _map_with_shards_from_fork_tree(
+            batch_starts.with_format("arrow"),
+            pack,
+            batched=True,
+            batch_size=1,
+            remove_columns=["batch_start"],
+            desc=operation_name,
+            **operation_kwargs,
         )
 
     with _inherited_by_forked_workers(pack):
