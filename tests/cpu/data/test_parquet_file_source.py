@@ -2,6 +2,7 @@
 fingerprint and a cache directory every process derives alike, and a failed conversion publishes nothing. Given
 work to overlap, the conversion runs in a child while that work runs here, as the bake's offered encoder build does."""
 
+import errno
 import multiprocessing
 import os
 import shutil
@@ -360,6 +361,35 @@ def test_interrupted_work_alongside_leaves_no_child_and_no_file(tmp_path, datase
 
     assert multiprocessing.active_children() == []
     assert _cache_entries(datasets_cache) == []
+
+
+def test_the_converting_child_dies_with_this_process(tmp_path, monkeypatch):
+    """Killed here, by SIGKILL or the kernel out of memory, this process must not leave a conversion running."""
+    path = _write(tmp_path / "sample.parquet")
+    tied = tmp_path / "tied"
+    monkeypatch.setattr(parquet_file, "die_with", lambda parent: tied.write_text(str(parent)))
+
+    load_parquet_file(path, alongside=lambda: None)
+
+    assert tied.read_text() == str(os.getpid())
+
+
+def test_a_failed_fork_converts_here_and_leaves_the_work(tmp_path, monkeypatch, caplog):
+    """A pids limit can refuse the fork: the load still returns its rows, and the work stays its caller's."""
+    path = _write(tmp_path / "sample.parquet")
+    ran = []
+
+    def refuse(self):
+        raise OSError(errno.EAGAIN, "Resource temporarily unavailable")
+
+    monkeypatch.setattr(multiprocessing.context.ForkProcess, "start", refuse)
+
+    with caplog.at_level("WARNING", logger=parquet_file.__name__):
+        train = load_parquet_file(path, alongside=lambda: ran.append(True))["train"]
+
+    assert train.data.table.equals(_reference(path, tmp_path).data.table)
+    assert ran == []
+    assert "converting in this process" in caplog.text
 
 
 def test_nothing_forks_without_work_alongside(tmp_path, monkeypatch):

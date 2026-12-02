@@ -17,6 +17,7 @@ from datasets.arrow_writer import ArrowWriter
 from datasets.table import MemoryMappedTable
 
 from halo.data.pipeline.coordinated_map import datasets_cache_dir
+from halo.data.pipeline.fork_tree import die_with
 from halo.data.sources.dataset_cache import publish_cached_download
 
 logger = logging.getLogger(__name__)
@@ -57,14 +58,26 @@ def _convert_to_arrow(path: str, features: Features, destination: str) -> None:
         writer.finalize()
 
 
+def _convert_in_child(parent: int, path: str, features: Features, destination: str) -> None:
+    """:func:`_convert_to_arrow` in a forked child that dies with ``parent``, as a fork tree's processes do."""
+    die_with(parent)
+    _convert_to_arrow(path, features, destination)
+
+
 def _convert_beside(path: str, features: Features, destination: str, alongside: Callable[[], None]) -> None:
     """:func:`_convert_to_arrow` in a forked child while this process runs ``alongside``, work that may hold the GIL
     the conversion's threads would wait for. A child that fails has printed its traceback; the conversion then runs
-    again here, to raise what a conversion in this process raises."""
+    again here, to raise what a conversion in this process raises. With no process to fork, it converts here and
+    leaves ``alongside`` to whoever needs its result."""
     child = multiprocessing.get_context("fork").Process(
-        target=_convert_to_arrow, args=(path, features, destination), daemon=True
+        target=_convert_in_child, args=(os.getpid(), path, features, destination), daemon=True
     )
-    child.start()
+    try:
+        child.start()
+    except OSError as error:
+        logger.warning("Could not fork a process to convert %s (%s); converting in this process.", path, error)
+        _convert_to_arrow(path, features, destination)
+        return
     try:
         alongside()
         child.join()

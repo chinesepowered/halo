@@ -39,7 +39,7 @@ def _flushed_fork() -> int:
     return os.fork()
 
 
-def _die_with(parent: int) -> None:
+def die_with(parent: int) -> None:
     """Have the kernel kill this freshly forked process once ``parent`` ends, or end it now if ``parent`` has."""
     if ctypes.CDLL(None, use_errno=True).prctl(_PR_SET_PDEATHSIG, signal.SIGKILL):
         raise OSError(ctypes.get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
@@ -110,7 +110,7 @@ def _map_tree_shards(
     children and exit, whatever is raised."""
     lowest, highest, children, watchers = 0, num_proc, [], []
     try:
-        _die_with(caller)
+        die_with(caller)
         for number in _CALLER_SIGNALS:
             handler = signal.getsignal(number)
             if handler is signal.default_int_handler:
@@ -128,7 +128,7 @@ def _map_tree_shards(
             child = _flushed_fork()
             if child == 0:
                 lowest, children = middle, []
-                _die_with(parent)
+                die_with(parent)
             else:
                 children.append((child, middle))
                 highest = middle
