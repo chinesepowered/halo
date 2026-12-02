@@ -3,6 +3,9 @@
 import logging
 from typing import Any
 
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict
 
 from halo.runtime.ranks import is_local_main_process
@@ -61,6 +64,47 @@ def is_valid_example(row: dict[str, Any], filter_field: str = "input_ids") -> bo
         return False
     mask = row.get("attention_mask")
     return mask is None or any(mask)
+
+
+def _is_integer_list_column(split: Dataset, column: str) -> bool:
+    schema = split.data.schema
+    if schema.get_field_index(column) < 0:
+        return False
+    column_type = schema.field(column).type
+    return (pa.types.is_list(column_type) or pa.types.is_large_list(column_type)) and pa.types.is_integer(
+        column_type.value_type
+    )
+
+
+def is_batch_judgeable(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
+    """Whether :func:`valid_example_mask` judges ``dataset`` as :func:`is_valid_example` does: in every split
+    ``filter_field`` and any ``attention_mask`` are integer lists, whose content-bearing test is a non-empty list."""
+    splits = dataset.values() if isinstance(dataset, DatasetDict) else [dataset]
+    return all(
+        _is_integer_list_column(split, filter_field)
+        and ("attention_mask" not in split.column_names or _is_integer_list_column(split, "attention_mask"))
+        for split in splits
+    )
+
+
+def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
+    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero."""
+    lengths = pc.fill_null(pc.list_value_length(lists), 0).to_numpy()
+    nonzero = pc.fill_null(pc.not_equal(pc.list_flatten(lists), 0), False).to_numpy(zero_copy_only=False)
+    seen = np.concatenate(([0], np.cumsum(nonzero, dtype=np.int64)))
+    ends = np.cumsum(lengths)
+    return seen[ends] > seen[ends - lengths]
+
+
+def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> list[bool]:
+    """:func:`is_valid_example` over a batch of the rows :func:`is_batch_judgeable` accepts, read off the Arrow list
+    offsets instead of a Python list per row."""
+    lengths = pc.list_value_length(batch.column(filter_field))
+    keep = pc.fill_null(pc.greater(lengths, 0), False).to_numpy(zero_copy_only=False)
+    if "attention_mask" in batch.column_names:
+        mask = batch.column("attention_mask")
+        keep &= pc.is_null(mask).to_numpy(zero_copy_only=False) | _holds_nonzero(mask)
+    return keep.tolist()
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:
