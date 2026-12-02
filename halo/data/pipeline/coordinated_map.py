@@ -3,14 +3,19 @@ deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` 
 
 import contextlib
 import functools
+import glob
 import inspect
 import logging
 import os
+import pickle
 import shutil
+import sys
+import tempfile
+import traceback
 import types
 import uuid
 from collections.abc import Callable
-from typing import Any
+from typing import Any, NoReturn
 
 import datasets
 import multiprocess
@@ -48,6 +53,12 @@ logger = logging.getLogger(__name__)
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
+
+# How ``Dataset.map`` names each worker's shard cache file, which it loads back instead of mapping that shard again.
+_SHARD_CACHE_SUFFIX = inspect.signature(Dataset.map).parameters["suffix_template"].default
+
+# Map arguments only datasets' own pool honors: global row indices, a worker's rank and another shard file suffix.
+_POOL_ONLY_MAP_ARGUMENTS = ("with_indices", "with_rank", "suffix_template")
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
@@ -197,6 +208,88 @@ def _inherited_by_forked_workers(fn: Callable):
         del _fork_inherited_callables[fn._cache_key]
 
 
+def _record_shard_failure(failures: str, rank: int, error: BaseException) -> None:
+    """Leave ``error`` and its traceback for the parent, as the shard's exit status cannot carry them."""
+    trace = traceback.format_exc()
+    try:
+        payload = pickle.dumps((error, trace))
+    except Exception:
+        payload = pickle.dumps((RuntimeError(f"{type(error).__name__}: {error}"), trace))
+    with open(os.path.join(failures, f"{rank:05d}"), "wb") as handle:
+        handle.write(payload)
+
+
+def _map_tree_shards(
+    dataset: Dataset, fn: Callable, num_proc: int, cache_name: Callable[[int], str], map_kwargs: dict, failures: str
+) -> NoReturn:
+    """In a forked process: cover shards ``[0, num_proc)`` by handing the upper half of the range to a new child until
+    one shard is left, map that shard into its cache file, reap the children and exit. Never returns."""
+    lowest, highest, children = 0, num_proc, []
+    try:
+        os.environ["TOKENIZERS_PARALLELISM"] = "false"
+        datasets.disable_progress_bars()
+        while highest - lowest > 1:
+            middle = (lowest + highest) // 2
+            child = os.fork()
+            if child == 0:
+                lowest, children = middle, []
+            else:
+                children.append(child)
+                highest = middle
+        shard = dataset.shard(num_shards=num_proc, index=lowest, contiguous=True)
+        shard.map(fn, cache_file_name=cache_name(lowest), **map_kwargs)
+    except BaseException as error:
+        _record_shard_failure(failures, lowest, error)
+    finally:
+        for child in children:
+            os.waitpid(child, 0)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)
+
+
+def _map_shards_in_fork_tree(dataset: Dataset, fn: Callable, num_proc: int, cache_file_name: str, map_kwargs: dict):
+    """Write the shard cache files ``dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name)`` reads back,
+    from processes forked in a doubling tree that each map their shard as soon as they start: ``datasets`` forks every
+    pool worker from the parent in turn and starts a manager process before any worker maps a row. Any cache file of
+    this map left by an earlier run stays for ``datasets`` to reuse or complete. A shard's exception raises here."""
+    num_proc = min(num_proc, len(dataset))
+    prefix, extension = os.path.splitext(cache_file_name)
+    if num_proc < 2 or glob.glob(f"{glob.escape(prefix)}*{extension}"):
+        return
+
+    def cache_name(rank: int) -> str:
+        return prefix + _SHARD_CACHE_SUFFIX.format(rank=rank, num_proc=num_proc) + extension
+
+    with tempfile.TemporaryDirectory() as failures:
+        root = os.fork()
+        if root == 0:
+            _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, failures)
+        os.waitpid(root, 0)
+        recorded = sorted(os.listdir(failures))
+        if recorded:
+            with open(os.path.join(failures, recorded[0]), "rb") as handle:
+                error, trace = pickle.load(handle)
+            error.add_note(f"Raised by map shard {int(recorded[0])} of {num_proc} in a forked process:\n{trace}")
+            raise error
+    missing = [rank for rank in range(num_proc) if not os.path.exists(cache_name(rank))]
+    if missing:
+        raise RuntimeError(
+            f"Map shards {missing} of {num_proc} ended without writing their cache files: their forked processes were "
+            f"killed, most often by the kernel out of memory. Lower the worker count with HALO_DATASET_NUM_PROC."
+        )
+
+
+def _map_with_shards_from_fork_tree(
+    dataset: Dataset, fn: Callable, *, num_proc: int | None, cache_file_name: str, **map_kwargs
+) -> Dataset:
+    """``dataset.map``, whose worker shards :func:`_map_shards_in_fork_tree` writes first when it would fork workers;
+    ``datasets`` then loads them as its own workers' output."""
+    if _maps_in_workers(num_proc):
+        _map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs)
+    return dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name, **map_kwargs)
+
+
 def _remove_columns_by_split(
     dataset: DatasetDict, remove_columns: str | list[str] | None
 ) -> dict[str, list[str]] | None:
@@ -261,6 +354,11 @@ def _cached_map_or_filter(
         fn = _PickledOnceCallable(fn, op_kwargs.pop("fn_kwargs", None), cache_file_name)
 
     run_operation = getattr(dataset, operation)
+    maps_in_fork_tree = multiprocess.get_context().get_start_method() == "fork" and not any(
+        op_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS
+    )
+    if operation == "map" and isinstance(dataset, Dataset) and maps_in_fork_tree:
+        run_operation = functools.partial(_map_with_shards_from_fork_tree, dataset)
     if operation == "map" and isinstance(dataset, DatasetDict):
         by_split = _remove_columns_by_split(dataset, op_kwargs.get("remove_columns"))
         if by_split is not None:
