@@ -86,9 +86,13 @@ def _isolated_cache(monkeypatch, tmp_path):
     _CountedState.pickles = 0
 
 
-@pytest.mark.parametrize("num_proc", [1, _WORKERS])
-def test_a_map_pickles_its_state_at_most_once_whatever_the_worker_count(num_proc):
-    """In process ``datasets`` pickles it for the fingerprint; a worker pool never pickles it per task."""
+@pytest.mark.parametrize(("num_proc", "start_method"), [(1, None), (_WORKERS, None), (_WORKERS, "spawn")])
+def test_a_map_pickles_its_state_at_most_once_whatever_the_worker_count(monkeypatch, num_proc, start_method):
+    """In process ``datasets`` pickles it for the fingerprint; a worker pool never pickles it per task, and one whose
+    workers would not inherit the parent's memory carries the one pickle in every task."""
+    if start_method:
+        context = multiprocess.get_context(start_method)
+        monkeypatch.setattr(coordination.multiprocess, "get_context", lambda: context)
     mapped = coordinated_map(
         _ROWS,
         _scaled,
@@ -100,7 +104,7 @@ def test_a_map_pickles_its_state_at_most_once_whatever_the_worker_count(num_proc
         fn_kwargs={"state": _CountedState(3)},
     )
     assert mapped["y"] == [3 * x + x for x in _ROWS["x"]]
-    assert _CountedState.pickles == (1 if num_proc == 1 else _WORKER_POOL_PICKLES)
+    assert _CountedState.pickles == (1 if num_proc == 1 or start_method else _WORKER_POOL_PICKLES)
 
 
 def test_every_split_of_a_dataset_dict_shares_the_callable():
@@ -176,15 +180,11 @@ def test_the_cache_name_enters_the_fingerprint_datasets_takes():
     assert copied[0].cache_files != copied[1].cache_files
 
 
-def _no_pool(*args, **kwargs):
-    raise AssertionError("a map that reads no row index was to write its shards in the fork tree, with no pool")
-
-
 def _scale_on_rank(rank: int, out_dir: str, per_node: bool, with_indices: bool) -> None:
     """Map on this rank, from its node's cache dir under per-node storage; record the rows, name and pickles."""
     PartialState()
-    if not with_indices:
-        datasets.arrow_dataset.mp.Pool = _no_pool
+    if not with_indices:  # a map that reads no row index writes its shards in the fork tree: a pool would raise
+        del datasets.arrow_dataset.mp.Pool
     if per_node:
         os.environ["HF_DATASETS_CACHE"] = os.path.join(out_dir, f"node-{rank}")
     mapped = coordinated_map(
@@ -247,33 +247,14 @@ def test_a_coroutine_function_keeps_its_async_path(monkeypatch, load_rank, opera
     assert operation(_ROWS, fn, desc="async", num_proc=_WORKERS)[column] == expected
 
 
-def _failing(row, state):
-    raise ValueError("row refused")
-
-
 def test_a_failed_map_releases_its_callable():
-    """A second run fails on its own row again, not on the callable the first would have left registered."""
+    """A second run fails on its own row again, a modulo by zero, not on the callable the first would have left
+    registered."""
     for _ in range(2):
-        with pytest.raises(ValueError, match="row refused"):
-            coordinated_map(_ROWS, _failing, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(3)})
-
-
-def test_another_start_method_ships_the_one_pickle(monkeypatch):
-    """Where workers would not inherit the parent's memory, the callable is pickled once and every task carries it."""
-    spawn = multiprocess.get_context("spawn")
-    monkeypatch.setattr(coordination.multiprocess, "get_context", lambda: spawn)
-    mapped = coordinated_map(
-        _ROWS,
-        _scaled,
-        desc="spawn",
-        num_proc=_WORKERS,
-        batched=True,
-        batch_size=5,
-        with_indices=True,
-        fn_kwargs={"state": _CountedState(3)},
-    )
-    assert mapped["y"] == [3 * x + x for x in _ROWS["x"]]
-    assert _CountedState.pickles == 1
+        with pytest.raises(ZeroDivisionError):
+            coordinated_map(
+                _ROWS, _divisible, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(0)}
+            )
 
 
 if __name__ == "__main__":

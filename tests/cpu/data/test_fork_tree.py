@@ -3,6 +3,7 @@
 pool. A shard's exception reaches the caller, a killed shard stops the map at once, the tree dies with its caller
 without running any of the caller's code, and a callable returning None keeps the rows, as the pool does."""
 
+import contextlib
 import glob
 import os
 import pathlib
@@ -40,56 +41,23 @@ def _added(row):
     return {"y": row["x"] + 7}
 
 
-def _refusing(row):
-    if row["x"] == 9:
-        raise ValueError("row refused")
-    return {"y": row["x"]}
-
-
-def _refusing_unpicklably(row):
-    if row["x"] == 9:
-        raise _RowRefused(row["x"], "no assistant turn")
-    return {"y": row["x"]}
-
-
-def _kept(row):
-    return None
-
-
-def _root_killed(row):
-    """The root maps shard 0, so killing it at row 2 orphans the shards it forked, which each take 1.6 s."""
-    if row["x"] == 2:
-        os.kill(os.getpid(), signal.SIGKILL)
-    if row["x"] >= 8:
-        time.sleep(0.2)
-    return {"y": row["x"]}
-
-
-def _shard_ended(row, how):
-    """Shard 1 opens at row 8 and ends there unrecorded; every other shard takes 8 s."""
-    if row["x"] == 8 and how == "killed":
-        os.kill(os.getpid(), signal.SIGKILL)
-    elif row["x"] == 8:
-        os._exit(3)
-    time.sleep(1)
-    return {"y": row["x"]}
-
-
-def _exiting(row):
-    if row["x"] == 9:
-        sys.exit(0)
-    return {"y": row["x"]}
-
-
-def _reading_stdin(row):
-    if row["x"] == 9:
-        input()
-    return {"y": row["x"]}
-
-
-def _signalled(row, number):
-    if row["x"] == 9:
-        os.kill(os.getpid(), number)
+def _ending(row, how, at=9, pause=0.0, slow_from=0):
+    """At row ``at`` (9 sits in shard 1) raise, exit, read stdin or signal this process, as ``how`` says; every other
+    row from ``slow_from`` on takes ``pause`` seconds."""
+    if row["x"] == at:
+        if how == "refused":
+            raise ValueError("row refused")
+        if how == "unpicklable":
+            raise _RowRefused(row["x"], "no assistant turn")
+        if how == "exited":
+            sys.exit(0)
+        if how == "status 3":
+            os._exit(3)
+        if how == "stdin":
+            input()
+        os.kill(os.getpid(), how)
+    if row["x"] >= slow_from:
+        time.sleep(pause)
     return {"y": row["x"]}
 
 
@@ -112,68 +80,78 @@ def _ended(pid: int) -> bool:
         return True
 
 
-def _await_tree(caller: subprocess.Popen, pids: pathlib.Path) -> None:
-    deadline = time.monotonic() + 120
-    while len(os.listdir(pids)) < _WORKERS:
-        assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
-        time.sleep(0.05)
-
-
-def _refused(*args, **kwargs):
-    raise AssertionError("this map was to start no worker pool and fork nothing")
+@contextlib.contextmanager
+def _mapping_caller(tmp_path, rows, setup=""):
+    """A session leader mapping ``rows`` rows on four shards after ``setup``, with the directory its tree records its
+    pids in, once every shard has started."""
+    pids = tmp_path / "pids"
+    pids.mkdir()
+    script = (
+        "import signal, sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import "
+        f"coordinated_map; from tests.cpu.data.test_fork_tree import _recording_pids; {setup}"
+        f"rows = coordinated_map(Dataset.from_dict({{'x': list(range({rows}))}}), _recording_pids, desc='tree', "
+        "num_proc=4, fn_kwargs={'pids': sys.argv[1]}); print(len(rows))"
+    )
+    command = [sys.executable, "-c", script, str(pids)]
+    with subprocess.Popen(command, cwd=REPO_ROOT, start_new_session=True, stdout=subprocess.PIPE, text=True) as caller:
+        deadline = time.monotonic() + 120
+        while len(os.listdir(pids)) < _WORKERS:
+            assert time.monotonic() < deadline and caller.poll() is None, "the tree never started"
+            time.sleep(0.05)
+        yield caller, pids
 
 
 def test_a_plain_map_forks_its_shards_without_a_pool_and_reuses_them(monkeypatch):
     """Forked processes write the shard files ``datasets`` loads in place of its own pool, and a second run reuses them
     without forking."""
-    monkeypatch.setattr(datasets.arrow_dataset.mp, "Pool", _refused)
+    monkeypatch.delattr(datasets.arrow_dataset.mp, "Pool")
     assert coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
-    monkeypatch.setattr(os, "fork", _refused)
+    monkeypatch.delattr(os, "fork")
     assert coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
 
 
-def test_a_shard_error_raises_in_the_caller_with_its_type():
-    with pytest.raises(ValueError, match="row refused") as raised:
-        coordinated_map(_ROWS, _refusing, desc="tree", num_proc=_WORKERS)
-    assert "in a forked process" in raised.value.__notes__[0]
-
-
-def test_an_error_that_cannot_unpickle_comes_back_as_its_summary():
-    with pytest.raises(RuntimeError, match="_RowRefused: row 9 refused: no assistant turn") as raised:
-        coordinated_map(_ROWS, _refusing_unpicklably, desc="tree", num_proc=_WORKERS)
-    assert "_refusing_unpicklably" in raised.value.__notes__[0]
+@pytest.mark.parametrize(
+    ("how", "error", "message"),
+    [
+        ("refused", ValueError, "^row refused"),
+        ("unpicklable", RuntimeError, "^_RowRefused: row 9 refused: no assistant turn"),
+        ("exited", RuntimeError, "^SystemExit"),
+        ("stdin", EOFError, "^EOF when reading"),
+    ],
+)
+def test_a_shard_error_raises_in_the_caller(how, error, message):
+    """With its type, or as its summary where it cannot unpickle or would end the caller as SystemExit would; a shard's
+    stdin is /dev/null as a pool worker's is."""
+    with pytest.raises(error, match=message) as raised:
+        coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": how})
+    assert "in a forked process" in raised.value.__notes__[0] and "_ending" in raised.value.__notes__[0]
 
 
 def test_a_callable_returning_none_keeps_the_rows(monkeypatch):
-    monkeypatch.setattr(datasets.arrow_dataset.mp, "Pool", _refused)
-    assert coordinated_map(_ROWS, _kept, desc="tree", num_proc=_WORKERS)["x"] == _ROWS["x"]
+    monkeypatch.delattr(datasets.arrow_dataset.mp, "Pool")
+    assert coordinated_map(_ROWS, lambda row: None, desc="tree", num_proc=_WORKERS)["x"] == _ROWS["x"]
 
 
 def test_a_killed_root_takes_its_shards_with_it(tmp_path):
-    """The orphaned shards would otherwise write their files after the caller already holds the error."""
+    """The root maps shard 0, so killing it at row 2 orphans the shards it forked, which each take 1.6 s and would
+    otherwise write their files after the caller already holds the error."""
+    killed_root = {"how": signal.SIGKILL, "at": 2, "pause": 0.2, "slow_from": 8}
     with pytest.raises(RuntimeError, match="neither a cache file nor an error record"):
-        coordinated_map(_ROWS, _root_killed, desc="tree", num_proc=_WORKERS)
+        coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs=killed_root)
     time.sleep(2.5)
     assert glob.glob(str(tmp_path / "**" / "*_of_*.arrow"), recursive=True) == []
 
 
-@pytest.mark.parametrize(("fn", "expected"), [(_exiting, "RuntimeError: SystemExit"), (_reading_stdin, "EOFError")])
-def test_a_shard_can_neither_end_nor_stall_the_caller(fn, expected):
-    """A shard's SystemExit comes back as an error, and its stdin is /dev/null as a pool worker's is."""
-    with pytest.raises(BaseException) as raised:
-        coordinated_map(_ROWS, fn, desc="tree", num_proc=_WORKERS)
-    assert f"{type(raised.value).__name__}: {raised.value}".startswith(expected)
-
-
 @pytest.mark.parametrize(
-    ("how", "message"), [("killed", "was killed by signal 9 "), ("exited", "exited with status 3 ")]
+    ("how", "message"), [(signal.SIGKILL, "was killed by signal 9 "), ("status 3", "exited with status 3 ")]
 )
 def test_a_shard_that_ends_early_stops_the_map_at_once(how, message):
-    """A shard the kernel kills out of memory is reported as the pool reports it, not after the other shards finish."""
+    """A shard the kernel kills out of memory is reported as the pool reports it, not after the other shards finish:
+    shard 1 opens at row 8 and ends there unrecorded, and every other shard takes 16 s."""
     started = time.monotonic()
     with pytest.raises(RuntimeError, match=f"shard 1 of 4 {message}"):
-        coordinated_map(_ROWS, _shard_ended, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": how})
-    assert time.monotonic() - started < 6
+        coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": how, "at": 8, "pause": 2})
+    assert time.monotonic() - started < 10  # wide of a loaded host's startup, well short of the other shards'
 
 
 def test_a_shards_exception_outranks_its_recorded_end(monkeypatch):
@@ -187,52 +165,38 @@ def test_a_shards_exception_outranks_its_recorded_end(monkeypatch):
 
     monkeypatch.setattr(fork_tree, "_record_outcome", record_then_die)
     with pytest.raises(ValueError, match="row refused"):
-        coordinated_map(_ROWS, _refusing, desc="tree", num_proc=_WORKERS)
+        coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": "refused"})
 
 
-def test_a_shard_ignores_a_stop_signal_its_caller_handles_in_python():
-    """The caller's handler would run the caller's code in a forked copy: the caller decides, and the map completes."""
-    held = signal.signal(signal.SIGTERM, _interrupt)
+@pytest.mark.parametrize(
+    ("number", "handler", "error"),
+    [
+        (signal.SIGTERM, _interrupt, None),
+        (signal.SIGALRM, _interrupt, "KeyboardInterrupt"),
+        (signal.SIGINT, signal.default_int_handler, "shard 1 of 4 was killed by signal 2 "),
+        (signal.SIGCHLD, signal.SIG_IGN, None),
+    ],
+    ids=["handled-stop", "timer", "default-ctrl-c", "ignored-sigchld"],
+)
+def test_the_tree_follows_its_callers_signal_handling(number, handler, error):
+    """It ignores a stop signal the caller handles in Python, whose handler would run the caller's code in a forked
+    copy, so the map completes. It keeps the caller's handler of a timer, which a fork does not inherit, so that signal
+    is the shard's own. Under Python's default SIGINT handler, which only raises KeyboardInterrupt, it dies of Ctrl-C,
+    so a map running off the main thread stops too. A caller ignoring SIGCHLD has the kernel reap the root, so its wait
+    ends in ChildProcessError once the tree is done, and it gets its shards."""
+    held = signal.signal(number, handler)
     try:
-        rows = coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGTERM})
+        with pytest.raises(RuntimeError, match=error) if error else contextlib.nullcontext():
+            rows = coordinated_map(_ROWS, _ending, desc="tree", num_proc=_WORKERS, fn_kwargs={"how": number})
     finally:
-        signal.signal(signal.SIGTERM, held)
-    assert rows["y"] == _ROWS["x"]
-
-
-def test_a_shard_keeps_its_callers_timer_handler():
-    """A fork inherits no timer, so a timer's signal comes from the shard's own, and the caller's handler serves it."""
-    held = signal.signal(signal.SIGALRM, _interrupt)
-    try:
-        with pytest.raises(RuntimeError, match="KeyboardInterrupt"):
-            coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGALRM})
-    finally:
-        signal.signal(signal.SIGALRM, held)
-
-
-def test_a_shard_dies_of_ctrl_c_as_a_pool_worker_does():
-    """Python's default SIGINT handler only raises KeyboardInterrupt, so a map running off the main thread stops too."""
-    held = signal.signal(signal.SIGINT, signal.default_int_handler)
-    try:
-        with pytest.raises(RuntimeError, match=r"shard 1 of 4 was killed by signal 2 "):
-            coordinated_map(_ROWS, _signalled, desc="tree", num_proc=_WORKERS, fn_kwargs={"number": signal.SIGINT})
-    finally:
-        signal.signal(signal.SIGINT, held)
+        signal.signal(number, held)
+    assert error or rows["y"] == _ROWS["x"]
 
 
 @pytest.mark.parametrize(("target", "number"), [("pid", signal.SIGKILL), ("group", signal.SIGTERM)])
 def test_the_tree_dies_with_its_caller(tmp_path, target, number):
     """torchrun tears a rank down with SIGTERM to its process group, then SIGKILL: no shard may outlive it."""
-    pids = tmp_path / "pids"
-    pids.mkdir()
-    script = (
-        "import sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import coordinated_map; "
-        "from tests.cpu.data.test_fork_tree import _recording_pids; "
-        "coordinated_map(Dataset.from_dict({'x': list(range(32))}), _recording_pids, desc='tree', num_proc=4, "
-        "fn_kwargs={'pids': sys.argv[1]})"
-    )
-    with subprocess.Popen([sys.executable, "-c", script, str(pids)], cwd=REPO_ROOT, start_new_session=True) as caller:
-        _await_tree(caller, pids)
+    with _mapping_caller(tmp_path, rows=32) as (caller, pids):
         (os.killpg if target == "group" else os.kill)(caller.pid, number)
     deadline = time.monotonic() + 2
     while not all(_ended(int(pid)) for pid in os.listdir(pids)):
@@ -242,23 +206,8 @@ def test_the_tree_dies_with_its_caller(tmp_path, target, number):
 
 def test_a_caller_that_outlives_a_group_signal_gets_its_shards(tmp_path):
     """A scheduler's SIGTERM to the whole group, which a caller only logs, leaves the map running."""
-    pids = tmp_path / "pids"
-    pids.mkdir()
-    script = (
-        "import signal, sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import "
-        "coordinated_map; from tests.cpu.data.test_fork_tree import _recording_pids; "
-        "signal.signal(signal.SIGTERM, lambda number, frame: print('logged', flush=True)); "
-        "rows = coordinated_map(Dataset.from_dict({'x': list(range(8))}), _recording_pids, desc='tree', num_proc=4, "
-        "fn_kwargs={'pids': sys.argv[1]}); print(len(rows))"
-    )
-    with subprocess.Popen(
-        [sys.executable, "-c", script, str(pids)],
-        cwd=REPO_ROOT,
-        start_new_session=True,
-        stdout=subprocess.PIPE,
-        text=True,
-    ) as caller:
-        _await_tree(caller, pids)
+    logging = "signal.signal(signal.SIGTERM, lambda number, frame: print('logged', flush=True)); "
+    with _mapping_caller(tmp_path, rows=8, setup=logging) as (caller, _):
         os.killpg(caller.pid, signal.SIGTERM)
         output, _ = caller.communicate(timeout=120)
     assert caller.returncode == 0 and output.split() == ["logged", "8"], output
@@ -307,15 +256,6 @@ def test_a_signal_as_the_caller_blocks_its_signals_leaves_its_mask(monkeypatch):
     finally:
         block(signal.SIG_SETMASK, before)
     assert after == before
-
-
-def test_a_caller_ignoring_sigchld_gets_its_shards():
-    """The kernel reaps the root of such a caller, so the wait ends in ChildProcessError once the tree is done."""
-    held = signal.signal(signal.SIGCHLD, signal.SIG_IGN)
-    try:
-        assert coordinated_map(_ROWS, _added, desc="tree", num_proc=_WORKERS)["y"] == [x + 7 for x in _ROWS["x"]]
-    finally:
-        signal.signal(signal.SIGCHLD, held)
 
 
 if __name__ == "__main__":

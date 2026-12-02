@@ -45,38 +45,27 @@ def _row_by_row(table: pa.Table) -> list[bool]:
 @pytest.mark.parametrize("value_type", [pa.int8(), pa.int32(), pa.int64(), pa.uint8()])
 @pytest.mark.parametrize("list_type", [pa.list_, pa.large_list])
 @pytest.mark.parametrize("with_mask", [True, False])
-def test_batch_judgment_matches_the_row_predicate(value_type, list_type, with_mask):
+@pytest.mark.parametrize("layout", ["whole", "chunked", "sliced"])
+def test_batch_judgment_matches_the_row_predicate(value_type, list_type, with_mask, layout):
     table = _table(value_type, list_type, with_mask)
+    if layout != "whole":  # a batch is a slice of a multi-chunk table: its list offsets start mid-buffer
+        table = pa.concat_tables([table.slice(3), table.slice(0, 3), table.slice(2, 5)])
+        assert table.column("input_ids").num_chunks == 3
+        table = table.slice(4, 7) if layout == "sliced" else table
     assert valid_example_mask(table).tolist() == _row_by_row(table)
 
 
-def test_batch_judgment_reads_sliced_and_chunked_columns():
-    """A batch is a slice of a multi-chunk table: its list offsets start mid-buffer."""
-    table = _table(pa.int32())
-    chunked = pa.concat_tables([table.slice(3), table.slice(0, 3), table.slice(2, 5)])
-    assert chunked.column("input_ids").num_chunks == 3
-    assert valid_example_mask(chunked).tolist() == _row_by_row(chunked)
-    assert valid_example_mask(chunked.slice(4, 7)).tolist() == _row_by_row(chunked.slice(4, 7))
-
-
-def test_filter_keeps_the_row_predicates_rows_in_the_callers_format():
+def test_filter_keeps_the_row_predicates_rows_of_every_split_in_its_format():
     dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS, "row": list(range(len(_IDS)))})
-    dataset = dataset.with_format("numpy", columns=["input_ids"], output_all_columns=True)
+    formatted = dataset.with_format("numpy", columns=["input_ids"], output_all_columns=True)
+    splits = DatasetDict({"train": formatted, "test": dataset.select(range(5))})
 
-    filtered = coordinated_filter_rejected_rows(dataset, num_proc=4)
+    filtered = coordinated_filter_rejected_rows(splits, num_proc=4)
 
-    assert filtered.format == dataset.format
-    assert filtered.with_format(None)[:] == dataset.with_format(None).filter(is_valid_example)[:]
-
-
-def test_filter_judges_every_split():
-    dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS, "row": list(range(len(_IDS)))})
-    splits = DatasetDict({"train": dataset, "test": dataset.select(range(5))})
-
-    filtered = coordinated_filter_rejected_rows(splits)
-
+    for name, split in splits.items():
+        assert filtered[name].format == split.format
+        assert filtered[name].with_format(None)[:] == split.with_format(None).filter(is_valid_example)[:]
     assert filtered["train"]["row"] == _KEPT
-    assert filtered["test"]["row"] == [row for row in _KEPT if row < 5]
 
 
 def test_rejected_row_check_reads_every_batch_of_every_split(monkeypatch):
