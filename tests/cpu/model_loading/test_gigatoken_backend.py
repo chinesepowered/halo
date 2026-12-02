@@ -13,6 +13,7 @@ from datasets import Dataset
 from PIL import Image
 from transformers import PreTrainedTokenizerFast
 
+from halo.configs.embedding import EmbeddingScriptArguments
 from halo.data.pipeline import map_cache_key
 from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
@@ -27,6 +28,7 @@ from halo.model_loading.tokenizer_backend import (
 )
 from halo.model_loading.tokenizer_setup import configure_run_tokenizer
 from tests.common.models import PINNED_REVISIONS, QWEN2_5_VL_3B, QWEN3_0_6B
+from tests.common.repo import load_script_module
 from tests.common.tokenizers import load_cached_processor, load_cached_tokenizer
 
 MODEL_NAME = QWEN3_0_6B
@@ -207,6 +209,16 @@ def test_an_unknown_override_raises(monkeypatch):
         resolve_tokenizer_backend(load_cached_tokenizer(MODEL_NAME), "hf")
 
 
+def test_embedding_training_refuses_the_override(monkeypatch):
+    """SentenceTransformer tokenizes embedding rows, so the override would be silently ignored there."""
+    embedding = load_script_module("scripts/training/embedding.py", "halo_test_embedding_backend_override")
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "hf")
+    embedding._reject_unhonored_args(EmbeddingScriptArguments())
+    monkeypatch.setenv("HALO_TOKENIZER_BACKEND", "gigatoken")
+    with pytest.raises(ValueError, match="HALO_TOKENIZER_BACKEND=gigatoken"):
+        embedding._reject_unhonored_args(EmbeddingScriptArguments())
+
+
 class _FakeGigatoken:
     """``corrupt=None`` and ``corrupt_encode=None`` are a faithful backend: its HF-compatible call and its per-text
     encoder, which returns ``uint32`` ids as gigatoken's does."""
@@ -328,7 +340,7 @@ class _PythonBacked:
 
 
 def test_a_python_backed_tokenizer_builds_its_encoder_through_gigatoken(monkeypatch):
-    """It has no serialization of its own, so gigatoken converts it, as before the encoder read one."""
+    """It has no serialization of its own, so gigatoken converts it."""
     monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
     tokenizer = _PythonBacked(load_cached_tokenizer(MODEL_NAME))
     proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", per_text=False)

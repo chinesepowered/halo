@@ -80,24 +80,16 @@ def test_filter_judges_every_split():
     assert filtered["test"]["row"] == [row for row in _KEPT if row < 5]
 
 
-def test_rejected_row_check_reads_the_datasets_own_rows():
-    """Each row as :func:`is_valid_example` judges it, through an indices mapping and across splits."""
-    dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS})
-
-    for row in range(len(_IDS)):
-        assert has_rejected_rows(dataset.select([row])) == (row not in _KEPT)
-    assert not has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select(_KEPT[:2])}))
-    assert has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select([1])}))
-
-
-def test_rejected_row_check_reads_every_batch(monkeypatch):
-    """A split longer than one judged batch is read to its end: a rejected row in a later batch still counts."""
+def test_rejected_row_check_reads_every_batch_of_every_split(monkeypatch):
+    """Each row as :func:`is_valid_example` judges it, through an indices mapping, past the first judged batch and
+    across splits."""
     monkeypatch.setattr(rejected_rows, "_JUDGED_BATCH_ROWS", 2)
     dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS})
 
     for row in range(len(_IDS)):
-        clean_but_one = dataset.select([*_KEPT, row])
-        assert has_rejected_rows(clean_but_one) == (row not in _KEPT)
+        assert has_rejected_rows(dataset.select([*_KEPT, row])) == (row not in _KEPT)
+    assert not has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select(_KEPT[:2])}))
+    assert has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select([1])}))
 
 
 def test_filter_returns_a_dataset_with_nothing_to_drop_as_it_was():

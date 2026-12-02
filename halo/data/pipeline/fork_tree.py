@@ -33,15 +33,19 @@ def _flushed_fork() -> int:
     return os.fork()
 
 
-def _failure_record(error: BaseException) -> bytes:
-    """``error`` for the parent, pickled apart from its summary and traceback, which survive an exception that cannot
-    unpickle."""
+def _failure_record(error: BaseException, shard: str) -> bytes:
+    """``error`` pickled for the parent, its traceback as a note; one that cannot come back from a pickle goes as a
+    RuntimeError holding its summary."""
+    note = f"Raised by map {shard} in a forked process:\n{traceback.format_exc()}"
     try:
-        pickled = pickle.dumps(error)
+        error.add_note(note)
+        record = pickle.dumps(error)
+        pickle.loads(record)
     except Exception:
-        pickled = None
-    summary = f"{type(error).__name__}: {error}"
-    return pickle.dumps({"error": pickled, "summary": summary, "trace": traceback.format_exc()})
+        error = RuntimeError(f"{type(error).__name__}: {error}")
+        error.add_note(note)
+        record = pickle.dumps(error)
+    return record
 
 
 def _record_outcome(records: str, rank: int, outcome: str, payload: bytes = b"") -> None:
@@ -50,20 +54,6 @@ def _record_outcome(records: str, rank: int, outcome: str, payload: bytes = b"")
     with open(f"{path}.partial", "wb") as handle:
         handle.write(payload)
     os.replace(f"{path}.partial", path)
-
-
-def _raise_recorded_failure(path: str, num_proc: int) -> NoReturn:
-    """Raise the exception a shard recorded at ``path``, its traceback as a note; one that cannot unpickle comes back
-    as a RuntimeError holding its summary."""
-    with open(path, "rb") as handle:
-        record = pickle.load(handle)
-    try:
-        error = pickle.loads(record["error"])
-    except Exception:
-        error = RuntimeError(record["summary"])
-    rank = int(os.path.basename(path).partition(".")[0])
-    error.add_note(f"Raised by map shard {rank} of {num_proc} in a forked process:\n{record['trace']}")
-    raise error
 
 
 def _map_tree_shards(
@@ -92,7 +82,7 @@ def _map_tree_shards(
         if not os.path.exists(cache_name(lowest)):  # the callable returned None: datasets keeps the shard as it was
             _record_outcome(records, lowest, "unchanged")
     except BaseException as error:
-        _record_outcome(records, lowest, "failed", _failure_record(error))
+        _record_outcome(records, lowest, "failed", _failure_record(error, f"shard {lowest} of {num_proc}"))
     finally:
         try:
             for child in children:
@@ -151,10 +141,12 @@ def map_shards_in_fork_tree(
             outcomes = sorted(os.listdir(records))
             failed = [name for name in outcomes if name.endswith(".failed")]
             if failed:
-                _raise_recorded_failure(os.path.join(records, failed[0]), num_proc)
+                with open(os.path.join(records, failed[0]), "rb") as handle:
+                    raise pickle.load(handle)
             unchanged = {int(name.partition(".")[0]) for name in outcomes if name.endswith(".unchanged")}
-            written = {rank for rank in range(num_proc) if os.path.exists(cache_name(rank))}
-            missing = sorted(set(range(num_proc)) - written - unchanged)
+            missing = [
+                rank for rank in range(num_proc) if rank not in unchanged and not os.path.exists(cache_name(rank))
+            ]
             if missing:
                 raise RuntimeError(
                     f"Map shards {missing} of {num_proc} ended with neither a cache file nor an error record: their "

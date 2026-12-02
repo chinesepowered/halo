@@ -119,6 +119,11 @@ def _maps_in_workers(num_proc: int | None) -> bool:
     return num_proc is not None and num_proc > 1
 
 
+def _forks_workers() -> bool:
+    """Whether map workers start by fork, and so inherit the caller's memory."""
+    return multiprocess.get_context().get_start_method() == "fork"
+
+
 def datasets_cache_dir() -> str:
     return os.environ.get("HF_DATASETS_CACHE") or str(datasets.config.HF_DATASETS_CACHE)
 
@@ -152,7 +157,7 @@ def _load_map_callable(payload: bytes, cache_key: str) -> Callable:
 
 
 def _require_inherited_callable(cache_key: str) -> Callable:
-    """The callable :func:`_inherited_by_forked_workers` registered under ``cache_key`` before this worker forked."""
+    """The callable registered under ``cache_key`` before this worker forked."""
     try:
         return _fork_inherited_callables[cache_key]
     except KeyError:
@@ -189,7 +194,7 @@ class _PickledOnceCallable:
 def _inherited_by_forked_workers(fn: Callable):
     """Under the fork start method, workers forked inside the block take a :class:`_PickledOnceCallable`'s callable
     from the memory they inherit, so the parent never pickles it and no worker unpickles it; otherwise a no-op."""
-    if not isinstance(fn, _PickledOnceCallable) or multiprocess.get_context().get_start_method() != "fork":
+    if not isinstance(fn, _PickledOnceCallable) or not _forks_workers():
         yield
         return
     if fn._cache_key in _fork_inherited_callables:
@@ -206,8 +211,8 @@ def _map_with_shards_from_fork_tree(
 ) -> Dataset:
     """``dataset.map``, whose worker shards :func:`map_shards_in_fork_tree` writes first when it would fork workers
     and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
-    forks = multiprocess.get_context().get_start_method() == "fork"
-    tree = _maps_in_workers(num_proc) and forks and not any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
+    pool_only = any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
+    tree = _maps_in_workers(num_proc) and _forks_workers() and not pool_only
     # Every shard unchanged means the callable returned None, and datasets' map then returns its input.
     if tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
         return dataset
@@ -325,12 +330,7 @@ def _with_format_of(result: Dataset | DatasetDict, source: Dataset | DatasetDict
     if isinstance(source, DatasetDict):
         return DatasetDict({name: _with_format_of(result[name], split) for name, split in source.items()})
     source_format = source.format
-    return result.with_format(
-        source_format["type"],
-        columns=source_format["columns"],
-        output_all_columns=source_format["output_all_columns"],
-        **source_format["format_kwargs"],
-    )
+    return result.with_format(**source_format.pop("format_kwargs"), **source_format)
 
 
 def coordinated_filter_rejected_rows(

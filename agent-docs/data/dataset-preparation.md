@@ -82,7 +82,9 @@ If dropping empties a split the script raises and names the usual cause: a wrong
 assistant turn. The same two causes are caught again after the label bake, where a probe of the first
 and last 64 rows raises when every label is `-100`.
 
-`--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Tokenization ran about 6× faster on UltraChat 200K with Qwen3-0.6B. Each of its encoders is verified against the HF tokenizer's token IDs before its first use, and any divergence raises: at startup the one the bake reads (the per-document encoder for raw text, the HF-compatible call for chat rows), the other at its first use. The per-document encoder is built from the one serialization of the tokenizer that the map cache key also hashes. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
+`--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Tokenization ran about 6× faster on UltraChat 200K with Qwen3-0.6B. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
+
+Each of gigatoken's encoders is verified against the HF tokenizer's token IDs before its first use, and any divergence raises. The bake verifies the one it reads at startup: the per-document encoder for raw text, the HF-compatible call for chat rows. For a fast tokenizer, the per-document encoder is built from the one serialization that the map cache key also hashes.
 
 With `--train_on_completions_only` the completion-only `labels` are baked into the saved dataset under the span policy the artifact's own runtime collator applies (`mask_batch_to_completion_spans`): marker tokens trained, each turn's terminator bounded by the next marker start and the next turn of another role, and a span restarting after a block the template writes into the model's own turn (Gemma 4's tool reply, [Collators](collators.md#eos-pad-and-the-response-template)).
 
@@ -265,25 +267,29 @@ A second run to an output exits before the input loads while another bakes it wi
 (the lock sits beside the scratch directory). Bakes of one output from hosts with different caches are not
 serialized.
 
-Each tokenize, filter, label and pack step writes a full copy of the corpus. The tool writes them to a
+Each tokenize, filter, label and pack step writes a full copy of the corpus, though the filter is skipped when no
+rank holds a row to drop. The tool writes them to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
 copies, plus the baked dataset for an S3 or Hub output. The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
 width of `input_ids` (`int32`).
 
-A map's callable is never pickled per worker task: forked workers read it from the memory they inherit, and under
-another start method it is pickled once per map (`_PickledOnceCallable`, `halo/data/pipeline/coordinated_map.py`), so
-a 190-worker bake of `HuggingFaceH4/ultrachat_200k` takes 69 s as chat rows and 50 s as packed text. Raw text is
-tokenized a batch of documents per tokenizer call. The rejected-row filter judges rows of integer lists off their
-Arrow offsets in the calling process, and when no rank holds a row to drop, every rank skips it: no filter pass,
-and no indices mapping for the pack to read through.
+A map's callable is never pickled per worker task. Forked workers read it from the memory they inherit; under
+another start method it is pickled once per map (`_PickledOnceCallable`, `halo/data/pipeline/coordinated_map.py`).
+Pickled once per map, a 190-worker bake of `HuggingFaceH4/ultrachat_200k` took 69 s as chat rows and 50 s as packed
+text. Raw text reaches the tokenizer a batch of documents per map call: one call on the `hf` backend, one encoder call
+per document on `gigatoken`. The rejected-row filter judges rows in the calling process, `input_ids` by its Arrow
+offsets and `attention_mask` by its values. When no rank holds a row to drop, every rank skips the filter, so the pack
+reads the rows without an indices mapping.
 
-A map that reads no row index or worker rank forks its workers in a doubling tree instead of `datasets`' pool, which
-forks every worker from the parent in turn (`halo/data/pipeline/fork_tree.py`). Each worker maps its shard as soon as
-it starts, and `datasets` loads the shard files as its own workers' output. The tree runs in a process group of its
-own, with SIGINT and SIGTERM at their defaults, so a signal meant for the caller never raises in a forked copy. A
-shard's exception raises in the caller, and any other early end kills the whole group first. Before forking, the map
-returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+Under the fork start method, a multi-worker map of one split forks its workers in a doubling tree instead of
+`datasets`' pool (`halo/data/pipeline/fork_tree.py`), and so does the pack. The pool forks every worker from the
+parent in turn. A map that reads a row index or worker rank stays on the pool, as do a `DatasetDict` map, a filter
+and a map whose cache files an earlier run left. Each process maps its shard once it has forked its own children,
+and `datasets` loads the shard files as its own workers' output. The tree runs in a process group of its own, with
+SIGINT and SIGTERM at their defaults, so a signal meant for the caller never raises in a forked copy. A shard's
+exception raises in the caller, and any other early end kills the whole group first. Before a multi-worker operation
+forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
