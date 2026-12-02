@@ -1,5 +1,6 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
-encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids."""
+encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
+``HALO_TOKENIZER_BACKEND`` override, and the guard that hands an HF tokenizer back with its truncation and padding."""
 
 from __future__ import annotations
 
@@ -64,7 +65,7 @@ def _equivalence_probes(tokenizer: PreTrainedTokenizer) -> list[str]:
 @contextlib.contextmanager
 def truncation_and_padding_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None]:
     """The HF tokenizer's truncation and padding as the block found them: a call leaves its own on the Rust tokenizer,
-    whose serialized form fingerprints the tokenizer for map caches."""
+    and the caller's tokenizer must come back encoding as it did."""
     backend = getattr(tokenizer, "backend_tokenizer", None)
     if backend is None:
         yield
@@ -86,34 +87,36 @@ def truncation_and_padding_kept(tokenizer: PreTrainedTokenizer) -> Iterator[None
 def _verify_call_equivalence(tokenizer: PreTrainedTokenizer, compat: Any) -> None:
     """Raise if gigatoken's HF-compatible call and the HF tokenizer disagree on any probe's token IDs, untruncated or
     truncated."""
-    for text in _equivalence_probes(tokenizer):
-        for add_special_tokens in (False, True):
-            for extra in ({}, {"truncation": True, "max_length": _TRUNCATION_PROBE_LENGTH}):
-                expected = tokenizer(text, add_special_tokens=add_special_tokens, **extra)["input_ids"]
-                actual = list(compat(text, add_special_tokens=add_special_tokens, **extra)["input_ids"])
-                if expected != actual:
-                    raise ValueError(
-                        f"gigatoken backend diverges from the HF tokenizer "
-                        f"({tokenizer.name_or_path}) on probe {text[:60]!r} "
-                        f"(add_special_tokens={add_special_tokens}, {extra or 'untruncated'}): "
-                        f"{expected[:10]}... != {actual[:10]}... "
-                        f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
-                    )
+    with truncation_and_padding_kept(tokenizer):
+        for text in _equivalence_probes(tokenizer):
+            for add_special_tokens in (False, True):
+                for extra in ({}, {"truncation": True, "max_length": _TRUNCATION_PROBE_LENGTH}):
+                    expected = tokenizer(text, add_special_tokens=add_special_tokens, **extra)["input_ids"]
+                    actual = list(compat(text, add_special_tokens=add_special_tokens, **extra)["input_ids"])
+                    if expected != actual:
+                        raise ValueError(
+                            f"gigatoken backend diverges from the HF tokenizer "
+                            f"({tokenizer.name_or_path}) on probe {text[:60]!r} "
+                            f"(add_special_tokens={add_special_tokens}, {extra or 'untruncated'}): "
+                            f"{expected[:10]}... != {actual[:10]}... "
+                            f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
+                        )
 
 
 def _verify_batch_equivalence(tokenizer: PreTrainedTokenizer, encode_batch_offsets: Any) -> None:
     """Raise if gigatoken's flat batch encoder and the HF tokenizer disagree on any probe's token IDs."""
     probes = _equivalence_probes(tokenizer)
     offsets, ids = encode_batch_offsets(probes)
-    for index, text in enumerate(probes):
-        expected = tokenizer(text, add_special_tokens=False)["input_ids"]
-        actual = ids[offsets[index] : offsets[index + 1]].tolist()
-        if expected != actual:
-            raise ValueError(
-                f"gigatoken's batch encoder diverges from the HF tokenizer ({tokenizer.name_or_path}) on probe "
-                f"{text[:60]!r}: {expected[:10]}... != {actual[:10]}... "
-                f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
-            )
+    with truncation_and_padding_kept(tokenizer):
+        for index, text in enumerate(probes):
+            expected = tokenizer(text, add_special_tokens=False)["input_ids"]
+            actual = ids[offsets[index] : offsets[index + 1]].tolist()
+            if expected != actual:
+                raise ValueError(
+                    f"gigatoken's batch encoder diverges from the HF tokenizer ({tokenizer.name_or_path}) on probe "
+                    f"{text[:60]!r}: {expected[:10]}... != {actual[:10]}... "
+                    f"This tokenizer is not gigatoken-compatible; use tokenizer_backend='hf'."
+                )
 
 
 def _rebuild_proxy(tokenizer: Any) -> GigatokenTokenizerProxy:
@@ -128,8 +131,8 @@ def _rebuild_proxy(tokenizer: Any) -> GigatokenTokenizerProxy:
 class GigatokenTokenizerProxy:
     """Stand-in for an HF tokenizer encoding via gigatoken. Only ``__call__`` and :meth:`encode_batch_offsets` reach
     Rust; ``__class__`` reports the wrapped type so ``isinstance`` checks behave. The backend is dropped on pickling
-    and rebuilt lazily in map workers. The HF-compatible encoder behind ``__call__`` is built and verified at its
-    first call, which a raw-text bake never makes."""
+    and rebuilt lazily in map workers, and the HF-compatible encoder behind ``__call__`` is built and verified at most
+    once, by :func:`resolve_tokenizer_backend` or at its first call."""
 
     def __init__(self, tokenizer: PreTrainedTokenizer) -> None:
         if gigatoken is None:
@@ -149,8 +152,7 @@ class GigatokenTokenizerProxy:
     def _require_compat(self) -> Any:
         if self._compat is None:
             compat = self._require_backend().as_hf()
-            with truncation_and_padding_kept(self._wrapped):
-                _verify_call_equivalence(self._wrapped, compat)
+            _verify_call_equivalence(self._wrapped, compat)
             object.__setattr__(self, "_compat", compat)
         return self._compat
 
@@ -158,8 +160,8 @@ class GigatokenTokenizerProxy:
         return self._require_compat()(text, **kwargs)
 
     def encode_batch_offsets(self, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
-        """Every text's ids without special tokens, as gigatoken assembles them: the ``len(texts) + 1`` row offsets and
-        the flat ``uint32`` ids, never a Python list per row."""
+        """Every text's ids without special tokens, as gigatoken lays them out: the ``len(texts) + 1`` row offsets and
+        the flat ``uint32`` ids."""
         layout = self._require_backend().encode_batch(texts).layout
         return layout.offsets.data, layout.content.data
 
@@ -195,9 +197,13 @@ def tokenizer_backend_override() -> str | None:
     return override
 
 
-def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> PreTrainedTokenizer:
+def resolve_tokenizer_backend(
+    tokenizer: PreTrainedTokenizer, backend: str, *, per_text: bool = True
+) -> PreTrainedTokenizer:
     """Return the tokenizer to encode with under ``backend`` ("hf" passes through), or under
-    :func:`tokenizer_backend_override` where it is set."""
+    :func:`tokenizer_backend_override` where it is set. A gigatoken encoder is verified against the HF tokenizer
+    before it encodes: the batch encoder here, and the per-text call here too unless ``per_text=False`` defers it to
+    its first call."""
     override = tokenizer_backend_override()
     if override is not None and override != backend:
         logger.warning("HALO_TOKENIZER_BACKEND=%s replaces the configured tokenizer_backend=%s.", override, backend)
@@ -209,9 +215,10 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
     # type(), not isinstance(): the proxy spoofs __class__ to the wrapped type.
     if type(tokenizer) is GigatokenTokenizerProxy:
         return tokenizer
-    with truncation_and_padding_kept(tokenizer):
-        proxy = GigatokenTokenizerProxy(tokenizer)
-        _verify_batch_equivalence(tokenizer, proxy.encode_batch_offsets)
+    proxy = GigatokenTokenizerProxy(tokenizer)
+    _verify_batch_equivalence(tokenizer, proxy.encode_batch_offsets)
+    if per_text:
+        proxy._require_compat()
     logger.info(
         "Tokenizing with the gigatoken backend, each encoder verified against %s before its first use.",
         tokenizer.name_or_path,
@@ -220,8 +227,9 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
 
 
 def install_processor_backend(processor: Any, backend: str) -> Any:
-    """Install the ``backend`` tokenizer as ``processor.tokenizer`` on a VLM processor, which tokenizes internally."""
-    if backend == "hf":
+    """Install the ``backend`` tokenizer, or :func:`tokenizer_backend_override`'s, as ``processor.tokenizer`` on a VLM
+    processor, which tokenizes internally."""
+    if (tokenizer_backend_override() or backend) == "hf":
         return processor
     tokenizer = getattr(processor, "tokenizer", None)
     if tokenizer is None:

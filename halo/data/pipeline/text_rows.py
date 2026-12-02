@@ -1,6 +1,7 @@
 """Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
 
 import functools
+import itertools
 from collections.abc import Callable
 from typing import Any
 
@@ -154,7 +155,21 @@ def build_chat_row_processor(
     return process_row
 
 
-def _assemble_text_rows(
+def _encode_documents(tokenizer: PreTrainedTokenizer, documents: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """Every document's ids without special tokens, as the ``len(documents) + 1`` row offsets and the flat ids: from
+    the tokenizer's flat batch encoder (``encode_batch_offsets``, the gigatoken backend's) where it has one, else from
+    one tokenizer call, which a fast tokenizer encodes as it would each document alone."""
+    if not documents:
+        return np.zeros(1, np.int64), np.zeros(0, np.int64)
+    encode_batch_offsets = getattr(tokenizer, "encode_batch_offsets", None)
+    if encode_batch_offsets is not None:
+        return encode_batch_offsets(documents)
+    encoded = tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+    offsets = np.concatenate(([0], np.cumsum([len(ids) for ids in encoded])))
+    return offsets, np.fromiter(itertools.chain.from_iterable(encoded), dtype=np.int64, count=offsets[-1])
+
+
+def _build_text_rows(
     offsets: np.ndarray,
     ids: np.ndarray,
     documents_at: np.ndarray,
@@ -164,8 +179,8 @@ def _assemble_text_rows(
 ) -> pa.Table:
     """A batch's ``input_ids`` and ``attention_mask`` from its documents' row ``offsets`` and flat ``ids``: the document
     at row ``documents_at[i]`` capped at ``cap`` (``None`` keeps it whole) and closed by ``eos_id`` (``None`` appends
-    nothing), every other row the rejection row. Stored as a list map stores those columns, ``int32`` ids and an
-    ``int8`` mask, and built with numpy instead of a Python list per row."""
+    nothing), every other row the rejection row. Typed as a list map stores those columns: ``int32`` ids and an
+    ``int8`` mask."""
     rejection = build_rejection_row()
     lengths = np.diff(offsets)
     kept = lengths if cap is None else np.minimum(lengths, cap)
@@ -198,51 +213,26 @@ def build_text_batch_processor(
     text_field: str = "text",
     append_eos: bool = True,
     truncate: bool = True,
-) -> Callable[[dict[str, list]], dict[str, list] | pa.Table]:
-    """Batched map for raw-text (pretraining) documents, one tokenizer call per batch: a trailing EOS per document so
-    packing keeps boundaries, the typed rejection row for empty text. ``truncate=False`` when packing leaves the
-    overflow to the strategy (``bfd_split`` keeps it, ``bfd`` drops it). A tokenizer with a flat batch encoder
-    (``encode_batch_offsets``, the gigatoken backend's) gets its batch assembled as Arrow columns."""
+) -> Callable[[dict[str, list]], pa.Table]:
+    """Batched map for raw-text (pretraining) documents, one tokenizer call per batch built straight into the Arrow
+    columns: a trailing EOS per document so packing keeps boundaries, the typed rejection row for empty text.
+    ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split`` keeps it, ``bfd`` drops it)."""
     eos_id = tokenizer.eos_token_id
     add_eos = append_eos and eos_id is not None
     # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
     cap = max_length - 1 if add_eos else max_length
-    encode_batch_offsets = getattr(tokenizer, "encode_batch_offsets", None)
 
-    def process_batch(batch: dict[str, list]) -> dict[str, list] | pa.Table:
+    def process_batch(batch: dict[str, list]) -> pa.Table:
         texts = batch.get(text_field) or [None] * len(next(iter(batch.values())))
         documents_at = [row for row, text in enumerate(texts) if isinstance(text, str) and text]
-        documents = [texts[row] for row in documents_at]
-        if encode_batch_offsets is not None:
-            offsets, ids = (
-                encode_batch_offsets(documents) if documents else (np.zeros(1, np.int64), np.zeros(0, np.uint32))
-            )
-            return _assemble_text_rows(
-                offsets,
-                ids,
-                np.asarray(documents_at, dtype=np.int64),
-                len(texts),
-                cap if truncate else None,
-                eos_id if add_eos else None,
-            )
-        # A fast tokenizer encodes one text through this same batch call, so the ids match a per-row call.
-        encoded = iter(
-            tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"] if documents else ()
+        offsets, ids = _encode_documents(tokenizer, [texts[row] for row in documents_at])
+        return _build_text_rows(
+            offsets,
+            ids,
+            np.asarray(documents_at, dtype=np.int64),
+            len(texts),
+            cap if truncate else None,
+            eos_id if add_eos else None,
         )
-        input_ids, attention_mask = [], []
-        for text in texts:
-            if not isinstance(text, str) or not text:
-                rejection = build_rejection_row()
-                input_ids.append(rejection["input_ids"])
-                attention_mask.append(rejection["attention_mask"])
-                continue
-            ids = list(next(encoded))
-            if truncate and len(ids) > cap:
-                ids = ids[:cap]
-            if add_eos:
-                ids.append(eos_id)
-            input_ids.append(ids)
-            attention_mask.append([1] * len(ids))
-        return {"input_ids": input_ids, "attention_mask": attention_mask}
 
     return process_batch

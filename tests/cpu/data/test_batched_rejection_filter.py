@@ -7,6 +7,7 @@ import pyarrow as pa
 import pytest
 from datasets import Dataset, DatasetDict
 
+from halo.data.pipeline import rejected_rows
 from halo.data.pipeline.coordinated_map import coordinated_filter_rejected_rows
 from halo.data.pipeline.rejected_rows import (
     has_rejected_rows,
@@ -46,7 +47,7 @@ def _row_by_row(table: pa.Table) -> list[bool]:
 @pytest.mark.parametrize("with_mask", [True, False])
 def test_batch_judgment_matches_the_row_predicate(value_type, list_type, with_mask):
     table = _table(value_type, list_type, with_mask)
-    assert valid_example_mask(table) == _row_by_row(table)
+    assert valid_example_mask(table).tolist() == _row_by_row(table)
 
 
 def test_batch_judgment_reads_sliced_and_chunked_columns():
@@ -54,8 +55,8 @@ def test_batch_judgment_reads_sliced_and_chunked_columns():
     table = _table(pa.int32())
     chunked = pa.concat_tables([table.slice(3), table.slice(0, 3), table.slice(2, 5)])
     assert chunked.column("input_ids").num_chunks == 3
-    assert valid_example_mask(chunked) == _row_by_row(chunked)
-    assert valid_example_mask(chunked.slice(4, 7)) == _row_by_row(chunked.slice(4, 7))
+    assert valid_example_mask(chunked).tolist() == _row_by_row(chunked)
+    assert valid_example_mask(chunked.slice(4, 7)).tolist() == _row_by_row(chunked.slice(4, 7))
 
 
 def test_filter_keeps_the_row_predicates_rows_in_the_callers_format():
@@ -87,6 +88,16 @@ def test_rejected_row_check_reads_the_datasets_own_rows():
         assert has_rejected_rows(dataset.select([row])) == (row not in _KEPT)
     assert not has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select(_KEPT[:2])}))
     assert has_rejected_rows(DatasetDict({"train": dataset.select(_KEPT), "test": dataset.select([1])}))
+
+
+def test_rejected_row_check_reads_every_batch(monkeypatch):
+    """A split longer than one judged batch is read to its end: a rejected row in a later batch still counts."""
+    monkeypatch.setattr(rejected_rows, "_JUDGED_BATCH_ROWS", 2)
+    dataset = Dataset.from_dict({"input_ids": _IDS, "attention_mask": _MASKS})
+
+    for row in range(len(_IDS)):
+        clean_but_one = dataset.select([*_KEPT, row])
+        assert has_rejected_rows(clean_but_one) == (row not in _KEPT)
 
 
 def test_filter_returns_a_dataset_with_nothing_to_drop_as_it_was():

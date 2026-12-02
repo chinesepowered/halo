@@ -40,20 +40,20 @@ from halo.data.sources.dataset_cache import publish_cached_download
 from halo.env import env_int
 from halo.hardware import available_cpu_count
 from halo.runtime.collectives import broadcast_from_rank0
-from halo.runtime.consensus import store_join_recorded_failure
+from halo.runtime.consensus import rank_max, store_join_recorded_failure
 from halo.runtime.filesystem import fs_aware_makedirs, is_fs_load_rank
 from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process
 
 logger = logging.getLogger(__name__)
+
+# The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
+_PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
 
 # The callables workers forked during a coordinated operation read from inherited memory, by cache name.
 _fork_inherited_callables: dict[str, Callable] = {}
-
-# The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
-_PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
 
 
 def _pack_wrapped_with_document_lengths(examples: pa.Table, seq_length: int) -> pa.Table:
@@ -321,16 +321,17 @@ def coordinated_filter_rejected_rows(
     num_proc: int = DATASET_NUM_PROC,
 ) -> Dataset | DatasetDict:
     """COLLECTIVE: :func:`coordinated_filter` dropping the rows :func:`is_valid_example` rejects. Integer-list rows are
-    judged off their Arrow offsets, in process, since a worker pool costs more to start than that judgment; a dataset
-    with nothing to drop comes back as it was, with no filter pass and no indices mapping. Any other row type goes
-    through the per-row predicate on ``num_proc`` workers."""
-    if not is_batch_judgeable(dataset, filter_field):
+    judged off their Arrow offsets, in process, since a worker pool costs more to start than that judgment; when no
+    rank holds a row to drop, every rank returns its dataset as it was, with no filter pass and no indices mapping.
+    Any other row type goes through the per-row predicate on ``num_proc`` workers."""
+    judgeable = is_batch_judgeable(dataset, filter_field)
+    # A rank judges its own rows, which differ across a presharded corpus, so a skip needs every rank's verdict.
+    if not rank_max([int(not judgeable or has_rejected_rows(dataset, filter_field))])[0]:
+        return dataset
+    if not judgeable:
         return coordinated_filter(
             dataset, functools.partial(is_valid_example, filter_field=filter_field), desc=desc, num_proc=num_proc
         )
-    # Every rank reads the same rows to the same verdict, so all of them skip the filter together.
-    if not has_rejected_rows(dataset, filter_field):
-        return dataset
     filtered = coordinated_filter(
         dataset.with_format("arrow"),
         valid_example_mask,
