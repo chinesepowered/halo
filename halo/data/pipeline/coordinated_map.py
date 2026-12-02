@@ -3,19 +3,14 @@ deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` 
 
 import contextlib
 import functools
-import glob
 import inspect
 import logging
 import os
-import pickle
 import shutil
-import sys
-import tempfile
-import traceback
 import types
 import uuid
 from collections.abc import Callable
-from typing import Any, NoReturn
+from typing import Any
 
 import datasets
 import multiprocess
@@ -27,6 +22,7 @@ from datasets import fingerprint as hf_fingerprint
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_bfd, _pack_wrapped
 
+from halo.data.pipeline.fork_tree import map_shards_in_fork_tree
 from halo.data.pipeline.map_cache_key import (
     map_cache_file_name,
     packed_cache_file_name,
@@ -53,9 +49,6 @@ logger = logging.getLogger(__name__)
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
-
-# How ``Dataset.map`` names each worker's shard cache file, which it loads back instead of mapping that shard again.
-_SHARD_CACHE_SUFFIX = inspect.signature(Dataset.map).parameters["suffix_template"].default
 
 # Map arguments only datasets' own pool honors: global row indices, a worker's rank and another shard file suffix.
 _POOL_ONLY_MAP_ARGUMENTS = ("with_indices", "with_rank", "suffix_template")
@@ -208,90 +201,16 @@ def _inherited_by_forked_workers(fn: Callable):
         del _fork_inherited_callables[fn._cache_key]
 
 
-def _record_shard_failure(failures: str, rank: int, error: BaseException) -> None:
-    """Leave ``error`` and its traceback for the parent, as the shard's exit status cannot carry them."""
-    trace = traceback.format_exc()
-    try:
-        payload = pickle.dumps((error, trace))
-    except Exception:
-        payload = pickle.dumps((RuntimeError(f"{type(error).__name__}: {error}"), trace))
-    with open(os.path.join(failures, f"{rank:05d}"), "wb") as handle:
-        handle.write(payload)
-
-
-def _map_tree_shards(
-    dataset: Dataset, fn: Callable, num_proc: int, cache_name: Callable[[int], str], map_kwargs: dict, failures: str
-) -> NoReturn:
-    """In a forked process: cover shards ``[0, num_proc)`` by handing the upper half of the range to a new child until
-    one shard is left, map that shard into its cache file, reap the children and exit. Never returns."""
-    lowest, highest, children = 0, num_proc, []
-    try:
-        # As datasets sets for its own workers: an HF tokenizer's thread pool does not survive a fork.
-        os.environ["TOKENIZERS_PARALLELISM"] = "false"
-        # A progress bar per shard would interleave on the terminal.
-        datasets.disable_progress_bars()
-        while highest - lowest > 1:
-            middle = (lowest + highest) // 2
-            child = os.fork()
-            if child == 0:
-                lowest, children = middle, []
-            else:
-                children.append(child)
-                highest = middle
-        shard = dataset.shard(num_shards=num_proc, index=lowest, contiguous=True)
-        shard.map(fn, cache_file_name=cache_name(lowest), **map_kwargs)
-    except BaseException as error:
-        _record_shard_failure(failures, lowest, error)
-    finally:
-        for child in children:
-            os.waitpid(child, 0)
-        sys.stdout.flush()
-        sys.stderr.flush()
-        os._exit(0)
-
-
-def _map_shards_in_fork_tree(
-    dataset: Dataset, fn: Callable, num_proc: int, cache_file_name: str, map_kwargs: dict
-) -> None:
-    """Write the shard cache files ``dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name)`` reads back,
-    from processes forked in a doubling tree that each map their shard as soon as they start: ``datasets`` forks every
-    pool worker from the parent in turn and starts a manager process before any worker maps a row. Any cache file of
-    this map left by an earlier run stays for ``datasets`` to reuse or complete. A shard's exception raises here."""
-    num_proc = min(num_proc, len(dataset))
-    prefix, extension = os.path.splitext(cache_file_name)
-    if num_proc < 2 or glob.glob(f"{glob.escape(prefix)}*{extension}"):
-        return
-
-    def cache_name(rank: int) -> str:
-        return prefix + _SHARD_CACHE_SUFFIX.format(rank=rank, num_proc=num_proc) + extension
-
-    with tempfile.TemporaryDirectory() as failures:
-        root = os.fork()
-        if root == 0:
-            _map_tree_shards(dataset, fn, num_proc, cache_name, map_kwargs, failures)
-        os.waitpid(root, 0)
-        recorded = sorted(os.listdir(failures))
-        if recorded:
-            with open(os.path.join(failures, recorded[0]), "rb") as handle:
-                error, trace = pickle.load(handle)
-            error.add_note(f"Raised by map shard {int(recorded[0])} of {num_proc} in a forked process:\n{trace}")
-            raise error
-    missing = [rank for rank in range(num_proc) if not os.path.exists(cache_name(rank))]
-    if missing:
-        raise RuntimeError(
-            f"Map shards {missing} of {num_proc} ended without writing their cache files: their forked processes were "
-            f"killed, most often by the kernel out of memory. Lower the worker count with HALO_DATASET_NUM_PROC."
-        )
-
-
 def _map_with_shards_from_fork_tree(
     dataset: Dataset, fn: Callable, *, num_proc: int | None, cache_file_name: str, **map_kwargs
 ) -> Dataset:
-    """``dataset.map``, whose worker shards :func:`_map_shards_in_fork_tree` writes first when it would fork workers
+    """``dataset.map``, whose worker shards :func:`map_shards_in_fork_tree` writes first when it would fork workers
     and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
     forks = multiprocess.get_context().get_start_method() == "fork"
-    if _maps_in_workers(num_proc) and forks and not any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS):
-        _map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs)
+    tree = _maps_in_workers(num_proc) and forks and not any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
+    # Every shard unchanged means the callable returned None, and datasets' map then returns its input.
+    if tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
+        return dataset
     return dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name, **map_kwargs)
 
 
