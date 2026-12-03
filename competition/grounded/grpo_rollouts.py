@@ -20,9 +20,8 @@ import yaml
 from build_sft import TRAIN_SPLITS
 from jinja2.exceptions import TemplateError
 from jsonl import read_jsonl
-from model_profiles import GLIMMER, ModelProfile, require_profile
+from model_profiles import GLIMMER, ModelProfile, load_tokenizer, require_profile
 from prompts import build_messages
-from transformers import AutoTokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +216,7 @@ def main() -> None:
             f"{args.config} trains on {config.get('chat_template')}, but {profile.hub_id}'s profile renders "
             f"{profile.chat_template}"
         )
-    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
+    tokenizer = load_tokenizer(args.tokenizer)
     render = build_renderer(tokenizer, profile, profile.eval_template_kwargs.get("reasoning_effort"))
 
     exclude = frozenset(str(item["id"]) for item in read_jsonl(args.exclude)) if args.exclude else frozenset()

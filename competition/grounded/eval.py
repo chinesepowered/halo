@@ -17,8 +17,7 @@ import scoring
 import torch
 from huggingface_hub import HfFileSystem, snapshot_download
 from jsonl import read_jsonl
-from model_profiles import GLIMMER, ModelProfile, prompt_token_ids, require_profile
-from transformers import AutoTokenizer
+from model_profiles import GLIMMER, ModelProfile, load_tokenizer, prompt_token_ids, require_profile
 from vllm import LLM, SamplingParams, TokensPrompt
 from vllm import __version__ as vllm_version
 from vllm.config.lora import MaxLoRARanks
@@ -193,7 +192,7 @@ def main() -> None:
     out = pathlib.Path(args.out) / pathlib.Path(args.adapter or args.model).name
     out.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    tokenizer = load_tokenizer(args.model, revision)
     texts, prompt_ids = render_prompts(tokenizer, profile, items, args.reasoning_strength, args.template_kwargs)
     prompts = [TokensPrompt(prompt_token_ids=ids) for ids in prompt_ids]
     longest = max(len(p["prompt_token_ids"]) for p in prompts)

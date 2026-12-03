@@ -1,6 +1,7 @@
 """Each model profile's renders and its agreement with its SFT recipe, with a tokenizer built in memory (the templates
 render text alone): python -m pytest competition/grounded/test_model_profiles.py"""
 
+import model_profiles
 import pytest
 import yaml
 from build_sft import build_rows
@@ -8,11 +9,13 @@ from model_profiles import (
     GEMMA4_26B_A4B,
     GLIMMER,
     GPT_OSS_20B,
+    MINISTRAL_3_8B,
     NEMOTRON_3_5_LIGHTNING,
     PROFILES,
     QWEN3_5_4B,
     QWEN3_8_27B,
     ROOT,
+    load_tokenizer,
     prompt_token_ids,
     require_profile,
 )
@@ -168,3 +171,23 @@ def test_prompt_ids_keep_one_bos_where_the_post_processor_owns_it():
     assert prompt_token_ids(verbatim, "<s>ab") == [0, ord("a"), ord("b")]
     with pytest.raises(ValueError, match="BOS past its first token"):
         prompt_token_ids(owner, "<s>a<s>b")
+
+
+def test_tokenizers_load_on_the_backend_halo_trains_with(monkeypatch):
+    # Where mistral_common is installed (the vLLM image), AutoTokenizer would otherwise give Ministral mistral_common's
+    # backend, whose rendered prompt re-encodes [SYSTEM_PROMPT], [INST] and [/INST] as plain text.
+    calls = []
+    monkeypatch.setattr(
+        model_profiles.AutoTokenizer, "from_pretrained", lambda model, **kwargs: calls.append((model, kwargs))
+    )
+    load_tokenizer(MINISTRAL_3_8B.hub_id, MINISTRAL_3_8B.revision)
+    assert calls == [(MINISTRAL_3_8B.hub_id, {"revision": MINISTRAL_3_8B.revision, "mistral_format": False})]
+
+
+def test_every_module_loads_its_tokenizer_through_load_tokenizer():
+    modules = [
+        path
+        for path in (ROOT / "competition/grounded").glob("*.py")
+        if not path.name.startswith("test_") and path.name != "model_profiles.py"
+    ]
+    assert sorted(path.name for path in modules if "AutoTokenizer" in path.read_text(encoding="utf-8")) == []

@@ -18,9 +18,8 @@ from pathlib import Path
 
 import numpy as np
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GLIMMER, ModelProfile, prompt_token_ids, require_profile
+from model_profiles import GLIMMER, ModelProfile, load_tokenizer, prompt_token_ids, require_profile
 from prompts import build_messages
-from transformers import AutoTokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +100,7 @@ def main() -> None:
     abstentions = sum(not item["answerable"] for item in items)
     logger.info("%d rows %s, %d abstentions -> %s", len(rows), dict(splits), abstentions, args.out)
     if args.tokenizer:
-        tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
+        tokenizer = load_tokenizer(args.tokenizer)
         report = length_report(rows, items, tokenizer, profile, args.max_length)
         Path(args.out).with_suffix(".lengths.json").write_text(json.dumps(report, indent=1) + "\n")
         logger.info("token lengths: %s", {k: v for k, v in report.items() if k != "by_kind"})

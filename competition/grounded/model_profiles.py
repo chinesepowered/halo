@@ -1,7 +1,7 @@
 """The base models the grounded task evaluates and trains, one profile each: the hub revision, the chat template and
 assistant marker both renders use, how the system prompt and the template state its reasoning, how an assistant turn
-splits into reasoning and answer, the eval's sampling and vLLM settings, and the token ids Halo trains on for a
-rendered prompt. A profile with an SFT recipe agrees with it (test_model_profiles.py)."""
+splits into reasoning and answer, the eval's sampling and vLLM settings, and the tokenizer and token ids Halo trains on
+for a rendered prompt. A profile with an SFT recipe agrees with it (test_model_profiles.py)."""
 
 import dataclasses
 import pathlib
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from prompts import REASONING_STRENGTH, build_messages
 from scoring import ReplyFormat, split_reply
+from transformers import AutoTokenizer
 
 # The checkout root, which recipe and chat-template paths are relative to.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -265,6 +266,13 @@ def require_profile(model: str) -> ModelProfile:
     if model not in PROFILES:
         raise ValueError(f"no profile for {model!r}: add one to model_profiles.PROFILES (known: {sorted(PROFILES)})")
     return PROFILES[model]
+
+
+def load_tokenizer(model: str, revision: str | None = None):
+    """The tokenizer of ``model`` (a hub id or a directory) on the tokenizers backend Halo trains with. Where
+    mistral_common is installed, as in the vLLM image, AutoTokenizer would give a release with tekken.json
+    mistral_common's backend, whose rendered text re-encodes control tokens such as [INST] as plain text."""
+    return AutoTokenizer.from_pretrained(model, revision=revision, mistral_format=False)
 
 
 def prompt_token_ids(tokenizer, text: str) -> list[int]:

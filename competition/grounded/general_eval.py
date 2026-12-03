@@ -14,9 +14,8 @@ import time
 import general_check
 import torch
 from eval import SEED_STRIDE, build_engine, load_items, resolve_adapter, sampling
-from model_profiles import GLIMMER, prompt_token_ids, require_profile
+from model_profiles import GLIMMER, load_tokenizer, prompt_token_ids, require_profile
 from scoring import format_table
-from transformers import AutoTokenizer
 from vllm import TokensPrompt
 from vllm import __version__ as vllm_version
 from vllm.lora.request import LoRARequest
@@ -63,7 +62,7 @@ def main() -> None:
     out = pathlib.Path(args.out) / pathlib.Path(args.adapter or args.model).name
     out.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    tokenizer = load_tokenizer(args.model, revision)
     texts = [general_check.render_prompt(tokenizer, profile, item) for item in items]
     prompts = [TokensPrompt(prompt_token_ids=prompt_token_ids(tokenizer, text)) for text in texts]
     longest = max(len(p["prompt_token_ids"]) for p in prompts)

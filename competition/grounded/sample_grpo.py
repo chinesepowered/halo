@@ -21,9 +21,8 @@ import yaml
 from eval import build_engine, render_prompts, resolve_adapter, sampling, template_variable
 from grpo_rollouts import build_renderer, distinct_completions, renders_back, select_items, turn_opening, turn_shape
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GLIMMER, PROFILES, ROOT, require_profile
+from model_profiles import GLIMMER, PROFILES, ROOT, load_tokenizer, require_profile
 from prompts import build_messages
-from transformers import AutoTokenizer
 from vllm import TokensPrompt
 from vllm.lora.request import LoRARequest
 
@@ -92,7 +91,7 @@ def main() -> None:
     if not items:
         raise SystemExit(f"{args.items} holds no items to sample")
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    tokenizer = load_tokenizer(args.model, revision)
     variables = profile.eval_template_kwargs if args.template_kwargs is None else dict(args.template_kwargs)
     level = variables.get("reasoning_effort")
     render = build_renderer(tokenizer, profile, level)
