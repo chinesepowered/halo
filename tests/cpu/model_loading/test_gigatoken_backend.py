@@ -10,7 +10,7 @@ from collections import deque
 import numpy as np
 import pytest
 import tokenizers
-from datasets import Dataset
+from datasets import Dataset, DatasetDict
 from PIL import Image
 from transformers import AutoTokenizer, PreTrainedTokenizerFast
 
@@ -18,6 +18,7 @@ from halo.data.pipeline import map_cache_key
 from halo.data.pipeline.text_rows import build_text_batch_processor
 from halo.data.preprocessed import prepare_dataset_tool
 from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.preprocessed.tokenization import tokenize_dataset
 from halo.distributed.tensor_parallel.hf_plan import is_input_embedding_tp_sharded
 from halo.model_loading import tokenizer_backend as tb
@@ -309,6 +310,45 @@ def test_a_raw_text_bake_serializes_the_tokenizer_once(monkeypatch):
         tb.serialized_tokenizer(proxy)
 
 
+def test_a_token_gained_after_the_resolve_refuses_every_encode(monkeypatch):
+    """Neither encoder knows a token the tokenizer gains once they are built, so each call refuses rather than encode
+    without it, and the map cache key still tells two such tokenizers apart."""
+    monkeypatch.setattr(tb, "gigatoken", _FakeGigatoken())
+    keys = set()
+    for late in (["<halo_late_a>"], ["<halo_late_a>", "<halo_late_b>"]):
+        tokenizer = copy.deepcopy(load_cached_tokenizer(MODEL_NAME))
+        proxy = tb.resolve_tokenizer_backend(tokenizer, "gigatoken", hf_call=False)
+        process = build_text_batch_processor(proxy, max_length=64)
+        process({"text": ["Encoded before the token."]})
+        proxy("Called before the token.")
+
+        tokenizer.add_tokens(late)
+        with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend was resolved"):
+            process({"text": ["A <halo_late_a> document."]})
+        with pytest.raises(RuntimeError, match="gained tokens after its gigatoken backend was resolved"):
+            proxy("A <halo_late_a> call.")
+        keys.add(map_cache_key.kwargs_fingerprint({"tokenizer": proxy}))
+    assert len(keys) == 2, "the map cache key dropped the tokenizer"
+
+
+def test_a_bake_builds_one_encoder_for_both_splits(monkeypatch, tmp_path):
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path))
+    monkeypatch.setattr(tb, "_encoder_offers", deque(maxlen=1))
+    backend = _FakeGigatoken()
+    monkeypatch.setattr(tb, "gigatoken", backend)
+    splits = DatasetDict(
+        {"train": Dataset.from_dict({"text": ["One.", "Two."]}), "test": Dataset.from_dict({"text": ["Three."]})}
+    )
+    config = PreprocessingConfig(
+        model_name_or_path=MODEL_NAME, mode="text", text_field="text", max_length=64, tokenizer_backend="gigatoken"
+    )
+
+    baked = preprocess_dataset(splits, load_cached_tokenizer(MODEL_NAME), config)
+
+    assert (baked["train"].num_rows, baked["test"].num_rows) == (2, 1)
+    assert backend.from_json_calls == 1, "each split built and verified an encoder of its own"
+
+
 class _PythonBacked:
     """An HF tokenizer as a Python-backed one presents itself: no ``backend_tokenizer`` to serialize."""
 
@@ -363,7 +403,8 @@ def no_offer(monkeypatch):
 
 
 def test_an_offered_encoder_is_built_once_and_resolved_as_built(monkeypatch, no_offer):
-    """The offer itself builds nothing; the wait's build is the one the resolve returns, under the HF cache key."""
+    """The offer itself builds nothing; the wait's build is the one the resolve returns, keyed as one the resolve
+    builds."""
     backend = _FakeGigatoken()
     monkeypatch.setattr(tb, "gigatoken", backend)
     tokenizer = load_cached_tokenizer(MODEL_NAME)

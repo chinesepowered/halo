@@ -226,8 +226,8 @@ def build_text_batch_processor(
     append_eos: bool = True,
     truncate: bool = True,
 ) -> Callable[[dict[str, list]], pa.Table]:
-    """Batched map for raw-text (pretraining) documents, a batch's ids encoded together and built straight into the
-    Arrow columns: a trailing EOS per document so packing keeps boundaries, the typed rejection row for empty text.
+    """Batched map for raw-text (pretraining) documents, a batch's ids built straight into the Arrow columns: a
+    trailing EOS per document so packing keeps boundaries, the typed rejection row for empty text.
     ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split`` keeps it, ``bfd`` drops it)."""
     eos_id = tokenizer.eos_token_id
     add_eos = append_eos and eos_id is not None

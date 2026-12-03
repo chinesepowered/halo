@@ -137,9 +137,9 @@ def ensure_cache_dir() -> str:
 
 
 def reject_self_capturing_fn(func: Callable, num_proc: int | None, operation: str) -> None:
-    """Refuse a bound method as a multi-worker map callable: the state it reads off ``self`` stays out of the map's
-    cache key, and where the callable is pickled (an async one, or under a start method other than fork) dill takes
-    the whole ``self`` graph, the model and under EP the unpicklable process groups included."""
+    """Refuse a bound method as a multi-worker map callable, under every start method alike: a worker that receives
+    it pickled (an async callable, or a start method other than fork) gets the whole ``self`` graph, the model and
+    under EP the unpicklable process groups included."""
     if not _maps_in_workers(num_proc):
         return
     target = func.func if isinstance(func, functools.partial) else func
@@ -147,8 +147,8 @@ def reject_self_capturing_fn(func: Callable, num_proc: int | None, operation: st
         owner = type(getattr(target, "__self__", None)).__name__
         raise TypeError(
             f"{operation} got the bound method {owner}.{target.__name__} with num_proc={num_proc}. "
-            f"What it reads off `self` stays out of the map's cache key, and a worker that receives it pickled "
-            f"takes the model with it and, under EP, the DeepEP/NCCL process groups. Use a module-level function "
+            f"A worker that receives it pickled (an async callable, or a start method other than fork) takes its "
+            f"`self` with it: the model and, under EP, the DeepEP/NCCL process groups. Use a module-level function "
             f"and pass its state via fn_kwargs."
         )
 

@@ -3,12 +3,14 @@ counted only for a DEBUG log, and a gigatoken bake's encoder is offered, not bui
 
 import gc
 import logging
+from collections import deque
 
 import pytest
 from transformers import AutoProcessor, AutoTokenizer
 
 from halo.data.preprocessed import prepare_dataset_tool
 from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.model_loading import tokenizer_backend
 from halo.model_loading.tokenizer_setup import cyclic_collector_paused
 
 
@@ -106,6 +108,24 @@ def test_the_vocabulary_is_counted_for_a_debug_log_only(collector_during_load, c
         verbose = prepare_dataset_tool.load_tokenizer(_config())
     assert verbose.counted == 1
     assert "Tokenizer vocab size: 7" in caplog.text
+
+
+@pytest.mark.parametrize(("backend", "offered"), [("gigatoken", True), ("hf", False)])
+def test_the_load_offers_a_gigatoken_encoder_and_builds_nothing(collector_during_load, monkeypatch, backend, offered):
+    """The build belongs to the input load's wait or the resolve: a caller that only loads the tokenizer pays none,
+    and gets the tokenizer back as loaded."""
+
+    class _Unbuildable:
+        def __getattr__(self, name):
+            raise AssertionError(f"the tokenizer load reached gigatoken.{name}")
+
+    monkeypatch.setattr(tokenizer_backend, "gigatoken", _Unbuildable())
+    monkeypatch.setattr(tokenizer_backend, "_encoder_offers", deque(maxlen=1))
+
+    tokenizer = prepare_dataset_tool.load_tokenizer(_config(tokenizer_backend=backend))
+
+    assert type(tokenizer) is _Tokenizer
+    assert tokenizer_backend.has_offered_encoder_build() is offered
 
 
 if __name__ == "__main__":

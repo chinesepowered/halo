@@ -127,6 +127,25 @@ def test_a_shard_error_raises_in_the_caller(how, error, message):
     assert "in a forked process" in raised.value.__notes__[0] and "_ending" in raised.value.__notes__[0]
 
 
+def test_a_caller_without_stdin_maps_its_shards():
+    """A caller that closed its stdin leaves fd 0 free, so the tree's /dev/null opens as fd 0 itself and stays."""
+    script = (
+        "import os, sys; from datasets import Dataset; from halo.data.pipeline.coordinated_map import coordinated_map; "
+        "from tests.cpu.data.test_fork_tree import _added\n"
+        "try:\n    os.fstat(0)\nexcept OSError:\n    pass\nelse:\n    sys.exit('fd 0 is open, so this test proves nothing')\n"
+        f"print(list(coordinated_map(Dataset.from_dict({{'x': list(range(32))}}), _added, desc='tree', num_proc={_WORKERS})['y']))"
+    )
+    done = subprocess.run(
+        ["sh", "-c", 'exec "$0" -c "$1" 0<&-', sys.executable, script],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == str([x + 7 for x in range(32)])
+
+
 def test_a_callable_returning_none_keeps_the_rows(monkeypatch):
     monkeypatch.delattr(datasets.arrow_dataset.mp, "Pool")
     assert coordinated_map(_ROWS, lambda row: None, desc="tree", num_proc=_WORKERS)["x"] == _ROWS["x"]

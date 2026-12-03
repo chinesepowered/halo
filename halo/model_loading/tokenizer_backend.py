@@ -151,8 +151,8 @@ def _added_token_count(tokenizer: PreTrainedTokenizer) -> int | None:
 class GigatokenTokenizerProxy:
     """Stand-in for an HF tokenizer encoding via gigatoken. Only ``__call__`` and :meth:`encode_batch_offsets` reach
     Rust, each through its own encoder, built and verified against the HF tokenizer at most once, by
-    :func:`resolve_tokenizer_backend` or at its first use; ``__class__`` reports the wrapped type so ``isinstance``
-    checks behave. Both encoders are dropped on pickling."""
+    :func:`resolve_tokenizer_backend` or at its first use, and each refuses once the tokenizer gains a token;
+    ``__class__`` reports the wrapped type so ``isinstance`` checks behave. Both encoders are dropped on pickling."""
 
     def __init__(self, tokenizer: PreTrainedTokenizer) -> None:
         if gigatoken is None:
@@ -168,23 +168,20 @@ class GigatokenTokenizerProxy:
 
     @property
     def serialized(self) -> str:
-        """:func:`serialized_tokenizer` of the wrapped tokenizer, taken once. Raises once the tokenizer has gained
-        tokens since its backend was resolved, which neither encoder nor that serialization would know."""
-        if _added_token_count(self._wrapped) != self._added_tokens:
-            raise RuntimeError(
-                f"{self._wrapped.name_or_path} gained tokens after its gigatoken backend was resolved. Resolve the "
-                f"backend after the tokenizer's last added token."
-            )
+        """:func:`serialized_tokenizer` of the wrapped tokenizer, taken once."""
+        self._verify_added_tokens()
         if self._serialization is None:
             object.__setattr__(self, "_serialization", serialized_tokenizer(self._wrapped))
         return self._serialization
 
     def __call__(self, text: Any = None, **kwargs: Any) -> Any:
+        self._verify_added_tokens()
         return self._require_compat()(text, **kwargs)
 
     def encode_batch_offsets(self, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """Every text's ids without special tokens: the ``len(texts) + 1`` row offsets and the flat ``uint32`` ids. One
         call per text, since gigatoken's batch call returns an awkward array, an import costing more than it saves."""
+        self._verify_added_tokens()
         encoder = self._require_encoder()
         pieces = [encoder.encode(text) for text in texts]
         offsets = np.zeros(len(pieces) + 1, dtype=np.int64)
@@ -211,6 +208,15 @@ class GigatokenTokenizerProxy:
 
     def __reduce__(self):
         return (GigatokenTokenizerProxy, (self._wrapped,))
+
+    def _verify_added_tokens(self) -> None:
+        """Raise once the tokenizer has gained tokens since the proxy was built: neither encoder, nor the serialization
+        they and the map cache key read, would know them."""
+        if _added_token_count(self._wrapped) != self._added_tokens:
+            raise RuntimeError(
+                f"{self._wrapped.name_or_path} gained tokens after its gigatoken backend was resolved. Resolve the "
+                f"backend after the tokenizer's last added token."
+            )
 
     def _require_encoder(self) -> Any:
         if self._encoder is None:
@@ -246,6 +252,7 @@ class GigatokenTokenizerProxy:
     def _require(self, hf_call: bool) -> None:
         """Build and verify the encoder a caller reads: the HF-compatible call, or the per-document encoder of a
         raw-text bake."""
+        self._verify_added_tokens()
         if hf_call:
             self._require_compat()
         else:

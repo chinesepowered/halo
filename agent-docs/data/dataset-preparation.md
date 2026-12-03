@@ -302,8 +302,11 @@ Each tokenize, filter, label and pack step writes a full copy of the corpus, tho
 rank holds a row to drop, and the pack then reads the rows without an indices mapping. The tool writes them to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
 copies, plus the baked dataset for an S3 or Hub output. The directory is named after `--output`, so a rerun to the same
-output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
-width of `input_ids` (`int32`).
+output first removes the copies a killed bake left there.
+
+Completion-only labels are stored at the integer width of `input_ids` (`int32`). Packed rows store no
+`attention_mask` (the packing collator builds its own and drops it), so a packed full-sequence text artifact holds
+`input_ids` and `seq_lengths` alone, about 4 bytes per token.
 
 ## Map workers
 
@@ -322,13 +325,11 @@ caller handles in Python, except Ctrl-C under Python's default handler, which en
 root starts only once its caller holds its pid, so a caller whose handler raises as the fork returns (another of its
 threads took the signal) leaves no tree mapping. A shard's exception raises in the caller, a shard that ends without
 recording how, killed by the kernel out of memory say, stops the whole tree at once, and shard 0's progress bar
-stands for the map. Before a multi-worker operation
-forks, it returns the memory Arrow's allocator kept from the load, so each fork copies fewer page tables.
+stands for the map. Before a multi-worker operation forks, it returns the memory Arrow's allocator kept from the
+load, so each fork copies fewer page tables.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
-packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
-`attention_mask` (the packing collator builds its own and drops it), so a packed full-sequence text artifact
-holds `input_ids` and `seq_lengths` alone, about 4 bytes per token.
+packs whole batches and the artifact holds the same rows at any worker count.
 
 ## Sharded loading
 

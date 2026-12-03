@@ -105,8 +105,8 @@ def _map_tree_shards(
 ) -> NoReturn:
     """The tree's root, forked by ``caller`` with every signal blocked, which ``held`` restores: maps shards
     ``[0, num_proc)`` into their cache files, one process per shard, each forking the upper half of its range on, and
-    records in ``records`` how each shard ended. Every tree process reads ``/dev/null`` as stdin, as a pool worker
-    does, and exits whatever is raised."""
+    records in ``records`` how each shard that wrote no cache file ended. Every tree process reads ``/dev/null`` as
+    stdin, as a pool worker does, and exits whatever is raised."""
     lowest, highest, children, watchers = 0, num_proc, [], []
     try:
         die_with(caller)
@@ -119,7 +119,8 @@ def _map_tree_shards(
         signal.signal(signal.SIGCHLD, signal.SIG_DFL)
         devnull = os.open(os.devnull, os.O_RDONLY)
         os.dup2(devnull, 0)
-        os.close(devnull)
+        if devnull:  # a caller that closed its stdin gets /dev/null as fd 0 itself
+            os.close(devnull)
         sys.stdin = open(0, closefd=False)  # noqa: SIM115 - the process's stdin until it exits
         signal.pthread_sigmask(signal.SIG_SETMASK, held)
         # As datasets sets for its own workers: an HF tokenizer's thread pool does not survive a fork.

@@ -281,8 +281,8 @@ memory they inherit, so no task carries it and nothing pickles it. Under another
 pickled once per call and every worker task carries those bytes. Without either, `datasets` pickles the
 callable into each task one after another in the calling process, whatever the dataset size: about
 1.2 s of dill per task for a captured Qwen3 tokenizer, 3.6 s for Gemma 4. The key reads the bare
-callable, so every rank names the same cache file whatever worker count it maps with. A multi-worker
-map of one split also runs in a doubling fork tree
+callable, so every rank names the same cache file whatever worker count it maps with. Under the fork
+start method, a multi-worker map of one split also runs in a doubling fork tree
 ([Pre-Processing → Map workers](dataset-preparation.md#map-workers)).
 
 The key (`halo/data/pipeline/map_cache_key.py`) hashes the callable's source plus the source of every
