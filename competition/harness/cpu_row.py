@@ -7,7 +7,7 @@ entrypoint also copies them next to --out when it is still attached at the end.
 
 Usage (from this directory):
   modal run --detach cpu_row.py --row qwen3-4b-tokenization-cpu16 --checkout <halo checkout> --out <dir> \
-      --label <name> [--env HALO_TOKENIZER_BACKEND=gigatoken] [--gpu RTX-PRO-6000]
+      --label <name> [--env NAME=VALUE,...] [--gpu RTX-PRO-6000]
 --gpu attaches an idle GPU of the type the manifest names: a CPU row's run.hardware gives the measuring machine's GPU.
   modal volume get halo-results <row>/<label> <local dir>      # fetch a detached run's files later
 """

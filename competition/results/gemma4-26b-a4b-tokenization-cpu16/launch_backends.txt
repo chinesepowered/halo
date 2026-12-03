@@ -1,8 +1,8 @@
 results/gemma4-26b-a4b-tokenization-cpu16/sample/base-1: no backend line: the row config's tokenizer_backend
 results/gemma4-26b-a4b-tokenization-cpu16/sample/base-2: no backend line: the row config's tokenizer_backend
 results/gemma4-26b-a4b-tokenization-cpu16/sample/base-3: no backend line: the row config's tokenizer_backend
-results/gemma4-26b-a4b-tokenization-cpu16/sample/head-1: 2026-12-02 19:14:06,388 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:14:06,388 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52 before its first use.
-results/gemma4-26b-a4b-tokenization-cpu16/sample/head-2: 2026-12-02 19:14:49,047 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:14:49,047 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52 before its first use.
-results/gemma4-26b-a4b-tokenization-cpu16/sample/head-3: 2026-12-02 19:17:48,216 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:17:48,216 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52 before its first use.
+results/gemma4-26b-a4b-tokenization-cpu16/sample/head-1: no backend line: the row config's tokenizer_backend
+results/gemma4-26b-a4b-tokenization-cpu16/sample/head-2: no backend line: the row config's tokenizer_backend
+results/gemma4-26b-a4b-tokenization-cpu16/sample/head-3: no backend line: the row config's tokenizer_backend
 results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-base: no backend line: the row config's tokenizer_backend
-results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-head: 2026-12-02 19:10:55,029 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:10:55,029 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52 before its first use.
+results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-head: no backend line: the row config's tokenizer_backend

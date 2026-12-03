@@ -127,7 +127,7 @@ def _tar(path: str) -> bytes:
 
 @app.local_entrypoint()
 def main(base_tree: str, head_tree: str, label: str, repeats: int = 3, gpu: str = "",
-         env: str = "HALO_TOKENIZER_BACKEND=gigatoken", model: str = MODEL, revision: str = REVISION, overrides: str = "") -> None:
+         env: str = "", model: str = MODEL, revision: str = REVISION, overrides: str = "") -> None:
     extra_env = dict(item.split("=", 1) for item in env.split(",") if item)
     override_list = overrides.split()
     head_commit = subprocess.run(["git", "-C", head_tree, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()

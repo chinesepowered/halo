@@ -1,24 +1,29 @@
 {
  "model": "google/gemma-4-26B-A4B-it",
  "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
- "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+ "head_commit": "0cad642929fb5d12b66281561cde1ed8ec3548f7",
  "repeats": 3,
- "gpu": null,
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition\nNVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "host": "huggingface-jobs",
+ "flavor": "rtx-pro-6000x8",
+ "cpu_count": 192,
+ "affinity": 16,
  "extra_env": {},
  "overrides": [
   "--tokenizer_backend=gigatoken"
  ],
- "base_rate": 3842560.3616391616,
- "head_rate": 23701522.242973812,
- "speedup": 6.168158730722763,
+ "base_rate": 5260933.526003021,
+ "head_rate": 34559286.12381362,
+ "speedup": 6.569040637559612,
  "digests_identical": true,
- "tokenizer_identical": false,
+ "tokenizer_identical": true,
  "launches": {
   "base": [
    {
-    "tokens_per_second": 3896966.8605405274,
-    "tokenize_s": 26.566,
-    "load_s": 1.267,
+    "tokens_per_second": 5306046.947774289,
+    "tokenize_s": 19.511,
+    "load_s": 3.089,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -40,12 +45,15 @@
      14,
      15
     ],
-    "tokenizer_sha256": "b1067c528b86f4e137e7a0c8e3570f59c82dd7f69b00fee0dd41d7a9b356b4d0"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:33:36,794 INFO Tokenizing with the gigatoken backend (IDs verified against /tmp/w0-pairs-opt-gemma/meta-root/model)."
+    ]
    },
    {
-    "tokens_per_second": 3842560.3616391616,
-    "tokenize_s": 26.942,
-    "load_s": 1.256,
+    "tokens_per_second": 5259674.6455937745,
+    "tokenize_s": 19.683,
+    "load_s": 3.113,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -67,12 +75,15 @@
      14,
      15
     ],
-    "tokenizer_sha256": "b1067c528b86f4e137e7a0c8e3570f59c82dd7f69b00fee0dd41d7a9b356b4d0"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:34:32,969 INFO Tokenizing with the gigatoken backend (IDs verified against /tmp/w0-pairs-opt-gemma/meta-root/model)."
+    ]
    },
    {
-    "tokens_per_second": 3777232.6637876285,
-    "tokenize_s": 27.408,
-    "load_s": 1.341,
+    "tokens_per_second": 5260933.526003021,
+    "tokenize_s": 19.678,
+    "load_s": 3.092,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -94,14 +105,17 @@
      14,
      15
     ],
-    "tokenizer_sha256": "b1067c528b86f4e137e7a0c8e3570f59c82dd7f69b00fee0dd41d7a9b356b4d0"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:35:29,491 INFO Tokenizing with the gigatoken backend (IDs verified against /tmp/w0-pairs-opt-gemma/meta-root/model)."
+    ]
    }
   ],
   "head": [
    {
-    "tokens_per_second": 25204869.451211292,
-    "tokenize_s": 4.107,
-    "load_s": 1.273,
+    "tokens_per_second": 34559286.12381362,
+    "tokenize_s": 2.996,
+    "load_s": 2.257,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -123,12 +137,15 @@
      14,
      15
     ],
-    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:34:11,034 INFO Tokenizing with the gigatoken backend, each encoder verified against /tmp/w0-pairs-opt-gemma/meta-root/model before its first use."
+    ]
    },
    {
-    "tokens_per_second": 23701522.242973812,
-    "tokenize_s": 4.368,
-    "load_s": 1.253,
+    "tokens_per_second": 34551606.39752532,
+    "tokenize_s": 2.996,
+    "load_s": 2.25,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -150,12 +167,15 @@
      14,
      15
     ],
-    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:35:07,156 INFO Tokenizing with the gigatoken backend, each encoder verified against /tmp/w0-pairs-opt-gemma/meta-root/model before its first use."
+    ]
    },
    {
-    "tokens_per_second": 22841136.728734657,
-    "tokenize_s": 4.532,
-    "load_s": 1.22,
+    "tokens_per_second": 34592411.29064667,
+    "tokenize_s": 2.993,
+    "load_s": 2.239,
     "total_tokens": 103527061,
     "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
     "workers": 16,
@@ -177,8 +197,39 @@
      14,
      15
     ],
-    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d"
+    "tokenizer_sha256": "bca34862f49c6a63155300a313b0d3f901ad1c16d619d19c2677ba963449085d",
+    "backend_log": [
+     "2026-12-03 04:36:03,784 INFO Tokenizing with the gigatoken backend, each encoder verified against /tmp/w0-pairs-opt-gemma/meta-root/model before its first use."
+    ]
    }
   ]
+ },
+ "pin": {
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8559C",
+  "busiest_thread_when_chosen": 0.023,
+  "attempts": 1,
+  "seconds": 256.4,
+  "cpu_seconds_on_threads": 811.7,
+  "our_cpu_seconds": 796.5,
+  "foreign_cpu_seconds": 15.2,
+  "host_boot_id": "16b47d76-e7e9-4550-a231-d39e5eb2b77d"
  }
 }
