@@ -36,8 +36,9 @@ per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 32       # 32 conversations per optimizer step
 num_train_epochs: 1.0
-gradient_checkpointing: true
-gradient_checkpointing_kwargs:
+# Off: one step of 32 rows peaked at 24.4 GiB on an H200 with it on, so the forward's recompute buys nothing here.
+gradient_checkpointing: false
+gradient_checkpointing_kwargs:       # applies once checkpointing is turned on
   use_reentrant: false
 learning_rate: 1.0e-04
 lr_scheduler_type: cosine

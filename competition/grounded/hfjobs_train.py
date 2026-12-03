@@ -4,8 +4,8 @@ the job writes the rows to the path the recipe's dataset names, downloads the we
 {out}/train with the launch log beside it (Halo refuses a non-empty output_dir), and uploads the newest checkpoint as
 runs/<label>/adapter/ with the log, a GPU memory trace and meta.json.
   python competition/grounded/hfjobs_train.py --token-file <file> --label <label> \\
-      --recipe competition/grounded/sft-qwen3.8-27b-grounded-lora.yaml --data <sft rows.jsonl> \\
-      [--overrides "--max_steps=3 --learning_rate=0.0 --save_steps=3 --eval_strategy=no"]
+      --recipe competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml --data <sft rows.jsonl> \\
+      [--overrides "--max_steps=1 --learning_rate=0.0 --save_steps=1 --eval_strategy=no"]   # a zero adapter
 --dry-run prints the job it would start and uploads nothing. Watch and fetch with hf_runs.py."""
 
 import argparse

@@ -113,11 +113,15 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     run = pathlib.Path(args.run)
     named = dict(entry.split("=", 1) for entry in args.items)
-    subsets = {name: read_jsonl(path) for name, path in named.items()}
     replies = load_replies(run)
+    # A --limit run answered only some items: each subset is the items the run answered.
+    answered = {str(reply["id"]) for reply in replies}
+    subsets = {
+        name: [item for item in read_jsonl(path) if str(item["id"]) in answered] for name, path in named.items()
+    }
     meta = json.loads((run / "metrics.json").read_text(encoding="utf-8"))["run"]
     report = {"run": meta, "subsets": {"all": subset_summary([i for s in subsets.values() for i in s], replies)}}
-    report["subsets"] |= {name: subset_summary(items, replies) for name, items in subsets.items()}
+    report["subsets"] |= {name: subset_summary(items, replies) for name, items in subsets.items() if items}
     lines = [
         f"{meta['model']} adapter={meta['adapter']} template_kwargs={meta.get('template_kwargs')} "
         f"sampling={meta['sampling']} gpu={meta['gpu']}",

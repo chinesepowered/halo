@@ -1,11 +1,13 @@
 """Run the grounded eval (run_eval.sh, then eval_report.py) for any profiled model on one HF Jobs GPU in the public
 Halo vLLM image. The checkout and the items files go to the runs dataset; the job downloads the weights anonymously,
 runs each step's eval and its report, and uploads replies, metrics, logs and reports to runs/<label>/<step>*.
---adapter-run serves the adapter a hfjobs_train.py run saved (runs/<run>/adapter) under every step.
+--adapter-run fetches the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to {in}/adapter, which a step
+serves by naming it, so one job can run the base and the adapter on the same requests (the zero-adapter check).
   python competition/grounded/hfjobs_eval.py --token-file <file> --label qwen3.5-4b-base --model Qwen/Qwen3.5-4B \\
       --items standard=items_eval_final_variants.jsonl hard=items_hard_eval.jsonl \\
       --step 'off=--latency-probe 20' \\
       --step 'on-low=--template-kwargs reasoning_effort=low --temperature 1.0 --top-p 0.95 --latency-probe 20'
+  ... --adapter-run <train label> --step 'tuned=--adapter {in}/adapter --latency-probe 20'
 --tree reruns an uploaded checkout, so runs compare on one code; --dry-run prints the job it would start and uploads
 nothing. Watch and fetch with hf_runs.py."""
 
@@ -25,16 +27,17 @@ VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 
 
-def build_steps(model: str, names: list[str], steps: dict[str, list[str]], adapter: bool) -> list[dict]:
+def build_steps(model: str, names: list[str], steps: dict[str, list[str]]) -> list[dict]:
     """Each step's run_eval.sh call on the named items, then its eval_report.py tables over the same files."""
     items = [f"{{in}}/{name}.jsonl" for name in names]
-    served = ["--adapter", "{in}/adapter"] if adapter else []
-    run_name = "adapter" if adapter else pathlib.PurePosixPath(model).name
     result = []
     for step, flags in steps.items():
+        # eval.py names its output directory after the served adapter, or the model when there is none.
+        served = flags[flags.index("--adapter") + 1] if "--adapter" in flags else model
         command = ["bash", "competition/grounded/run_eval.sh", "--model", model, "--items", *items]
-        result.append({"name": step, "command": [*command, "--out", f"{{out}}/{step}", *served, *flags]})
-        report = ["python3", "competition/grounded/eval_report.py", "--run", f"{{out}}/{step}/{run_name}"]
+        result.append({"name": step, "command": [*command, "--out", f"{{out}}/{step}", *flags]})
+        run = f"{{out}}/{step}/{pathlib.PurePosixPath(served).name}"
+        report = ["python3", "competition/grounded/eval_report.py", "--run", run]
         subsets = [f"{name}={{in}}/{name}.jsonl" for name in names]
         result.append(
             {
@@ -53,7 +56,7 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="a hub id model_profiles.PROFILES holds")
     parser.add_argument("--items", nargs="+", required=True, help="name=items.jsonl, scored together")
     parser.add_argument("--step", action="append", required=True, help="name=<eval.py flags>, run in order")
-    parser.add_argument("--adapter-run", help="a hfjobs_train.py run whose adapter every step serves")
+    parser.add_argument("--adapter-run", help="a hfjobs_train.py run whose adapter the job fetches to {in}/adapter")
     parser.add_argument(
         "--tree", help="an uploaded tree (trees/grounded-<digest>.tar.gz) to run instead of this checkout"
     )
@@ -70,7 +73,7 @@ def main() -> None:
         "label": args.label,
         "inputs": {f"{name}.jsonl": f"runs/{args.label}/inputs/{name}.jsonl" for name in files},
         "input_dirs": {"adapter": f"runs/{args.adapter_run}/adapter"} if args.adapter_run else {},
-        "steps": build_steps(args.model, list(files), steps, bool(args.adapter_run)),
+        "steps": build_steps(args.model, list(files), steps),
     }
     if args.dry_run:
         plan = {"image": VLLM_IMAGE, "flavor": args.flavor, "timeout": args.timeout, "spec": spec}
