@@ -6,7 +6,7 @@ results/<row>/<label>/.
 
 Usage (HF_TOKEN in the environment, from a token with write access and Jobs credits):
   python hf_row.py launch --label <name> --checkout <full clone> --rows <row>[,<row>...] [--flavor rtx-pro-6000]
-      [--env HALO_TOKENIZER_BACKEND=gigatoken]
+      [--env NAME=VALUE,...]
   python hf_row.py fetch --label <name> --rows <row>[,...] --out-prefix <dir prefix>   # files into <prefix>_<row>/
   python hf_row.py status --label <name>          # every job launched under the label, this script's or hf_pairs.py's
 """
@@ -226,7 +226,7 @@ def main() -> None:
     parser.add_argument("--rows", default="")
     parser.add_argument("--checkout", help="a clean full clone holding the base commit; launch only")
     parser.add_argument("--flavor", default="rtx-pro-6000")
-    parser.add_argument("--env", default="HALO_TOKENIZER_BACKEND=gigatoken")
+    parser.add_argument("--env", default="")
     parser.add_argument("--out-prefix", default="")
     parser.add_argument("--first-block", type=int, default=1, help="the block of 16 cores the first job prefers")
     args = parser.parse_args()

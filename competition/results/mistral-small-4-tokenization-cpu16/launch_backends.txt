@@ -1,8 +1,8 @@
 results/mistral-small-4-tokenization-cpu16/sample/base-1: no backend line: the row config's tokenizer_backend
 results/mistral-small-4-tokenization-cpu16/sample/base-2: no backend line: the row config's tokenizer_backend
 results/mistral-small-4-tokenization-cpu16/sample/base-3: no backend line: the row config's tokenizer_backend
-results/mistral-small-4-tokenization-cpu16/sample/head-1: 2026-12-02 19:15:18,888 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:15:18,888 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d before its first use.
-results/mistral-small-4-tokenization-cpu16/sample/head-2: 2026-12-02 19:15:48,985 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:15:48,985 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d before its first use.
-results/mistral-small-4-tokenization-cpu16/sample/head-3: 2026-12-02 19:18:03,318 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:18:03,319 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d before its first use.
+results/mistral-small-4-tokenization-cpu16/sample/head-1: no backend line: the row config's tokenizer_backend
+results/mistral-small-4-tokenization-cpu16/sample/head-2: no backend line: the row config's tokenizer_backend
+results/mistral-small-4-tokenization-cpu16/sample/head-3: no backend line: the row config's tokenizer_backend
 results/mistral-small-4-tokenization-cpu16/sample/warm-up-base: no backend line: the row config's tokenizer_backend
-results/mistral-small-4-tokenization-cpu16/sample/warm-up-head: 2026-12-02 19:13:01,545 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:13:01,545 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d before its first use.
+results/mistral-small-4-tokenization-cpu16/sample/warm-up-head: no backend line: the row config's tokenizer_backend
