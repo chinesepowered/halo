@@ -58,7 +58,7 @@ def main() -> None:
     parser.add_argument("--tracks", default="")
     parser.add_argument("--blocks", default="0,3", help="one block of 16 cores per concurrent task")
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--env", default="HALO_TOKENIZER_BACKEND=gigatoken", help="for the rows only")
+    parser.add_argument("--env", default="", help="NAME=VALUE,... for the rows only; they run as pinned without")
     parser.add_argument("--flavor", default="rtx-pro-6000x8")
     parser.add_argument("--base", default=BASE_COMMIT, help="the rows' base commit, for an A/B of two of our own")
     args = parser.parse_args()
