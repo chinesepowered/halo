@@ -269,21 +269,21 @@ maps run Halo's default, not one worker; how that default is derived and how ran
 [`HALO_DATASET_NUM_PROC`](../reference/configuration-reference.md#environment-variables).
 
 Trainer-side map/filter callables must be module-level functions taking their state through
-`fn_kwargs`, never bound methods. At `num_proc > 1` `datasets` ships the callable to worker
-processes through dill, which pickles a bound method's whole `self`: the model, and under EP the
-DeepEP/NCCL process groups (unpicklable, so the map dies mid-pass).
-
-`reject_self_capturing_fn` enforces this at `coordinated_map` / `coordinated_filter`. Passing
-tunables through `fn_kwargs` also puts them in the cache key, which values read off `self` never
-reach.
+`fn_kwargs`, never bound methods: tunables passed through `fn_kwargs` reach the cache key, which
+values read off `self` never do. Where `datasets` ships the callable to worker processes pickled (an
+async callable, or a start method other than fork) dill also takes a bound method's whole `self`: the
+model, and under EP the DeepEP/NCCL process groups (unpicklable, so the map dies mid-pass).
+`reject_self_capturing_fn` enforces this at `num_proc > 1` in `coordinated_map` / `coordinated_filter`.
 
 At `num_proc > 1` under the fork start method, both seams register a synchronous callable, its
 `fn_kwargs` bound, by its cache name for the length of the call: the forked workers read it from the
 memory they inherit, so no task carries it and nothing pickles it. Under another start method it is
 pickled once per call and every worker task carries those bytes. Without either, `datasets` pickles the
 callable into each task one after another in the calling process, whatever the dataset size: about
-1.2 s of dill per task for a captured Qwen3 tokenizer, 3.6 s for Gemma 4. The key reads the bare callable, so every rank names the same cache
-file whatever worker count it maps with.
+1.2 s of dill per task for a captured Qwen3 tokenizer, 3.6 s for Gemma 4. The key reads the bare
+callable, so every rank names the same cache file whatever worker count it maps with. A multi-worker
+map of one split also runs in a doubling fork tree
+([Pre-Processing → Map workers](dataset-preparation.md#map-workers)).
 
 The key (`halo/data/pipeline/map_cache_key.py`) hashes the callable's source plus the source of every
 first-party module-level function it calls by bare name, so editing such a helper re-maps. A helper

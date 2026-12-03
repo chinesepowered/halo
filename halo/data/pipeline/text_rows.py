@@ -158,8 +158,8 @@ def build_chat_row_processor(
 
 def _encode_documents(tokenizer: PreTrainedTokenizer, documents: list[str]) -> tuple[np.ndarray, np.ndarray]:
     """Every document's ids without special tokens, as the ``len(documents) + 1`` row offsets and the flat ids: from
-    the tokenizer's flat batch encoder (``encode_batch_offsets``) where it has one, else from one tokenizer call, which
-    a fast tokenizer encodes as it would each document alone."""
+    the tokenizer's per-document encoder (``encode_batch_offsets``) where it has one, else from one tokenizer call,
+    which a fast tokenizer encodes as it would each document alone."""
     if not documents:
         return np.zeros(1, np.int64), np.zeros(0, np.int64)
     encode_batch_offsets = getattr(tokenizer, "encode_batch_offsets", None)
@@ -226,8 +226,8 @@ def build_text_batch_processor(
     append_eos: bool = True,
     truncate: bool = True,
 ) -> Callable[[dict[str, list]], pa.Table]:
-    """Batched map for raw-text (pretraining) documents, one tokenizer call per batch built straight into the Arrow
-    columns: a trailing EOS per document so packing keeps boundaries, the typed rejection row for empty text.
+    """Batched map for raw-text (pretraining) documents, a batch's ids encoded together and built straight into the
+    Arrow columns: a trailing EOS per document so packing keeps boundaries, the typed rejection row for empty text.
     ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split`` keeps it, ``bfd`` drops it)."""
     eos_id = tokenizer.eos_token_id
     add_eos = append_eos and eos_id is not None

@@ -16,7 +16,7 @@ from datasets import Dataset, DatasetDict
 from transformers import ProcessorMixin
 
 from halo.log import warn_once
-from halo.model_loading.tokenizer_backend import serialized_tokenizer
+from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy, serialized_tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +80,10 @@ def _tokenizer_content_sig(val: Any) -> str | None:
     and padding cleared, else its vocab. ``None`` when neither is readable, warned once per type when reading raised:
     the ``name_or_path`` fallback then misses the cache on every resume leg and reuses it across a same-path content
     change."""
+    if type(val) is GigatokenTokenizerProxy and val.backend_tokenizer is not None:
+        # Outside the try: a proxy whose tokenizer gained tokens refuses, and a key on the path would let the map encode
+        # with the encoder built before them.
+        return hashlib.md5(val.serialized.encode()).hexdigest()[:16]
     try:
         if getattr(val, "backend_tokenizer", None) is not None:
             # Truncation and padding stay out: a call rewrites them, so hashed they would split the writer rank from

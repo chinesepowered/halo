@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """The batched raw-text processor emits, document for document, what tokenizing each text alone gives under the
-truncation and EOS rules: one tokenizer call per batch changes no id, on either tokenizer backend."""
+truncation and EOS rules: encoding a batch together changes no id, on either tokenizer backend."""
 
 import copy
 

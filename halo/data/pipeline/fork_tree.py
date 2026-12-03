@@ -26,7 +26,7 @@ _SHARD_CACHE_SUFFIX = inspect.signature(Dataset.map).parameters["suffix_template
 # handles in Python, since the handler would run the caller's code in a forked copy, except Ctrl-C under Python's
 # default handler, which only raises KeyboardInterrupt and so ends a tree process as it ends a pool worker. Every other
 # signal keeps the caller's handler: a timer's, for one, comes only from the shard's own timer, as a fork inherits none.
-_CALLER_SIGNALS = {signal.SIGINT, signal.SIGTERM}
+_CALLER_SIGNALS = frozenset({signal.SIGINT, signal.SIGTERM})
 
 # prctl(2)'s option that has the kernel signal a process when the thread that forked it ends.
 _PR_SET_PDEATHSIG = 1
@@ -103,11 +103,10 @@ def _map_tree_shards(
     caller: int,
     held: set[signal.Signals],
 ) -> NoReturn:
-    """In the tree's root, forked by ``caller`` with every signal blocked: die with the caller, take ``_CALLER_SIGNALS``
-    as their comment says and SIGCHLD at its default, read ``/dev/null`` as stdin as a pool worker does, and resume the
-    signal mask ``held``. Then cover shards ``[0, num_proc)`` by handing the upper half of the range to a new child
-    until one shard is left, watch the children, map that shard into its cache file, record how it ended, reap the
-    children and exit, whatever is raised."""
+    """The tree's root, forked by ``caller`` with every signal blocked, which ``held`` restores: maps shards
+    ``[0, num_proc)`` into their cache files, one process per shard, each forking the upper half of its range on, and
+    records in ``records`` how each shard ended. Every tree process reads ``/dev/null`` as stdin, as a pool worker
+    does, and exits whatever is raised."""
     lowest, highest, children, watchers = 0, num_proc, [], []
     try:
         die_with(caller)
@@ -118,7 +117,9 @@ def _map_tree_shards(
             elif callable(handler):
                 signal.signal(number, signal.SIG_IGN)
         signal.signal(signal.SIGCHLD, signal.SIG_DFL)
-        os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+        devnull = os.open(os.devnull, os.O_RDONLY)
+        os.dup2(devnull, 0)
+        os.close(devnull)
         sys.stdin = open(0, closefd=False)  # noqa: SIM115 - the process's stdin until it exits
         signal.pthread_sigmask(signal.SIG_SETMASK, held)
         # As datasets sets for its own workers: an HF tokenizer's thread pool does not survive a fork.
