@@ -2,14 +2,14 @@
 sampled replies (sample_grpo.py's rollouts) that qualifies. A reply qualifies when the deterministic scorer marks it
 correct and well formed, it cites no id the documents lack, and on an answerable item it cites every required passage,
 only gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which
-the chat template renders back to the text the model sampled, at the template level the rollout row records.
+the chat template renders back to the text the model sampled, at the template level the rollout row records; with
+--answer-only it keeps the answer alone, which trains the model to answer at once.
 
 Several --rollouts files are sampling rounds (the base, then the tuned model): an item's completions from every round
 are pooled before the pick. Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get
-no row. Writes --out,
-<out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With --whitecircle
-(score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is kept only
-when White Circle found its reply violating none of the term's policies."""
+no row. Writes --out, <out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and
+<out>.report.json. With --whitecircle (score_rollouts.py's output for the chosen file) and --rewards-config (the YAML
+it scored with), a row is kept only when White Circle found its reply violating none of the term's policies."""
 
 import argparse
 import json
@@ -56,6 +56,11 @@ def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
     return by_length[(len(by_length) - 1) // 2], len(qualifying)
 
 
+def answer_only(completion: list[dict]) -> list[dict]:
+    """A completion's messages without their reasoning."""
+    return [{key: value for key, value in message.items() if key != "reasoning_content"} for message in completion]
+
+
 def merge_rounds(rounds: list[list[dict]]) -> list[dict]:
     """One rollout row per item across sampling rounds, with every round's completions and counts in round order;
     raises when two rounds rendered an item's prompt differently."""
@@ -92,6 +97,7 @@ def main() -> None:
     parser.add_argument("--whitecircle", help="score_rollouts.py's output for <out>.chosen.jsonl")
     parser.add_argument("--rewards-config", help="the rewards YAML --whitecircle was scored with")
     parser.add_argument("--term", default="grounding", help="the whitecircle term of the rewards YAML")
+    parser.add_argument("--answer-only", action="store_true", help="rows keep the chosen reply without its reasoning")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if bool(args.whitecircle) != bool(args.rewards_config):
@@ -123,7 +129,8 @@ def main() -> None:
         term = term_from_config(args.rewards_config, args.term)
         clean = whitecircle_clean(read_jsonl(args.whitecircle), term.weight)
     kept = [row for row in chosen_rows if clean is None or str(row["item_id"]) in clean]
-    sft = [{"messages": [*row["prompt"], *row["completions"][0]], **row_level(row)} for row in kept]
+    reply = answer_only if args.answer_only else list
+    sft = [{"messages": [*row["prompt"], *reply(row["completions"][0])], **row_level(row)} for row in kept]
     write_jsonl(args.out, sft)
     write_jsonl(f"{args.out}.chosen.jsonl", chosen_rows)
     report = {
@@ -138,7 +145,7 @@ def main() -> None:
         if clean is None
         else {"chosen": len(chosen_rows), "clean": len(kept), "dropped": len(chosen_rows) - len(kept)},
         "mean_characters": {"every_reply": _mean_length(every), "chosen": _mean_length(chosen)},
-        "with_reasoning": sum(bool(row["completions"][0][-1].get("reasoning_content")) for row in kept),
+        "with_reasoning": sum(bool(row["messages"][-1].get("reasoning_content")) for row in sft),
     }
     Path(f"{args.out}.report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     logger.info("%s", json.dumps(report, indent=1))

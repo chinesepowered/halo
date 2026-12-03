@@ -125,6 +125,14 @@ def test_the_rows_hold_the_chosen_reply_and_white_circle_drops_a_flagged_one(mon
     assert rows == [{"messages": [*build_messages(answerable), *short]}]
     assert report["whitecircle"] == {"chosen": 2, "clean": 1, "dropped": 1}
 
+    # Answer-only rows keep each chosen reply without its reasoning.
+    rows, report = run("--answer-only")
+    assert rows == [
+        {"messages": [*build_messages(answerable), {"role": "assistant", "content": short[0]["content"]}]},
+        {"messages": [*build_messages(unanswerable), {"role": "assistant", "content": ABSTENTION}]},
+    ]
+    assert report["with_reasoning"] == 0
+
     # An excluded item (its question is like a held-out one) gets no row, though its reply qualifies.
     rows, report = run("--exclude", _write(tmp_path / "similar.jsonl", [answerable]))
     assert rows == [{"messages": [*build_messages(unanswerable), *_reply(ABSTENTION)]}]
