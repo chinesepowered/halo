@@ -17,7 +17,7 @@ import tempfile
 from collections import Counter
 
 import general_check
-from hf_runs import ROOT, launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import ROOT, VLLM_IMAGE, launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import require_profile
@@ -25,7 +25,6 @@ from replay_rows import require_prompts
 
 logger = logging.getLogger(__name__)
 
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 PROMPTS = "replay_prompts.jsonl"
 

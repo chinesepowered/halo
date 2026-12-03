@@ -23,6 +23,7 @@ from collections import Counter
 import general_check
 from hf_runs import (
     ADAPTER_DIR,
+    VLLM_IMAGE,
     adapter_input_dirs,
     launch,
     read_token,
@@ -37,7 +38,6 @@ from model_profiles import require_profile
 
 logger = logging.getLogger(__name__)
 
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 ITEMS = "general_items.jsonl"
 

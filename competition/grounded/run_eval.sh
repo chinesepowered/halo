@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# The official eval of the grounded cite-or-abstain task: scores Muse Glimmer 30B, alone or with a LoRA adapter, on
-# the eval items at seeds 0, 1 and 2 (eval.py), and prints each seed's metrics with their mean ± std. One GPU, no
-# token, nothing installed. Inside public.ecr.aws/whitecircle/halo:vllm-0.32.0 it runs eval.py directly; on a host
-# it runs eval.py in that image with Docker, the checkout mounted read-only.
+# The official eval of the grounded cite-or-abstain task: scores a profiled model (Muse Glimmer 30B unless --model names
+# another), alone or with a LoRA adapter, on the eval items at seeds 0, 1 and 2 (eval.py), and prints each seed's
+# metrics with their mean ± std. One GPU, no token, nothing installed. Inside
+# public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 it runs eval.py directly; on a host it runs eval.py in that image
+# with Docker, the checkout mounted read-only.
 #   bash competition/grounded/run_eval.sh                      # the base model
 #   bash competition/grounded/run_eval.sh --adapter <hub id>   # the base model with a LoRA adapter
+#   bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --adapter <hub id>   # another profiled model
 # Outputs go to $GROUNDED_EVAL_OUT (default /tmp/grounded-eval)/<model or adapter name>; eval.py --help lists the flags.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 out="${GROUNDED_EVAL_OUT:-/tmp/grounded-eval}"
-image="public.ecr.aws/whitecircle/halo:vllm-0.32.0"
+image="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 
 if python3 -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('vllm') is None)" 2>/dev/null; then
     exec python3 "$here/eval.py" --out "$out" "$@"

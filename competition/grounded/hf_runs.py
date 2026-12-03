@@ -25,6 +25,8 @@ from huggingface_hub import HfApi, JobInfo, snapshot_download
 logger = logging.getLogger(__name__)
 
 REPO_NAME = "halo-kit-runs"
+# The vLLM image every engine job runs in: the competition pins its 1.3.0 build for final evals.
+VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 ADAPTER_DIR = "{in}/adapter"
 # The checkout root: this file sits in competition/grounded/.
 ROOT = pathlib.Path(__file__).resolve().parents[2]

@@ -50,7 +50,7 @@ def test_a_dry_run_plans_the_profile_recipe_and_counts_the_strata(tmp_path, monk
     assert plan["prompts"] == {"math": 2, "chat": 4}
     assert plan["spec"]["inputs"] == {"replay_prompts.jsonl": "runs/qwen-replay/inputs/replay_prompts.jsonl"}
     assert plan["spec"]["steps"] == hfjobs_replay.build_steps(QWEN3_5_4B.hub_id, QWEN3_5_4B.recipe, [])
-    assert plan["image"] == "public.ecr.aws/whitecircle/halo:vllm-0.32.0" and plan["flavor"] == "h200"
+    assert plan["image"] == "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0" and plan["flavor"] == "h200"
 
 
 def test_a_prompt_file_with_a_repeated_id_fails_before_any_upload(tmp_path, monkeypatch, caplog):

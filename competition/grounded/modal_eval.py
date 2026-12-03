@@ -24,7 +24,7 @@ import modal
 
 logger = logging.getLogger(__name__)
 
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
+VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 # The checkout root on the launching machine; in the container this module sits at /root, and the checkout's
 # files are already mounted under /workspace.
 ROOT = pathlib.Path(__file__).resolve().parents[2] if modal.is_local() else pathlib.Path("/workspace")

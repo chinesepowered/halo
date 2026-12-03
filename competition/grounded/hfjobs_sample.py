@@ -16,6 +16,7 @@ from grpo_rollouts import select_items
 from hf_runs import (
     ADAPTER_DIR,
     ROOT,
+    VLLM_IMAGE,
     adapter_input_dirs,
     launch,
     read_token,
@@ -30,7 +31,6 @@ from model_profiles import require_profile
 
 logger = logging.getLogger(__name__)
 
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 
 

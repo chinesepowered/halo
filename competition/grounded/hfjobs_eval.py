@@ -17,13 +17,12 @@ import logging
 import pathlib
 import shlex
 
-from hf_runs import launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import VLLM_IMAGE, launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
 from model_profiles import require_profile
 
 logger = logging.getLogger(__name__)
 
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 
 
