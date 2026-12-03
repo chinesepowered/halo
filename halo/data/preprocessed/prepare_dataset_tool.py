@@ -102,7 +102,7 @@ def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
             config.model_name_or_path, trust_remote_code=config.trust_remote_code
         )
     apply_tokenizer_overrides(tokenizer, config)
-    offer_encoder_build(tokenizer, config.tokenizer_backend, per_text=is_chat_bake(config.mode, config.is_vlm))
+    offer_encoder_build(tokenizer, config.tokenizer_backend, hf_call=is_chat_bake(config.mode, config.is_vlm))
 
     _log_vocab_size(tokenizer)
     logger.info(f"Pad token: {tokenizer.pad_token}")
