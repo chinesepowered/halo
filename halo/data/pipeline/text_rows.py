@@ -8,6 +8,8 @@ from typing import Any
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
+from datasets import Dataset, Value
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -217,6 +219,18 @@ def _build_text_rows(
             "attention_mask": pa.ListArray.from_arrays(list_offsets, pa.array(attention_mask)),
         }
     )
+
+
+def text_byte_lengths(dataset: Dataset, text_field: str) -> np.ndarray:
+    """Each row's ``text_field`` in UTF-8 bytes, read off the Arrow offsets of the dataset's table and taken through its
+    indices mapping: the work its encode costs. A row holding no string counts 0, as it tokenizes to the rejection
+    row."""
+    feature = dataset.features.get(text_field)
+    if not (isinstance(feature, Value) and feature.dtype in ("string", "large_string")):
+        return np.zeros(len(dataset), dtype=np.int64)
+    lengths = pc.fill_null(pc.binary_length(dataset.data.column(text_field)), 0).to_numpy().astype(np.int64)
+    # A select or shuffle keeps its rows as indices into the table: index the lengths, as taking the rows copies text.
+    return lengths if dataset._indices is None else lengths[dataset._indices.column(0).to_numpy()]
 
 
 def build_text_batch_processor(

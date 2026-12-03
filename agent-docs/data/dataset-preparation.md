@@ -320,6 +320,15 @@ Under the fork start method, a multi-worker map of one split, and the pack, fork
 `datasets` then loads the shard files as its own workers' output. A map that reads a row index or worker rank stays on
 the pool, as do a `DatasetDict` map, a filter and a map whose cache files an earlier run left.
 
+A raw-text bake's tree cuts its shards at near-equal text bytes instead of equal rows, since a document's encode costs
+about its length: of 16 equal-row shards of the FineWeb-Edu sample, the largest holds 15% more text than the mean.
+These shards go to a directory named after the map's cache file (`cache-<key>.weighted/`), which `datasets` never
+reads, so it can neither load them nor complete a partial set at its own equal-row cuts, and each file's name carries
+its set's cuts beside its rank. A bake maps in one process inside a scratch directory it clears, so it always writes a
+fresh set. Elsewhere, `coordinated_map` with `row_weights` loads a complete set cut at those weights at any worker
+count, a follower rank mapping without workers included, and ahead of any `datasets` shard files of the map. Those win
+only over a partial set, which is completed only at its own worker count; another count writes a fresh set beside it.
+
 A tree process dies with the process that forked it, reads `/dev/null` as stdin and ignores the SIGINT and SIGTERM its
 caller handles in Python, except Ctrl-C under Python's default handler, which ends it as it ends a pool worker. The
 root starts only once its caller holds its pid, so a caller whose handler raises as the fork returns (another of its

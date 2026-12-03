@@ -27,7 +27,12 @@ from halo.data.pipeline.coordinated_map import (
     resolve_map_num_proc,
 )
 from halo.data.pipeline.rejected_rows import report_rejected_rows
-from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_batch_processor, text_render_kwargs
+from halo.data.pipeline.text_rows import (
+    build_chat_row_processor,
+    build_text_batch_processor,
+    text_byte_lengths,
+    text_render_kwargs,
+)
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig, is_chat_bake
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
@@ -244,6 +249,8 @@ def tokenize_dataset(
         process_rows,
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
+        # A document's encode costs about its length in bytes, so equal-row shards of unequal text finish apart.
+        row_weights=text_byte_lengths(dataset, config.text_field) if config.mode == "text" else None,
         batched=batched,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
