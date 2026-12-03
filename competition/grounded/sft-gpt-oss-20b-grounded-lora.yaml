@@ -2,14 +2,16 @@
 # question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model and release
 # loading as in examples/sft/gptoss/gptoss-20b-multinode-ep.yaml; LoRA rank, batch and learning rate as in
 # sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply, and its
+# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item
+# (sample_grpo.py, then build_rft.py), its analysis channel as reasoning_content and its final channel as the answer,
+# under the prompt it was sampled at: prompts.build_messages(item, None) (the rules, no reasoning line) and the rows'
 # reasoning_effort column "low", which this template writes into the harmony system message as "Reasoning: low". The
-# reply trains as an empty analysis channel then the final channel, so the model learns to answer at once; the eval
-# renders its prompts with the same template and level.
+# template writes the reply back as sampled, and the eval renders its prompts with the same template and level.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---
-# The release as OpenAI ships it, its MXFP4 experts decoded to bf16 while loading (41.8 GB): agent-docs/models/gpt-oss.md.
+# The release as OpenAI ships it, its MXFP4 experts decoded to bf16 while loading (41.8 GB):
+# agent-docs/models/gpt-oss.md.
 model_name_or_path: openai/gpt-oss-20b
 model_revision: 6cee5e81ee83917806bbde320786a8fb61efebee
 # The router and experts are frozen, so nothing is balanced; auto would add the hub's 0.9 aux-loss term, whose gradient
@@ -76,6 +78,6 @@ dataloader_num_workers: 4
 # --- Tokens & chat template ---
 chat_template: competition/grounded/templates/gpt-oss-grounded.jinja
 force_chat_template: true
-# The reply turn opens with it; Halo reads <|end|> as a segment closer, so the empty analysis segment and the final
-# channel through <|return|> both train.
+# The reply turn opens with it; Halo reads <|end|> as a segment closer, so the analysis segment and the final channel
+# through <|return|> both train.
 assistant_message_template: "<|start|>assistant"

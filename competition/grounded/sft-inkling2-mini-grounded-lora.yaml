@@ -2,10 +2,12 @@
 # per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, LoRA targets,
 # checkpointing and tokens as in examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml; LoRA rank, batch and learning
 # rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply, and its
-# reasoning_effort column "low", which the model's own template writes as the system message "Thinking effort level:
-# 0.2" (0.9 when unset). A reply that carries no reasoning renders as one text message, so the model learns to answer
-# at once; the eval renders its prompts with the same template and level, and they end where the reply turn opens.
+# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item (build_rft.py
+# over rollouts in sample_grpo.py's row shape; no vLLM build serves this model), its thinking message as
+# reasoning_content, under the prompt it was sampled at: prompts.build_messages(item, None) (the rules, no reasoning
+# line) and the rows' reasoning_effort column "low", which the model's own template writes as the system message
+# "Thinking effort level: 0.2" (0.9 when unset). The template writes the reply back as sampled, and the eval's prompts
+# end where it opens.
 # Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---

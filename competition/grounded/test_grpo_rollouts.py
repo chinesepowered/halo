@@ -1,23 +1,41 @@
-"""Rollout parsing and selection against the pinned Glimmer template: python -m pytest competition/grounded/test_grpo_rollouts.py"""
+"""Rollout parsing and selection against the profiles' pinned templates, with a tokenizer built in memory:
+python -m pytest competition/grounded/test_grpo_rollouts.py"""
 
 import json
 from collections import Counter
-from pathlib import Path
 
 import datasets
 import pytest
-from grpo_rollouts import completion_messages, distinct_completions, renders_back, select_items
+from grpo_rollouts import (
+    TurnShape,
+    build_renderer,
+    distinct_completions,
+    renders_back,
+    row_level,
+    select_items,
+    turn_opening,
+    turn_shape,
+)
+from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, QWEN3_5_4B, ModelProfile
 from prompts import build_messages
-from transformers.utils.chat_template_utils import render_jinja_template
+from tokenizers import Tokenizer, models, pre_tokenizers
+from transformers import PreTrainedTokenizerFast
 
-TEMPLATE = (
-    Path(__file__).resolve().parents[2] / "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja"
-).read_text(encoding="utf-8")
+# Each template's special tokens, which a reasoning or an answer may not hold.
+_SPECIALS = {
+    GLIMMER.hub_id: ["<|start|>", "<|message|>", "<|eom|>", "<|eot|>"],
+    GPT_OSS_20B.hub_id: ["<|start|>", "<|channel|>", "<|message|>", "<|end|>", "<|return|>", "<|call|>"],
+    GEMMA4_26B_A4B.hub_id: ["<|turn>", "<turn|>", "<|channel>", "<channel|>", "<|think|>", "<|tool_response>"],
+    QWEN3_5_4B.hub_id: ["<|im_start|>", "<|im_end|>", "<think>", "</think>", "<tool_call>"],
+}
 
 
-def _render(messages: list[dict]) -> str:
-    rendered, _ = render_jinja_template([messages], chat_template=TEMPLATE, bos_token="<|begin_of_text|>")
-    return rendered[0]
+def _tokenizer(profile: ModelProfile) -> PreTrainedTokenizerFast:
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.Whitespace()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]")
+    tokenizer.add_special_tokens({"additional_special_tokens": _SPECIALS[profile.hub_id]})
+    return tokenizer
 
 
 def _item(item_id: str = "x", answerable: bool = True) -> dict:
@@ -31,6 +49,23 @@ def _item(item_id: str = "x", answerable: bool = True) -> dict:
     }
 
 
+def _sampled(profile: ModelProfile, generated: str, stop: str, template_kwargs: dict | None = None) -> tuple:
+    """What sample_grpo.py builds for one sample: the renderer, the item's prompt messages, the parsed completion and
+    the whole turn (the prompt's opening, ``generated`` and the tail after the stop token)."""
+    tokenizer = _tokenizer(profile)
+    variables = profile.eval_template_kwargs if template_kwargs is None else template_kwargs
+    render = build_renderer(tokenizer, profile, variables.get("reasoning_effort"))
+    shape = turn_shape(render, tokenizer)
+    prompt = build_messages(_item(), profile.reasoning_strength)
+    opening = turn_opening(profile.render_prompt(tokenizer, _item(), template_kwargs=variables), render(prompt))
+    turn = opening + generated + shape.tail(stop)
+    return render, prompt, shape.completion(turn), turn
+
+
+def _glimmer(generated: str) -> list[dict] | None:
+    return _sampled(GLIMMER, generated, "<|eot|>")[2]
+
+
 @pytest.mark.parametrize(
     "generated",
     [
@@ -39,22 +74,21 @@ def _item(item_id: str = "x", answerable: bool = True) -> dict:
         " to=user<|message|>",
     ],
 )
-def test_parsed_completions_render_back_to_the_sampled_text(generated):
-    completion = completion_messages(generated)
+def test_parsed_glimmer_completions_render_back_to_the_sampled_text(generated):
+    render, prompt, completion, turn = _sampled(GLIMMER, generated, "<|eot|>")
     assert completion is not None
-    assert renders_back(_render, build_messages(_item()), completion, generated)
+    assert turn == "<|start|>assistant" + generated + "<|eot|>"
+    assert renders_back(render, prompt, completion, turn)
 
 
 def test_reasoning_goes_to_reasoning_content_and_the_answer_stays_verbatim():
     generated = " to=self<|message|>think<|eom|><|start|>assistant to=user<|message|> A [D1.P1]. "
-    assert completion_messages(generated) == [
-        {"role": "assistant", "content": " A [D1.P1]. ", "reasoning_content": "think"}
-    ]
+    assert _glimmer(generated) == [{"role": "assistant", "content": " A [D1.P1]. ", "reasoning_content": "think"}]
 
 
 def test_rows_load_with_one_message_type_whether_or_not_a_reply_reasons(tmp_path):
-    reasoned = completion_messages(" to=self<|message|>think<|eom|><|start|>assistant to=user<|message|>A [D1.P1].")
-    plain = completion_messages(" to=user<|message|>B [D1.P1].")
+    reasoned = _glimmer(" to=self<|message|>think<|eom|><|start|>assistant to=user<|message|>A [D1.P1].")
+    plain = _glimmer(" to=user<|message|>B [D1.P1].")
     assert plain[0]["reasoning_content"] is None
     path = tmp_path / "rows.jsonl"
     row = {"prompt": build_messages(_item()), "completions": [reasoned, plain], "rewards": [1.0, 0.0]}
@@ -76,12 +110,85 @@ def test_rows_load_with_one_message_type_whether_or_not_a_reply_reasons(tmp_path
     ],
 )
 def test_other_shapes_are_refused(generated):
-    assert completion_messages(generated) is None
+    assert _glimmer(generated) is None
 
 
 def test_a_reply_that_renders_differently_is_caught():
-    completion = completion_messages(" to=user<|message|>A [D1.P1].")
-    assert not renders_back(_render, build_messages(_item()), completion, " to=user<|message|>A  [D1.P1].")
+    render, prompt, completion, _ = _sampled(GLIMMER, " to=user<|message|>A [D1.P1].", "<|eot|>")
+    assert not renders_back(render, prompt, completion, "<|start|>assistant to=user<|message|>A  [D1.P1].<|eot|>")
+
+
+@pytest.mark.parametrize(
+    ("profile", "generated", "stop", "template_kwargs", "reasoning"),
+    [
+        (
+            GPT_OSS_20B,
+            "<|channel|>analysis<|message|>Find D1.P1.<|end|><|start|>assistant<|channel|>final<|message|>It is $412 "
+            "million [D1.P1].",
+            "<|return|>",
+            None,
+            "Find D1.P1.",
+        ),
+        (
+            GEMMA4_26B_A4B,
+            "<|channel>thought\nFind D1.P1.\n<channel|>It is $412 million [D1.P1].",
+            "<turn|>",
+            None,
+            "Find D1.P1.",
+        ),
+        # Thinking off, the profile's pinned render: the prompt closed an empty block, so the reply is all answer.
+        (QWEN3_5_4B, "It is $412 million [D1.P1].", "<|im_end|>", None, None),
+        # Thinking on at low, as self-distillation samples a thinking model: the prompt opened the block.
+        (
+            QWEN3_5_4B,
+            "Find D1.P1.\n</think>\n\nIt is $412 million [D1.P1].",
+            "<|im_end|>",
+            {"reasoning_effort": "low"},
+            "Find D1.P1.",
+        ),
+    ],
+    ids=["gpt-oss", "gemma4", "qwen3.5-off", "qwen3.5-on-low"],
+)
+def test_each_profile_reads_its_own_turn_and_renders_it_back(profile, generated, stop, template_kwargs, reasoning):
+    render, prompt, completion, turn = _sampled(profile, generated, stop, template_kwargs)
+    assert completion == [
+        {"role": "assistant", "content": "It is $412 million [D1.P1].", "reasoning_content": reasoning}
+    ]
+    assert renders_back(render, prompt, completion, turn)
+
+
+def test_a_turn_ending_on_another_stop_or_holding_a_tool_call_is_refused():
+    shape = turn_shape(build_renderer(_tokenizer(GPT_OSS_20B), GPT_OSS_20B, "low"), _tokenizer(GPT_OSS_20B))
+    assert shape.tail("<|call|>") is None
+    call = "<|start|>assistant<|channel|>analysis<|message|>x<|end|><|start|>assistant to=functions.f<|channel|>"
+    assert shape.completion(call + "commentary json<|message|>{}<|call|>") is None
+
+
+def test_the_tail_starts_at_the_stop_token_inside_the_closer():
+    # Inkling 2 writes its message's end itself and stops on the turn's end, which the template appends.
+    shape = TurnShape(None, None, "<|end_message|><|content_model_end_sampling|>", None)
+    assert shape.tail("<|content_model_end_sampling|>") == "<|content_model_end_sampling|>"
+    assert shape.tail("<|eot|>") is None
+
+
+def test_a_template_that_writes_no_reasoning_has_no_reasoned_shape():
+    def render(messages: list[dict]) -> str:
+        return "".join(f"[{m['role']}]{m['content']}" + ("</s>" if m["role"] == "assistant" else "") for m in messages)
+
+    shape = turn_shape(render, _tokenizer(GLIMMER))
+    assert shape.reasoned is None and shape.closer == "</s>"
+    assert shape.completion("[assistant]A [D1.P1].</s>")[0]["content"] == "A [D1.P1]."
+
+
+def test_the_opening_is_what_the_eval_prompt_adds_to_the_training_render():
+    assert turn_opening("prompt<|start|>assistant", "prompt") == "<|start|>assistant"
+    with pytest.raises(ValueError, match="does not start with the training render"):
+        turn_opening("other<|start|>assistant", "prompt")
+
+
+def test_a_rollout_row_hands_its_template_level_to_the_training_row():
+    assert row_level({"item_id": "x"}) == {}
+    assert row_level({"item_id": "x", "reasoning_effort": "low"}) == {"reasoning_effort": "low"}
 
 
 def test_distinct_completions_count_repeats_in_first_drawn_order():

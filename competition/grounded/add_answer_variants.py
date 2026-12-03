@@ -4,8 +4,8 @@ them.
 The teacher sees each answerable item's question, gold answer and gold passages, in batches, and proposes a short
 answer of at most 4 words and other ways to write it. The short answer replaces the gold only when it is a sub-span of
 the old gold, so the reference reply still contains it; a variant is kept only when it shares a word or number with
-the gold. Items that already carry accepted answers, and abstentions, pass through unchanged. Writes --out; --items
-stays as it is.
+the gold. Items that already carry an accepted answer beyond the gold, and abstentions, pass through unchanged.
+Writes --out; --items stays as it is.
 """
 
 import argparse
@@ -55,6 +55,11 @@ def shares_a_token(variant: str, gold: str) -> bool:
     return bool(tokens(variant) & tokens(gold))
 
 
+def needs_variants(item: dict) -> bool:
+    """Whether an answerable item holds no accepted answer beyond its gold, so the teacher is asked for variants."""
+    return bool(item["answerable"]) and len(accepted_answers(item)) <= 1
+
+
 def apply_variants(item: dict, entry: dict) -> dict:
     """Return the item with the teacher's short answer (when it is a sub-span of the gold) and its kept variants."""
     gold = item["gold_answer"]
@@ -83,7 +88,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     items = read_jsonl(args.items)
-    todo = [i for i, item in enumerate(items) if item["answerable"] and not item.get("accepted_answers")]
+    todo = [i for i, item in enumerate(items) if needs_variants(item)]
     batches = [todo[k : k + args.batch] for k in range(0, len(todo), args.batch)]
     logger.info("%d of %d items need variants, in %d batches", len(todo), len(items), len(batches))
     if args.dry_run:

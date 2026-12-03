@@ -2,16 +2,19 @@
 # documents (up to five per question), cite a passage id after every claim, or reply with the fixed abstention
 # sentence. Model, LoRA targets less the experts, and tokens as in examples/sft/nemotron_h/nemotron-3.5-lightning-ep8-
 # lora.yaml; LoRA rank, batch and learning rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply. The hub
-# template renders a reply that carries no reasoning as <think></think> plus its text, and that block trains with it;
-# the eval renders its prompts with enable_thinking false, whose generation prompt ends on the same <think></think>.
+# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item
+# (sample_grpo.py, then build_rft.py) under the prompt it was sampled at, prompts.build_messages(item, None) (the rules,
+# no reasoning line). The profile samples and evaluates with enable_thinking false, whose generation prompt ends on an
+# empty <think></think>, and the hub template writes a reply with no reasoning_content back that way; sampled with
+# thinking on, a reply's think block is its reasoning_content and trains with it.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---
 # Plain bf16, 63 GB, loaded whole at EP1: every routed expert on the one GPU, run by the grouped GEMM.
 model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
-# The router and experts are frozen, so nothing is balanced; the router's fp32 e_score_correction_bias routes as shipped.
+# The router and experts are frozen, so nothing is balanced; the router's fp32 e_score_correction_bias routes as
+# shipped.
 moe_balancing: none
 
 # --- Dataset ---

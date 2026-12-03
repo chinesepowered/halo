@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 from build_sft import TRAIN_SPLITS
 from grpo_rewards import CORRECTNESS_WEIGHT, correctness, max_variance_subset, reply_answer
-from grpo_rollouts import completion_key
+from grpo_rollouts import completion_key, row_level
 from jsonl import read_jsonl, write_jsonl
 
 logger = logging.getLogger(__name__)
@@ -80,12 +80,14 @@ def select_groups(groups: list[dict], keep: int, min_spread: float, max_groups: 
 
 
 def training_row(group: dict) -> dict:
-    """The offline-GRPO row of a kept group: its prompt, chosen completions and their rewards."""
+    """The offline-GRPO row of a kept group: its prompt, chosen completions and their rewards, and the template level
+    its prompt rendered at where there is one."""
     chosen = [group["candidates"][index] for index in group["chosen"]]
     return {
         "prompt": group["rollout"]["prompt"],
         "completions": [candidate["completion"] for candidate in chosen],
         "rewards": [candidate["reward"] for candidate in chosen],
+        **row_level(group["rollout"]),
     }
 
 

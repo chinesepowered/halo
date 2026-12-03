@@ -1,8 +1,8 @@
-"""Offline-GRPO rollouts without a model: which items to sample, a generated reply as the completion messages Halo's
-offline GRPO renders back to the same text, and a group's distinct completions with how often each was drawn.
+"""Rollouts without a model: which items to sample, a sampled assistant turn as the completion messages a model
+profile's chat template renders back to the same text, and a group's distinct completions with how often each was drawn.
 
-Run alone it is the sampling dry run, calling nothing: it selects the items, renders their prompts with the training
-config's template, and reports their token lengths and the requests sample_grpo.py would send. With --check-replies it
+Run alone it is the sampling dry run, calling nothing: it selects the items, renders their prompts with the profile's
+training render, and reports their token lengths and the requests sample_grpo.py would send. With --check-replies it
 also checks that saved generations (eval.py's replies files) parse and render back exactly."""
 
 import argparse
@@ -13,27 +13,117 @@ import re
 import statistics
 from collections import Counter
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 from build_sft import TRAIN_SPLITS
+from jinja2.exceptions import TemplateError
 from jsonl import read_jsonl
+from model_profiles import GLIMMER, ModelProfile, require_profile
 from prompts import build_messages
 from transformers import AutoTokenizer
 
 logger = logging.getLogger(__name__)
 
-GENERATION_PROMPT = "<|start|>assistant"
-TURN_END = "<|eot|>"
-# A reply the sampler wrote after the generation prompt, with the prompt put back: at most one reasoning segment, then
-# the answer, with no special token inside either body.
-_REPLY_RE = re.compile(
-    r"(?:<\|start\|>assistant to=self<\|message\|>(?P<reasoning>(?:(?!<\|).)*)<\|eom\|>)?"
-    r"<\|start\|>assistant to=user<\|message\|>(?P<answer>(?:(?!<\|).)*)",
-    re.DOTALL,
-)
+# The probe reply's reasoning and answer: the template's own text around them is the shape of a turn.
+_REASONING, _ANSWER = "\x01", "\x02"
+_PROBE_PROMPT = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]
 
 Render = Callable[[list[dict]], str]
+
+
+@dataclass(frozen=True)
+class TurnShape:
+    """How a training render writes the final assistant turn after its prompt, from the turn's opening through its
+    closer: with reasoning (None where the template writes none) and without, each a pattern with the reasoning and
+    the answer in place; the closer the template writes after the answer, whose part from the engine's stop token on
+    the model does not write; and the tokenizer's added tokens, none of which a reasoning or an answer may hold."""
+
+    reasoned: re.Pattern[str] | None
+    plain: re.Pattern[str]
+    closer: str
+    added_tokens: re.Pattern[str]
+
+    def tail(self, stop: str) -> str | None:
+        """What the template writes after a reply the engine ended on the token ``stop``: the closer from ``stop`` on,
+        or None when the closer holds no such token (a turn the template does not close there, such as a tool call)."""
+        start = self.closer.find(stop)
+        return None if start < 0 else self.closer[start:]
+
+    def completion(self, turn: str) -> list[dict] | None:
+        """The assistant message list the template writes as ``turn`` (the opening the prompt wrote, the sampled text
+        and its tail): the answer as content and the reasoning as reasoning_content, which is None without one. Every
+        message carries the same keys: `datasets` reads a column whose messages differ in keys as JSON, and Halo's row
+        renderer then splits each rendered completion into characters. None for any other shape: neither pattern
+        matches, or an added token sits inside the reasoning or the answer (a tool call, a second segment)."""
+        for pattern in (self.reasoned, self.plain):
+            match = pattern.fullmatch(turn) if pattern else None
+            if match is None:
+                continue
+            reasoning = match.groupdict().get("reasoning")
+            if any(self.added_tokens.search(body) for body in (match["answer"], reasoning or "")):
+                return None
+            return [{"role": "assistant", "content": match["answer"], "reasoning_content": reasoning}]
+        return None
+
+
+def _turn_pattern(turn: str) -> re.Pattern[str]:
+    """``turn`` with the probe's reasoning a non-empty group and its answer a group that may be empty."""
+    groups = {_REASONING: "(?P<reasoning>.+?)", _ANSWER: "(?P<answer>.*?)"}
+    parts = re.split(f"([{_REASONING}{_ANSWER}])", turn)
+    return re.compile("".join(groups.get(part, re.escape(part)) for part in parts), re.DOTALL)
+
+
+def turn_shape(render: Render, tokenizer) -> TurnShape:
+    """The shape of the final assistant turn ``render`` writes, read off probe replies with and without reasoning;
+    raises when a probe's render does not extend its prompt's or does not hold its answer once."""
+    bare = render(_PROBE_PROMPT)
+
+    def probe(reasoning: str | None) -> str:
+        text = render([*_PROBE_PROMPT, {"role": "assistant", "content": _ANSWER, "reasoning_content": reasoning}])
+        if not text.startswith(bare) or text.count(_ANSWER) != 1:
+            raise ValueError("the chat template does not write a reply once after its prompt, as a training row ends")
+        return text[len(bare) :]
+
+    plain, reasoned = probe(None), probe(_REASONING)
+    tokens = sorted({token.content for token in tokenizer.added_tokens_decoder.values()}, key=len, reverse=True)
+    return TurnShape(
+        reasoned=_turn_pattern(reasoned) if _REASONING in reasoned else None,
+        plain=_turn_pattern(plain),
+        closer=plain.rpartition(_ANSWER)[2],
+        added_tokens=re.compile("|".join(map(re.escape, tokens)) if tokens else r"(?!)"),
+    )
+
+
+def turn_opening(prompt_text: str, bare: str) -> str:
+    """What the eval's generation prompt writes after the training render of the same messages: the start of the turn
+    the model continues. Raises when the eval prompt does not extend the training render."""
+    if not prompt_text.startswith(bare):
+        raise ValueError("the eval prompt does not start with the training render of its messages")
+    return prompt_text[len(bare) :]
+
+
+def build_renderer(tokenizer, profile: ModelProfile, level: str | None) -> Render:
+    """The profile's chat template as Halo renders a training row: text, no generation prompt, at the row level
+    ``level`` (None: no level)."""
+    return lambda messages: profile.render_row(tokenizer, {"messages": messages, "reasoning_effort": level})
+
+
+def renders_back(render: Render, prompt: list[dict], completion: list[dict], turn: str) -> bool:
+    """Whether the template writes ``prompt + completion`` as ``prompt`` followed by ``turn`` (the opening, the sampled
+    text and its tail): a trainer then trains on the text the model sampled. A completion the template refuses, such as
+    an empty answer, does not render back."""
+    try:
+        return render(prompt + completion) == render(prompt) + turn
+    except TemplateError:
+        return False
+
+
+def row_level(rollout: dict) -> dict:
+    """The template level a rollout row's prompt rendered at, as the column a training row carries it in; empty for a
+    profile with no level."""
+    return {"reasoning_effort": rollout["reasoning_effort"]} if "reasoning_effort" in rollout else {}
 
 
 def select_items(
@@ -60,25 +150,6 @@ def select_items(
     return chosen
 
 
-def completion_messages(generated: str) -> list[dict] | None:
-    """The assistant message list the chat template writes as ``generated``, the text a sampler returned after the
-    prompt's generation prompt with its stop token left out: the `to=user` body as content, a `to=self` segment as
-    reasoning_content, which is None without one. Every message carries the same keys: `datasets` reads a column whose
-    messages differ in keys as JSON, and Halo's row renderer then splits each rendered completion into characters.
-    None for any other shape (a tool call, a second segment, no answer, an empty reasoning segment, which the template
-    would not write back)."""
-    match = _REPLY_RE.fullmatch(GENERATION_PROMPT + generated)
-    if match is None or match["reasoning"] == "":
-        return None
-    return [{"role": "assistant", "content": match["answer"], "reasoning_content": match["reasoning"]}]
-
-
-def renders_back(render: Render, prompt: list[dict], completion: list[dict], generated: str) -> bool:
-    """Whether the template writes ``prompt + completion`` as ``prompt`` followed by the generation prompt,
-    ``generated`` and the turn end: offline GRPO then trains on the text the model sampled."""
-    return render(prompt + completion) == render(prompt) + GENERATION_PROMPT + generated + TURN_END
-
-
 def completion_key(completion: list[dict]) -> str:
     """A completion's identity across files: its messages as canonical JSON."""
     return json.dumps(completion, ensure_ascii=False, sort_keys=True)
@@ -91,17 +162,17 @@ def distinct_completions(completions: Sequence[list[dict]]) -> tuple[list[list[d
     return distinct, [counts[completion_key(completion)] for completion in distinct]
 
 
-def build_renderer(tokenizer, template: str) -> Render:
-    """The chat template as Halo renders a training row: text, no generation prompt."""
-    return lambda messages: tokenizer.apply_chat_template(messages, chat_template=template, tokenize=False)
-
-
 def _quantiles(values: Sequence[int]) -> dict[str, float]:
     return {"min": min(values), "median": statistics.median(values), "max": max(values)}
 
 
-def check_replies(render: Render, items: dict[str, dict], paths: Sequence[str]) -> dict:
-    """How many saved generations (eval.py's ``generated``) parse into completion messages and render back exactly."""
+def check_replies(tokenizer, profile: ModelProfile, items: dict[str, dict], paths: Sequence[str]) -> dict:
+    """How many saved generations (eval.py's ``generated``, rendered at the profile's pinned prompt) parse into
+    completion messages and render back exactly. A reply file records no stop token, so each tail the closer offers
+    is tried in order."""
+    render = build_renderer(tokenizer, profile, profile.eval_template_kwargs.get("reasoning_effort"))
+    shape = turn_shape(render, tokenizer)
+    tails = [shape.closer[match.start() :] for match in shape.added_tokens.finditer(shape.closer)]
     outcomes: Counter = Counter()
     for path in paths:
         for reply in read_jsonl(path):
@@ -109,57 +180,72 @@ def check_replies(render: Render, items: dict[str, dict], paths: Sequence[str]) 
             if item is None:
                 outcomes["unknown_item"] += 1
                 continue
-            completion = completion_messages(reply["generated"])
-            if completion is None:
+            prompt = build_messages(item, profile.reasoning_strength)
+            opening = turn_opening(profile.render_prompt(tokenizer, item), render(prompt))
+            turns = [opening + reply["generated"] + tail for tail in tails]
+            parsed = [(shape.completion(turn), turn) for turn in turns]
+            parsed = [(completion, turn) for completion, turn in parsed if completion is not None]
+            exact = [completion for completion, turn in parsed if renders_back(render, prompt, completion, turn)]
+            if not parsed:
                 outcomes["unparsed"] += 1
-            elif not renders_back(render, build_messages(item), completion, reply["generated"]):
+            elif not exact:
                 outcomes["renders_differently"] += 1
             else:
-                outcomes["answer_only" if completion[0]["reasoning_content"] is None else "with_reasoning"] += 1
+                outcomes["answer_only" if exact[0][0]["reasoning_content"] is None else "with_reasoning"] += 1
     return dict(outcomes)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--items", required=True, help="the RL prompt pool: train items JSONL")
+    parser.add_argument("--items", required=True, help="the prompt pool: train items JSONL")
     parser.add_argument("--prompts", type=int, help="items to sample (default all)")
     parser.add_argument("--samples", type=int, default=8, help="completions per item")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--exclude", help="items JSONL whose ids are left out of the pool, such as the SFT items")
-    parser.add_argument("--config", required=True, help="the offline-GRPO training YAML: its template and caps")
-    parser.add_argument("--tokenizer", required=True, help="Glimmer tokenizer: a local directory or a hub id")
+    parser.add_argument("--model", default=GLIMMER.hub_id, help="the profile (a hub id model_profiles.PROFILES holds)")
+    parser.add_argument("--config", required=True, help="the training YAML the rows feed: its template and caps")
+    parser.add_argument("--tokenizer", required=True, help="the model's tokenizer: a local directory or a hub id")
     parser.add_argument("--check-replies", nargs="*", default=[], help="eval.py replies files to parse and render")
     parser.add_argument("--check-items", help="the items the --check-replies files answer")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
+    profile = require_profile(args.model)
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    root = Path(__file__).resolve().parents[2]
-    template = (root / config["chat_template"]).read_text(encoding="utf-8")
+    if config.get("chat_template") != profile.chat_template:
+        raise SystemExit(
+            f"{args.config} trains on {config.get('chat_template')}, but {profile.hub_id}'s profile renders "
+            f"{profile.chat_template}"
+        )
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
-    render = build_renderer(tokenizer, template)
+    render = build_renderer(tokenizer, profile, profile.eval_template_kwargs.get("reasoning_effort"))
 
     exclude = frozenset(str(item["id"]) for item in read_jsonl(args.exclude)) if args.exclude else frozenset()
     items = select_items(read_jsonl(args.items), args.prompts, args.seed, exclude)
-    lengths = [len(tokenizer(render(build_messages(item)), add_special_tokens=False)["input_ids"]) for item in items]
-    over = sum(length > config["max_prompt_length"] for length in lengths)
+    lengths = [
+        len(tokenizer(render(build_messages(item, profile.reasoning_strength)), add_special_tokens=False)["input_ids"])
+        for item in items
+    ]
+    cap_name = "max_prompt_length" if "max_prompt_length" in config else "max_length"
+    over = sum(length > config[cap_name] for length in lengths)
     plan = {
+        "model": profile.hub_id,
         "items": len(items),
         "unanswerable": sum(not item["answerable"] for item in items),
         "kinds": dict(Counter(item.get("kind") for item in items)),
         "requests": len(items) * args.samples,
         "prompt_tokens": _quantiles(lengths),
-        "prompts_over_max_prompt_length": over,
-        "max_prompt_length": config["max_prompt_length"],
+        f"prompts_over_{cap_name}": over,
+        cap_name: config[cap_name],
     }
     if args.check_replies:
         if not args.check_items:
             raise SystemExit("--check-replies needs --check-items, the items those replies answer")
         answered = {str(item["id"]): item for item in read_jsonl(args.check_items)}
-        plan["checked_replies"] = check_replies(render, answered, args.check_replies)
+        plan["checked_replies"] = check_replies(tokenizer, profile, answered, args.check_replies)
     logger.info(json.dumps(plan, indent=1))
     if over:
-        raise SystemExit(f"{over} prompts exceed max_prompt_length; offline GRPO would cut their documents")
+        raise SystemExit(f"{over} prompts exceed {cap_name}; training would cut or drop their rows")
 
 
 if __name__ == "__main__":

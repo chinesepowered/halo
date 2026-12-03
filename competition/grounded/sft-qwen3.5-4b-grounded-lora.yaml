@@ -1,0 +1,72 @@
+# SFT — Qwen3.5-4B LoRA for grounded answering on one H200: answer only from fresh documents (up to five per question),
+# cite a passage id after every claim, or reply with the fixed abstention sentence. Shaped like
+# sft-glimmer-grounded-lora.yaml (same data, LoRA rank, batch and schedule) on the dense Qwen3.5 path
+# (agent-docs/models/qwen3_5.md); attention as the shipped Qwen3.5-9B SFT recipe pins it.
+# Thinking off, one render for training and serving: each row is build_sft.py --model Qwen/Qwen3.5-4B output, the
+# prompts.build_messages messages with no reasoning line plus the teacher's reference reply. With no level the template
+# states no line, and the reply's turn renders as an empty think block and the reply; the eval
+# (run_eval.sh --model Qwen/Qwen3.5-4B) renders the same template with enable_thinking false, whose generation prompt
+# is that row's prefix up to the reply.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+# On HF Jobs: python competition/grounded/hfjobs_train.py --recipe <this config> --data <sft rows> ...
+
+# --- Model ---
+# The multimodal class (Qwen3_5ForConditionalGeneration) stays: vLLM maps its adapter names, a text-only tower's not.
+model_name_or_path: Qwen/Qwen3.5-4B
+model_revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+attn_implementation: flash_attention_2
+
+# --- Dataset ---
+# The launcher writes its --data file to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_qwen3.5-4b.jsonl
+conversation_field: messages
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's attention (its full-attention layers) and MLP projections; the GatedDeltaNet projections stay
+# frozen, as vLLM serves those fused (model_profiles.QWEN3_5_4B wraps only these in the engine).
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-qwen3.5-4b-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/qwen3/qwen3.5-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|im_start|>assistant\n"

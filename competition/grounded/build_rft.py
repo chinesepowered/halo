@@ -1,12 +1,13 @@
-"""Write the SFT rows of rejection-sampled self-distillation: for each item, the shortest of the model's own sampled
-replies (sample_grpo.py's rollouts) that qualifies. A reply qualifies when the deterministic scorer marks it correct
-and well formed, it cites no id the documents lack, and on an answerable item it cites every required passage, only
-gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which the
-chat template renders back to the text the model sampled.
+"""Write the SFT rows of rejection-sampled self-distillation: for each item, the median-length one of the model's own
+sampled replies (sample_grpo.py's rollouts) that qualifies. A reply qualifies when the deterministic scorer marks it
+correct and well formed, it cites no id the documents lack, and on an answerable item it cites every required passage,
+only gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which
+the chat template renders back to the text the model sampled, at the template level the rollout row records.
 
 Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get no row. Writes --out,
-<out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With --whitecircle (score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is
-kept only when White Circle found its reply violating none of the term's policies."""
+<out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With --whitecircle
+(score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is kept only
+when White Circle found its reply violating none of the term's policies."""
 
 import argparse
 import json
@@ -15,6 +16,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from grpo_rollouts import row_level
 from jsonl import read_jsonl, write_jsonl
 from scoring import ItemScore, score_item
 from whitecircle_pacing import term_from_config
@@ -38,8 +40,9 @@ def reply_length(completion: list[dict]) -> int:
 
 
 def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
-    """The index of the shortest qualifying completion (the first drawn on a tie; None when none qualifies) and how
-    many qualify."""
+    """The index of the median-length qualifying completion (of an even count, the shorter middle one; the first drawn
+    on a tie; None when none qualifies) and how many qualify. The median keeps the base's usual reasoning length: a
+    pick of the shortest pushes the model to reason less, which cost SFT v1 its near-miss abstentions."""
     qualifying = [
         index
         for index, completion in enumerate(completions)
@@ -47,7 +50,8 @@ def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
     ]
     if not qualifying:
         return None, 0
-    return min(qualifying, key=lambda index: reply_length(completions[index])), len(qualifying)
+    by_length = sorted(qualifying, key=lambda index: (reply_length(completions[index]), index))
+    return by_length[(len(by_length) - 1) // 2], len(qualifying)
 
 
 def whitecircle_clean(scored_rows: list[dict], weight: float) -> set[str]:
@@ -100,7 +104,7 @@ def main() -> None:
         term = term_from_config(args.rewards_config, args.term)
         clean = whitecircle_clean(read_jsonl(args.whitecircle), term.weight)
     kept = [row for row in chosen_rows if clean is None or str(row["item_id"]) in clean]
-    sft = [{"messages": [*row["prompt"], *row["completions"][0]]} for row in kept]
+    sft = [{"messages": [*row["prompt"], *row["completions"][0]], **row_level(row)} for row in kept]
     write_jsonl(args.out, sft)
     write_jsonl(f"{args.out}.chosen.jsonl", chosen_rows)
     report = {

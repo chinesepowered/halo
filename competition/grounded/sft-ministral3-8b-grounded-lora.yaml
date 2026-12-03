@@ -1,0 +1,68 @@
+# SFT — Ministral 3 8B LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five
+# per question), cite a passage id after every claim, or reply with the fixed abstention sentence. LoRA targets, Liger
+# and tokens as in examples/sft/ministral3/ministral3-14b-ultrachat-lora.yaml; LoRA rank, batch, learning rate and one
+# epoch as in sft-glimmer-grounded-lora.yaml.
+# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item
+# (sample_grpo.py, then build_rft.py) under the prompt it was sampled at, prompts.build_messages(item, None) (the rules,
+# no reasoning line). Instruct-2512 has no reasoning mode, so the reply is all answer, which the hub template writes
+# back as sampled.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+# The dense mistral3 composite (Pixtral tower + ministral3 tower), loaded whole; text rows never reach the tower.
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+use_liger_kernel: false               # Liger has no applier for this class; on, the run only warns
+
+# --- Dataset ---
+# The launcher writes the rows to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_ministral3_8b.jsonl
+conversation_field: messages
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+# The language model's seven projections only: a name list also matches Pixtral's attention and feed-forward.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-ministral3-8b-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+# [/INST] immediately precedes the assistant content, so it is the completions marker; the span ends at </s>. The hub
+# template's dated default system prompt applies only to a conversation with none, and every row here has one.
+assistant_message_template: "[/INST]"

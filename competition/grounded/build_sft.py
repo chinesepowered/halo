@@ -74,6 +74,7 @@ def length_report(rows: list[dict], items: list[dict], tokenizer, profile: Model
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--items", nargs="+", required=True, help="train items JSONL files (standard and hard)")
+    parser.add_argument("--exclude", nargs="*", default=[], help="items JSONL files whose ids are left out")
     parser.add_argument("--out", required=True, help="SFT JSONL to write")
     parser.add_argument("--model", default=GLIMMER.hub_id, help="the base model: a hub id model_profiles holds")
     parser.add_argument("--seed", type=int, default=0, help="row order shuffle")
@@ -87,7 +88,10 @@ def main() -> None:
     profile = require_profile(args.model)
     if args.chat_template and Path(args.chat_template).read_text(encoding="utf-8") != profile.template_text:
         raise SystemExit(f"--chat-template {args.chat_template} is not {args.model}'s pinned template")
-    items = [item for path in args.items for item in read_jsonl(path)]
+    excluded = {str(item["id"]) for path in args.exclude for item in read_jsonl(path)}
+    loaded = [item for path in args.items for item in read_jsonl(path)]
+    items = [item for item in loaded if str(item["id"]) not in excluded]
+    logger.info("%d items, %d left out by --exclude", len(loaded), len(loaded) - len(items))
     splits = Counter(item["split"] for item in items)
     if not set(splits) <= TRAIN_SPLITS:
         raise SystemExit(f"SFT rows come from train items only; {args.items} hold {dict(splits)}")

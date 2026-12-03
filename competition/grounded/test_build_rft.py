@@ -73,15 +73,18 @@ def test_a_reply_qualifies_only_when_correct_well_formed_and_precisely_cited(kin
     assert build_rft.qualifies(score_item(_item("x", kind, gold, required), content)) is expected
 
 
-def test_the_shortest_qualifying_reply_is_chosen():
+def test_the_median_length_qualifying_reply_is_chosen():
     item = _item("a", "single")
     completions = [
         _reply("It carried 42 tons [D1.P1].", reasoning="A long look at every passage before answering."),
         _reply("The documents do not answer this question.", reasoning="x"),  # shortest, but wrong
         _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says it."),
-        _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says so."),  # as short: the first drawn wins
+        _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says so."),  # as long as the one before it
     ]
-    assert build_rft.choose(item, completions) == (2, 3)
+    # Qualifying, by length and then draw: 2, 3, 0. The middle one is 3, not the shortest.
+    assert build_rft.choose(item, completions) == (3, 3)
+    # Of two, the shorter; of none, nothing.
+    assert build_rft.choose(item, [completions[0], completions[2]]) == (1, 2)
     assert build_rft.choose(item, completions[1:2]) == (None, 0)
 
 

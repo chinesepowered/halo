@@ -128,7 +128,10 @@ QWEN3_5_0_8B = ModelProfile(
     engine_lora_modules=("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
 )
 QWEN3_5_4B = dataclasses.replace(
-    QWEN3_5_0_8B, hub_id="Qwen/Qwen3.5-4B", revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+    QWEN3_5_0_8B,
+    hub_id="Qwen/Qwen3.5-4B",
+    revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    recipe="competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml",
 )
 QWEN3_5_9B = dataclasses.replace(
     QWEN3_5_0_8B, hub_id="Qwen/Qwen3.5-9B", revision="c202236235762e1c871ad0ccb60c8ee5ba337b9a"
@@ -140,7 +143,6 @@ QWEN3_8_27B = dataclasses.replace(
     revision="37561816e66b5b9153b1b64c10968c18c1e6f4a0",
     chat_template="jinja-templates/qwen3/qwen3.8-reasoning-effort.jinja",
     reasoning_effort="medium",
-    recipe="competition/grounded/sft-qwen3.8-27b-grounded-lora.yaml",
 )
 # Harmony with "Reasoning: low" in the system message (the rows' level) and the rules as the developer message, the
 # date pinned by the template. vLLM serves the MXFP4 release and wraps only the attention projections, so the MXFP4
@@ -219,6 +221,28 @@ INKLING2_MINI = ModelProfile(
     engine_lora_modules=None,
     recipe="competition/grounded/sft-inkling2-mini-grounded-lora.yaml",
 )
+# Instruct-2512 has no reasoning mode: the reply is all answer. The release ships params.json and
+# consolidated.safetensors beside the HF files, which vLLM's auto config format routes to Pixtral under Mistral-native
+# names, so the eval forces the HF route, whose module names the adapter keeps. That route applies no llama-4 query
+# scale, which is 1.0 below position 16,384, past every prompt and reply here. Neither the card nor
+# generation_config.json states a sampling; 0.15 is the temperature Mistral recommends on its Small 3.x instruct cards.
+MINISTRAL_3_8B = ModelProfile(
+    hub_id="mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    revision="fb3313d27dd71163eb24636a1845883489b542f2",
+    chat_template=None,
+    assistant_marker="[/INST]",
+    reasoning_strength=None,
+    reasoning_effort=None,
+    template_kwargs={},
+    reply_format="think",
+    temperature=0.15,
+    top_p=1.0,
+    top_k=0,
+    multimodal=True,
+    engine_lora_modules=("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
+    recipe="competition/grounded/sft-ministral3-8b-grounded-lora.yaml",
+    engine_kwargs={"config_format": "hf", "load_format": "hf", "tokenizer_mode": "hf"},
+)
 PROFILES = {
     profile.hub_id: profile
     for profile in (
@@ -231,6 +255,7 @@ PROFILES = {
         NEMOTRON_3_5_LIGHTNING,
         GEMMA4_26B_A4B,
         INKLING2_MINI,
+        MINISTRAL_3_8B,
     )
 }
 
