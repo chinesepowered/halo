@@ -2,6 +2,8 @@
 the general check's items, and a seeded draw that fills each stratum's quota:
 python -m pytest competition/grounded/test_build_replay_prompts.py"""
 
+import json
+
 import pytest
 from build_replay_prompts import (
     MAX_CHARACTERS,
@@ -10,6 +12,7 @@ from build_replay_prompts import (
     build_prompts,
     gsm8k_train_prompts,
     overlaps,
+    tool_prompts,
     tulu_prompts,
     unusable,
 )
@@ -67,6 +70,38 @@ def _pools(sizes: dict[str, int]) -> dict[str, list[dict]]:
 )
 def test_unusable(prompt, reason):
     assert unusable(prompt) == reason
+
+
+def test_a_prompt_with_tools_may_hold_a_link_and_ask_for_a_tool():
+    prompt = "Use the API to list the users of https://example.com/team."
+    assert unusable(prompt) == "link" and unusable(prompt, with_tools=True) is None
+    assert unusable("x" * (MAX_CHARACTERS + 1), with_tools=True) == "too_long"
+
+
+def test_tool_prompts_take_single_call_conversations_with_their_tools():
+    tools = [{"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}]
+
+    def row(index: int, calls: int, offered: list[dict]) -> dict:
+        reply = '<tool_call>\n{"name": "f", "arguments": {}}\n</tool_call>\n' * calls
+        turns = [
+            {"from": "system", "value": "S"},
+            {"from": "human", "value": f"Ask {index}"},
+            {"from": "gpt", "value": reply},
+        ]
+        return {"id": f"r{index}", "tools": json.dumps(offered), "conversations": turns}
+
+    # Two calls, no call and no tool offered are left out.
+    records = tool_prompts([row(0, 1, tools), row(1, 2, tools), row(2, 0, tools), row(3, 1, [])])
+    assert records == [
+        {
+            "id": "hermes-r0",
+            "stratum": "tool_use",
+            "prompt": "Ask 0",
+            "tools": tools,
+            "source": "NousResearch/hermes-function-calling-v1@dae3e1d28cfbcf4b915c04ea1e072030529b4bda/"
+            "func-calling-singleturn.json#r0",
+        }
+    ]
 
 
 def test_a_stratum_takes_the_first_user_turn_of_its_subset_that_its_pattern_matches():
@@ -139,6 +174,17 @@ def test_the_draw_is_seeded_interleaved_and_fills_each_quota(tmp_path):
     assert report["chat"]["candidates"] == 12 and report["math"]["kept"] == 4
     other, _ = build_prompts(_pools({"chat": 30, "math": 20}), REFERENCES, seed=1, quotas=quotas)
     assert [record["id"] for record in other] != [record["id"] for record in prompts]
+
+
+def test_tool_prompts_keep_their_tools_through_the_draw():
+    pools = _pools({"chat": 6, "tool_use": 6})
+    tools = [{"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}]
+    for index, record in enumerate(pools["tool_use"]):
+        record |= {"tools": tools, "prompt": f"Call f for https://example.com/{index} and {record['prompt']}"}
+    prompts, report = build_prompts(pools, REFERENCES, seed=0, quotas={"chat": 3, "tool_use": 3})
+    drawn = [record for record in prompts if record["stratum"] == "tool_use"]
+    assert len(drawn) == 3 and all(record["tools"] == tools for record in drawn)
+    assert report["tool_use"]["dropped"] == {} and report["chat"]["dropped"] == {}
 
 
 def test_repeats_unusable_and_overlapping_prompts_are_never_drawn():

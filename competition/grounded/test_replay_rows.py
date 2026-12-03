@@ -1,20 +1,56 @@
 """Replay rows with a tokenizer built in memory (the pinned templates render text alone): the prompt the general check
-sends, each sampled reply's row or drop reason, and message keys `datasets` reads as one struct:
+sends, each sampled reply's row or drop reason, a tool call's row under its tools, and one column and key set
+`datasets` reads as one struct, a tool row rendered as Halo's SFT renders it; Ministral's own template through its
+release tokenizer, skipped when that is neither cached nor downloadable:
 python -m pytest competition/grounded/test_replay_rows.py"""
+
+import json
 
 import datasets
 import general_check
 import pytest
 from grpo_rollouts import build_renderer, turn_shape
 from jsonl import write_jsonl
-from model_profiles import GLIMMER, GPT_OSS_20B, PROFILES, QWEN3_5_4B, prompt_token_ids
-from replay_rows import Sample, prepare, replay_row, require_prompts, uniform_messages, verify_renders
+from model_profiles import GLIMMER, GPT_OSS_20B, MINISTRAL_3_8B, PROFILES, QWEN3_5_4B, load_tokenizer, prompt_token_ids
+from replay_rows import (
+    Sample,
+    prepare,
+    render_row,
+    replay_row,
+    require_prompts,
+    tool_row,
+    uniform_rows,
+    verify_renders,
+)
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
 
+from halo.data.chat_render import render_conversation
+
 RECORD = {"id": "tulu-1", "stratum": "chat", "prompt": "Name three primes."}
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "area",
+            "description": "The area of a square.",
+            "parameters": {"type": "object", "properties": {"side": {"type": "integer"}}, "required": ["side"]},
+        },
+    }
+]
+TOOL_RECORD = {
+    "id": "hermes-1",
+    "stratum": "tool_use",
+    "prompt": "What is the area of a square of side 4?",
+    "tools": TOOLS,
+}
 QWEN_STOP, GLIMMER_STOP = "<|im_end|>", "<|eot|>"
 GLIMMER_REPLY = " to=self<|message|>Small ones.<|eom|><|start|>assistant to=user<|message|>2, 3 and 5."
+QWEN_CALL = "<tool_call>\n<function=area>\n<parameter=side>\n4\n</parameter>\n</function>\n</tool_call>"
+ATEM_CALL = (
+    ' to=self<|message|>Use area.<|eom|><|start|>assistant to=area<|message|><atem:function_calls>\n<atem:invoke name="area">'
+    '\n<atem:parameter name="side">4</atem:parameter>\n</atem:invoke>\n</atem:function_calls>'
+)
 
 
 def _tokenizer() -> PreTrainedTokenizerFast:
@@ -23,16 +59,21 @@ def _tokenizer() -> PreTrainedTokenizerFast:
     return PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]")
 
 
-def _setup(profile):
-    tokenizer = _tokenizer()
+def _setup(profile, record=RECORD, tokenizer=None):
+    tokenizer = tokenizer or _tokenizer()
     level = profile.eval_template_kwargs.get("reasoning_effort")
-    render = build_renderer(tokenizer, profile, level)
-    return tokenizer, level, render, turn_shape(render, tokenizer), prepare(tokenizer, profile, render, RECORD)
+    shape = turn_shape(build_renderer(tokenizer, profile, level), tokenizer)
+    return tokenizer, level, shape, prepare(tokenizer, profile, record, level)
 
 
 def _row(profile, text: str, stop: str, finish: str = "stop", tokens: int = 7, max_length: int | None = None):
-    tokenizer, level, render, shape, prompt = _setup(profile)
-    return replay_row(prompt, Sample(text, finish, stop, tokens), shape, render, tokenizer, level, max_length)
+    tokenizer, level, shape, prompt = _setup(profile)
+    return replay_row(prompt, Sample(text, finish, stop, tokens), shape, profile, tokenizer, level, max_length)
+
+
+def _tool_row(profile, text: str, stop: str, tokenizer=None):
+    tokenizer, level, shape, prompt = _setup(profile, TOOL_RECORD, tokenizer)
+    return tool_row(prompt, Sample(text, "stop", stop, 30), shape, profile, tokenizer, level, None)
 
 
 @pytest.mark.parametrize(
@@ -40,9 +81,9 @@ def _row(profile, text: str, stop: str, finish: str = "stop", tokens: int = 7, m
     [(QWEN3_5_4B, "<|im_start|>assistant\n<think>\n\n</think>\n\n"), (GLIMMER, "<|start|>assistant")],
 )
 def test_the_prompt_is_the_general_checks_in_eval_mode(profile, opening):
-    tokenizer, _, _, _, prompt = _setup(profile)
+    tokenizer, _, _, prompt = _setup(profile)
     text = general_check.render_prompt(tokenizer, profile, RECORD)
-    assert prompt.ids == prompt_token_ids(tokenizer, text)
+    assert prompt.ids == prompt_token_ids(tokenizer, text) and prompt.tools is None
     assert prompt.messages == [
         {"role": "system", "content": general_check.system_prompt(profile.reasoning_strength)},
         {"role": "user", "content": "Name three primes."},
@@ -51,14 +92,21 @@ def test_the_prompt_is_the_general_checks_in_eval_mode(profile, opening):
     assert prompt.opening == opening and text.endswith(opening)
 
 
+def test_a_tool_prompt_declares_its_tools_as_the_general_check_does():
+    tokenizer, _, _, prompt = _setup(QWEN3_5_4B, TOOL_RECORD)
+    text = general_check.render_prompt(tokenizer, QWEN3_5_4B, TOOL_RECORD)
+    assert prompt.ids == prompt_token_ids(tokenizer, text) and '"name": "area"' in text
+    assert json.loads(prompt.tools) == TOOLS and prompt.prefix == "<think>\n\n</think>\n\n"
+
+
 def test_a_reply_that_renders_back_becomes_a_row_with_its_reasoning_and_level():
-    system, user = _setup(QWEN3_5_4B)[4].messages
+    system, user = _setup(QWEN3_5_4B)[3].messages
     assert _row(QWEN3_5_4B, "2, 3 and 5.", QWEN_STOP) == (
         {"messages": [system, user, {"role": "assistant", "content": "2, 3 and 5.", "reasoning_content": None}]},
         None,
     )
     row, reason = _row(GLIMMER, GLIMMER_REPLY, GLIMMER_STOP)
-    assert reason is None and "reasoning_effort" not in row
+    assert reason is None and "reasoning_effort" not in row and "tools" not in row
     assert row["messages"][0]["content"].endswith("Reasoning strength: low.")
     assert row["messages"][-1] == {"role": "assistant", "content": "2, 3 and 5.", "reasoning_content": "Small ones."}
     harmony = (
@@ -85,30 +133,108 @@ def test_each_unfit_reply_is_dropped_with_its_reason(profile, text, stop, finish
     assert _row(profile, text, stop, finish, max_length=max_length) == (None, reason)
 
 
-def test_uniform_messages_give_every_message_the_same_keys_datasets_reads_as_a_struct(tmp_path):
+@pytest.mark.parametrize(
+    ("profile", "text", "stop", "arguments", "reasoning"),
+    [
+        # Qwen3.5's parameter blocks hold text; an ATEM value reads as JSON where it parses, as vLLM reads it.
+        (QWEN3_5_4B, QWEN_CALL, QWEN_STOP, {"side": "4"}, None),
+        (GLIMMER, ATEM_CALL, GLIMMER_STOP, {"side": 4}, "Use area."),
+    ],
+)
+def test_a_call_becomes_the_assistants_tool_calls_beside_the_rows_tools(profile, text, stop, arguments, reasoning):
+    tokenizer, level, shape, prompt = _setup(profile, TOOL_RECORD)
+    row, reason = tool_row(prompt, Sample(text, "stop", stop, 30), shape, profile, tokenizer, level, None)
+    assert reason is None and json.loads(row["tools"]) == TOOLS
+    (call,) = row["messages"][-1]["tool_calls"]
+    assert call == {"type": "function", "function": {"name": "area", "arguments": json.dumps(arguments)}}
+    assert row["messages"][-1]["content"] == "" and row["messages"][-1]["reasoning_content"] == reasoning
+    # These templates write a block per argument and take no JSON text: the render parses it, as Halo's does, and
+    # the row trains the turn the model wrote.
+    assert render_row(tokenizer, profile, row).endswith(prompt.opening + text + shape.tail(stop))
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        (QWEN_CALL + "\n" + QWEN_CALL, "not_one_call"),
+        ("I would answer in words.", "not_one_call"),
+        ("Let me call it.\n" + QWEN_CALL, "renders_differently"),
+    ],
+)
+def test_a_reply_without_one_bare_call_is_dropped(text, reason):
+    assert _tool_row(QWEN3_5_4B, text, QWEN_STOP) == (None, reason)
+
+
+@pytest.fixture(scope="module")
+def ministral_tokenizer():
+    try:
+        return load_tokenizer(MINISTRAL_3_8B.hub_id, MINISTRAL_3_8B.revision)
+    except OSError as error:
+        pytest.skip(f"the Ministral 3 tokenizer is neither cached nor downloadable: {error}")
+
+
+def test_ministral_trains_its_call_text_as_written_and_ends_the_turn(ministral_tokenizer):
+    call = '[TOOL_CALLS]area[ARGS]{"side": 4}'
+    row, reason = _tool_row(MINISTRAL_3_8B, call, "</s>", ministral_tokenizer)
+    assert reason is None
+    # The template writes JSON text arguments as stored, so the row keeps the model's text.
+    assert row["messages"][-1]["tool_calls"][0]["function"]["arguments"] == '{"side": 4}'
+    text = render_row(ministral_tokenizer, MINISTRAL_3_8B, row)
+    assert "[AVAILABLE_TOOLS]" in text and text.endswith(f"[/INST]{call}</s>")
+    for unfit, why in ((call + call, "not_one_call"), ("Sure. " + call, "renders_differently")):
+        assert _tool_row(MINISTRAL_3_8B, unfit, "</s>", ministral_tokenizer) == (None, why)
+    # A compact JSON spelling is not the template's: the row would train other text than the model wrote.
+    compact = _tool_row(MINISTRAL_3_8B, '[TOOL_CALLS]area[ARGS]{"side":4}', "</s>", ministral_tokenizer)
+    assert compact == (None, "renders_differently")
+
+
+@pytest.mark.parametrize(
+    ("profile", "arguments", "written"),
+    [
+        # Ministral's template writes JSON text arguments as stored: a compact spelling stays compact.
+        (MINISTRAL_3_8B, '{"side":4}', '[TOOL_CALLS]area[ARGS]{"side":4}</s>'),
+        # Qwen3.5's raises on text and writes a block per argument of the parsed mapping.
+        (QWEN3_5_4B, '{"side": 4}', "<parameter=side>\n4\n</parameter>"),
+    ],
+)
+def test_a_tool_row_renders_as_halos_sft_renders_it(request, profile, arguments, written):
+    tokenizer = request.getfixturevalue("ministral_tokenizer") if profile is MINISTRAL_3_8B else _tokenizer()
+    if profile.chat_template:
+        tokenizer.chat_template = profile.template_text
+    call = {"type": "function", "function": {"name": "area", "arguments": arguments}}
+    messages = [
+        {"role": "user", "content": TOOL_RECORD["prompt"]},
+        {"role": "assistant", "content": "", "tool_calls": [call]},
+    ]
+    row = {"messages": messages, "tools": json.dumps(TOOLS)}
+    halo = render_conversation(tokenizer, messages, row, conversation_field="messages", tools_field="tools")
+    assert render_row(tokenizer, profile, row) == halo and written in halo
+
+
+def test_uniform_rows_give_one_column_and_key_set_datasets_reads_as_a_struct(tmp_path):
     plain = _row(QWEN3_5_4B, "2, 3 and 5.", QWEN_STOP)[0]
     reasoned = _row(GLIMMER, GLIMMER_REPLY, GLIMMER_STOP)[0]
-    # A key no message gives a value is left out; a key one message gives a value goes to every message.
-    assert [list(m) for m in uniform_messages([plain])[0]["messages"]] == [["role", "content"]] * 3
-    rows = uniform_messages([plain, reasoned])
-    assert {tuple(m) for row in rows for m in row["messages"]} == {("role", "content", "reasoning_content")}
-    assert (
-        rows[1]["messages"][-1]["reasoning_content"] == "Small ones."
-        and rows[0]["messages"][0]["reasoning_content"] is None
-    )
-    write_jsonl(tmp_path / "mixed_keys.jsonl", [plain, reasoned])
+    call = _tool_row(QWEN3_5_4B, QWEN_CALL, QWEN_STOP)[0]
+    # A column or key nothing gives a value is left out.
+    assert uniform_rows([plain]) == [{"messages": [{k: m[k] for k in ("role", "content")} for m in plain["messages"]]}]
+    rows = uniform_rows([plain, reasoned, call])
+    assert {tuple(row) for row in rows} == {("messages", "tools")} and rows[0]["tools"] is None
+    keys = {tuple(message) for row in rows for message in row["messages"]}
+    assert keys == {("role", "content", "reasoning_content", "tool_calls")}
+    write_jsonl(tmp_path / "mixed_keys.jsonl", [plain, reasoned, call])
     write_jsonl(tmp_path / "uniform.jsonl", rows)
     load = lambda name: datasets.load_dataset("json", data_files=str(tmp_path / name), split="train")  # noqa: E731
     assert isinstance(load("mixed_keys.jsonl").features["messages"].feature, datasets.Json)
-    assert load("uniform.jsonl").features["messages"].feature == {
-        "role": datasets.Value("string"),
-        "content": datasets.Value("string"),
-        "reasoning_content": datasets.Value("string"),
+    features = load("uniform.jsonl").features
+    assert features["tools"] == datasets.Value("string")
+    assert features["messages"].feature["tool_calls"].feature["function"] == {
+        "name": datasets.Value("string"),
+        "arguments": datasets.Value("string"),
     }
 
 
 @pytest.mark.parametrize("profile", [p for p in PROFILES.values() if p.chat_template], ids=lambda p: p.hub_id)
-def test_uniform_keys_leave_every_pinned_templates_render_unchanged(profile):
+def test_uniform_rows_leave_every_pinned_templates_render_unchanged(profile):
     tokenizer = _tokenizer()
     level = {} if profile.reasoning_effort is None else {"reasoning_effort": profile.reasoning_effort}
     prompt = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]
@@ -116,7 +242,7 @@ def test_uniform_keys_leave_every_pinned_templates_render_unchanged(profile):
         {"messages": [*prompt, {"role": "assistant", "content": "A"}], **level},
         {"messages": [*prompt, {"role": "assistant", "content": "A", "reasoning_content": "R"}], **level},
     ]
-    verify_renders(profile, tokenizer, rows, uniform_messages(rows))
+    verify_renders(profile, tokenizer, rows, uniform_rows(rows))
 
 
 def test_verify_renders_names_the_first_row_that_changed():

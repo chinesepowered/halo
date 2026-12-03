@@ -76,6 +76,41 @@ def test_too_few_replay_rows_all_go_in():
     assert len(mixed) == 80
 
 
+def _tool_rows(n: int) -> list[dict]:
+    tools = [{"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}]
+    call = {"type": "function", "function": {"name": "f", "arguments": '{"x": 1}'}}
+    return [
+        {
+            "messages": [
+                {"role": "system", "content": "You are a helpful AI assistant."},
+                {"role": "user", "content": f"Call f {i}."},
+                {"role": "assistant", "content": "", "tool_calls": [call]},
+            ],
+            "tools": json.dumps(tools),
+        }
+        for i in range(n)
+    ]
+
+
+def test_tool_rows_mix_in_with_their_tools_column(tmp_path, monkeypatch):
+    write_jsonl(tmp_path / "grounded.jsonl", _grounded(7))
+    write_jsonl(tmp_path / "replay.jsonl", [*_replay(2), *_tool_rows(1)])
+    monkeypatch.setattr(mix_sft, "load_tokenizer", _tokenizer)
+    argv = ["mix_sft.py", "--model", QWEN3_5_4B.hub_id, "--grounded", str(tmp_path / "grounded.jsonl")]
+    argv += ["--replay", str(tmp_path / "replay.jsonl"), "--out", str(tmp_path / "mixed.jsonl")]
+    monkeypatch.setattr(sys, "argv", argv)
+    mix_sft.main()
+    rows = read_jsonl(tmp_path / "mixed.jsonl")
+    report = json.loads((tmp_path / "mixed.jsonl.report.json").read_text(encoding="utf-8"))
+    assert report["tool_rows"] == 1 and report["columns"] == ["messages", "tools"]
+    assert sum(row["tools"] is None for row in rows) == 9
+    loaded = datasets.load_dataset("json", data_files=str(tmp_path / "mixed.jsonl"), split="train")
+    assert loaded.features["tools"] == datasets.Value("string")
+    assert loaded.features["messages"].feature["tool_calls"].feature["function"]["arguments"] == datasets.Value(
+        "string"
+    )
+
+
 def test_rows_of_different_profiles_are_refused():
     with pytest.raises(ValueError, match="different columns"):
         mix(_grounded(5), [{**row, "reasoning_effort": "low"} for row in _replay(5)], 0.3, seed=0)
@@ -103,6 +138,8 @@ def test_the_command_writes_a_mix_datasets_reads_as_one_struct(tmp_path, monkeyp
         "rows": 17,
         "replay_share": round(3 / 17, 4),
         "seed": 0,
+        "tool_rows": 0,
+        "columns": ["messages"],
         "message_keys": ["role", "content", "reasoning_content"],
         "sha256": None,
     }

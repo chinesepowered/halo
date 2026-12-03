@@ -1,7 +1,8 @@
 """Sample the base model's own replies to the replay prompts (build_replay_prompts.py) in vLLM in the general check's
 eval mode (general_eval.py's prompt: the neutral system prompt and the profile's template variables; eval.py's engine
 and seeds; the profile's sampling), and write the kept replies as SFT rows (replay_rows.py) for mix_sft.py, with
-<out>.report.json. A prompt longer than the recipe's max_length, or than --max-model-len less --max-tokens, is skipped.
+<out>.report.json: an answer as the assistant turn, a tool prompt's one call as the assistant's tool_calls beside its
+tools. A prompt longer than the recipe's max_length, or than --max-model-len less --max-tokens, is skipped.
   python3 competition/grounded/sample_replay.py --model Qwen/Qwen3.5-4B --prompts replay_prompts.jsonl \\
       --out replay_sft.jsonl [--config <the SFT recipe the rows feed; default the profile's>]"""
 
@@ -13,13 +14,14 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import general_check
 import torch
 import yaml
 from eval import SEED_STRIDE, build_engine, sampling
 from grpo_rollouts import build_renderer, turn_shape
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import ROOT, load_tokenizer, require_profile
-from replay_rows import Sample, prepare, replay_row, require_prompts, uniform_messages, verify_renders
+from replay_rows import Sample, prepare, replay_row, require_prompts, tool_row, uniform_rows, verify_renders
 from vllm import TokensPrompt
 
 logger = logging.getLogger(__name__)
@@ -65,13 +67,16 @@ def main() -> None:
             f"{config_path.name} trains on {trained}, but the general check renders {profile.chat_template}"
         )
     records = require_prompts(read_jsonl(args.prompts))[: args.limit]
+    if any(record.get("tools") for record in records) and "tool_use" not in general_check.scorable_tasks(
+        profile.reply_format
+    ):
+        raise SystemExit(f"no call reader for the {profile.reply_format!r} reply format: leave out the tool prompts")
     revision = args.revision or profile.revision
 
     tokenizer = load_tokenizer(args.model, revision)
     level = profile.eval_template_kwargs.get("reasoning_effort")
-    render = build_renderer(tokenizer, profile, level)
-    shape = turn_shape(render, tokenizer)
-    prompts = [prepare(tokenizer, profile, render, record) for record in records]
+    shape = turn_shape(build_renderer(tokenizer, profile, level), tokenizer)
+    prompts = [prepare(tokenizer, profile, record, level) for record in records]
     max_length = config.get("max_length")
     fitting = [
         prompt
@@ -96,13 +101,14 @@ def main() -> None:
         output_tokens.append(len(completion.token_ids))
         stop = tokenizer.convert_ids_to_tokens(completion.token_ids[-1]) if completion.token_ids else ""
         sample = Sample(completion.text, completion.finish_reason, stop, len(completion.token_ids))
-        row, reason = replay_row(prompt, sample, shape, render, tokenizer, level, max_length)
+        build = tool_row if prompt.tools else replay_row
+        row, reason = build(prompt, sample, shape, profile, tokenizer, level, max_length)
         if row is None:
-            dropped[reason] += 1
+            dropped[f"{prompt.record.get('stratum')}: {reason}"] += 1
         else:
             rows.append(row)
             kept[prompt.record.get("stratum")] += 1
-    written = uniform_messages(rows)
+    written = uniform_rows(rows)
     verify_renders(profile, tokenizer, rows, written)
     write_jsonl(args.out, written)
     report = {
@@ -115,6 +121,7 @@ def main() -> None:
         "kept_by_stratum": dict(kept),
         "dropped": {reason: count for reason, count in dropped.items() if count},
         "with_reasoning": sum(row["messages"][-1].get("reasoning_content") is not None for row in written),
+        "with_tool_calls": sum(bool(row["messages"][-1].get("tool_calls")) for row in written),
         "sampling": {k: getattr(args, k) for k in ("temperature", "top_p", "top_k", "max_tokens", "seed")},
         "prompt_tokens": {
             "median": statistics.median(len(p.ids) for p in prompts),

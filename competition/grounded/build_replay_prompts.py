@@ -1,9 +1,10 @@
 """Draw the replay prompts: single-turn user prompts from public instruction data at pinned revisions, downloaded
 anonymously, whose replies by the base model itself (sample_replay.py) join a fine-tune's rows (mix_sft.py) so it keeps
 the base model's general behaviour. Strata of the Tulu 3 SFT mixture's first user turns (chat, constrained writing, math
-word problems, chain-of-thought reasoning) plus GSM8K train questions; a prompt with a link, one that needs a tool or
-live data, one past about 1,500 tokens, and one that repeats, quotes or nearly duplicates an item of the general check
-or of its benchmarks are left out. Writes --out and <out>.report.json.
+word problems, chain-of-thought reasoning), GSM8K train questions, and single-call tool prompts with their tools from
+Hermes function calling; a prompt with a link or one that needs a tool or live data (tool prompts aside), one past about
+1,500 tokens, and one that repeats, quotes or nearly duplicates an item of the general check or of its benchmarks are
+left out. Writes --out and <out>.report.json.
   python competition/grounded/build_replay_prompts.py --general-items general_items.jsonl --out replay_prompts.jsonl"""
 
 import argparse
@@ -30,6 +31,13 @@ TULU = "allenai/tulu-3-sft-mixture"
 TULU_REVISION = "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be"
 GSM8K_TRAIN = Source(GSM8K.repo, GSM8K.revision, "main/train-00000-of-00001.parquet")
 GSM8K_TRAIN_QUOTA = 150
+# Apache-2.0; its single-turn file is one JSON array of conversations, each with its tools as JSON text.
+HERMES = Source(
+    "NousResearch/hermes-function-calling-v1",
+    "dae3e1d28cfbcf4b915c04ea1e072030529b4bda",
+    "func-calling-singleturn.json",
+)
+TOOL_QUOTA = 250
 # About 1,500 tokens of English.
 MAX_CHARACTERS = 6000
 # Candidates drawn per stratum, as a multiple of its quota, so the overlap check can drop some and still fill it.
@@ -82,7 +90,10 @@ STRATA = (
     Stratum("math_word_problems", 200, 2, "allenai/tulu-3-sft-personas-math-grade"),
     Stratum("reasoning", 250, 0, "ai2-adapt-dev/flan_v2_converted", _CHAIN_OF_THOUGHT_RE),
 )
-QUOTAS = {stratum.name: stratum.quota for stratum in STRATA} | {"gsm8k_train": GSM8K_TRAIN_QUOTA}
+QUOTAS = {stratum.name: stratum.quota for stratum in STRATA} | {
+    "gsm8k_train": GSM8K_TRAIN_QUOTA,
+    "tool_use": TOOL_QUOTA,
+}
 
 
 def read_tulu(source: Source, subsets: Sequence[str]) -> list[dict]:
@@ -115,12 +126,35 @@ def gsm8k_train_prompts(rows: Sequence[dict]) -> list[dict]:
     ]
 
 
-def unusable(prompt: str) -> str | None:
-    """Why a prompt cannot be replayed, or None: "empty", "too_long" (past MAX_CHARACTERS), "link" or "needs_tools"."""
+def read_hermes(source: Source) -> list[dict]:
+    """The conversations of a pinned Hermes function-calling file, downloaded without a token into the Hub cache."""
+    path = hf_hub_download(source.repo, source.path, repo_type="dataset", revision=source.revision, token=False)
+    return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+
+
+def tool_prompts(rows: Sequence[dict]) -> list[dict]:
+    """The single-call Hermes conversations as tool prompt records in file order: the user turn with the conversation's
+    tools (OpenAI function schemas, as a chat template takes them in tools=). A conversation whose reference reply makes
+    no call or several, or that offers no tool, is skipped."""
+    records = []
+    for row in rows:
+        turns = {turn["from"]: turn["value"] for turn in row["conversations"]}
+        tools = json.loads(row["tools"])
+        if turns.get("gpt", "").count("<tool_call>") == 1 and tools and "human" in turns:
+            record = {"id": f"hermes-{row['id']}", "stratum": "tool_use", "prompt": turns["human"], "tools": tools}
+            records.append(record | {"source": HERMES.locate(row["id"])})
+    return records
+
+
+def unusable(prompt: str, with_tools: bool = False) -> str | None:
+    """Why a prompt cannot be replayed, or None: "empty", "too_long" (past MAX_CHARACTERS), "link" or "needs_tools";
+    a prompt that comes ``with_tools`` may hold a link and ask for a tool, which its tools answer."""
     if not prompt.strip():
         return "empty"
     if len(prompt) > MAX_CHARACTERS:
         return "too_long"
+    if with_tools:
+        return None
     if _LINK_RE.search(prompt):
         return "link"
     return "needs_tools" if _NEEDS_TOOLS_RE.search(prompt) else None
@@ -172,7 +206,7 @@ def build_prompts(
         dropped: Counter = Counter()
         usable = []
         for record in records:
-            reason = unusable(record["prompt"])
+            reason = unusable(record["prompt"], "tools" in record)
             if reason is None and normalized(record["prompt"]) in seen:
                 reason = "duplicate"
             if reason:
@@ -197,6 +231,7 @@ def build_prompts(
             "candidates": len(records),
             "overlaps": dict(Counter(verdicts[record["id"]][0] for record in records if verdicts[record["id"]][0])),
             "kept": quotas[name],
+            "highest_cosine_to_a_reference": round(float(max(verdicts[record["id"]][1] for record in strata[-1])), 3),
         }
     prompts = [record for group in itertools.zip_longest(*strata) for record in group if record is not None]
     kept = [verdicts[record["id"]][1] for record in prompts]
@@ -243,6 +278,7 @@ def main() -> None:
         rows = read_tulu(strata[0].source, [stratum.subset for stratum in strata])
         pools |= {stratum.name: tulu_prompts(stratum, rows) for stratum in strata}
     pools["gsm8k_train"] = gsm8k_train_prompts(read_rows(GSM8K_TRAIN))
+    pools["tool_use"] = tool_prompts(read_hermes(HERMES))
     references = [item["prompt"] for item in items] + benchmark_texts()
     prompts, report = build_prompts(pools, references, args.seed)
     write_jsonl(args.out, prompts)
