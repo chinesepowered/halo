@@ -1,0 +1,73 @@
+# SFT — Gemma 4 26B-A4B LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five
+# per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, attention and
+# tokens as in examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml, template as the family's RL recipes; LoRA rank,
+# batch and learning rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
+# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply, and its
+# reasoning_effort column "low": the template turns thinking on and states the level in the system turn. A reply that
+# carries no reasoning renders no thought channel, so the model learns to answer at once; the eval renders its
+# prompts with the same template and level, whose generation prompt ends on the reply turn's opening.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+# 51.6 GB bf16, loaded whole at EP1: every routed expert on the one GPU, run by the grouped GEMM. Text rows take the
+# text data path of the multimodal class.
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+moe_balancing: none                   # Gemma 4 has no balancing path
+attn_implementation: sdpa             # the only viable backend (global_head_dim 512); built as sdpa_flex_sliding on CUDA
+
+# --- Dataset ---
+# The launcher writes the rows to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_gemma4.jsonl
+conversation_field: messages
+reasoning_effort_field: reasoning_effort
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+# The language model's attention only (the vision tower's projections share the names). The five full-attention
+# layers (5, 11, 17, 23, 29) have no v_proj: V is their k_proj's output, and vLLM loads k_proj into both slots of
+# qkv_proj, so an adapter on their k_proj would reach K alone when served. Those layers adapt q_proj and o_proj.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.(\d+\.self_attn\.(q_proj|v_proj|o_proj)|(?!(5|11|17|23|29)\.)\d+\.self_attn\.k_proj)'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-gemma4-26b-a4b-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>

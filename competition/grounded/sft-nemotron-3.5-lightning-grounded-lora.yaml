@@ -1,0 +1,75 @@
+# SFT — Nemotron 3.5 Lightning 30B-A3B LoRA for grounded answering on one H200 (141 GB): answer only from fresh
+# documents (up to five per question), cite a passage id after every claim, or reply with the fixed abstention
+# sentence. Model, LoRA targets less the experts, and tokens as in examples/sft/nemotron_h/nemotron-3.5-lightning-ep8-
+# lora.yaml; LoRA rank, batch and learning rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
+# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply. The hub
+# template renders a reply that carries no reasoning as <think></think> plus its text, and that block trains with it;
+# the eval renders its prompts with enable_thinking false, whose generation prompt ends on the same <think></think>.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+# Plain bf16, 63 GB, loaded whole at EP1: every routed expert on the one GPU, run by the grouped GEMM.
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+# The router and experts are frozen, so nothing is balanced; the router's fp32 e_score_correction_bias routes as shipped.
+moe_balancing: none
+
+# --- Dataset ---
+# The launcher writes the rows to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_nemotron.jsonl
+conversation_field: messages
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+# Attention (6 of 52 layers) and Mamba (23) via PEFT; conv1d takes no adapter. No expert adapters: Halo's native
+# expert LoRA is folded into a 59 GiB checkpoint rather than served as an adapter, and the eval serves this one on vLLM
+# with enable_lora (qkv_proj, o_proj, in_proj, out_proj).
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut; the longest row is 6.9k tokens
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-nemotron-3.5-lightning-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+# The tokenizer pads with its eos, <|im_end|>; <unk> is the pad id the release's config records, so an export keeps it.
+pad_token: <unk>
+assistant_message_template: "<|im_start|>assistant\n"

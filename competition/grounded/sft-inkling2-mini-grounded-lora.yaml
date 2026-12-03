@@ -1,0 +1,70 @@
+# SFT — Inkling-2-Mini LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five
+# per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, LoRA targets,
+# checkpointing and tokens as in examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml; LoRA rank, batch and learning
+# rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
+# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply, and its
+# reasoning_effort column "low", which the model's own template writes as the system message "Thinking effort level:
+# 0.2" (0.9 when unset). A reply that carries no reasoning renders as one text message, so the model learns to answer
+# at once; the eval renders its prompts with the same template and level, and they end where the reply turn opens.
+# Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+# from_pretrained dequantizes the release's NVFP4/MXFP8 experts to bf16 (52.8 GB) and trains it whole at EP1, every
+# expert frozen: agent-docs/models/inkling2.md#inkling-2-mini.
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+moe_balancing: none                   # the experts are frozen, so there is no routing to balance
+
+# --- Dataset ---
+# The launcher writes the rows to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_inkling2.jsonl
+conversation_field: messages
+reasoning_effort_field: reasoning_effort
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+# The text tower's attention (the vision tower's also names q/k/v_proj), each projection's inner linear.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-inkling2-mini-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+pad_token: "<|endoftext|>"            # the release's tokenizer names no pad (nor eos) token
+assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it

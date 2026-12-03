@@ -1,0 +1,81 @@
+# SFT — gpt-oss-20b LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five per
+# question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model and release
+# loading as in examples/sft/gptoss/gptoss-20b-multinode-ep.yaml; LoRA rank, batch and learning rate as in
+# sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
+# A row is prompts.build_messages(item, None) (the rules, no reasoning line) plus the item's reference_reply, and its
+# reasoning_effort column "low", which this template writes into the harmony system message as "Reasoning: low". The
+# reply trains as an empty analysis channel then the final channel, so the model learns to answer at once; the eval
+# renders its prompts with the same template and level.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+# The release as OpenAI ships it, its MXFP4 experts decoded to bf16 while loading (41.8 GB): agent-docs/models/gpt-oss.md.
+model_name_or_path: openai/gpt-oss-20b
+model_revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+# The router and experts are frozen, so nothing is balanced; auto would add the hub's 0.9 aux-loss term, whose gradient
+# reaches the attention adapters through the router's input.
+moe_balancing: none
+# Live, frozen sinks: vLLM serves the pretrained sinks, so the adapter trains under the attention it is served with.
+reset_sinks: false
+# Hopper has no fused kernel that carries live sinks (the image's FA3 has no s_aux, FA2 and SDPA drop them); eager holds
+# each layer's score matrix, 4.8 GB at this data's longest row (6.1k tokens).
+attn_implementation: eager
+
+# --- Dataset ---
+# The launcher writes the rows to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train_gpt_oss.jsonl
+conversation_field: messages
+reasoning_effort_field: reasoning_effort
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+# Attention only: the MoE experts are fused parameters PEFT cannot reach, and the eval engine (vLLM over the MXFP4
+# release) serves attention adapters.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut; the longest row is 6.1k tokens
+packing: false                        # gpt-oss packs only on a flash backend
+
+# --- Output ---
+output_dir: checkpoints/sft-gpt-oss-20b-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+chat_template: competition/grounded/templates/gpt-oss-grounded.jinja
+force_chat_template: true
+# The reply turn opens with it; Halo reads <|end|> as a segment closer, so the empty analysis segment and the final
+# channel through <|return|> both train.
+assistant_message_template: "<|start|>assistant"

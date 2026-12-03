@@ -1,0 +1,33 @@
+{#- gpt-oss harmony for the grounded cite-or-abstain task: jinja-templates/gpt-oss/gpt-oss-harmony.jinja without tools
+    and with the current date pinned. The stock template stamps strftime_now() into every render, so an SFT row
+    rendered on training day and an eval prompt rendered on eval day would differ.
+    The first message, system or developer, becomes the developer instructions; reasoning_effort sets the system
+    message's "Reasoning:" line (medium when unset, as upstream). The last assistant turn of a training row renders its
+    reasoning_content in the analysis channel, empty when it carries none, then its content in the final channel,
+    ended by <|return|>; an earlier assistant turn keeps its final channel alone, ended by <|end|>. The generation
+    prompt only opens the assistant turn, so the model writes its own channels. -#}
+{{- "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\n" -}}
+{{- "Knowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\n" -}}
+{{- "Reasoning: " + (reasoning_effort if reasoning_effort is defined and reasoning_effort else "medium") + "\n\n" -}}
+{{- "# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|>" -}}
+{%- if messages[0].role in ("system", "developer") -%}
+    {{- "<|start|>developer<|message|># Instructions\n\n" + messages[0].content + "<|end|>" -}}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {%- set loop_messages = messages -%}
+{%- endif -%}
+{%- for message in loop_messages -%}
+    {%- if message.role == "user" -%}
+        {{- "<|start|>user<|message|>" + message.content + "<|end|>" -}}
+    {%- elif message.role == "assistant" and loop.last and not add_generation_prompt -%}
+        {{- "<|start|>assistant<|channel|>analysis<|message|>" + (message.reasoning_content or "") + "<|end|>" -}}
+        {{- "<|start|>assistant<|channel|>final<|message|>" + message.content + "<|return|>" -}}
+    {%- elif message.role == "assistant" -%}
+        {{- "<|start|>assistant<|channel|>final<|message|>" + message.content + "<|end|>" -}}
+    {%- else -%}
+        {{- raise_exception("gpt-oss-grounded.jinja renders system, developer, user and assistant turns, not " + message.role) -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{- "<|start|>assistant" -}}
+{%- endif -%}

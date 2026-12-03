@@ -1,0 +1,76 @@
+# Offline GRPO — Muse Glimmer 30B, LoRA on one H200, on the grounded cite-or-abstain task: the SFT model's own
+# sampled replies, each rewarded by the eval's correctness rules plus White Circle's policy checks. Derived from
+# examples/grpo/offline/muse_glimmer/offline-grpo-muse-glimmer-30b-gsm8k.yaml (same family settings and template)
+# and from sft-glimmer-grounded-lora.yaml (same LoRA targets).
+# The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base: Halo refuses
+# an adapter directory as model_name_or_path and has no option to start from a saved adapter, so
+# scripts/after_training/merge_peft_adapters.py --streaming folds it first (modal_grpo.py::merge). The policy at step 0
+# is then exactly the model the rollouts were sampled from.
+# Rows: sample_grpo.py, then score_offline_grpo.py with grpo-rewards-whitecircle.yaml, then build_grpo.py.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
+# On Modal: modal run --detach competition/grounded/modal_grpo.py::train --data <grpo_train.jsonl> --label <name>
+
+# --- Model ---
+model_name_or_path: /ftmeta/models/sft-v1b-merged    # modal_grpo.py::merge --output models/sft-v1b-merged writes it
+use_liger_kernel: false               # the family's Liger spec fuses only the loss until a GPU row checks the rest
+
+# --- Dataset ---
+# modal_grpo.py::train uploads its --data file to this path; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/grpo_train.jsonl
+test_size: 0.03                       # a few held-out groups for the eval loss
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64                        # alpha / r = 2, the SFT adapter's scaling
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Offline GRPO ---
+advantage_method: z_norm              # the rewards' magnitudes carry meaning (correct vs. a citation slip); ranks drop it
+loss_type: dapo                       # token mean over the step's rows, each weighted 1/group_size
+drop_degenerate_groups: true          # build_grpo.py already drops them; this keeps a hand-made file honest
+kl_beta: 0.0                          # 1 epoch of LoRA from the sampling policy; a live PEFT reference costs a forward a row
+initial_min_log_prob: -0.5            # schedules to -3.0
+
+# --- Training ---
+per_device_train_batch_size: 1      # hard prompts run to ~6k tokens, as the SFT recipe's rows do
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 completions (8 groups of 4) per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Lengths ---
+max_prompt_length: 7168               # hard prompts render up to ~6,100 tokens; sample_grpo.py refuses a longer one
+max_completion_length: 1536           # sample_grpo.py's --max-tokens 1024 plus the turn's markers, with room to spare
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-glimmer-grounded
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+generate_eval_examples: false         # HF generate on a 30B model per evaluation costs more than the eval itself
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true

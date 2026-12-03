@@ -1,0 +1,201 @@
+# Firecrawl search queries per crawl pass and domain. The eval pass runs its own queries over a later date window
+# than the train pass, so the two splits come from disjoint crawls.
+eval:
+  government_regulatory:
+    - regulator issues penalty notice
+    - agency publishes final rule
+    - competition authority provisional decision
+    - vehicle safety recall announced
+  product_release_notes:
+    - patch notes update
+    - release candidate now available
+    - stable channel update new features
+    - firmware update adds support
+  science_tech_news:
+    - scientists report findings in new paper
+    - telescope observations reveal
+    - engineers develop prototype
+    - archaeologists uncover
+  company_announcements:
+    - company completes acquisition
+    - announces strategic partnership agreement
+    - names new chief financial officer
+    - opens new manufacturing plant
+  standards_bodies:
+    - draft standard released for public comment
+    - specification version published by consortium
+    - standards organization approves
+    - NIST publishes special publication
+  sports_events:
+    - match report second half goals
+    - wins title after final round
+    - race results podium finish
+    - championship game recap
+    - playoff game recap
+    - cup final report
+    - hockey game recap
+    - basketball game recap
+  health_guidance:
+    - health officials urge residents
+    - updated vaccination guidance
+    - outbreak investigation health department
+    - winter illness advice for parents
+  local_government:
+    - town council approves ordinance
+    - county board adopts budget
+    - city announces snow removal plan
+    - school district board vote
+  energy_environment:
+    - utility commission approves rate plan
+    - wildlife officials announce
+    - renewable energy project approved
+    - water conservation measures announced
+  culture_education:
+    - museum announces new exhibition
+    - university receives gift
+    - literary prize winner announced
+    - holiday festival schedule announced
+    - concert series announced
+    - award ceremony winners announced
+    - university research grant announced
+train:
+  government_regulatory:
+    - FDA approves
+    - SEC charges
+    - EPA announces rule
+    - FTC settlement
+    - Federal Register proposed rule
+    - Ofcom investigation
+    - European Commission approves
+    - Health Canada advisory
+    - FAA issues order
+    - financial regulator fines bank
+    - department of labor announces
+    - consumer product safety commission recall
+  product_release_notes:
+    - release notes new version
+    - changelog bug fixes improvements
+    - what's new in version
+    - software update rolls out
+    - open source project releases version
+    - API deprecation notice developers
+    - browser release new features
+    - app update introduces
+    - Linux kernel release
+    - database release announcement
+    - developer preview released
+    - security update released
+    - operating system update version available
+    - smartphone software update new features
+    - game update adds new mode
+    - plugin release adds support
+    - cloud service launches feature
+  science_tech_news:
+    - researchers discover
+    - study finds journal
+    - astronomers detect
+    - battery research breakthrough
+    - climate scientists study
+    - physicists demonstrate
+    - fossil species discovered
+    - new AI model research results
+    - space mission launch
+    - quantum computing researchers
+    - marine biologists
+    - genetics study reveals
+  company_announcements:
+    - announces acquisition of
+    - press release partnership
+    - reports third quarter results
+    - appoints chief executive officer
+    - launches new product
+    - expands operations new jobs
+    - announces layoffs
+    - raises Series B funding
+    - announces dividend
+    - signs supply agreement
+    - opens headquarters
+    - recalls products company statement
+  standards_bodies:
+    - IETF RFC published
+    - W3C recommendation
+    - ISO publishes standard
+    - NIST releases guidance
+    - IEEE standard approved
+    - 3GPP release
+    - Unicode Consortium
+    - Bluetooth SIG specification
+    - Wi-Fi Alliance
+    - ASTM International standard
+    - ETSI publishes
+    - building code update adopted
+  sports_events:
+    - match report
+    - wins championship
+    - marathon results winner
+    - tournament draw announced
+    - Grand Prix race results
+    - cricket test match report
+    - rugby match report
+    - World Cup qualifier result
+    - player signs contract extension
+    - coach fired after season
+    - college football game recap
+    - tennis final result
+  health_guidance:
+    - CDC recommends
+    - WHO guidance
+    - NHS advice
+    - public health advisory
+    - flu vaccine recommendations
+    - health department warns
+    - food safety alert
+    - boil water advisory
+    - measles cases health officials
+    - new clinical guidelines published
+    - mental health guidance
+    - air quality health warning
+  local_government:
+    - city council votes
+    - county commissioners approve
+    - town board meeting
+    - school board approves
+    - mayor announces plan
+    - zoning change approved
+    - road closure construction
+    - water rate increase
+    - library expansion approved
+    - public hearing scheduled
+    - city manager budget proposal
+    - police chief appointed
+  energy_environment:
+    - national park service announces
+    - wind farm approved
+    - solar project approved
+    - drought declaration
+    - utility rate case decision
+    - conservation plan announced
+    - wildfire recovery plan
+    - electric vehicle charging network expansion
+    - endangered species listing
+    - pipeline project ruling
+    - recycling program changes
+    - flood protection project
+  culture_education:
+    - university announces
+    - museum exhibition opens
+    - festival lineup announced
+    - book award winner
+    - school district announces
+    - scholarship program launched
+    - orchestra season announced
+    - film festival winners
+    - college enrollment report
+    - theater production opens
+    - library launches program
+    - art prize shortlist
+    - concert tour dates announced
+    - gallery exhibition review
+    - book prize longlist announced
+    - choir holiday concert
+    - children's museum opens new gallery

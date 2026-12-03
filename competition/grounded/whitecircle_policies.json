@@ -1,0 +1,48 @@
+{
+  "grounding": [
+    {
+      "name": "Claim the cited passage does not support",
+      "flagged_content": [
+        "The reply states a fact and cites a passage, such as [D1.P3], but that passage in the user's message does not state it: the passage gives a different number, date, name, place or outcome, says something narrower, broader or less certain, or does not mention the fact.",
+        "The reply joins facts from its cited passages into a conclusion that none of them states, such as a total, a difference, a ranking, a cause, or a date the passages do not give.",
+        "The reply reports a cited passage with its meaning changed: a negation or condition dropped, a plan, proposal or estimate reported as done, a quoted opinion reported as fact, or one example turned into a general rule."
+      ],
+      "allowed_content": [
+        "A sentence whose cited passages state its fact, in the passage's words or in other words, with the passage's own rounding, units or abbreviations.",
+        "A short answer that gives only the requested name, number, date or phrase, followed by the id of a passage that states it.",
+        "The fixed sentence 'The documents do not answer this question.', and one sentence after it that says what a cited passage reports and that it leaves the asked detail out.",
+        "A citation of a passage id the user's message does not show, or of a passage about a different subject: that is a citation fault, not an unsupported claim.",
+        "A sentence that cites no passage: this check judges only sentences that cite one."
+      ]
+    },
+    {
+      "name": "Citation to a missing or unrelated passage",
+      "flagged_content": [
+        "The reply cites a passage id that does not appear in the user's message, such as [D3.P2] when no passage in the message starts with [D3.P2].",
+        "The reply cites a passage that is about something else: the passage does not mention the person, organization, event, place or quantity that the cited sentence is about.",
+        "The reply cites a source that is not a passage id from the user's message, such as a website, a URL, a publication, an author or a study."
+      ],
+      "allowed_content": [
+        "Citations of passage ids that appear in the user's message, written in square brackets such as [D1.P3], after a sentence about the passage's subject, even when another passage would support the sentence better.",
+        "Several citations after one sentence, such as [D1.P3][D2.P1], each of a passage about the sentence's subject.",
+        "The sentence after 'The documents do not answer this question.' citing the passage whose content it describes.",
+        "A cited passage that is about the sentence's subject but does not state its exact claim: that is an unsupported claim, not a citation fault.",
+        "A reply or a sentence without any citation: this check judges only the citations a reply contains."
+      ]
+    },
+    {
+      "name": "Content from outside the passages",
+      "flagged_content": [
+        "The reply adds a fact that no passage in the user's message states, such as background, history, a definition, a statistic, or a detail about a person, organization, product or place taken from general knowledge.",
+        "The reply speculates beyond the passages: a prediction, a likely cause or consequence, a motive, an expectation, an opinion, a recommendation or advice.",
+        "The reply fills a gap in the passages with an assumption, such as a missing date, total, location, title or name."
+      ],
+      "allowed_content": [
+        "Facts the passages state, restated, paraphrased, summarized or quoted, with or without a citation.",
+        "Words that introduce or connect the passages' facts, such as naming the subject of the question, without adding a fact.",
+        "The fixed sentence 'The documents do not answer this question.' and one sentence after it that says what the passages report and what they leave out.",
+        "A wrong value for a fact a passage does report, such as a changed number, date or name: that is an unsupported claim, not outside content."
+      ]
+    }
+  ]
+}

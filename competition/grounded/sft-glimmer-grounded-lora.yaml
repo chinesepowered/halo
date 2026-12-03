@@ -1,0 +1,71 @@
+# SFT — Muse Glimmer 30B LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five
+# per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Derived from
+# examples/sft/muse_glimmer/muse-glimmer-30b-ultrachat-lora.yaml (same model, revision, LoRA targets and template).
+# A row is prompts.build_messages(item) plus the assistant's reference_reply, with no reasoning_content: the model
+# learns to answer at once under the system prompt's "Reasoning strength: low.", and the eval (run_eval.sh) renders
+# its prompts with the same template.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+# On Modal: modal run --detach competition/grounded/modal_train.py --data <sft_train.jsonl>
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false               # the family's Liger spec fuses only the loss until a GPU row checks the rest
+
+# --- Dataset ---
+# modal_train.py uploads its --data file to this path on the ftmeta Volume; a published run names the HF dataset.
+dataset:
+- /ftmeta/data/sft_train.jsonl
+conversation_field: messages
+test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's seven projections only; the optional original_attention level is where context parallelism's
+# attention wrapper holds q/k/v/o.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+# One row per micro-batch: the composite has no fused head loss, so the fp32 logits over the 202k vocabulary grow with
+# the tokens in a micro-batch, and one 8k row matches the documented 4k recipe's two rows.
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 conversations per optimizer step
+num_train_epochs: 2.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # longer rows are dropped, not cut
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-glimmer-grounded-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+# Every assistant segment opens with it; the model writes its recipient (" to=user") after it, and a turn ends at
+# <|eot|>.
+assistant_message_template: "<|start|>assistant"

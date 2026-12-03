@@ -1,0 +1,170 @@
+"""Each model profile's renders and its agreement with its SFT recipe, with a tokenizer built in memory (the templates
+render text alone): python -m pytest competition/grounded/test_model_profiles.py"""
+
+import pytest
+import yaml
+from build_sft import build_rows
+from model_profiles import (
+    GEMMA4_26B_A4B,
+    GLIMMER,
+    GPT_OSS_20B,
+    NEMOTRON_3_5_LIGHTNING,
+    PROFILES,
+    QWEN3_5_4B,
+    QWEN3_8_27B,
+    ROOT,
+    prompt_token_ids,
+    require_profile,
+)
+from tokenizers import Tokenizer, models, pre_tokenizers
+from transformers import PreTrainedTokenizerFast
+
+QWEN = [profile for profile in PROFILES.values() if profile.hub_id.startswith("Qwen/")]
+
+
+def _tokenizer() -> PreTrainedTokenizerFast:
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.Whitespace()
+    return PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]")
+
+
+def _item() -> dict:
+    passages = [{"pid": "D1.P1", "text": "The council adopted the budget."}]
+    return {
+        "id": "i1",
+        "documents": [{"title": "Budget", "published": "2026-11-25", "passages": passages}],
+        "question": "What did the council adopt?",
+        "reference_reply": "The council adopted the budget [D1.P1].",
+    }
+
+
+@pytest.mark.parametrize("profile", [p for p in PROFILES.values() if p.recipe], ids=lambda p: p.hub_id)
+def test_a_profile_with_a_recipe_agrees_with_it(profile):
+    recipe = yaml.safe_load((ROOT / profile.recipe).read_text(encoding="utf-8"))
+    assert recipe["model_name_or_path"] == profile.hub_id
+    assert recipe["model_revision"] == profile.revision
+    assert recipe.get("chat_template") == profile.chat_template
+    assert recipe["assistant_message_template"] == profile.assistant_marker
+    # A row level reaches the template only through the recipe's reasoning_effort_field.
+    assert (recipe.get("reasoning_effort_field") == "reasoning_effort") == (profile.reasoning_effort is not None)
+
+
+# A profile on the model's own template needs its tokenizer files to render, so only the pinned templates run here.
+@pytest.mark.parametrize("profile", [p for p in PROFILES.values() if p.chat_template], ids=lambda p: p.hub_id)
+def test_every_row_render_opens_with_its_eval_prompt(profile):
+    tokenizer, item = _tokenizer(), _item()
+    prompt = profile.render_prompt(tokenizer, item)
+    row = profile.render_row(tokenizer, build_rows([item], profile)[0])
+    assert row.startswith(prompt)
+    assert item["reference_reply"] in row[len(prompt) :]
+
+
+@pytest.mark.parametrize("profile", QWEN, ids=lambda p: p.hub_id)
+def test_qwen_pins_thinking_off_with_no_level_line(profile):
+    prompt = profile.render_prompt(_tokenizer(), _item())
+    assert prompt.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    assert "Reasoning effort" not in prompt
+    assert profile.split_turn(prompt, "The council adopted the budget [D1.P1].") == (
+        "<think>\n\n</think>\n\n",
+        "",
+        "The council adopted the budget [D1.P1].",
+    )
+
+
+@pytest.mark.parametrize("profile", [QWEN3_5_4B, QWEN3_8_27B], ids=lambda p: p.hub_id)
+def test_thinking_on_at_low_is_an_analysis_render(profile):
+    prompt = profile.render_prompt(_tokenizer(), _item(), template_kwargs={"reasoning_effort": "low"})
+    assert prompt.endswith("<|im_start|>assistant\n<think>\n")
+    assert "Reasoning effort" in prompt
+    assert profile.split_turn(prompt, "check D1\n</think>\n\nIt adopted the budget [D1.P1].")[2] == (
+        "It adopted the budget [D1.P1]."
+    )
+    assert profile.split_turn(prompt, "still thinking")[2] is None
+
+
+def test_qwen3_8_rows_carry_the_level_its_template_states_no_line_for():
+    row = build_rows([_item()], QWEN3_8_27B)[0]
+    assert row["reasoning_effort"] == "medium"
+    assert "Reasoning effort" not in QWEN3_8_27B.render_row(_tokenizer(), row)
+    assert "reasoning_effort" not in build_rows([_item()], QWEN3_5_4B)[0]
+
+
+def test_glimmer_prompt_ends_on_its_marker_with_nothing_written():
+    prompt = GLIMMER.render_prompt(_tokenizer(), _item())
+    assert prompt.endswith(GLIMMER.assistant_marker)
+    assert GLIMMER.split_turn(prompt, " to=user<|message|>A [D1.P1].<|eot|>") == ("", "", "A [D1.P1].")
+    assert build_rows([_item()], GLIMMER)[0].keys() == {"messages"}
+
+
+def test_gpt_oss_states_low_reasoning_in_harmony_with_the_date_pinned():
+    tokenizer, item = _tokenizer(), _item()
+    prompt = GPT_OSS_20B.render_prompt(tokenizer, item)
+    assert prompt.startswith("<|start|>system<|message|>You are ChatGPT")
+    assert "Current date: 2026-12-10\n\nReasoning: low\n\n" in prompt
+    assert "<|start|>developer<|message|># Instructions\n\nYou answer questions" in prompt
+    assert "Reasoning strength" not in prompt
+    assert prompt.endswith("<|end|><|start|>assistant")
+    row = GPT_OSS_20B.render_row(tokenizer, build_rows([item], GPT_OSS_20B)[0])
+    assert row[len(prompt) :] == (
+        "<|channel|>analysis<|message|><|end|><|start|>assistant<|channel|>final<|message|>"
+        "The council adopted the budget [D1.P1].<|return|>"
+    )
+    generated = (
+        "<|channel|>analysis<|message|>D1.P1.<|end|><|start|>assistant<|channel|>final<|message|>It did [D1.P1]."
+    )
+    assert GPT_OSS_20B.split_turn(prompt, generated) == ("", "D1.P1.", "It did [D1.P1].")
+
+
+def test_gemma4_thinks_at_low_and_its_rows_answer_at_once():
+    tokenizer, item = _tokenizer(), _item()
+    prompt = GEMMA4_26B_A4B.render_prompt(tokenizer, item)
+    assert prompt.startswith("<|turn>system\n<|think|>\nYou answer questions")
+    assert "Reasoning effort: low." in prompt
+    assert prompt.endswith("<turn|>\n<|turn>model\n")
+    row = GEMMA4_26B_A4B.render_row(tokenizer, build_rows([item], GEMMA4_26B_A4B)[0])
+    assert row[len(prompt) :].startswith("The council adopted the budget [D1.P1].<turn|>")
+    generated = "<|channel>thought\nD1.P1.<channel|>It did [D1.P1].<turn|>"
+    assert GEMMA4_26B_A4B.split_turn(prompt, generated) == ("", "D1.P1.", "It did [D1.P1].")
+
+
+def test_nemotron_pins_thinking_off_and_reads_the_answer_after_the_closed_block():
+    assert NEMOTRON_3_5_LIGHTNING.eval_template_kwargs == {"enable_thinking": False}
+    assert "reasoning_effort" not in build_rows([_item()], NEMOTRON_3_5_LIGHTNING)[0]
+    prompt = "<|im_start|>user\nq<|im_end|>\n<|im_start|>assistant\n<think></think>"
+    assert NEMOTRON_3_5_LIGHTNING.split_turn(prompt, "It did [D1.P1].") == ("<think></think>", "", "It did [D1.P1].")
+
+
+def test_require_profile_names_the_known_models():
+    assert require_profile("Qwen/Qwen3.5-9B").revision == "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    with pytest.raises(ValueError, match="Qwen/Qwen3.5-0.8B"):
+        require_profile("Qwen/Qwen3-4B-Instruct-2507")
+
+
+class _Tokenizer:
+    """Characters as ids; ``adds_bos`` makes the post-processor prepend BOS (id 0, text <s>)."""
+
+    bos_token, bos_token_id = "<s>", 0
+
+    def __init__(self, adds_bos: bool):
+        self.adds_bos = adds_bos
+
+    def __call__(self, text: str, add_special_tokens: bool) -> dict:
+        ids, rest = [], text
+        while rest:
+            if rest.startswith(self.bos_token):
+                ids.append(self.bos_token_id)
+                rest = rest[len(self.bos_token) :]
+            else:
+                ids.append(ord(rest[0]))
+                rest = rest[1:]
+        return {"input_ids": [self.bos_token_id] * (add_special_tokens and self.adds_bos) + ids}
+
+
+def test_prompt_ids_keep_one_bos_where_the_post_processor_owns_it():
+    owner, verbatim = _Tokenizer(adds_bos=True), _Tokenizer(adds_bos=False)
+    assert prompt_token_ids(owner, "<s>ab") == [0, ord("a"), ord("b")]
+    assert prompt_token_ids(owner, "ab") == [0, ord("a"), ord("b")]
+    assert prompt_token_ids(verbatim, "ab") == [ord("a"), ord("b")]
+    assert prompt_token_ids(verbatim, "<s>ab") == [0, ord("a"), ord("b")]
+    with pytest.raises(ValueError, match="BOS past its first token"):
+        prompt_token_ids(owner, "<s>a<s>b")

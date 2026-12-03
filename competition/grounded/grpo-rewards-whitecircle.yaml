@@ -1,0 +1,20 @@
+# The White Circle reward term of the grounded offline-GRPO run: score_rollouts.py prices every sampled completion
+# with it, paced and on the compact context, and probe_whitecircle.py checks the same term on labelled replies first.
+# One term, so one White Circle check per completion: a second term on this environment would check every completion
+# again against all its policies.
+# The term scores the share of the three whitecircle_policies.json policies a reply does not violate, priced at
+# `weight`; build_grpo.py adds the correctness term (grpo_rewards.py) at weight 1.0, so a flag costs 0.1, a tenth of
+# the correctness term's range. Whether a reply answers or abstains rightly is that term's, which reads the item's
+# labels; the judge, shown only some passages, judges the reply against them.
+# environment_id and policies are placeholders: whitecircle_config.py writes a filled copy, outside the repository,
+# from the block `halo run create-whitecircle-policies` prints for whitecircle_policies.json.
+rewards:
+  - source: whitecircle
+    name: grounding
+    weight: 0.3
+    environment_id: your_environment_id
+    policies: [unsupported_claim_id, bad_citation_id, outside_content_id]
+    view: final                       # the prompt turns and the reply's answer; reasoning is never sent
+    on_error: invalid                 # a completion White Circle cannot score is dropped, never priced
+    max_concurrency: 16
+    request_timeout: 60
