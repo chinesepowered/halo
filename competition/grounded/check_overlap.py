@@ -1,6 +1,8 @@
 """Audit item files, or bundle files before generation, for train/held-out overlap: shared document ids or URLs,
-near-duplicate documents (5-gram shingle Jaccard), documents on one story (TF-IDF cosine) and repeated questions.
-Writes a JSON report and exits non-zero when any shared document, URL, near-duplicate or repeated question is found.
+near-duplicate documents (5-gram shingle Jaccard), documents on one story (TF-IDF cosine), repeated questions and
+similar questions (TF-IDF cosine of the question texts). Writes a JSON report, and with --similar-out the train items of
+every repeated or similar question, the file build_rft.py and sample_grpo.py take as --exclude. Exits non-zero when any
+shared document, URL, near-duplicate, repeated or similar question is found.
 """
 
 import argparse
@@ -10,7 +12,7 @@ import sys
 from pathlib import Path
 
 from documents import normalize_url
-from jsonl import read_jsonl
+from jsonl import read_jsonl, write_jsonl
 from similarity import cosine_matrix, near_duplicate_pairs, tfidf_matrix
 
 logger = logging.getLogger(__name__)
@@ -27,12 +29,29 @@ def split_documents(items: list[dict]) -> dict[str, dict]:
     return docs
 
 
-OVERLAP_FAILURES = ("shared_doc_ids", "shared_urls", "near_duplicates", "repeated_questions")
+OVERLAP_FAILURES = ("shared_doc_ids", "shared_urls", "near_duplicates", "repeated_questions", "similar_questions")
 
 
-def overlap_report(train_items: list[dict], held_items: list[dict], jaccard: float, cosine: float) -> dict:
+def similar_questions(train_items: list[dict], held_items: list[dict], threshold: float) -> list[dict]:
+    """Every (train, held-out) pair of items whose questions reach ``threshold`` TF-IDF cosine, highest first."""
+    train = [item for item in train_items if item.get("question")]
+    held = [item for item in held_items if item.get("question")]
+    if not train or not held:
+        return []
+    rows = tfidf_matrix([item["question"] for item in train + held])
+    sims = cosine_matrix(rows[: len(train)], rows[len(train) :])
+    pairs = [
+        {"train": str(train[t]["id"]), "heldout": str(held[h]["id"]), "cosine": round(float(sims[t, h]), 3)}
+        for t, h in zip(*(sims >= threshold).nonzero(), strict=True)
+    ]
+    return sorted(pairs, key=lambda pair: -pair["cosine"])
+
+
+def overlap_report(
+    train_items: list[dict], held_items: list[dict], jaccard: float, cosine: float, question_cosine: float = 0.6
+) -> dict:
     """Return the overlap between train and held-out items: shared document ids and URLs, near-duplicate documents,
-    same-story pairs, the highest TF-IDF cosine and repeated questions."""
+    same-story pairs, the highest TF-IDF cosine, repeated questions and similar questions."""
     train, held = split_documents(train_items), split_documents(held_items)
     texts = [d["title"] + "\n" + "\n".join(d["passages"]) for d in [*held.values(), *train.values()]]
     n_held = len(held)
@@ -64,7 +83,15 @@ def overlap_report(train_items: list[dict], held_items: list[dict], jaccard: flo
         "repeated_questions": sorted(
             {i["question"] for i in train_items if i.get("question", "").strip().lower() in held_questions}
         ),
+        "similar_questions": similar_questions(train_items, held_items, question_cosine),
     }
+
+
+def overlapping_train_items(train_items: list[dict], report: dict) -> list[dict]:
+    """The train items whose question the report finds repeated or similar in the held-out items, in input order."""
+    repeated = set(report["repeated_questions"])
+    similar = {pair["train"] for pair in report["similar_questions"]}
+    return [item for item in train_items if item.get("question") in repeated or str(item.get("id")) in similar]
 
 
 def main() -> None:
@@ -73,13 +100,17 @@ def main() -> None:
     parser.add_argument("--heldout", nargs="+", required=True, help="the eval and pilot items or bundles")
     parser.add_argument("--jaccard", type=float, default=0.2, help="near-duplicate threshold")
     parser.add_argument("--cosine", type=float, default=0.5, help="same-story threshold, reported only")
+    parser.add_argument("--question-cosine", type=float, default=0.6, help="similar-question threshold")
     parser.add_argument("--out", required=True, help="report JSON")
+    parser.add_argument("--similar-out", help="JSONL of the train items whose question is repeated or similar")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     train_items = [item for path in args.train for item in read_jsonl(path)]
     held_items = [item for path in args.heldout for item in read_jsonl(path)]
-    report = overlap_report(train_items, held_items, args.jaccard, args.cosine)
+    report = overlap_report(train_items, held_items, args.jaccard, args.cosine, args.question_cosine)
     Path(args.out).write_text(json.dumps(report, indent=1) + "\n")
+    if args.similar_out:
+        write_jsonl(args.similar_out, overlapping_train_items(train_items, report))
     failures = {k: len(report[k]) for k in OVERLAP_FAILURES}
     logger.info(
         "overlap: %s; same-story pairs %d; max cosine %.3f",

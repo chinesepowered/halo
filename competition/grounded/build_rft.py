@@ -4,8 +4,8 @@ and well formed, it cites no id the documents lack, and on an answerable item it
 gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which the
 chat template renders back to the text the model sampled.
 
-Writes --out, <out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With
---whitecircle (score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is
+Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get no row. Writes --out,
+<out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With --whitecircle (score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is
 kept only when White Circle found its reply violating none of the term's policies."""
 
 import argparse
@@ -65,6 +65,7 @@ def main() -> None:
     parser.add_argument("--rollouts", required=True, help="sample_grpo.py's rollouts JSONL")
     parser.add_argument("--items", required=True, help="the items the rollouts were sampled for")
     parser.add_argument("--out", required=True, help="SFT JSONL to write")
+    parser.add_argument("--exclude", help="items JSONL whose ids get no row, such as check_overlap.py --similar-out")
     parser.add_argument("--whitecircle", help="score_rollouts.py's output for <out>.chosen.jsonl")
     parser.add_argument("--rewards-config", help="the rewards YAML --whitecircle was scored with")
     parser.add_argument("--term", default="grounding", help="the whitecircle term of the rewards YAML")
@@ -74,7 +75,9 @@ def main() -> None:
         raise SystemExit("--whitecircle and --rewards-config go together")
 
     items = {str(item["id"]): item for item in read_jsonl(args.items)}
-    rows = read_jsonl(args.rollouts)
+    excluded = {str(item["id"]) for item in read_jsonl(args.exclude)} if args.exclude else set()
+    every_row = read_jsonl(args.rollouts)
+    rows = [row for row in every_row if str(row["item_id"]) not in excluded]
     missing = [row["item_id"] for row in rows if str(row["item_id"]) not in items]
     if missing:
         raise SystemExit(f"{len(missing)} rollout rows name no item of {args.items}, such as {missing[0]}")
@@ -102,7 +105,8 @@ def main() -> None:
     write_jsonl(f"{args.out}.chosen.jsonl", chosen_rows)
     report = {
         "items": len(items),
-        "rollout_rows": len(rows),
+        "rollout_rows": len(every_row),
+        "excluded": len(every_row) - len(rows),
         "rows": len(sft),
         "by_kind": dict(Counter(items[str(row["item_id"])]["kind"] for row in kept)),
         "no_qualifying_reply": dict(no_reply),
