@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Trainer-side ``dataset.map`` passes resolve an unset ``dataset_num_proc`` to ``DATASET_NUM_PROC``, not one worker.
-A bound method would ship the model and EP process groups to workers, so ``reject_self_capturing_fn`` refuses it."""
+A bound method would ship the model and EP process groups to a worker that receives it pickled, so
+``reject_self_capturing_fn`` refuses it at more than one worker."""
 
 import inspect
 import types
@@ -21,7 +22,7 @@ from halo.data.pipeline.preferences import tokenize_preference_row
 from halo.trainers.grpo.offline.group_rows import tokenize_offline_grpo_rows
 from halo.trainers.preference.smpo import SMPOTrainer
 
-# >1 is what makes datasets pickle the mapped callable.
+# More than one, where the guard refuses a bound method.
 _WORKERS = 2
 
 

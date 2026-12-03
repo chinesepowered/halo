@@ -14,6 +14,7 @@ from halo.data.preprocessed.shard_index import SHARD_INDEX_FILE, ShardIndex, Sha
 from halo.data.preprocessed.tokenization import resolve_label_eos_token_ids, tokenize_dataset, tokenize_vlm_dataset
 from halo.data.sources.paths import METADATA_FILE, eval_split_name
 from halo.data.vlm_detection import carried_image_columns
+from halo.model_loading.tokenizer_backend import resolve_tokenizer_backend
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
 
 logger = logging.getLogger(__name__)
@@ -125,6 +126,11 @@ def _tokenize_splits(
     eos_token_ids: frozenset[int] | None,
 ) -> dict[str, Dataset]:
     tokenize = tokenize_vlm_dataset if config.is_vlm else tokenize_dataset
+    if not config.is_vlm:
+        # Once for every split: a tokenizer resolved again builds and verifies its encoder again.
+        tokenizer_or_processor = resolve_tokenizer_backend(
+            tokenizer_or_processor, config.tokenizer_backend, hf_call=is_chat_bake(config.mode, config.is_vlm)
+        )
     tokenized = {}
     for split, split_data in splits.items():
         if split_data is None:
