@@ -52,6 +52,8 @@ _ATEM_PARAMETER_RE = re.compile(r'<atem:parameter\b[^>]*?\bname="([^"]+)"[^>]*?>
 _TOOL_CALL_RE = re.compile(r"<tool_call>(.*?)(?:</tool_call>|$)", re.DOTALL)
 _FUNCTION_RE = re.compile(r"<function=([^>\n]+)>(.*?)(?:</function>|$)", re.DOTALL)
 _FUNCTION_PARAMETER_RE = re.compile(r"<parameter=([^>\n]+)>(.*?)(?:</parameter>|(?=<parameter=)|$)", re.DOTALL)
+# A Mistral call's head, as Ministral 3's template writes it: [TOOL_CALLS]<name>[ARGS], its JSON arguments after.
+_MISTRAL_CALL_RE = re.compile(r"\[TOOL_CALLS\]([^\[\]\s]+)\[ARGS\]\s*")
 # What BFCL's string comparison ignores besides case.
 _STRING_NOISE_RE = re.compile(r"[ ,./\-_*^]")
 
@@ -310,9 +312,24 @@ def tagged_calls(answer: str) -> list[ToolCall]:
     return calls
 
 
+def mistral_calls(answer: str) -> list[ToolCall]:
+    """The [TOOL_CALLS]name[ARGS]{...} calls of an answer (Ministral 3), each one's arguments the JSON object right
+    after its head. A call whose arguments are not a JSON object makes no call."""
+    decoder, calls = json.JSONDecoder(), []
+    for head in _MISTRAL_CALL_RE.finditer(answer):
+        try:
+            arguments = decoder.raw_decode(answer, head.end())[0]
+        except json.JSONDecodeError:
+            continue
+        if isinstance(arguments, dict):
+            calls.append(ToolCall(head.group(1), arguments))
+    return calls
+
+
 def _think_calls(turn: str) -> list[ToolCall]:
-    """The <tool_call> blocks a ``think``-format turn writes after its reasoning."""
-    return tagged_calls(split_reply(turn, "think")[1] or "")
+    """The calls a ``think``-format turn writes after its reasoning: <tool_call> blocks, or Mistral's calls."""
+    answer = split_reply(turn, "think")[1] or ""
+    return tagged_calls(answer) + mistral_calls(answer)
 
 
 # Where each reply format writes its calls; tool items run only on a model whose format is here.
@@ -393,13 +410,19 @@ def score_tool_use(item: dict, calls: Sequence[ToolCall]) -> bool:
     return True
 
 
+def scorable_tasks(reply_format: ReplyFormat) -> tuple[Task, ...]:
+    """The tasks the check scores in ``reply_format``: all of them, tool use only where it reads the format's calls
+    (``CALL_READERS``)."""
+    return tuple(task for task in TASKS if task != "tool_use" or reply_format in CALL_READERS)
+
+
 def reject_unscorable(items: Sequence[dict], reply_format: ReplyFormat) -> None:
     """Raises on an item of no known task, and on tool items for a model whose reply format writes calls this check
     cannot read (``CALL_READERS``), so a run stops before it generates."""
     unknown = sorted({str(item.get("task")) for item in items} - set(TASKS))
     if unknown:
         raise ValueError(f"items of unknown tasks {unknown}: the check scores {list(TASKS)}")
-    if reply_format not in CALL_READERS and any(item["task"] == "tool_use" for item in items):
+    if any(item["task"] not in scorable_tasks(reply_format) for item in items):
         raise ValueError(
             f"the check reads no tool calls in the {reply_format!r} reply format (it reads {sorted(CALL_READERS)}): "
             "add a reader to CALL_READERS or leave out the tool_use items"

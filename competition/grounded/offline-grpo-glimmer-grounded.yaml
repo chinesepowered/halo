@@ -11,7 +11,7 @@
 # On Modal: modal run --detach competition/grounded/modal_grpo.py::train --data <grpo_train.jsonl> --label <name>
 
 # --- Model ---
-model_name_or_path: /ftmeta/models/sft-v1b-merged    # modal_grpo.py::merge --output models/sft-v1b-merged writes it
+model_name_or_path: /ftmeta/models/sft-v2-merged     # modal_grpo.py::merge --output models/sft-v2-merged writes it
 use_liger_kernel: false               # the family's Liger spec fuses only the loss until a GPU row checks the rest
 
 # --- Dataset ---

@@ -33,9 +33,11 @@ from general_check import (
     compare,
     final_number,
     format_comparison,
+    mistral_calls,
     reject_unscorable,
     render_prompt,
     report,
+    scorable_tasks,
     score_instructions,
     score_math,
     score_replies,
@@ -394,6 +396,21 @@ def test_tagged_calls_read_json_and_function_blocks():
     assert tagged_calls('<tool_call>{"name": "area"}</tool_call>') == []
 
 
+def test_mistral_calls_read_each_call_to_the_end_of_its_json_arguments():
+    # As Ministral 3's template writes two calls; a brace inside a string ends no call.
+    turn = '[TOOL_CALLS]area[ARGS]{"base": 10, "city": "S}F"}[TOOL_CALLS]geo.distance[ARGS]{"stops": ["A", "B"]}'
+    assert mistral_calls(turn) == [
+        ToolCall("area", {"base": 10, "city": "S}F"}),
+        ToolCall("geo.distance", {"stops": ["A", "B"]}),
+    ]
+    assert mistral_calls('[TOOL_CALLS]area[ARGS]{"base": 10') == []
+    assert mistral_calls("[TOOL_CALLS]area[ARGS][10]") == []
+    # The think reader reads Ministral's calls beside the <tool_call> blocks of Qwen3.5 and Nemotron-H.
+    assert general_check.CALL_READERS["think"]('[TOOL_CALLS]area[ARGS]{"base": 10}') == [
+        ToolCall("area", {"base": 10})
+    ]
+
+
 def _round_trip(profile, assistant: dict) -> list[ToolCall]:
     """The calls the profile's reader finds in the assistant turn its template renders from ``assistant``."""
     tokenizer, item = _tokenizer(), _tool_item()
@@ -515,6 +532,8 @@ def test_glimmer_prompts_tokenize_as_halo_tokenizes_a_row(glimmer_tokenizer):
 
 
 def test_reject_unscorable():
+    assert scorable_tasks("think") == TASKS
+    assert scorable_tasks("harmony") == ("math", "knowledge", "instruction_following")
     reject_unscorable([_math_item(), _tool_item()], "channels")
     reject_unscorable([_math_item()], "harmony")
     with pytest.raises(ValueError, match="no tool calls in the 'harmony' reply format"):
