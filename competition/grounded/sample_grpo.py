@@ -67,7 +67,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--top-p", type=float, help="default: the profile's")
     parser.add_argument("--top-k", type=int, help="default: the profile's")
     parser.add_argument("--max-tokens", type=int, default=1024, help="generation budget, reasoning included")
-    parser.add_argument("--max-model-len", type=int, default=8192)
+    parser.add_argument("--max-model-len", type=int, default=16384, help="the eval's engine window (eval.py)")
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
     parser.add_argument(
