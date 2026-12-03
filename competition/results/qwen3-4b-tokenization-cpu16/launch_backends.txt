@@ -1,8 +1,8 @@
 results/qwen3-4b-tokenization-cpu16/sample/base-1: no backend line: the row config's tokenizer_backend
 results/qwen3-4b-tokenization-cpu16/sample/base-2: no backend line: the row config's tokenizer_backend
 results/qwen3-4b-tokenization-cpu16/sample/base-3: no backend line: the row config's tokenizer_backend
-results/qwen3-4b-tokenization-cpu16/sample/head-1: 2026-12-02 19:11:16,657 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:11:16,657 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554 before its first use.
-results/qwen3-4b-tokenization-cpu16/sample/head-2: 2026-12-02 19:11:58,148 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:11:58,148 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554 before its first use.
-results/qwen3-4b-tokenization-cpu16/sample/head-3: 2026-12-02 19:15:44,374 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:15:44,374 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554 before its first use.
+results/qwen3-4b-tokenization-cpu16/sample/head-1: no backend line: the row config's tokenizer_backend
+results/qwen3-4b-tokenization-cpu16/sample/head-2: no backend line: the row config's tokenizer_backend
+results/qwen3-4b-tokenization-cpu16/sample/head-3: no backend line: the row config's tokenizer_backend
 results/qwen3-4b-tokenization-cpu16/sample/warm-up-base: no backend line: the row config's tokenizer_backend
-results/qwen3-4b-tokenization-cpu16/sample/warm-up-head: 2026-12-02 19:08:04,419 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:08:04,419 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554 before its first use.
+results/qwen3-4b-tokenization-cpu16/sample/warm-up-head: no backend line: the row config's tokenizer_backend
