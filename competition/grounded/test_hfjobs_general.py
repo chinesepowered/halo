@@ -8,7 +8,7 @@ import sys
 import hfjobs_general
 import pytest
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GPT_OSS_20B, QWEN3_5_4B
+from model_profiles import GEMMA4_26B_A4B, GPT_OSS_20B, INKLING2_MINI, QWEN3_5_4B
 
 TASKS = ("math", "knowledge", "instruction_following", "tool_use")
 
@@ -103,17 +103,16 @@ def _launch(monkeypatch, argv: list[str], existing: frozenset[str] = frozenset()
 def test_a_format_the_check_reads_no_calls_in_uploads_its_items_without_the_tool_items(tmp_path, monkeypatch):
     items = _items(tmp_path)
     uploads, launched = _launch(
-        monkeypatch, ["--label", "oss", "--model", GPT_OSS_20B.hub_id, "--items", items, "--step", "base="]
+        monkeypatch, ["--label", "ink", "--model", INKLING2_MINI.hub_id, "--items", items, "--step", "base="]
     )
     local, uploaded = uploads["general_items.jsonl"]
     assert local != items
     assert [item["task"] for item in uploaded] == [task for _ in range(2) for task in TASKS if task != "tool_use"]
     assert launched["spec"]["tree"] == "trees/grounded-x.tar.gz" and launched["token"] == "token"
     # A format the check reads calls in uploads the items file as it is.
-    uploads, _ = _launch(
-        monkeypatch, ["--label", "qwen", "--model", QWEN3_5_4B.hub_id, "--items", items, "--step", "base="]
-    )
-    assert uploads["general_items.jsonl"] == (items, read_jsonl(items))
+    for model in (QWEN3_5_4B.hub_id, GPT_OSS_20B.hub_id, GEMMA4_26B_A4B.hub_id):
+        uploads, _ = _launch(monkeypatch, ["--label", "x", "--model", model, "--items", items, "--step", "base="])
+        assert uploads["general_items.jsonl"] == (items, read_jsonl(items))
 
 
 def test_a_missing_adapter_fails_before_any_upload(tmp_path, monkeypatch):

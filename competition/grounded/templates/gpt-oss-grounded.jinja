@@ -1,24 +1,188 @@
-{#- gpt-oss harmony for the grounded cite-or-abstain task: jinja-templates/gpt-oss/gpt-oss-harmony.jinja without tools
-    and with the current date pinned. The stock template stamps strftime_now() into every render, so an SFT row
-    rendered on training day and an eval prompt rendered on eval day would differ.
+{#- gpt-oss harmony for the grounded cite-or-abstain task and the general check:
+    jinja-templates/gpt-oss/gpt-oss-harmony.jinja with the current date pinned. The stock template stamps strftime_now()
+    into every render, so an SFT row rendered on training day and an eval prompt rendered on eval day would differ.
     The first message, system or developer, becomes the developer instructions; reasoning_effort sets the system
-    message's "Reasoning:" line (medium when unset, as upstream). The last assistant turn of a training row renders its
-    reasoning_content in the analysis channel, empty when it carries none, then its content in the final channel,
-    ended by <|return|>; an earlier assistant turn keeps its final channel alone, ended by <|end|>. The generation
-    prompt only opens the assistant turn, so the model writes its own channels. -#}
+    message's "Reasoning:" line (medium when unset, as upstream). Tools are declared as the stock template declares them,
+    with its macros below. The last assistant turn of a training row renders its reasoning_content in the analysis
+    channel, empty when it carries none, then its content in the final channel, ended by <|return|>; an earlier
+    assistant turn keeps its final channel alone, ended by <|end|>. A turn with a tool call, one call and no content,
+    renders its reasoning_content when it carries one, then the call as the stock template writes it, ended by <|call|>.
+    The generation prompt only opens the assistant turn, so the model writes its own channels. -#}
+{%- macro render_typescript_type(param_spec, required_params, is_nullable=false) -%}
+    {%- if param_spec.type == "array" -%}
+        {%- if param_spec['items'] -%}
+            {%- if param_spec['items']['type'] == "string" -%}
+                {{- "string[]" }}
+            {%- elif param_spec['items']['type'] == "number" -%}
+                {{- "number[]" }}
+            {%- elif param_spec['items']['type'] == "integer" -%}
+                {{- "number[]" }}
+            {%- elif param_spec['items']['type'] == "boolean" -%}
+                {{- "boolean[]" }}
+            {%- else -%}
+                {%- set inner_type = render_typescript_type(param_spec['items'], required_params) -%}
+                {%- if inner_type == "object | object" or inner_type|length > 50 -%}
+                    {{- "any[]" }}
+                {%- else -%}
+                    {{- inner_type + "[]" }}
+                {%- endif -%}
+            {%- endif -%}
+            {%- if param_spec.nullable -%}
+                {{- " | null" }}
+            {%- endif -%}
+        {%- else -%}
+            {{- "any[]" }}
+            {%- if param_spec.nullable -%}
+                {{- " | null" }}
+            {%- endif -%}
+        {%- endif -%}
+    {%- elif param_spec.type is defined and param_spec.type is iterable and param_spec.type is not string and param_spec.type is not mapping and param_spec.type[0] is defined -%}
+        {#- Handle array of types like ["object", "object"] from Union[dict, list] #}
+        {%- if param_spec.type | length > 1 -%}
+            {{- param_spec.type | join(" | ") }}
+        {%- else -%}
+            {{- param_spec.type[0] }}
+        {%- endif -%}
+    {%- elif param_spec.oneOf -%}
+        {#- Handle oneOf schemas - check for complex unions and fallback to any #}
+        {%- set has_object_variants = false -%}
+        {%- for variant in param_spec.oneOf -%}
+            {%- if variant.type == "object" -%}
+                {%- set has_object_variants = true -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {%- if has_object_variants and param_spec.oneOf|length > 1 -%}
+            {{- "any" }}
+        {%- else -%}
+            {%- for variant in param_spec.oneOf -%}
+                {{- render_typescript_type(variant, required_params) -}}
+                {%- if variant.description %}
+                    {{- "// " + variant.description }}
+                {%- endif -%}
+                {%- if variant.default is defined %}
+                    {{ "// default: " + variant.default|tojson }}
+                {%- endif -%}
+                {%- if not loop.last %}
+                    {{- " | " }}
+                {% endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- elif param_spec.type == "string" -%}
+        {%- if param_spec.enum -%}
+            {{- '"' + param_spec.enum|join('" | "') + '"' -}}
+        {%- else -%}
+            {{- "string" }}
+            {%- if param_spec.nullable %}
+                {{- " | null" }}
+            {%- endif -%}
+        {%- endif -%}
+    {%- elif param_spec.type == "number" -%}
+        {{- "number" }}
+    {%- elif param_spec.type == "integer" -%}
+        {{- "number" }}
+    {%- elif param_spec.type == "boolean" -%}
+        {{- "boolean" }}
+
+    {%- elif param_spec.type == "object" -%}
+        {%- if param_spec.properties -%}
+            {{- "{\n" }}
+            {%- for prop_name, prop_spec in param_spec.properties.items() -%}
+                {{- prop_name -}}
+                {%- if prop_name not in (param_spec.required or []) -%}
+                    {{- "?" }}
+                {%- endif -%}
+                {{- ": " }}
+                {{ render_typescript_type(prop_spec, param_spec.required or []) }}
+                {%- if not loop.last -%}
+                    {{-", " }}
+                {%- endif -%}
+            {%- endfor -%}
+            {{- "}" }}
+        {%- else -%}
+            {{- "object" }}
+        {%- endif -%}
+    {%- else -%}
+        {{- "any" }}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_tool_namespace(namespace_name, tools) -%}
+    {{- "## " + namespace_name + "\n\n" }}
+    {{- "namespace " + namespace_name + " {\n\n" }}
+    {%- for tool in tools %}
+        {%- set tool = tool.function %}
+        {%- if tool.description is defined and tool.description %}
+            {{- "// " + tool.description + "\n" }}
+        {%- endif %}
+        {{- "type "+ tool.name + " = " }}
+        {%- if tool.parameters and tool.parameters.properties -%}
+            {{- "(_: " }}
+            {{- "{\n" }}
+            {%- for param_name, param_spec in tool.parameters.properties.items() %}
+                {%- if param_spec.description is defined and param_spec.description %}
+                    {{- "// " + param_spec.description + "\n" }}
+                {%- endif %}
+                {{- param_name }}
+                {%- if param_name not in (tool.parameters.required or []) -%}
+                    {{- "?" }}
+                {%- endif -%}
+                {{- ": " }}
+                {{- render_typescript_type(param_spec, tool.parameters.required or []) }}
+                {%- if param_spec.default is defined -%}
+                    {%- if param_spec.enum %}
+                        {{- ", // default: " + param_spec.default }}
+                    {%- elif param_spec.oneOf %}
+                        {{- "// default: " + param_spec.default }}
+                    {%- else %}
+                        {{- ", // default: " + param_spec.default|tojson }}
+                    {%- endif -%}
+                {%- endif -%}
+                {%- if not loop.last %}
+                    {{- ",\n" }}
+                {%- else %}
+                    {{- "\n" }}
+                {%- endif -%}
+            {%- endfor %}
+            {{- "}) => any;\n\n" }}
+        {%- else -%}
+            {{- "() => any;\n\n" }}
+        {%- endif -%}
+    {%- endfor %}
+    {{- "} // namespace " + namespace_name }}
+{%- endmacro -%}
 {{- "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\n" -}}
 {{- "Knowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\n" -}}
 {{- "Reasoning: " + (reasoning_effort if reasoning_effort is defined and reasoning_effort else "medium") + "\n\n" -}}
-{{- "# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|>" -}}
-{%- if messages[0].role in ("system", "developer") -%}
-    {{- "<|start|>developer<|message|># Instructions\n\n" + messages[0].content + "<|end|>" -}}
-    {%- set loop_messages = messages[1:] -%}
-{%- else -%}
-    {%- set loop_messages = messages -%}
+{{- "# Valid channels: analysis, commentary, final. Channel must be included for every message." -}}
+{%- if tools -%}
+    {{- "\nCalls to these tools must go to the commentary channel: 'functions'." -}}
 {%- endif -%}
+{{- "<|end|>" -}}
+{%- set has_instructions = messages[0].role in ("system", "developer") -%}
+{%- if has_instructions or tools -%}
+    {{- "<|start|>developer<|message|>" -}}
+    {%- if has_instructions -%}
+        {{- "# Instructions\n\n" + messages[0].content + ("\n\n" if tools else "") -}}
+    {%- endif -%}
+    {%- if tools -%}
+        {{- "# Tools\n\n" + render_tool_namespace("functions", tools) -}}
+    {%- endif -%}
+    {{- "<|end|>" -}}
+{%- endif -%}
+{%- set loop_messages = messages[1:] if has_instructions else messages -%}
 {%- for message in loop_messages -%}
     {%- if message.role == "user" -%}
         {{- "<|start|>user<|message|>" + message.content + "<|end|>" -}}
+    {%- elif message.role == "assistant" and message.tool_calls -%}
+        {%- if message.tool_calls | length > 1 or message.content -%}
+            {{- raise_exception("gpt-oss-grounded.jinja renders one tool call per turn, alone, as harmony writes it") -}}
+        {%- endif -%}
+        {%- set call = message.tool_calls[0].function -%}
+        {%- if message.reasoning_content -%}
+            {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.reasoning_content + "<|end|>" -}}
+        {%- endif -%}
+        {{- "<|start|>assistant to=functions." + call.name + "<|channel|>commentary json<|message|>" -}}
+        {{- (call.arguments if call.arguments is string else call.arguments | tojson) + "<|call|>" -}}
     {%- elif message.role == "assistant" and loop.last and not add_generation_prompt -%}
         {{- "<|start|>assistant<|channel|>analysis<|message|>" + (message.reasoning_content or "") + "<|end|>" -}}
         {{- "<|start|>assistant<|channel|>final<|message|>" + message.content + "<|return|>" -}}

@@ -54,6 +54,22 @@ _FUNCTION_RE = re.compile(r"<function=([^>\n]+)>(.*?)(?:</function>|$)", re.DOTA
 _FUNCTION_PARAMETER_RE = re.compile(r"<parameter=([^>\n]+)>(.*?)(?:</parameter>|(?=<parameter=)|$)", re.DOTALL)
 # A Mistral call's head, as Ministral 3's template writes it: [TOOL_CALLS]<name>[ARGS], its JSON arguments after.
 _MISTRAL_CALL_RE = re.compile(r"\[TOOL_CALLS\]([^\[\]\s]+)\[ARGS\]\s*")
+# A gpt-oss message's recipient, ` to=<recipient>` in the role or the channel part of its header, which vLLM 0.32.0
+# reads as a function unless it is the assistant or one of gpt-oss's built-in tools (or a method of one).
+_HARMONY_RECIPIENT_RE = re.compile(r"\bto=([^\s<]+)")
+_HARMONY_NON_FUNCTIONS = frozenset({"assistant", "browser", "container", "python"})
+# Where a harmony message's body ends: <|end|>, a call's <|call|>, the answer's <|return|> or another message's <|start|>
+# (the engine leaves out the <|call|> or <|return|> it stopped on, so a turn's last body runs to the end of the text).
+_HARMONY_END_RE = re.compile(r"<\|(?:end|call|return|start)\|>")
+# A Gemma 4 call as its template writes one, <|tool_call>call:<name>{<arguments>}<tool_call|>; vLLM 0.32.0's gemma4
+# parser also reads the opener without "call" that some checkpoints write.
+_GEMMA4_CALL_RE = re.compile(r"<\|tool_call>(?:call)?:([^{\s]+)(\{.*?\})<tool_call\|>", re.DOTALL)
+# Where Gemma 4's arguments (the template's format_argument) differ from JSON: a string between <|"|> delimiters, a
+# bare key before its colon, and a bare value.
+_GEMMA4_LEXEME_RE = re.compile(
+    r'<\|"\|>(?P<string>.*?)<\|"\|>|(?P<key>[^\s{}\[\],:<][^{}\[\],:<]*?)(?=\s*:)|(?P<bare>[^\s{}\[\],:<][^{}\[\],:<]*)',
+    re.DOTALL,
+)
 # What BFCL's string comparison ignores besides case.
 _STRING_NOISE_RE = re.compile(r"[ ,./\-_*^]")
 
@@ -326,6 +342,54 @@ def mistral_calls(answer: str) -> list[ToolCall]:
     return calls
 
 
+def harmony_calls(turn: str) -> list[ToolCall]:
+    """The calls of a gpt-oss turn (the text after the prompt's ``<|start|>assistant``), as vLLM 0.32.0 reads them: each
+    message whose header names a function recipient, in its role or its channel part (``to=functions.area``, read as
+    ``area``), its body a JSON object up to the message's end or the end of the text. A body that is not a JSON object
+    makes no call."""
+    calls = []
+    for message in turn.split("<|start|>assistant"):
+        header, opened, body = message.partition("<|message|>")
+        recipient = _HARMONY_RECIPIENT_RE.search(header)
+        if not opened or recipient is None or recipient.group(1).partition(".")[0] in _HARMONY_NON_FUNCTIONS:
+            continue
+        try:
+            arguments = json.loads(_HARMONY_END_RE.split(body, maxsplit=1)[0])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(arguments, dict):
+            calls.append(ToolCall(recipient.group(1).removeprefix("functions."), arguments))
+    return calls
+
+
+def _gemma4_json(lexeme: re.Match) -> str:
+    """One lexeme of Gemma 4's arguments as JSON: a string or a bare key quoted, a bare value kept where JSON reads it
+    as a number, true, false or null and quoted as the text it is otherwise."""
+    if lexeme["bare"] is None:
+        return json.dumps(lexeme["string"] if lexeme["key"] is None else lexeme["key"])
+    value = lexeme["bare"].strip()
+    try:
+        scalar = not isinstance(json.loads(value), str)
+    except json.JSONDecodeError:
+        scalar = False
+    return value if scalar else json.dumps(value)
+
+
+def gemma4_calls(turn: str) -> list[ToolCall]:
+    """The calls of a Gemma 4 model turn: every <|tool_call>call:name{...}<tool_call|>, in its thought channel too, as
+    vLLM 0.32.0's gemma4 parser reads the <|tool_call> token. The arguments are JSON with each string between <|"|>
+    delimiters and bare keys (the template's format_argument); a bare value other than a number, true, false or null
+    reads as text. A call whose arguments do not parse makes no call."""
+    calls = []
+    for name, arguments in _GEMMA4_CALL_RE.findall(turn):
+        try:
+            parsed = json.loads(_GEMMA4_LEXEME_RE.sub(_gemma4_json, arguments))
+        except json.JSONDecodeError:
+            continue
+        calls.append(ToolCall(name, parsed))
+    return calls
+
+
 def _think_calls(turn: str) -> list[ToolCall]:
     """The calls a ``think``-format turn writes after its reasoning: <tool_call> blocks, or Mistral's calls."""
     answer = split_reply(turn, "think")[1] or ""
@@ -333,7 +397,12 @@ def _think_calls(turn: str) -> list[ToolCall]:
 
 
 # Where each reply format writes its calls; tool items run only on a model whose format is here.
-CALL_READERS: dict[str, Callable[[str], list[ToolCall]]] = {"channels": atem_calls, "think": _think_calls}
+CALL_READERS: dict[str, Callable[[str], list[ToolCall]]] = {
+    "channels": atem_calls,
+    "think": _think_calls,
+    "harmony": harmony_calls,
+    "gemma4": gemma4_calls,
+}
 
 
 def _coerce(value: object, schema: dict) -> object:

@@ -9,7 +9,7 @@ import sys
 import hfjobs_replay
 import pytest
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GPT_OSS_20B, MINISTRAL_3_8B, QWEN3_5_4B
+from model_profiles import INKLING2_MINI, MINISTRAL_3_8B, QWEN3_5_4B
 
 TOOLS = [{"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}]
 
@@ -77,7 +77,7 @@ def test_strata_keep_only_the_named_strata(tmp_path, monkeypatch, caplog):
 
 def test_tool_prompts_stay_out_where_no_reader_reads_the_calls(tmp_path, monkeypatch, caplog):
     _mixed_prompts(tmp_path / "prompts.jsonl")
-    argv = ["--label", "g", "--model", GPT_OSS_20B.hub_id, "--prompts", str(tmp_path / "prompts.jsonl")]
+    argv = ["--label", "i", "--model", INKLING2_MINI.hub_id, "--prompts", str(tmp_path / "prompts.jsonl")]
     plan = _dry_run(monkeypatch, caplog, argv)
     assert plan["prompts"] == {"chat": 3} and plan["left_out"] == {"tool_use": 2}
     with pytest.raises(SystemExit, match="no prompt is left"):
@@ -110,7 +110,7 @@ def test_the_job_gets_the_selected_prompts_only(tmp_path, monkeypatch):
     monkeypatch.setattr(hfjobs_replay, "upload_tree", lambda api, repo: "trees/grounded-x.tar.gz")
     monkeypatch.setattr(hfjobs_replay, "upload_input", upload_input)
     monkeypatch.setattr(hfjobs_replay, "launch", lambda api, **kwargs: launched.update(kwargs))
-    argv = ["hfjobs_replay.py", "--token-file", "unused", "--label", "g", "--model", GPT_OSS_20B.hub_id]
+    argv = ["hfjobs_replay.py", "--token-file", "unused", "--label", "g", "--model", INKLING2_MINI.hub_id]
     monkeypatch.setattr(sys, "argv", [*argv, "--prompts", str(tmp_path / "prompts.jsonl")])
     hfjobs_replay.main()
     assert uploaded == {"replay_prompts.jsonl": prompts[:3]}

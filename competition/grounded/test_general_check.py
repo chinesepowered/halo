@@ -1,8 +1,9 @@
-"""The general-skills check on fixture rows and hand-made replies, with no model, GPU, network or vLLM; the one test that
-tokenizes with the release tokenizer skips when it is neither cached nor downloadable:
-python -m pytest competition/grounded/test_general_check.py"""
+"""The general-skills check on fixture rows and hand-made replies, with no model, GPU, network or vLLM; the tests that
+tokenize with a release tokenizer or render a release's own chat template skip when it is neither cached nor
+downloadable: python -m pytest competition/grounded/test_general_check.py"""
 
 import json
+import pathlib
 import random
 import sys
 from collections import Counter
@@ -33,6 +34,8 @@ from general_check import (
     compare,
     final_number,
     format_comparison,
+    gemma4_calls,
+    harmony_calls,
     mistral_calls,
     reject_unscorable,
     render_prompt,
@@ -45,8 +48,10 @@ from general_check import (
     system_prompt,
     tagged_calls,
 )
+from huggingface_hub import hf_hub_download
+from jinja2.exceptions import TemplateError
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GLIMMER, QWEN3_5_4B, prompt_token_ids
+from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, QWEN3_5_4B, prompt_token_ids
 from prompts import ABSTENTION
 from prompts import system_prompt as grounded_system_prompt
 from tokenizers import Tokenizer, models, pre_tokenizers
@@ -411,6 +416,78 @@ def test_mistral_calls_read_each_call_to_the_end_of_its_json_arguments():
     ]
 
 
+@pytest.mark.parametrize(
+    ("turn", "calls"),
+    [
+        # The channel-first header gpt-oss writes after its reasoning; the engine leaves out the <|call|> it stopped on.
+        (
+            "<|channel|>analysis<|message|>Need area.<|end|><|start|>assistant"
+            '<|channel|>commentary to=functions.area <|constrain|>json<|message|>{"base":10,"city":"SF"}',
+            [ToolCall("area", {"base": 10, "city": "SF"})],
+        ),
+        # The recipient-first header its template writes, as the turn's first message.
+        (
+            ' to=functions.area<|channel|>commentary json<|message|>{"base": 10}<|call|>',
+            [ToolCall("area", {"base": 10})],
+        ),
+        # A bare recipient names a function too, as vLLM reads it; a built-in tool does not.
+        ('<|channel|>commentary to=area json<|message|>{"base": 10}', [ToolCall("area", {"base": 10})]),
+        ('<|channel|>commentary to=browser.search json<|message|>{"query": "area"}', []),
+        # Two calls, the first ended by <|end|> rather than the <|call|> the engine stops on.
+        (
+            '<|channel|>commentary to=functions.area json<|message|>{"base": 10}<|end|>'
+            '<|start|>assistant<|channel|>commentary to=functions.volume json<|message|>{"side": 2}',
+            [ToolCall("area", {"base": 10}), ToolCall("volume", {"side": 2})],
+        ),
+        # A plain answer, and a call spelled out in the reasoning or the answer, make no call.
+        ("<|channel|>analysis<|message|>Easy.<|end|><|start|>assistant<|channel|>final<|message|>It is 50.", []),
+        (
+            '<|channel|>analysis<|message|>Send to=functions.area {"base": 1}.<|end|>'
+            '<|start|>assistant<|channel|>final<|message|>{"base": 1}',
+            [],
+        ),
+        # Malformed JSON: cut short, or not an object.
+        ('<|channel|>commentary to=functions.area <|constrain|>json<|message|>{"base": 10', []),
+        ("<|channel|>commentary to=functions.area <|constrain|>json<|message|>[10]", []),
+    ],
+)
+def test_harmony_calls_are_the_messages_to_a_function(turn, calls):
+    assert harmony_calls(turn) == calls
+
+
+@pytest.mark.parametrize(
+    ("turn", "calls"),
+    [
+        # After the thought channel; the engine leaves out the <|tool_response> it stopped on.
+        (
+            '<|channel>thought\nThe user wants the area.<channel|><|tool_call>call:area{base:10,city:<|"|>SF, CA<|"|>}'
+            "<tool_call|>",
+            [ToolCall("area", {"base": 10, "city": "SF, CA"})],
+        ),
+        # Two calls: the second has the opener without "call" that vLLM also reads, and spaces around its lexemes.
+        (
+            "<|tool_call>call:area{base:10}<tool_call|><|tool_call>:volume{ side : 2 }<tool_call|>",
+            [ToolCall("area", {"base": 10}), ToolCall("volume", {"side": 2})],
+        ),
+        # A bare value other than a number, true, false or null reads as text, as vLLM reads it.
+        (
+            "<|tool_call>call:area{unit:square feet,zip:94103}<tool_call|>",
+            [ToolCall("area", {"unit": "square feet", "zip": 94103})],
+        ),
+        # A <|tool_call> in a thought channel left open is a call, as vLLM reads the token.
+        ("<|channel>thought\nCall it.<|tool_call>call:area{base:10}<tool_call|>", [ToolCall("area", {"base": 10})]),
+        # A plain answer makes no call.
+        ("<|channel>thought\nEasy.<channel|>It is 50.<turn|>", []),
+        # Malformed: a string never closed, a call cut short inside its arguments or before its closing token.
+        ('<|tool_call>call:area{city:<|"|>SF}<tool_call|>', []),
+        ("<|tool_call>call:area{base:10", []),
+        ("<|tool_call>call:area{base:10}", []),
+    ],
+)
+def test_gemma4_calls_read_its_argument_syntax(turn, calls):
+    assert gemma4_calls(turn) == calls
+
+
 def _round_trip(profile, assistant: dict) -> list[ToolCall]:
     """The calls the profile's reader finds in the assistant turn its template renders from ``assistant``."""
     tokenizer, item = _tokenizer(), _tool_item()
@@ -427,12 +504,69 @@ def _round_trip(profile, assistant: dict) -> list[ToolCall]:
     return general_check.CALL_READERS[profile.reply_format](prefix + full[len(prompt) :])
 
 
+# A call's arguments in every JSON type, one string holding the delimiters of each call syntax.
+TYPED_ARGUMENTS = {
+    "base": 10,
+    "height": 5.5,
+    "city": 'San Francisco, CA: {"north": [1]}',
+    "stops": ["Monterey", "Santa Barbara"],
+    "metric": True,
+    "unit": None,
+    "conditions": {"school": "Bluebird HS", "grades": [9, 10]},
+}
+
+
 def test_each_reader_reads_the_call_its_template_writes():
     call = {"type": "function", "function": {"name": "area", "arguments": {"base": 10, "city": "San Francisco"}}}
     glimmer = {"role": "assistant", "content": "", "reasoning_content": "Call area.", "tool_calls": [call]}
     assert _round_trip(GLIMMER, glimmer) == [ToolCall("area", {"base": 10, "city": "San Francisco"})]
     qwen = {"role": "assistant", "content": "", "tool_calls": [call]}
     assert _round_trip(QWEN3_5_4B, qwen) == [ToolCall("area", {"base": "10", "city": "San Francisco"})]
+    # gpt-oss writes JSON and Gemma 4 its own syntax after the reasoning; each argument reads back in its type.
+    typed = {"type": "function", "function": {"name": "geo.area", "arguments": TYPED_ARGUMENTS}}
+    for profile in (GPT_OSS_20B, GEMMA4_26B_A4B):
+        reasoned = {"role": "assistant", "content": "", "reasoning_content": "Call it.", "tool_calls": [typed]}
+        assert _round_trip(profile, reasoned) == [ToolCall("geo.area", TYPED_ARGUMENTS)]
+
+
+@pytest.fixture(scope="module")
+def release_templates() -> dict[str, str]:
+    """The gpt-oss and Gemma 4 releases' own chat templates at the profiles' revisions."""
+    try:
+        return {
+            profile.hub_id: pathlib.Path(
+                hf_hub_download(profile.hub_id, "chat_template.jinja", revision=profile.revision, token=False)
+            ).read_text(encoding="utf-8")
+            for profile in (GPT_OSS_20B, GEMMA4_26B_A4B)
+        }
+    except OSError as error:
+        pytest.skip(f"the release chat templates are neither cached nor downloadable: {error}")
+
+
+@pytest.mark.parametrize(
+    ("profile", "variables", "reasoning_key"),
+    [
+        (GPT_OSS_20B, {"reasoning_effort": "low"}, "thinking"),
+        (GEMMA4_26B_A4B, {"enable_thinking": True}, "reasoning_content"),
+    ],
+    ids=["gpt-oss", "gemma4"],
+)
+def test_each_reader_reads_the_call_its_release_template_writes(release_templates, profile, variables, reasoning_key):
+    tokenizer, item = _tokenizer(), _tool_item()
+    call = {"type": "function", "function": {"name": "geo.area", "arguments": TYPED_ARGUMENTS}}
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": item["prompt"]}]
+    assistant = {"role": "assistant", "content": "", reasoning_key: "Call it.", "tool_calls": [call]}
+
+    def render(conversation: list[dict], **flags) -> str:
+        template = release_templates[profile.hub_id]
+        return tokenizer.apply_chat_template(
+            conversation, tools=item["tools"], chat_template=template, tokenize=False, **variables, **flags
+        )
+
+    prompt, full = render(messages, add_generation_prompt=True), render([*messages, assistant])
+    assert full.startswith(prompt)
+    turn = profile.split_turn(prompt, "")[0] + full[len(prompt) :]
+    assert general_check.CALL_READERS[profile.reply_format](turn) == [ToolCall("geo.area", TYPED_ARGUMENTS)]
 
 
 # A call the reference accepts: the omittable boolean left out, strings and list order as BFCL accepts them.
@@ -485,6 +619,28 @@ def test_tool_use_wants_one_call_to_the_reference_name():
     assert not score_tool_use(_tool_item("geo.area"), [ToolCall("area", CORRECT_ARGUMENTS)])
 
 
+@pytest.mark.parametrize(
+    ("reply_format", "generated"),
+    [
+        (
+            "harmony",
+            "<|channel|>analysis<|message|>Call area.<|end|><|start|>assistant<|channel|>commentary to=functions.area "
+            f"<|constrain|>json<|message|>{json.dumps(CORRECT_ARGUMENTS)}",
+        ),
+        (
+            "gemma4",
+            '<|channel>thought\nCall area.<channel|><|tool_call>call:area{base:10,city:<|"|>san francisco<|"|>,'
+            'conditions:{school:<|"|>Bluebird HS<|"|>},height:5,stops:[<|"|>Santa Barbara<|"|>,<|"|>Monterey<|"|>]}'
+            "<tool_call|>",
+        ),
+    ],
+)
+def test_gpt_oss_and_gemma4_replies_score_their_tool_items(reply_format, generated):
+    reply = {"id": "bfcl-simple_0", "seed": 0, "generated": generated, "turn_prefix": "", "reply_format": reply_format}
+    (score,) = score_replies([_tool_item()], [reply])[0]
+    assert score.correct and score.parsed == [{"name": "area", "arguments": CORRECT_ARGUMENTS}]
+
+
 def test_glimmer_renders_the_neutral_prompt_at_the_grounded_level_with_its_tools():
     tokenizer, item = _tokenizer(), _tool_item()
     prompt = render_prompt(tokenizer, GLIMMER, item)
@@ -510,6 +666,33 @@ def test_a_thinking_off_profile_renders_no_level_line():
     assert SYSTEM_PROMPT in prompt and "Reasoning strength" not in prompt
 
 
+def test_gpt_oss_and_gemma4_prompts_declare_the_items_tools():
+    tokenizer, item = _tokenizer(), _tool_item()
+    oss = render_prompt(tokenizer, GPT_OSS_20B, item)
+    assert "every message.\nCalls to these tools must go to the commentary channel: 'functions'.<|end|>" in oss
+    assert (
+        f"<|start|>developer<|message|># Instructions\n\n{SYSTEM_PROMPT}\n\n# Tools\n\n## functions\n\n"
+        "namespace functions {\n\n// Area of a lot.\ntype area = (_: {\nbase: number,\nheight: number,\n"
+    ) in oss
+    assert oss.endswith(
+        f"}} // namespace functions<|end|><|start|>user<|message|>{item['prompt']}<|end|><|start|>assistant"
+    )
+    # Without tools the developer message is the instructions alone, as the grounded rows render it.
+    plain = render_prompt(tokenizer, GPT_OSS_20B, _math_item())
+    assert (
+        f"<|start|>developer<|message|># Instructions\n\n{SYSTEM_PROMPT}<|end|>" in plain and "functions" not in plain
+    )
+    # Harmony writes a call alone in its message: the template refuses a turn holding two, or text beside one.
+    call = {"type": "function", "function": {"name": "area", "arguments": {"base": 10}}}
+    for turn in ({"content": "", "tool_calls": [call, call]}, {"content": "Calling area.", "tool_calls": [call]}):
+        with pytest.raises(TemplateError, match="one tool call per turn, alone"):
+            tokenizer.apply_chat_template(
+                [{"role": "assistant", **turn}], chat_template=GPT_OSS_20B.template_text, tokenize=False
+            )
+    gemma = render_prompt(tokenizer, GEMMA4_26B_A4B, item)
+    assert '<|tool>declaration:area{description:<|"|>Area of a lot.<|"|>,parameters:{properties:{base:{type:' in gemma
+
+
 @pytest.fixture(scope="module")
 def glimmer_tokenizer():
     try:
@@ -532,12 +715,12 @@ def test_glimmer_prompts_tokenize_as_halo_tokenizes_a_row(glimmer_tokenizer):
 
 
 def test_reject_unscorable():
-    assert scorable_tasks("think") == TASKS
-    assert scorable_tasks("harmony") == ("math", "knowledge", "instruction_following")
+    assert scorable_tasks("think") == scorable_tasks("harmony") == scorable_tasks("gemma4") == TASKS
+    assert scorable_tasks("inkling2") == ("math", "knowledge", "instruction_following")
     reject_unscorable([_math_item(), _tool_item()], "channels")
-    reject_unscorable([_math_item()], "harmony")
-    with pytest.raises(ValueError, match="no tool calls in the 'harmony' reply format"):
-        reject_unscorable([_math_item(), _tool_item()], "harmony")
+    reject_unscorable([_math_item()], "inkling2")
+    with pytest.raises(ValueError, match="no tool calls in the 'inkling2' reply format"):
+        reject_unscorable([_math_item(), _tool_item()], "inkling2")
     with pytest.raises(ValueError, match="unknown tasks"):
         reject_unscorable([_math_item() | {"task": "poetry"}], "channels")
 
