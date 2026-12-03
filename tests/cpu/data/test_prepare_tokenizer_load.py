@@ -111,8 +111,9 @@ def test_the_vocabulary_is_counted_for_a_debug_log_only(collector_during_load, c
 
 
 @pytest.mark.parametrize(("backend", "offered"), [("gigatoken", True), ("hf", False)])
-def test_a_gigatoken_bake_offers_its_encoder_and_builds_nothing(collector_during_load, monkeypatch, backend, offered):
-    """The build belongs to the input load's wait or the resolve: a caller that only loads the tokenizer pays none."""
+def test_the_load_offers_a_gigatoken_encoder_and_builds_nothing(collector_during_load, monkeypatch, backend, offered):
+    """The build belongs to the input load's wait or the resolve: a caller that only loads the tokenizer pays none,
+    and gets the tokenizer back as loaded."""
 
     class _Unbuildable:
         def __getattr__(self, name):
