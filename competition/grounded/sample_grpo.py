@@ -6,7 +6,9 @@ Writes --out, one row per item with its prompt, its distinct completions as Halo
 each was drawn (`counts`), plus the template level its prompt rendered at where the render has one
 (`reasoning_effort`), and <out>.report.json. A sample is dropped, and counted by reason, when it was cut at
 --max-tokens, ended on a token the template does not close the turn with, is no turn of the profile's template, does
-not render back to the text the model wrote, or makes a row longer than an SFT config's max_length."""
+not render back to the text the model wrote, or makes a row longer than an SFT config's max_length. With
+--answer-only a sample keeps its answer alone (the eval's reply parser reads it), and that answer-only turn must
+render back."""
 
 import argparse
 import json
@@ -19,7 +21,15 @@ from pathlib import Path
 import torch
 import yaml
 from eval import build_engine, render_prompts, resolve_adapter, sampling, template_variable
-from grpo_rollouts import build_renderer, distinct_completions, renders_back, select_items, turn_opening, turn_shape
+from grpo_rollouts import (
+    answer_only,
+    build_renderer,
+    distinct_completions,
+    renders_back,
+    select_items,
+    turn_opening,
+    turn_shape,
+)
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import GLIMMER, PROFILES, ROOT, load_tokenizer, require_profile
 from prompts import build_messages
@@ -66,6 +76,11 @@ def parse_args() -> argparse.Namespace:
         type=template_variable,
         help="chat-template variables (name=value, the value read as JSON where it parses) to sample under instead of "
         "the profile's pinned ones; a reasoning_effort among them is the level the rows carry",
+    )
+    parser.add_argument(
+        "--answer-only",
+        action="store_true",
+        help="keep each sample's answer without its reasoning, read with the eval's reply parser",
     )
     parser.add_argument("--out", required=True, help="rollouts JSONL to write")
     return parser.parse_args()
@@ -140,14 +155,20 @@ def main() -> None:
         if tail is None:
             dropped["ended_without_turn_end"] += 1
             continue
-        turn = openings[index] + completion.text + tail
-        messages = shape.completion(turn)
         closing = len(tokenizer(tail[len(stop) :], add_special_tokens=False)["input_ids"])
+        if args.answer_only:
+            kept = answer_only(shape, profile, texts[index], openings[index], completion.text, tail)
+            messages, turn = kept if kept else (None, "")
+            reply_tokens = len(tokenizer(turn[len(openings[index]) :], add_special_tokens=False)["input_ids"])
+        else:
+            turn = openings[index] + completion.text + tail
+            messages = shape.completion(turn)
+            reply_tokens = len(completion.token_ids) + closing
         if messages is None:
             dropped["unparsed"] += 1
         elif not renders_back(render, prompts[index], messages, turn):
             dropped["renders_differently"] += 1
-        elif max_length and len(prompt_ids[index]) + len(completion.token_ids) + closing > max_length:
+        elif max_length and len(prompt_ids[index]) + reply_tokens > max_length:
             dropped["over_max_length"] += 1
         else:
             drawn[index].append(messages)
@@ -166,6 +187,7 @@ def main() -> None:
         "revision": revision,
         "adapter": args.adapter,
         "template_kwargs": variables,
+        "answer_only": args.answer_only,
         "items": len(items),
         "rows": len(rows),
         "samples": len(requests),

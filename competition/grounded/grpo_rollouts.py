@@ -109,6 +109,18 @@ def build_renderer(tokenizer, profile: ModelProfile, level: str | None) -> Rende
     return lambda messages: profile.render_row(tokenizer, {"messages": messages, "reasoning_effort": level})
 
 
+def answer_only(
+    shape: TurnShape, profile: ModelProfile, prompt_text: str, opening: str, generated: str, tail: str
+) -> tuple[list[dict], str] | None:
+    """A sample kept as its answer alone, read with the eval's reply parser, so the model's own reasoning syntax need
+    not render back: the assistant message list and the turn it renders as (the opening, the answer and the tail).
+    None when the sample holds no answer or an added token sits inside it."""
+    answer = profile.split_turn(prompt_text, generated)[2]
+    if not answer or shape.added_tokens.search(answer):
+        return None
+    return [{"role": "assistant", "content": answer, "reasoning_content": None}], opening + answer + tail
+
+
 def renders_back(render: Render, prompt: list[dict], completion: list[dict], turn: str) -> bool:
     """Whether the template writes ``prompt + completion`` as ``prompt`` followed by ``turn`` (the opening, the sampled
     text and its tail): a trainer then trains on the text the model sampled. A completion the template refuses, such as

@@ -8,6 +8,7 @@ import datasets
 import pytest
 from grpo_rollouts import (
     TurnShape,
+    answer_only,
     build_renderer,
     distinct_completions,
     renders_back,
@@ -155,6 +156,26 @@ def test_each_profile_reads_its_own_turn_and_renders_it_back(profile, generated,
         {"role": "assistant", "content": "It is $412 million [D1.P1].", "reasoning_content": reasoning}
     ]
     assert renders_back(render, prompt, completion, turn)
+
+
+def test_an_answer_only_sample_keeps_the_answer_of_gemmas_own_thought_syntax():
+    # Gemma 4 closes its thought channel with no newline before <channel|>, where the template writes one, so the
+    # reasoned turn does not parse; kept as its answer alone, it renders back.
+    profile, generated = GEMMA4_26B_A4B, "<|channel>thought\nFind D1.P1.<channel|>It is $412 million [D1.P1]."
+    tokenizer = _tokenizer(profile)
+    render = build_renderer(tokenizer, profile, profile.eval_template_kwargs.get("reasoning_effort"))
+    shape = turn_shape(render, tokenizer)
+    prompt = build_messages(_item(), profile.reasoning_strength)
+    prompt_text = profile.render_prompt(tokenizer, _item(), template_kwargs=profile.eval_template_kwargs)
+    opening, tail = turn_opening(prompt_text, render(prompt)), shape.tail("<turn|>")
+    assert shape.completion(opening + generated + tail) is None
+    completion, turn = answer_only(shape, profile, prompt_text, opening, generated, tail)
+    assert completion == [{"role": "assistant", "content": "It is $412 million [D1.P1].", "reasoning_content": None}]
+    assert turn == opening + "It is $412 million [D1.P1]." + tail
+    assert renders_back(render, prompt, completion, turn)
+    # A thought channel that never closes holds no answer; an answer holding a special token is refused.
+    assert answer_only(shape, profile, prompt_text, opening, "<|channel>thought\nFind D1.P1.", tail) is None
+    assert answer_only(shape, profile, prompt_text, opening, "It is <|turn> $412 million.", tail) is None
 
 
 def test_a_turn_ending_on_another_stop_or_holding_a_tool_call_is_refused():
