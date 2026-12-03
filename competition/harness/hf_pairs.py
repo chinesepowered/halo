@@ -1,13 +1,14 @@
-"""Like-for-like pairs on a HuggingFace Jobs host, natively: meta_row.py's measurement (the kit's tokenization mode on a
-track's tokenizer, base against ours, one discarded warm-up launch per side, then interleaved launches, every content
-digest compared) once with both sides set to `tokenizer_backend: gigatoken` and once with both on the default backend.
-One job per track runs both pairs. Both trees are `git archive`s of one uploaded clean full clone, the base commit and
-HEAD; each pair uploads result.json and report.txt to results/meta/<label>-<track>-<giga|hf>/ in the private dataset.
+"""Our own like-for-like benchmark on a HuggingFace Jobs host, natively: meta_row.py's measurement (the kit's
+tokenization mode on a track's tokenizer, base against ours, one discarded warm-up launch per side, then interleaved
+launches, every content digest compared) with both sides set to `tokenizer_backend: gigatoken`. The rows themselves
+measure the default HF backend. One job per track; both trees are `git archive`s of one uploaded clean full clone, the
+base commit and HEAD; the pair uploads result.json and report.txt to results/meta/<label>-<track>-giga/ in the private
+dataset.
 
 Usage (HF_TOKEN in the environment; from this directory):
   python hf_pairs.py launch --label <name> --checkout <full clone> [--tracks opt-hf,...] [--flavor rtx-pro-6000]
       [--repeats 3]
-  python hf_pairs.py fetch --label <name> --splits-dir <dir> --hf-dir <dir>      # <track>.json in each
+  python hf_pairs.py fetch --label <name> --splits-dir <dir>      # <track>.json there
   python hf_row.py status --label <name>
 """
 
@@ -32,7 +33,7 @@ TRACKS = {
     "opt-meta": ("meta-models/Muse-Glimmer-30B", "1297fd7dfeac4598948a5d15886968435c81c2b7"),
 }
 # Each pair's config overrides, applied to both sides.
-KINDS = {"giga": ["--tokenizer_backend=gigatoken"], "hf": []}
+KINDS = {"giga": ["--tokenizer_backend=gigatoken"]}
 
 # Runs inside the job: both trees from the uploaded clone, the tokenizer at its pinned revision, the kit's sample, then
 # each pair as meta_row.py measures it.
@@ -154,10 +155,10 @@ def launch(
         print(f"{track}: job {job.id}")
 
 
-def fetch(api: HfApi, label: str, tracks: list[str], splits_dir: pathlib.Path, hf_dir: pathlib.Path) -> None:
+def fetch(api: HfApi, label: str, tracks: list[str], splits_dir: pathlib.Path) -> None:
     repo = results_repo(api)
     for track in tracks:
-        for kind, out in (("giga", splits_dir), ("hf", hf_dir)):
+        for kind, out in (("giga", splits_dir),):
             out.mkdir(parents=True, exist_ok=True)
             for name, target in (("result.json", f"{track}.json"), ("report.txt", f"{track}.report.txt")):
                 try:
@@ -181,7 +182,6 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--first-block", type=int, default=1, help="the block of 16 cores the first job prefers")
     parser.add_argument("--splits-dir", type=pathlib.Path)
-    parser.add_argument("--hf-dir", type=pathlib.Path)
     args = parser.parse_args()
     api = HfApi(token=os.environ["HF_TOKEN"])
     tracks = args.tracks.split(",")
@@ -192,10 +192,10 @@ def main() -> None:
         if not args.checkout:
             raise SystemExit("launch needs --checkout")
         launch(api, args.label, args.checkout, tracks, args.flavor, args.repeats, args.first_block)
-    elif args.splits_dir is None or args.hf_dir is None:
-        raise SystemExit("fetch needs --splits-dir and --hf-dir")
+    elif args.splits_dir is None:
+        raise SystemExit("fetch needs --splits-dir")
     else:
-        fetch(api, args.label, tracks, args.splits_dir, args.hf_dir)
+        fetch(api, args.label, tracks, args.splits_dir)
 
 
 if __name__ == "__main__":
