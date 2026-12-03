@@ -22,7 +22,7 @@ from datasets import fingerprint as hf_fingerprint
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_bfd, _pack_wrapped
 
-from halo.data.pipeline.fork_tree import map_shards_in_fork_tree
+from halo.data.pipeline.fork_tree import map_shards_in_fork_tree, map_weighted_shards_in_fork_tree
 from halo.data.pipeline.map_cache_key import (
     map_cache_file_name,
     packed_cache_file_name,
@@ -137,8 +137,9 @@ def ensure_cache_dir() -> str:
 
 
 def reject_self_capturing_fn(func: Callable, num_proc: int | None, operation: str) -> None:
-    """Refuse a bound method as a multi-worker map callable: at ``num_proc > 1`` dill pickles its whole ``self``
-    graph to every worker, the model and under EP the unpicklable process groups included."""
+    """Refuse a bound method as a multi-worker map callable, under every start method alike: a worker that receives
+    it pickled (an async callable, or a start method other than fork) gets the whole ``self`` graph, the model and
+    under EP the unpicklable process groups included."""
     if not _maps_in_workers(num_proc):
         return
     target = func.func if isinstance(func, functools.partial) else func
@@ -146,8 +147,9 @@ def reject_self_capturing_fn(func: Callable, num_proc: int | None, operation: st
         owner = type(getattr(target, "__self__", None)).__name__
         raise TypeError(
             f"{operation} got the bound method {owner}.{target.__name__} with num_proc={num_proc}. "
-            f"Every worker would pickle its `self` — including the model and, under EP, the DeepEP/"
-            f"NCCL process groups. Use a module-level function and pass its state via fn_kwargs."
+            f"A worker that receives it pickled (an async callable, or a start method other than fork) takes its "
+            f"`self` with it: the model and, under EP, the DeepEP/NCCL process groups. Use a module-level function "
+            f"and pass its state via fn_kwargs."
         )
 
 
@@ -207,14 +209,28 @@ def _inherited_by_forked_workers(fn: Callable):
 
 
 def _map_with_shards_from_fork_tree(
-    dataset: Dataset, fn: Callable, *, num_proc: int | None, cache_file_name: str, **map_kwargs
+    dataset: Dataset,
+    fn: Callable,
+    *,
+    num_proc: int | None,
+    cache_file_name: str,
+    row_weights: np.ndarray | None = None,
+    **map_kwargs,
 ) -> Dataset:
     """``dataset.map``, whose worker shards :func:`map_shards_in_fork_tree` writes first when it would fork workers
-    and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output."""
+    and reads no row index or worker rank; ``datasets`` then loads them as its own workers' output. With
+    ``row_weights`` the tree cuts its shards at near-equal weight (:func:`map_weighted_shards_in_fork_tree`), and a
+    rank mapping without workers loads a set another wrote."""
     pool_only = any(map_kwargs.get(name) for name in _POOL_ONLY_MAP_ARGUMENTS)
     tree = _maps_in_workers(num_proc) and _uses_fork() and not pool_only
+    if row_weights is not None:
+        mapped = map_weighted_shards_in_fork_tree(
+            dataset, fn, num_proc if tree else None, cache_file_name, map_kwargs, row_weights
+        )
+        if mapped is not None:
+            return mapped
     # Every shard unchanged means the callable returned None, and datasets' map then returns its input.
-    if tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
+    elif tree and map_shards_in_fork_tree(dataset, fn, num_proc, cache_file_name, map_kwargs):
         return dataset
     return dataset.map(fn, num_proc=num_proc, cache_file_name=cache_file_name, **map_kwargs)
 
@@ -263,6 +279,7 @@ def _cached_map_or_filter(
     num_proc: int,
     op_kwargs: dict,
     cache_key_extras: dict | None = None,
+    row_weights: np.ndarray | None = None,
 ) -> Dataset | DatasetDict:
     """Shared body of the map and filter seams, so they cannot drift on which kwargs they refuse, which callables they
     reject or what enters the cache name."""
@@ -284,7 +301,12 @@ def _cached_map_or_filter(
 
     run_operation = getattr(dataset, operation)
     if operation == "map" and isinstance(dataset, Dataset):
-        run_operation = functools.partial(_map_with_shards_from_fork_tree, dataset)
+        run_operation = functools.partial(_map_with_shards_from_fork_tree, dataset, row_weights=row_weights)
+    elif row_weights is not None:
+        raise TypeError(
+            f"{operation_name} got row_weights over a {type(dataset).__name__}: they cut one Dataset's map shards. "
+            f"Map each split on its own, with that split's weights."
+        )
     if operation == "map" and isinstance(dataset, DatasetDict):
         by_split = _remove_columns_by_split(dataset, op_kwargs.get("remove_columns"))
         if by_split is not None:
@@ -307,11 +329,14 @@ def coordinated_map(
     desc: str | None = None,
     num_proc: int = DATASET_NUM_PROC,
     cache_key_extras: dict | None = None,
+    row_weights: np.ndarray | None = None,
     **map_kwargs,
 ) -> Dataset | DatasetDict:
     """COLLECTIVE: a deterministically-cached ``dataset.map``; ``cache_key_extras`` keys the output-affecting tunables
-    the function's source and closure do not show."""
-    return _cached_map_or_filter("map", dataset, map_fn, desc, num_proc, map_kwargs, cache_key_extras)
+    the function's source and closure do not show. ``row_weights``, one per row of a ``Dataset`` whose map returns rows
+    whatever its batching, cut the worker shards at near-equal weight; they change neither the rows nor the cache
+    name."""
+    return _cached_map_or_filter("map", dataset, map_fn, desc, num_proc, map_kwargs, cache_key_extras, row_weights)
 
 
 def coordinated_filter(

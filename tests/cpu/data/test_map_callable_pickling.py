@@ -205,8 +205,8 @@ def _scale_on_rank(rank: int, out_dir: str, per_node: bool, with_indices: bool) 
 @pytest.mark.parametrize("with_indices", [True, False], ids=["datasets-pool", "fork-tree"])
 @pytest.mark.parametrize("per_node", [False, True], ids=["shared-filesystem", "per-node-storage"])
 def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path, per_node, with_indices):
-    """Every rank, writing or reading, pickles the state once and ends on the rows and cache name one process
-    writes without workers."""
+    """Every rank, writing or reading, pickles the state as a worker pool does (``_WORKER_POOL_PICKLES``) and ends on
+    the rows and cache name one process writes without workers."""
     reference = coordinated_map(
         _ROWS,
         _scaled if with_indices else _scaled_alone,

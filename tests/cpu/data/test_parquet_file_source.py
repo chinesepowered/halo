@@ -240,10 +240,9 @@ def test_a_truncated_file_raises_and_publishes_nothing(tmp_path, datasets_cache)
     assert _cache_entries(datasets_cache) == []
 
 
-def test_a_failed_decode_stops_the_conversion_and_its_thread(tmp_path, datasets_cache, monkeypatch):
-    """A batch that fails to decode must surface, not leave a short cache file a later load would memory-map."""
-    path = _write(tmp_path / "sample.parquet")
-    threads_before = threading.active_count()
+@pytest.fixture
+def failing_decode(monkeypatch):
+    """A parquet decode that raises ``OSError("decode failed")`` after its first batch, in a forked child too."""
     decode = pq.ParquetFile.iter_batches
 
     def fail_on_second_batch(self, *args, **kwargs):
@@ -252,6 +251,12 @@ def test_a_failed_decode_stops_the_conversion_and_its_thread(tmp_path, datasets_
         raise OSError("decode failed")
 
     monkeypatch.setattr(pq.ParquetFile, "iter_batches", fail_on_second_batch)
+
+
+def test_a_failed_decode_stops_the_conversion_and_its_thread(tmp_path, datasets_cache, failing_decode):
+    """A batch that fails to decode must surface, not leave a short cache file a later load would memory-map."""
+    path = _write(tmp_path / "sample.parquet")
+    threads_before = threading.active_count()
 
     with pytest.raises(OSError, match="decode failed"):
         load_parquet_file(path)
@@ -316,31 +321,9 @@ def test_the_bake_builds_its_offered_encoder_while_its_parquet_input_converts(tm
     assert len(loaded["train"]) == ROWS
 
 
-def test_a_bake_with_no_offered_encoder_converts_in_its_own_process(tmp_path, monkeypatch):
-    path = _write(tmp_path / "sample.parquet")
-    monkeypatch.setattr(prepare_dataset_tool, "has_offered_encoder_build", lambda: False)
-
-    def refuse(*args, **kwargs):
-        raise AssertionError("a bake with nothing to overlap asked for a process context")
-
-    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
-
-    loaded = load_input_dataset(PrepareDatasetArguments(input=path, output=str(tmp_path / "out")))
-
-    assert len(loaded["train"]) == ROWS
-
-
-def test_a_conversion_that_fails_in_the_child_raises_its_own_error_here(tmp_path, datasets_cache, monkeypatch):
+def test_a_conversion_that_fails_in_the_child_raises_its_own_error_here(tmp_path, datasets_cache, failing_decode):
     """The child can only print what it raised; the caller is owed the error a conversion in its process raises."""
     path = _write(tmp_path / "sample.parquet")
-    decode = pq.ParquetFile.iter_batches
-
-    def fail_on_second_batch(self, *args, **kwargs):
-        batches = decode(self, *args, **kwargs)
-        yield next(batches)
-        raise OSError("decode failed")
-
-    monkeypatch.setattr(pq.ParquetFile, "iter_batches", fail_on_second_batch)
 
     with pytest.raises(OSError, match="decode failed"):
         load_parquet_file(path, alongside=lambda: None)
@@ -393,17 +376,6 @@ def test_the_work_alongside_runs_in_the_calling_process(tmp_path):
     assert ran_in == [os.getpid()]
 
 
-def test_the_shared_source_loader_never_forks(tmp_path, monkeypatch):
-    """Training ranks load through it: a fork there would copy a process that holds a GPU context."""
-
-    def refuse(*args, **kwargs):
-        raise AssertionError("the shared loader asked for a process context")
-
-    monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
-
-    assert len(load_dataset_from_source(_write(tmp_path / "sample.parquet"))["train"]) == ROWS
-
-
 def test_the_converting_child_dies_with_this_process(tmp_path, monkeypatch):
     """Killed here, by SIGKILL or the kernel out of memory, this process must not leave a conversion running."""
     path = _write(tmp_path / "sample.parquet")
@@ -433,16 +405,26 @@ def test_a_failed_fork_converts_here_and_leaves_the_work(tmp_path, monkeypatch, 
     assert "converting in this process" in caplog.text
 
 
-def test_nothing_forks_without_work_alongside(tmp_path, monkeypatch):
-    """A training rank converts in its own process: a fork there would copy a process that holds a GPU context."""
-    path = _write(tmp_path / "sample.parquet")
+@pytest.mark.parametrize(
+    "load",
+    [
+        lambda path, out: load_parquet_file(path),
+        lambda path, out: load_dataset_from_source(path),
+        lambda path, out: load_input_dataset(PrepareDatasetArguments(input=path, output=out)),
+    ],
+    ids=["no-work-alongside", "shared-source-loader", "bake-with-no-offered-encoder"],
+)
+def test_a_load_with_nothing_to_run_alongside_converts_in_its_own_process(tmp_path, monkeypatch, load):
+    """A fork only buys overlap with work this process runs meanwhile. The shared loader training reads through has
+    none, nor has a bake whose tokenizer load offered no encoder build."""
+    monkeypatch.setattr(prepare_dataset_tool, "has_offered_encoder_build", lambda: False)
 
     def refuse(*args, **kwargs):
-        raise AssertionError("a load with no work alongside asked for a process context")
+        raise AssertionError("a load with nothing to run alongside asked for a process context")
 
     monkeypatch.setattr(parquet_file.multiprocessing, "get_context", refuse)
 
-    assert len(load_parquet_file(path)["train"]) == ROWS
+    assert len(load(_write(tmp_path / "sample.parquet"), str(tmp_path / "out"))["train"]) == ROWS
 
 
 def test_test_size_cuts_the_same_split_on_every_load(tmp_path, monkeypatch):
