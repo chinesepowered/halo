@@ -13,7 +13,17 @@ import logging
 import shlex
 
 from grpo_rollouts import select_items
-from hf_runs import ROOT, launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import (
+    ADAPTER_DIR,
+    ROOT,
+    adapter_input_dirs,
+    launch,
+    read_token,
+    runs_repo,
+    upload_input,
+    upload_tree,
+    verify_adapter_run,
+)
 from huggingface_hub import HfApi
 from jsonl import read_jsonl
 from model_profiles import require_profile
@@ -24,11 +34,13 @@ VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 
 
-def build_steps(model: str, config: str, flags: list[str], exclude: bool) -> list[dict]:
-    """The one step: sample_grpo.py on the uploaded items, writing {out}/rollouts.jsonl and its report."""
+def build_steps(model: str, config: str, flags: list[str], exclude: bool, adapter: bool = False) -> list[dict]:
+    """The one step: sample_grpo.py on the uploaded items, writing {out}/rollouts.jsonl and its report; with
+    ``adapter``, it samples the model with the adapter the job fetched to ADAPTER_DIR."""
     command = ["python3", "competition/grounded/sample_grpo.py", "--model", model, "--config", config]
     command += ["--items", "{in}/items.jsonl", "--out", "{out}/rollouts.jsonl"]
     command += ["--exclude", "{in}/exclude.jsonl"] if exclude else []
+    command += ["--adapter", ADAPTER_DIR] if adapter else []
     return [{"name": "sample", "command": [*command, *flags]}]
 
 
@@ -40,6 +52,7 @@ def main() -> None:
     parser.add_argument("--items", required=True, help="the prompt pool: train items JSONL")
     parser.add_argument("--exclude", help="items JSONL whose ids are left out of the pool")
     parser.add_argument("--config", help="the training YAML the rows feed (default: the profile's SFT recipe)")
+    parser.add_argument("--adapter-run", help="a hfjobs_train.py run whose adapter the job samples on --model")
     parser.add_argument(
         "--flags", default="", help="further sample_grpo.py flags, such as --samples and --temperature"
     )
@@ -63,7 +76,10 @@ def main() -> None:
         "root": TREE_ROOT,
         "label": args.label,
         "inputs": {name: f"runs/{args.label}/inputs/{name}" for name in inputs},
-        "steps": build_steps(args.model, config, shlex.split(args.flags), bool(args.exclude)),
+        "input_dirs": adapter_input_dirs(args.adapter_run),
+        "steps": build_steps(
+            args.model, config, shlex.split(args.flags), bool(args.exclude), adapter=bool(args.adapter_run)
+        ),
     }
     if args.dry_run:
         plan = {"image": VLLM_IMAGE, "flavor": args.flavor, "timeout": args.timeout, "pool": len(pool), "spec": spec}
@@ -74,6 +90,8 @@ def main() -> None:
     repo = runs_repo(api)
     if args.tree and not api.file_exists(repo, args.tree, repo_type="dataset"):
         raise SystemExit(f"{repo} holds no {args.tree}")
+    if args.adapter_run:
+        verify_adapter_run(api, repo, args.adapter_run)
     spec |= {"repo": repo, "tree": args.tree or upload_tree(api, repo)}
     for name, local in inputs.items():
         upload_input(api, repo, args.label, local, name)

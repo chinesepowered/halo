@@ -39,7 +39,9 @@ def test_the_step_samples_the_uploaded_items_into_the_run_output():
         "6",
     ]
     (plain,) = hfjobs_sample.build_steps(GPT_OSS_20B.hub_id, GPT_OSS_20B.recipe, [], exclude=False)
-    assert "--exclude" not in plain["command"]
+    assert "--exclude" not in plain["command"] and "--adapter" not in plain["command"]
+    (tuned,) = hfjobs_sample.build_steps(GPT_OSS_20B.hub_id, GPT_OSS_20B.recipe, [], exclude=False, adapter=True)
+    assert tuned["command"][-2:] == ["--adapter", "{in}/adapter"]
 
 
 def _dry_run(monkeypatch, caplog, argv: list[str]) -> dict:
@@ -64,6 +66,16 @@ def test_a_dry_run_plans_the_profile_recipe_and_the_pool_less_its_exclusions(tmp
     command = plan["spec"]["steps"][0]["command"]
     assert command[command.index("--config") + 1] == MINISTRAL_3_8B.recipe
     assert command[-4:] == ["--prompts", "20", "--samples", "2"]
+    assert plan["spec"]["input_dirs"] == {}
+
+
+def test_a_dry_run_on_a_training_run_fetches_its_adapter_and_samples_with_it(tmp_path, monkeypatch, caplog):
+    items = _write(tmp_path / "items.jsonl", [_item("a")])
+    argv = ["--label", "round2", "--model", GPT_OSS_20B.hub_id, "--items", items, "--adapter-run", "gptoss-sft"]
+    plan = _dry_run(monkeypatch, caplog, argv)
+    assert plan["spec"]["input_dirs"] == {"adapter": "runs/gptoss-sft/adapter"}
+    command = plan["spec"]["steps"][0]["command"]
+    assert command[command.index("--adapter") + 1] == "{in}/adapter"
 
 
 def test_a_pool_outside_the_train_splits_or_a_missing_config_fails_before_any_upload(tmp_path, monkeypatch, caplog):

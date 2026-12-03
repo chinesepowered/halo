@@ -21,7 +21,16 @@ import tempfile
 from collections import Counter
 
 import general_check
-from hf_runs import launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import (
+    ADAPTER_DIR,
+    adapter_input_dirs,
+    launch,
+    read_token,
+    runs_repo,
+    upload_input,
+    upload_tree,
+    verify_adapter_run,
+)
 from huggingface_hub import HfApi
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import require_profile
@@ -31,7 +40,6 @@ logger = logging.getLogger(__name__)
 VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
 TREE_ROOT = "/tmp/run/tree"
 ITEMS = "general_items.jsonl"
-ADAPTER = "{in}/adapter"
 
 
 def build_steps(model: str, steps: dict[str, list[str]]) -> list[dict]:
@@ -47,7 +55,7 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="a hub id model_profiles.PROFILES holds")
     parser.add_argument("--items", required=True, help="the items build_general_items.py wrote")
     parser.add_argument("--step", action="append", required=True, help="name=<general_eval.py flags>, run in order")
-    parser.add_argument("--adapter-run", help=f"a hfjobs_train.py run whose adapter the job fetches to {ADAPTER}")
+    parser.add_argument("--adapter-run", help=f"a hfjobs_train.py run whose adapter the job fetches to {ADAPTER_DIR}")
     parser.add_argument(
         "--tree", help="an uploaded tree (trees/grounded-<digest>.tar.gz) to run instead of this checkout"
     )
@@ -58,8 +66,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     profile = require_profile(args.model)
     steps = {name: shlex.split(flags) for name, flags in (entry.split("=", 1) for entry in args.step)}
-    if any(ADAPTER in flag for flags in steps.values() for flag in flags) != bool(args.adapter_run):
-        raise SystemExit(f"a step serves {ADAPTER} exactly when --adapter-run fetches it there: pass both or neither")
+    if any(ADAPTER_DIR in flag for flags in steps.values() for flag in flags) != bool(args.adapter_run):
+        raise SystemExit(
+            f"a step serves {ADAPTER_DIR} exactly when --adapter-run fetches it there: pass both or neither"
+        )
     # The tasks the check cannot score in this reply format leave the upload; an item of an unknown task still raises.
     unscorable = set(general_check.TASKS) - set(general_check.scorable_tasks(profile.reply_format))
     items = read_jsonl(args.items)
@@ -79,7 +89,7 @@ def main() -> None:
         "root": TREE_ROOT,
         "label": args.label,
         "inputs": {ITEMS: f"runs/{args.label}/inputs/{ITEMS}"},
-        "input_dirs": {"adapter": f"runs/{args.adapter_run}/adapter"} if args.adapter_run else {},
+        "input_dirs": adapter_input_dirs(args.adapter_run),
         "steps": build_steps(args.model, steps),
     }
     if args.dry_run:
@@ -99,9 +109,7 @@ def main() -> None:
     if args.tree and not api.file_exists(repo, args.tree, repo_type="dataset"):
         raise SystemExit(f"{repo} holds no {args.tree}")
     if args.adapter_run:
-        adapter_config = f"runs/{args.adapter_run}/adapter/adapter_config.json"
-        if not api.file_exists(repo, adapter_config, repo_type="dataset"):
-            raise SystemExit(f"{repo} holds no {adapter_config}: run {args.adapter_run} saved no adapter")
+        verify_adapter_run(api, repo, args.adapter_run)
     spec |= {"repo": repo, "tree": args.tree or upload_tree(api, repo)}
     with tempfile.TemporaryDirectory() as scratch:
         local = args.items

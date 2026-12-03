@@ -25,6 +25,7 @@ from huggingface_hub import HfApi, JobInfo, snapshot_download
 logger = logging.getLogger(__name__)
 
 REPO_NAME = "halo-kit-runs"
+ADAPTER_DIR = "{in}/adapter"
 # The checkout root: this file sits in competition/grounded/.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # Path parts a tree leaves out: version control, caches and logs.
@@ -110,6 +111,18 @@ def upload_input(api: HfApi, repo: str, label: str, local: str, name: str) -> st
     path = f"runs/{label}/inputs/{name}"
     api.upload_file(path_or_fileobj=local, path_in_repo=path, repo_id=repo, repo_type="dataset")
     return path
+
+
+def adapter_input_dirs(run: str | None) -> dict[str, str]:
+    """The job spec's input_dirs that fetch a hfjobs_train.py run's adapter to ADAPTER_DIR; none without a run."""
+    return {"adapter": f"runs/{run}/adapter"} if run else {}
+
+
+def verify_adapter_run(api: HfApi, repo: str, run: str) -> None:
+    """Raises when the hfjobs_train.py run ``run`` saved no adapter in the runs dataset."""
+    adapter_config = f"runs/{run}/adapter/adapter_config.json"
+    if not api.file_exists(repo, adapter_config, repo_type="dataset"):
+        raise SystemExit(f"{repo} holds no {adapter_config}: run {run} saved no adapter")
 
 
 def launch(api: HfApi, *, image: str, spec: dict, flavor: str, timeout: str, label: str, token: str) -> JobInfo:
