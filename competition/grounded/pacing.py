@@ -8,9 +8,9 @@ from collections.abc import Awaitable, Callable
 
 
 class Pacer:
-    """Lets one call through every ``1 / rate`` seconds, in arrival order, and banks nothing while idle, so a quiet spell
-    allows no burst. ``pause`` holds every caller back, a call already waiting included: a rate limit applies to the
-    account, not to one request."""
+    """Lets one call through every ``1 / rate`` seconds, in arrival order, and banks nothing while idle, so a quiet
+    spell allows no burst. ``pause`` holds every caller back, a call already waiting included: a rate limit applies to
+    the account, not to one request."""
 
     def __init__(
         self,
