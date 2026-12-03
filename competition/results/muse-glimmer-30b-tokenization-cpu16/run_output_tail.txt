@@ -1,4 +1,4 @@
-[compare] scratch root /tmp/ref (from --root)
+[compare] scratch root /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref (from --root)
 [compare] muse-glimmer-30b-tokenization-cpu16: 6 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the same base, head and kit finished is read back.
 {
  "repo": "HuggingFaceFW/fineweb-edu",
@@ -12,25 +12,52 @@
  "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
  "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
 }
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-head
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-base
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-1
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-1
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-2
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-2
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-3
-[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-3
-muse-glimmer-30b-tokenization-cpu16: base db5cca3f2f52, head 0049880d60c7
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-head
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-base
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-1
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-1
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-2
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-2
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/base-3
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/sample/head-3
+muse-glimmer-30b-tokenization-cpu16: base db5cca3f2f52, head 0cad642929fb
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,660,287.9        18,406,027.7    5.029  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
-gain (geometric mean over 1 of 1 points): 5.029 (+402.9%, 1 points outside noise)
-[compare] wrote /tmp/ref/results/muse-glimmer-30b-tokenization-cpu16/result.json
+whole sample                   4,328,856.6         9,125,264.0    2.108  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 2.108 (+110.8%, 1 points outside noise)
+[compare] wrote /tmp/w0-muse-glimmer-30b-tokenization-cpu16/ref/results/muse-glimmer-30b-tokenization-cpu16/result.json
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
 
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:00,  7.75it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  6.82it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  6.85it/s]
+Downloading bytes:           |  0.00B            [A
+
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][AWarning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+
+Reconstructing (incomplete total...):   0%|          |  0.00B / 28.1MB            [A
+
+Reconstructing (incomplete total...):   0%|          |  0.00B / 28.3MB            [A
+
+Reconstructing (incomplete total...):   0%|          |  0.00B / 28.3MB            [A
+
+Reconstructing (incomplete total...):   0%|          |  138kB / 28.3MB            [A
+
+Reconstructing (incomplete total...):   0%|          |  138kB / 28.3MB            [A
+
+Reconstructing (incomplete total...):   0%|          |  139kB / 28.4MB            [A
+
+Reconstructing (incomplete total...):   1%|          |  149kB / 28.4MB            [A
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  8.84it/s]
+
+
+Downloading bytes: ██████████| 7.53MB,   ???B/s  [A
+
+Download complete: ██████████| 7.53MB,   ???B/s  [A
+
+Reconstruction complete: 100%|██████████| 28.4MB / 28.4MB,   ???B/s               [A
+Download complete: ██████████| 7.53MB,   ???B/s  
+
+Reconstruction complete: 100%|██████████| 28.4MB / 28.4MB,   ???B/s  

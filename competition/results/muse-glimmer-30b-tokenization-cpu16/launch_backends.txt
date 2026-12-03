@@ -1,8 +1,8 @@
 results/muse-glimmer-30b-tokenization-cpu16/sample/base-1: no backend line: the row config's tokenizer_backend
 results/muse-glimmer-30b-tokenization-cpu16/sample/base-2: no backend line: the row config's tokenizer_backend
 results/muse-glimmer-30b-tokenization-cpu16/sample/base-3: no backend line: the row config's tokenizer_backend
-results/muse-glimmer-30b-tokenization-cpu16/sample/head-1: 2026-12-02 19:11:18,907 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:11:18,908 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1297fd7dfeac4598948a5d15886968435c81c2b7 before its first use.
-results/muse-glimmer-30b-tokenization-cpu16/sample/head-2: 2026-12-02 19:11:51,392 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:11:51,393 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1297fd7dfeac4598948a5d15886968435c81c2b7 before its first use.
-results/muse-glimmer-30b-tokenization-cpu16/sample/head-3: 2026-12-02 19:14:16,968 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:14:16,969 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1297fd7dfeac4598948a5d15886968435c81c2b7 before its first use.
+results/muse-glimmer-30b-tokenization-cpu16/sample/head-1: no backend line: the row config's tokenizer_backend
+results/muse-glimmer-30b-tokenization-cpu16/sample/head-2: no backend line: the row config's tokenizer_backend
+results/muse-glimmer-30b-tokenization-cpu16/sample/head-3: no backend line: the row config's tokenizer_backend
 results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-base: no backend line: the row config's tokenizer_backend
-results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-head: 2026-12-02 19:08:51,192 WARNING HALO_TOKENIZER_BACKEND=gigatoken replaces the configured tokenizer_backend=hf. | 2026-12-02 19:08:51,194 INFO Tokenizing with the gigatoken backend, each encoder verified against /root/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1297fd7dfeac4598948a5d15886968435c81c2b7 before its first use.
+results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-head: no backend line: the row config's tokenizer_backend
