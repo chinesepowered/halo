@@ -311,8 +311,11 @@ Completion-only labels are stored at the integer width of `input_ids` (`int32`).
 ## Map workers
 
 A synchronous map callable is never pickled per worker task ([Dataset Formats → Dataset maps](dataset-formats.md#dataset-maps)).
-Raw text reaches the tokenizer a batch of documents per map call: one call on the `hf` backend, one encoder call
-per document on `gigatoken`. The rejected-row filter judges rows in the calling process, `input_ids` by its Arrow
+Raw text reaches the tokenizer a batch of documents per map call: one batch encode on the `hf` backend, one encoder
+call per document on `gigatoken`. Where a tokenizer's call is transformers' own fast call on a `tokenizers.Tokenizer`,
+the batch encodes on that backend directly, under the truncation, padding and special-token splitting the call would
+set, without the character offsets the call has it track; a class or instance that changes any step of the call
+encodes through the call. The rejected-row filter judges rows in the calling process, `input_ids` by its Arrow
 offsets and `attention_mask` by its values.
 
 Under the fork start method, a multi-worker map of one split, and the pack, fork their workers in a doubling tree

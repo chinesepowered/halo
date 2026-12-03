@@ -10,7 +10,10 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 from datasets import Dataset, Value
-from transformers import PreTrainedTokenizer
+from tokenizers import Tokenizer
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerBase, TokenizersBackend
+from transformers.tokenization_utils_base import TruncationStrategy
+from transformers.utils import PaddingStrategy
 
 from halo.data.chat_render import (
     render_chat_template,
@@ -158,16 +161,58 @@ def build_chat_row_processor(
     return process_row
 
 
+def _is_plain_fast_tokenizer(tokenizer: PreTrainedTokenizerBase) -> bool:
+    """Whether a call of ``tokenizer`` is transformers' own fast call on a ``tokenizers.Tokenizer``: it sets the
+    backend's truncation, padding and special-token splitting, then encodes the batch on the backend, with no step of
+    the tokenizer's class or instance."""
+    # What the call runs that a batch encode on the backend does not, and the backend that encode reads in place of the
+    # call's. A literal here, not a module constant, so the map cache key folds it in with the guard.
+    call_path = (
+        "__call__",
+        "_get_padding_truncation_strategies",
+        "_encode_plus",
+        "_convert_encoding",
+        "backend_tokenizer",
+    )
+    tokenizer_class = type(tokenizer)
+    return (
+        isinstance(tokenizer, TokenizersBackend)
+        and not hasattr(tokenizer, "_switch_to_input_mode")
+        and all(getattr(tokenizer_class, name) is getattr(TokenizersBackend, name) for name in call_path)
+        and not set(call_path).intersection(vars(tokenizer))
+        and type(tokenizer.backend_tokenizer) is Tokenizer
+        and not vars(tokenizer.backend_tokenizer)
+    )
+
+
+def _encode_document_ids(tokenizer: PreTrainedTokenizer, documents: list[str]) -> list[list[int]]:
+    """Each document's ids without special tokens, as one tokenizer call returns them. A plain fast tokenizer encodes
+    on its backend under the state that call sets, without the offsets the call has the backend track."""
+    if not _is_plain_fast_tokenizer(tokenizer):
+        return tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+    tokenizer.set_truncation_and_padding(
+        padding_strategy=PaddingStrategy.DO_NOT_PAD,
+        truncation_strategy=TruncationStrategy.DO_NOT_TRUNCATE,
+        max_length=None,
+        stride=0,
+        pad_to_multiple_of=None,
+        padding_side=None,
+    )
+    backend = tokenizer.backend_tokenizer
+    backend.encode_special_tokens = tokenizer.split_special_tokens
+    return [encoding.ids for encoding in backend.encode_batch_fast(documents, add_special_tokens=False)]
+
+
 def _encode_documents(tokenizer: PreTrainedTokenizer, documents: list[str]) -> tuple[np.ndarray, np.ndarray]:
     """Every document's ids without special tokens, as the ``len(documents) + 1`` row offsets and the flat ids: from
-    the tokenizer's per-document encoder (``encode_batch_offsets``) where it has one, else from one tokenizer call,
+    the tokenizer's per-document encoder (``encode_batch_offsets``) where it has one, else from one batch encode,
     which a fast tokenizer encodes as it would each document alone."""
     if not documents:
         return np.zeros(1, np.int64), np.zeros(0, np.int64)
     encode_batch_offsets = getattr(tokenizer, "encode_batch_offsets", None)
     if encode_batch_offsets is not None:
         return encode_batch_offsets(documents)
-    encoded = tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+    encoded = _encode_document_ids(tokenizer, documents)
     offsets = np.concatenate(([0], np.cumsum([len(ids) for ids in encoded])))
     return offsets, np.fromiter(itertools.chain.from_iterable(encoded), dtype=np.int64, count=offsets[-1])
 
