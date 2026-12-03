@@ -136,3 +136,24 @@ def test_white_circle_needs_its_rewards_config(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", argv)
     with pytest.raises(SystemExit, match="go together"):
         build_rft.main()
+
+
+def test_rounds_pool_an_items_completions_and_a_changed_prompt_is_refused(monkeypatch, tmp_path):
+    item, other = _item("a", "multi", ("D1.P1", "D1.P2")), _item("b", "single")
+    missed, cited = _reply("It carried 42 tons [D1.P1]."), _reply("It carried 42 tons [D1.P1]. Then [D1.P2].")
+    first = _write(tmp_path / "r1.jsonl", [_row(item, [missed]), _row(other, [_reply("It carried 42 tons [D1.P1].")])])
+    second = _write(tmp_path / "r2.jsonl", [_row(item, [missed, cited])])
+    items, out = _write(tmp_path / "items.jsonl", [item, other]), tmp_path / "sft.jsonl"
+    argv = ["build_rft.py", "--rollouts", first, second, "--items", items, "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", argv)
+    build_rft.main()
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    # Round 1 alone has no qualifying reply for the multi item; round 2's second draw qualifies.
+    assert [row["messages"][-1]["content"] for row in rows] == [cited[0]["content"], "It carried 42 tons [D1.P1]."]
+    report = json.loads((tmp_path / "sft.jsonl.report.json").read_text(encoding="utf-8"))
+    assert report["rollout_rows"] == 2 and report["qualifying_replies_per_item"] == {"1": 2}
+
+    changed = _write(tmp_path / "r3.jsonl", [{**_row(item, [cited]), "prompt": [{"role": "user", "content": "x"}]}])
+    monkeypatch.setattr(sys, "argv", [*argv[:2], first, changed, *argv[4:]])
+    with pytest.raises(SystemExit, match="rendered its prompt differently"):
+        build_rft.main()

@@ -4,7 +4,9 @@ correct and well formed, it cites no id the documents lack, and on an answerable
 only gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which
 the chat template renders back to the text the model sampled, at the template level the rollout row records.
 
-Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get no row. Writes --out,
+Several --rollouts files are sampling rounds (the base, then the tuned model): an item's completions from every round
+are pooled before the pick. Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get
+no row. Writes --out,
 <out>.chosen.jsonl (the chosen replies as rollouts, for score_rollouts.py) and <out>.report.json. With --whitecircle
 (score_rollouts.py's output for the chosen file) and --rewards-config (the YAML it scored with), a row is kept only
 when White Circle found its reply violating none of the term's policies."""
@@ -54,6 +56,23 @@ def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
     return by_length[(len(by_length) - 1) // 2], len(qualifying)
 
 
+def merge_rounds(rounds: list[list[dict]]) -> list[dict]:
+    """One rollout row per item across sampling rounds, with every round's completions and counts in round order;
+    raises when two rounds rendered an item's prompt differently."""
+    merged: dict[str, dict] = {}
+    for rows in rounds:
+        for row in rows:
+            key = str(row["item_id"])
+            if key not in merged:
+                merged[key] = {**row, "completions": list(row["completions"]), "counts": list(row["counts"])}
+                continue
+            if row["prompt"] != merged[key]["prompt"]:
+                raise SystemExit(f"item {key}: the sampling rounds rendered its prompt differently")
+            merged[key]["completions"] += row["completions"]
+            merged[key]["counts"] += row["counts"]
+    return list(merged.values())
+
+
 def whitecircle_clean(scored_rows: list[dict], weight: float) -> set[str]:
     """The items whose chosen reply White Circle scored at the term's full weight, so violating none of its
     policies."""
@@ -66,7 +85,7 @@ def _mean_length(completions: list[list[dict]]) -> float | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--rollouts", required=True, help="sample_grpo.py's rollouts JSONL")
+    parser.add_argument("--rollouts", required=True, nargs="+", help="sample_grpo.py's rollouts JSONL, per round")
     parser.add_argument("--items", required=True, help="the items the rollouts were sampled for")
     parser.add_argument("--out", required=True, help="SFT JSONL to write")
     parser.add_argument("--exclude", help="items JSONL whose ids get no row, such as check_overlap.py --similar-out")
@@ -80,7 +99,7 @@ def main() -> None:
 
     items = {str(item["id"]): item for item in read_jsonl(args.items)}
     excluded = {str(item["id"]) for item in read_jsonl(args.exclude)} if args.exclude else set()
-    every_row = read_jsonl(args.rollouts)
+    every_row = merge_rounds([read_jsonl(path) for path in args.rollouts])
     rows = [row for row in every_row if str(row["item_id"]) not in excluded]
     missing = [row["item_id"] for row in rows if str(row["item_id"]) not in items]
     if missing:
