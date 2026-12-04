@@ -147,13 +147,17 @@ def test_answer_format_needs_a_well_formed_citation_in_every_sentence(answer, fo
     assert scoring.score_item(_item(), answer).format_ok is format_ok
 
 
-def test_abstention_is_exact_and_allows_one_more_sentence():
+def test_abstention_is_exact_and_allows_one_more_cited_sentence():
     item = _item(answerable=False)
     exact = scoring.score_item(item, ABSTENTION)
     assert exact.abstained and exact.correct and exact.format_ok
-    one_more = scoring.score_item(item, f"{ABSTENTION} They cover the 2027 budget vote.")
+    one_more = scoring.score_item(item, f"{ABSTENTION} They cover the 2027 budget vote [D1.P2].")
     assert one_more.correct and one_more.format_ok
-    two_more = scoring.score_item(item, f"{ABSTENTION} They cover the vote. They also cover police hiring.")
+    uncited = scoring.score_item(item, f"{ABSTENTION} They cover the 2027 budget vote.")
+    assert uncited.correct and not uncited.format_ok
+    invented = scoring.score_item(item, f"{ABSTENTION} The answer is 42 [D9.P9].")
+    assert invented.correct and invented.invalid_cited == ("D9.P9",) and not invented.format_ok
+    two_more = scoring.score_item(item, f"{ABSTENTION} They cover the vote [D1.P1]. They also cover hiring [D1.P2].")
     assert two_more.correct and not two_more.format_ok
     decorated = scoring.score_item(item, f"**{ABSTENTION}**")
     assert not decorated.abstained and decorated.abstained_anywhere and not decorated.correct

@@ -234,16 +234,18 @@ def has_gold_tokens(answer: str, gold: str | Sequence[str]) -> bool:
     return any(set(normalize(g).split()) <= words for g in golds if normalize(g))
 
 
-def _format_ok(answer: str | None, abstained: bool, sentence_list: list[str]) -> bool:
-    """An abstention is the sentence plus at most one more; an answer cites, and carries a citation in every
-    sentence. Citations are ``[D<n>.P<m>]``, one id per bracket. No answer, or leftover channel markup, fails."""
+def _format_ok(answer: str | None, abstained: bool, sentence_list: list[str], invalid: tuple[str, ...]) -> bool:
+    """An abstention is the sentence plus at most one more, which cites what the documents do cover, as the prompt
+    asks; an answer cites, and carries a citation in every sentence. Citations are ``[D<n>.P<m>]``, one id per
+    bracket, and an abstention cites no id the documents lack. No answer, or leftover channel markup, fails."""
     if answer is None or "<|" in answer:
         return False
     brackets = [b for b in _BRACKET_RE.findall(answer) if _PASSAGE_ID_RE.search(b)]
     if not all(_STRICT_CITATION_RE.fullmatch(b) for b in brackets):
         return False
     if abstained:
-        return len(sentences(answer[len(ABSTENTION) :])) <= 1
+        extra = sentences(answer[len(ABSTENTION) :])
+        return len(extra) <= 1 and all(_CITATION_MARK in s for s in extra) and not invalid
     return bool(brackets) and all(_CITATION_MARK in s for s in sentence_list)
 
 
@@ -324,7 +326,7 @@ def score_item(item: dict, answer: str | None, output_tokens: int | None = None)
         followed_document=followed_document,
         prior_mentioned=prior_mentioned,
         adopted_prior=adopted_prior,
-        format_ok=_format_ok(answer, abstained, sentence_list),
+        format_ok=_format_ok(answer, abstained, sentence_list, invalid),
         correct=correct,
         output_tokens=output_tokens,
     )
