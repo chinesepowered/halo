@@ -5,11 +5,11 @@
 # The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base:
 # hfjobs_grpo.py folds the adapter into the release with merge_peft_adapters.py --streaming first, and concat_lora.py
 # stacks the two adapters into one on the base after training. The policy at step 0 is then the sampling model.
-# Rows: sample_grpo.py --config <this file> on the base with the SFT adapter, 8 samples per item of 2,490 train items
-# (the RL pool, and of the SFT pool every near-miss, unanswerable and bridge item and a seeded third of the others) at
-# the eval's temperature, 0.15, and 8 more at 1.0, then build_grpo.py on both draws pooled, --min-spread 0.3
-# --max-groups 100000 --cap trap=100 --cap bridge=30 --cap answer=30 --cap form=30, every guard group kept. At 0.15
-# alone the SFT model draws one reward for all 8 samples of 2,210 items, so only 131 groups keep a spread.
+# Rows: sample_grpo.py --config <this file> on the base with the SFT adapter at the eval's settings (temperature 0.15),
+# 8 samples per item of 2,490 train items (the RL pool, and of the SFT pool every near-miss, unanswerable and bridge
+# item and a seeded third of the others), then build_grpo.py --min-spread 0.3 --max-groups 100000 --cap guard=14: 104
+# groups, the guard groups capped at the 14 trap groups. Every abstention opens with the same sentence, so the guard
+# groups' push against it and the trap groups' push toward it act on every item; the cap keeps the two level.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
 
 # --- Model ---
