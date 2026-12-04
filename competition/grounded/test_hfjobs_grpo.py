@@ -9,12 +9,13 @@ import hfjobs_grpo
 import yaml
 from hf_runs import ADAPTER_DIR, ROOT
 from images import HALO_IMAGE
+from model_profiles import INKLING2_MINI, QWEN3_5_4B
 
 RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded.yaml"
 
 
 def test_the_job_merges_the_sft_adapter_trains_on_the_merge_and_folds_the_two():
-    merge, train, fold = hfjobs_grpo.build_steps(["--max_steps=3"])
+    merge, train, fold = hfjobs_grpo.build_steps(QWEN3_5_4B.hub_id, ["--max_steps=3"])
     assert [merge["name"], train["name"], fold["name"]] == ["merge", "train", "fold"]
     assert merge["command"][1] == "scripts/after_training/merge_peft_adapters.py"
     assert merge["command"][2:] == [
@@ -38,15 +39,30 @@ def test_the_job_merges_the_sft_adapter_trains_on_the_merge_and_folds_the_two():
         "--second",
         "{out}/train",
         "--out",
-        "{out}/fold/checkpoint-0",
+        hfjobs_grpo.FOLDED_PATH,
     ]
     # The merged model stays out of the uploaded output, and every step runs this checkout's Halo.
     assert not hfjobs_grpo.MERGED_PATH.startswith("/tmp/run/out")
     assert all(step["env"]["PYTHONPATH"] == hfjobs_grpo.TREE_ROOT for step in (merge, train, fold))
 
 
+def test_inkling_2_mini_also_writes_the_folded_adapters_engine_copy():
+    *_, fold, engine = hfjobs_grpo.build_steps(INKLING2_MINI.hub_id, [])
+    assert fold["name"] == "fold" and engine["name"] == "engine"
+    assert engine["command"][1:] == [
+        "competition/grounded/engine_adapter.py",
+        "--model",
+        INKLING2_MINI.hub_id,
+        "--adapter",
+        hfjobs_grpo.FOLDED_PATH,
+        "--out",
+        "{out}/engine",
+    ]
+    assert hfjobs_grpo.FOLDED_PATH.startswith("{out}/fold/checkpoint-")
+
+
 def test_the_spec_fetches_the_sft_adapter_places_the_rows_and_uploads_the_fold():
-    spec = hfjobs_grpo.build_spec("grpo-run", "sft-run", [])
+    spec = hfjobs_grpo.build_spec("grpo-run", INKLING2_MINI.hub_id, "sft-run", [])
     assert spec["input_dirs"] == {"adapter": "runs/sft-run/adapter"}
     assert spec["inputs"] == {
         "grpo.jsonl": "runs/grpo-run/inputs/grpo.jsonl",
@@ -74,7 +90,8 @@ def test_the_recipe_trains_the_merge_on_the_rows_the_job_places_with_the_sft_ada
 def test_a_dry_run_plans_the_training_image_and_uploads_nothing(tmp_path, monkeypatch, caplog):
     rows = tmp_path / "grpo.jsonl"
     rows.write_text("{}\n", encoding="utf-8")
-    argv = ["--token-file", "unused", "--label", "grpo-run", "--adapter-run", "sft-run", "--recipe", RECIPE]
+    argv = ["--token-file", "unused", "--label", "grpo-run", "--model", INKLING2_MINI.hub_id]
+    argv += ["--adapter-run", "sft-run", "--recipe", RECIPE]
     argv += ["--data", str(rows), "--overrides", "--max_steps=3 --save_steps=3", "--dry-run"]
     monkeypatch.setattr(sys, "argv", ["hfjobs_grpo.py", *argv])
     with caplog.at_level(logging.INFO):
