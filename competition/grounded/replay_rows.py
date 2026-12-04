@@ -1,8 +1,9 @@
 """Replay rows without a model: a replay prompt as general_eval.py prompts the general check (with its tools, for a tool
 prompt), and the base model's sampled reply to it as an SFT row whose training render is the text the model wrote, at
 the profile's template level: an answer as the template's assistant turn (grpo_rollouts' turn shape), or one tool call
-as the assistant's tool_calls under the row's tools column. A row file has one column set and its messages one key set,
-since `datasets` reads a messages column whose messages differ in keys as JSON."""
+as the assistant's tool_calls under the row's tools column, its turn closed where the template closes a call's. A row
+file has one column set and its messages one key set, since `datasets` reads a messages column whose messages differ in
+keys as JSON."""
 
 import json
 from collections.abc import Sequence
@@ -137,16 +138,28 @@ def _closed_turn(prompt: ReplayPrompt, sample: Sample, shape: TurnShape) -> tupl
     return prompt.opening + sample.text + tail, None
 
 
-def _renders_back(render: Render, prompt: list[dict], completion: list[dict], turn: str) -> bool:
-    """grpo_rollouts.renders_back, any raise of a template that cannot render the turn read as a different render."""
+def _call_tail(
+    render: Render, prompt: ReplayPrompt, completion: list[dict], sample: Sample
+) -> tuple[str | None, str | None]:
+    """What the template writes after a call turn's sampled text, from the token the engine stopped on, or None and why
+    the turn is dropped. A call closes where the template closes it (Gemma 4's <|tool_response>, gpt-oss's <|call|>),
+    not where an answer turn closes, so the render itself gives the tail; it must go on with the stop token."""
     try:
-        return renders_back(render, prompt, completion, turn)
+        written = render(prompt.messages + completion)
+        head = render(prompt.messages) + prompt.opening + sample.text
     except Exception:  # a template's own raise on a turn it does not render, as Halo's template probes read it
-        return False
+        return None, "renders_differently"
+    if not written.startswith(head):
+        return None, "renders_differently"
+    tail = written[len(head) :]
+    if not tail.startswith(sample.stop_token):
+        return None, "ended_without_turn_end"
+    return tail, None
 
 
-def _over_length(prompt: ReplayPrompt, sample: Sample, shape: TurnShape, tokenizer, max_length: int | None) -> bool:
-    tail = shape.tail(sample.stop_token) or ""
+def _over_length(prompt: ReplayPrompt, sample: Sample, tail: str, tokenizer, max_length: int | None) -> bool:
+    """Whether the row runs past ``max_length``: the prompt, the sampled tokens and what ``tail`` adds after the stop
+    token."""
     closing = len(tokenizer(tail[len(sample.stop_token) :], add_special_tokens=False)["input_ids"])
     return bool(max_length) and len(prompt.ids) + sample.tokens + closing > max_length
 
@@ -175,7 +188,7 @@ def replay_row(
         return None, "empty_answer"
     if not renders_back(_renderer(tokenizer, profile, prompt, level), prompt.messages, completion, turn):
         return None, "renders_differently"
-    if _over_length(prompt, sample, shape, tokenizer, max_length):
+    if _over_length(prompt, sample, shape.tail(sample.stop_token), tokenizer, max_length):
         return None, "over_max_length"
     return _row(prompt, completion, level), None
 
@@ -183,7 +196,6 @@ def replay_row(
 def tool_row(
     prompt: ReplayPrompt,
     sample: Sample,
-    shape: TurnShape,
     profile: ModelProfile,
     tokenizer,
     level: str | None,
@@ -191,12 +203,11 @@ def tool_row(
 ) -> tuple[dict | None, str | None]:
     """The SFT row of a sampled reply to a tool prompt: the prompt's messages and tools column, and the reply's one call
     (general_check's reader for the profile's reply format) as the assistant's tool_calls, its arguments as JSON text,
-    any reasoning as reasoning_content; or None and why it is dropped: cut, ended on a token the template does not close
-    the turn with, not exactly one call, rendering differently from the text sampled (text around the call included),
-    or longer than ``max_length``."""
-    turn, reason = _closed_turn(prompt, sample, shape)
-    if turn is None:
-        return None, reason
+    any reasoning as reasoning_content; or None and why it is dropped: cut, not exactly one call, rendering differently
+    from the text sampled (text around the call included), ended on a token other than the one the template writes
+    after the call, or longer than ``max_length``."""
+    if sample.finish_reason != "stop":
+        return None, "cut_at_max_tokens"
     calls = general_check.CALL_READERS[profile.reply_format](prompt.prefix + sample.text)
     if len(calls) != 1:
         return None, "not_one_call"
@@ -210,9 +221,10 @@ def tool_row(
             "reasoning_content": reasoning or None,
         }
     ]
-    if not _renders_back(_renderer(tokenizer, profile, prompt, level), prompt.messages, completion, turn):
-        return None, "renders_differently"
-    if _over_length(prompt, sample, shape, tokenizer, max_length):
+    tail, reason = _call_tail(_renderer(tokenizer, profile, prompt, level), prompt, completion, sample)
+    if tail is None:
+        return None, reason
+    if _over_length(prompt, sample, tail, tokenizer, max_length):
         return None, "over_max_length"
     return _row(prompt, completion, level), None
 
