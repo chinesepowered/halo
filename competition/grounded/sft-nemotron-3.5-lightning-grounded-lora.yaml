@@ -18,9 +18,9 @@ model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 moe_balancing: none
 
 # --- Dataset ---
-# The launcher writes the rows to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_nemotron.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:nemotron_sft
 conversation_field: messages
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
 

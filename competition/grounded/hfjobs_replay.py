@@ -17,8 +17,9 @@ import tempfile
 from collections import Counter
 
 import general_check
-from hf_runs import ROOT, VLLM_IMAGE, launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import ROOT, launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
+from images import VLLM_IMAGE
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import require_profile
 from replay_rows import require_prompts
@@ -69,6 +70,9 @@ def main() -> None:
     )
     parser.add_argument("--flavor", default="h200")
     parser.add_argument("--timeout", default="1h")
+    parser.add_argument(
+        "--backend", choices=("hf", "modal"), default="hf", help="HF Jobs, or one Modal GPU on the active profile"
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -111,7 +115,16 @@ def main() -> None:
             local = str(pathlib.Path(scratch) / PROMPTS)
             write_jsonl(local, prompts)
         upload_input(api, repo, args.label, local, PROMPTS)
-    launch(api, image=VLLM_IMAGE, spec=spec, flavor=args.flavor, timeout=args.timeout, label=args.label, token=token)
+    launch(
+        api,
+        image=VLLM_IMAGE,
+        spec=spec,
+        flavor=args.flavor,
+        timeout=args.timeout,
+        label=args.label,
+        token=token,
+        backend=args.backend,
+    )
 
 
 if __name__ == "__main__":

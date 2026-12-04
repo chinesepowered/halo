@@ -40,9 +40,6 @@ vllm_image = modal_eval.image.add_local_python_source("modal_eval", "modal_train
 halo_image = modal_train.image.add_local_python_source("modal_eval", "modal_train")
 volumes = {"/cache": modal_eval.cache, VOLUME_MOUNT: modal_eval.ftmeta}
 
-with halo_image.imports():
-    import yaml
-
 
 def _run_logged(command: list[str], log: pathlib.Path) -> int:
     """Run ``command`` from the checkout with its output teed to ``log``; returns its exit code."""
@@ -82,9 +79,9 @@ def sample_command(label: str, flags: list[str]) -> list[str]:
     return ["python3", "competition/grounded/sample_grpo.py", "--items", items, "--out", out, *flags]
 
 
-def train_command(label: str, overrides: list[str]) -> list[str]:
+def train_command(label: str, recipe: str, overrides: list[str]) -> list[str]:
     output_dir = f"{VOLUME_MOUNT}/checkpoints/{label}"
-    return ["python", "scripts/training/grpo/offline.py", RECIPE, f"--output_dir={output_dir}", *overrides]
+    return ["python", "scripts/training/grpo/offline.py", recipe, f"--output_dir={output_dir}", *overrides]
 
 
 @app.function(image=halo_image, cpu=8, memory=32768, volumes=volumes, timeout=90 * 60)
@@ -111,13 +108,10 @@ def sample_rollouts(label: str, items: str, flags: list[str]) -> dict:
 
 @app.function(image=halo_image, gpu="H200", cpu=8, memory=65536, volumes=volumes, timeout=8 * 3600)
 def train_grpo(label: str, data: bytes, overrides: list[str]) -> dict:
-    """Write ``data`` to the recipe's dataset path on the ftmeta Volume, then run offline GRPO with the output under
-    checkpoints/<label>; returns the exit code, seconds, GPU and command."""
+    """Write ``data`` and a copy of the recipe that trains on it to the ftmeta Volume, then run offline GRPO on the
+    copy with the output under checkpoints/<label>; returns the exit code, seconds, GPU and command."""
     started = time.time()
-    (dataset,) = yaml.safe_load((pathlib.Path("/workspace") / RECIPE).read_text(encoding="utf-8"))["dataset"]
-    pathlib.Path(dataset).parent.mkdir(parents=True, exist_ok=True)
-    pathlib.Path(dataset).write_bytes(data)
-    command = train_command(label, overrides)
+    command = train_command(label, modal_train.write_data_recipe(RECIPE, label, data), overrides)
     # Beside the output directory: Halo refuses to train into a directory that already holds a file.
     code = _run_logged(command, pathlib.Path(VOLUME_MOUNT, "checkpoints", f"{label}.launch.log"))
     modal_eval.ftmeta.commit()
@@ -157,7 +151,7 @@ def train(label: str, data: str, overrides: str = "", dry_run: bool = False) -> 
     payload = pathlib.Path(data).read_bytes()
     if dry_run:
         rows = payload.count(b"\n")
-        command = shlex.join(train_command(label, shlex.split(overrides)))
+        command = shlex.join(train_command(label, modal_train.data_recipe_path(label), shlex.split(overrides)))
         logger.info("would upload %d rows (%.1f MB), then run on H200: %s", rows, len(payload) / 1e6, command)
         return
     _spawned(train_grpo.spawn(label, payload, shlex.split(overrides)), f"training into checkpoints/{label}")

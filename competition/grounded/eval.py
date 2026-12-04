@@ -18,6 +18,7 @@ import torch
 from huggingface_hub import HfFileSystem, snapshot_download
 from jsonl import read_jsonl
 from model_profiles import GLIMMER, ModelProfile, load_tokenizer, prompt_token_ids, require_profile
+from published import dataset_file
 from vllm import LLM, SamplingParams, TokensPrompt
 from vllm import __version__ as vllm_version
 from vllm.config.lora import MaxLoRARanks
@@ -25,8 +26,8 @@ from vllm.lora.request import LoRARequest
 
 logger = logging.getLogger(__name__)
 
-# The published eval item files (hf://datasets/<repo>@<revision>/<file>); --items is required while this is empty.
-EVAL_ITEMS: tuple[str, ...] = ()
+# The published eval items, which --items replaces.
+EVAL_ITEMS = (dataset_file("eval/eval_items_v2.jsonl"),)
 # A request's sampling seed is seed * SEED_STRIDE + the item's position, so every reply has its own stream.
 SEED_STRIDE = 100_000
 

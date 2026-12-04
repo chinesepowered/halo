@@ -17,8 +17,9 @@ import logging
 import pathlib
 import shlex
 
-from hf_runs import VLLM_IMAGE, launch, read_token, runs_repo, upload_input, upload_tree
+from hf_runs import launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
+from images import VLLM_IMAGE
 from model_profiles import require_profile
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,9 @@ def main() -> None:
     )
     parser.add_argument("--flavor", default="h200")
     parser.add_argument("--timeout", default="2h")
+    parser.add_argument(
+        "--backend", choices=("hf", "modal"), default="hf", help="HF Jobs, or one Modal GPU on the active profile"
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -86,7 +90,16 @@ def main() -> None:
     spec |= {"repo": repo, "tree": args.tree or upload_tree(api, repo)}
     for name, local in files.items():
         upload_input(api, repo, args.label, local, f"{name}.jsonl")
-    launch(api, image=VLLM_IMAGE, spec=spec, flavor=args.flavor, timeout=args.timeout, label=args.label, token=token)
+    launch(
+        api,
+        image=VLLM_IMAGE,
+        spec=spec,
+        flavor=args.flavor,
+        timeout=args.timeout,
+        label=args.label,
+        token=token,
+        backend=args.backend,
+    )
 
 
 if __name__ == "__main__":

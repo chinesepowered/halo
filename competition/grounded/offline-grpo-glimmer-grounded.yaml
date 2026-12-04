@@ -15,9 +15,9 @@ model_name_or_path: /ftmeta/models/sft-v2-merged     # modal_grpo.py::merge --ou
 use_liger_kernel: false               # the family's Liger spec fuses only the loss until a GPU row checks the rest
 
 # --- Dataset ---
-# modal_grpo.py::train uploads its --data file to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/grpo_train.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:glimmer_grpo
 test_size: 0.03                       # a few held-out groups for the eval loss
 
 # --- LoRA ---

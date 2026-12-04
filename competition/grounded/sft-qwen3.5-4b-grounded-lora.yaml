@@ -8,7 +8,7 @@
 # (run_eval.sh --model Qwen/Qwen3.5-4B) renders the same template with enable_thinking false, whose generation prompt
 # is that row's prefix up to the reply.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
-# On HF Jobs: python competition/grounded/hfjobs_train.py --recipe <this config> --data <sft rows> ...
+# On HF Jobs: python competition/grounded/hfjobs_train.py --recipe <this config> [--data <sft rows>] ...
 
 # --- Model ---
 # The multimodal class (Qwen3_5ForConditionalGeneration) stays: vLLM maps its adapter names, a text-only tower's not.
@@ -17,9 +17,9 @@ model_revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
 attn_implementation: flash_attention_2
 
 # --- Dataset ---
-# The launcher writes its --data file to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_qwen3.5-4b.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:qwen3.5-4b_sft
 conversation_field: messages
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
 

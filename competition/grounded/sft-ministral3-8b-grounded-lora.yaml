@@ -15,9 +15,9 @@ model_revision: fb3313d27dd71163eb24636a1845883489b542f2
 use_liger_kernel: false               # Liger has no applier for this class; on, the run only warns
 
 # --- Dataset ---
-# The launcher writes the rows to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_ministral3_8b.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:ministral_sft
 conversation_field: messages
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
 

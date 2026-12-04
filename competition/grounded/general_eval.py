@@ -1,7 +1,7 @@
 """Generate the general-skills check's replies in vLLM with eval.py's engine, LoRA slot, prompt tokenization, seeds and
 sampling (the base model, or the base plus a LoRA adapter), and score them with general_check.py. Writes
 replies_seed<N>.jsonl and metrics.json under --out/<model or adapter name> and logs the per-seed table.
-  python3 competition/grounded/general_eval.py --items general_items.jsonl [--adapter <dir or hub id>]
+  python3 competition/grounded/general_eval.py [--items general_items.jsonl] [--adapter <dir or hub id>]
 general_check.py compare <base>/metrics.json <tuned>/metrics.json then sets the tuned run against the base."""
 
 import argparse
@@ -15,6 +15,7 @@ import general_check
 import torch
 from eval import SEED_STRIDE, build_engine, load_items, resolve_adapter, sampling
 from model_profiles import GLIMMER, load_tokenizer, prompt_token_ids, require_profile
+from published import dataset_file
 from scoring import format_table
 from vllm import TokensPrompt
 from vllm import __version__ as vllm_version
@@ -28,8 +29,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--items",
         nargs="+",
-        required=True,
-        help="the items build_general_items.py wrote: JSONL files or hf://datasets/<repo>@<revision>/<file> paths",
+        default=[dataset_file("general/general_items.jsonl")],
+        help="the items build_general_items.py wrote: JSONL files or hf://datasets/<repo>@<revision>/<file> paths "
+        "(default: the published ones)",
     )
     parser.add_argument("--model", default=GLIMMER.hub_id, help="base model: a hub id model_profiles.PROFILES holds")
     parser.add_argument("--revision", help="model revision (default: the profile's)")

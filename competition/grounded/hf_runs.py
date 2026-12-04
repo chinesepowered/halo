@@ -1,7 +1,8 @@
-"""Runs on HuggingFace Jobs, on the private dataset `<account>/halo-kit-runs` that holds them: the checkout uploaded
-once per content (trees/grounded-<digest>.tar.gz), each run's inputs and results under runs/<label>/, and the jobs'
-status, logs, cost and cancel. A job gets the token only as its secret; hf_job.py drops it before any step runs, so
-model downloads inside a job are anonymous.
+"""Runs on HuggingFace Jobs or Modal, on the private dataset `<account>/halo-kit-runs` that holds them: the checkout
+uploaded once per content (trees/grounded-<digest>.tar.gz), each run's inputs and results under runs/<label>/, and
+the HF jobs' status, logs, cost and cancel. A job gets the token only as its secret; hf_job.py drops it before any
+step runs, so model downloads inside a job are anonymous. A launcher's --backend modal runs the same job through
+modal_jobs.py on the active Modal profile, with the modal CLI on PATH; watch those with `modal app logs`.
 
   python competition/grounded/hf_runs.py status --token-file <file> [--label <label>]
   python competition/grounded/hf_runs.py logs --token-file <file> --job <id> [--tail 40]
@@ -16,22 +17,29 @@ import hashlib
 import io
 import json
 import logging
+import os
 import pathlib
 import re
+import shutil
+import subprocess
 import tarfile
+import tempfile
 
 from huggingface_hub import HfApi, JobInfo, snapshot_download
 
 logger = logging.getLogger(__name__)
 
 REPO_NAME = "halo-kit-runs"
-# The vLLM image every engine job runs in: the competition pins its 1.3.0 build for final evals.
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 ADAPTER_DIR = "{in}/adapter"
 # The checkout root: this file sits in competition/grounded/.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # Path parts a tree leaves out: version control, caches and logs.
 _SKIPPED_PARTS = frozenset({".git", "__pycache__", ".ruff_cache", ".pytest_cache", ".mypy_cache", ".venv"})
+# The Modal GPU each HF Jobs flavor a launcher may name runs on under --backend modal.
+MODAL_GPUS = {"h200": "H200", "h100": "H100"}
+# The environment variable that hands the token to the modal CLI, which reads it into the call's secret.
+MODAL_TOKEN_ENV = "GROUNDED_HF_TOKEN"
+_TIMEOUT_UNITS = {"s": 1, "m": 60, "h": 3600}
 # Runs inside the job: fetch the tree, then hand over to its hf_job.py, which reads the same RUN_SPEC.
 BOOTSTRAP = """\
 import json, os, sys, tarfile
@@ -127,12 +135,67 @@ def verify_adapter_run(api: HfApi, repo: str, run: str) -> None:
         raise SystemExit(f"{repo} holds no {adapter_config}: run {run} saved no adapter")
 
 
-def launch(api: HfApi, *, image: str, spec: dict, flavor: str, timeout: str, label: str, token: str) -> JobInfo:
-    """Start one job running hf_job.py on ``spec`` in ``image``; the token travels only as the job's secret."""
+def timeout_seconds(timeout: str) -> int:
+    """An HF Jobs timeout such as "90m" or "6h", in seconds; raises on another form."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)([smh])", timeout)
+    if match is None:
+        raise SystemExit(f"timeout {timeout!r} is not a number followed by s, m or h")
+    return round(float(match[1]) * _TIMEOUT_UNITS[match[2]])
+
+
+def modal_job(*, image: str, command: list[str], env: dict[str, str], flavor: str, timeout: str, label: str) -> dict:
+    """The job file modal_jobs.py runs; raises on a flavor with no Modal GPU. It names the token's variable, never
+    the token."""
+    if flavor not in MODAL_GPUS:
+        raise SystemExit(f"flavor {flavor} has no Modal GPU; --backend modal takes {sorted(MODAL_GPUS)}")
+    return {
+        "label": label,
+        "image": image,
+        "command": command,
+        "env": env,
+        "gpu": MODAL_GPUS[flavor],
+        "timeout_seconds": timeout_seconds(timeout),
+        "secret_env": MODAL_TOKEN_ENV,
+    }
+
+
+def _launch_modal(job: dict, token: str) -> str:
+    """Start ``job`` through modal_jobs.py; the token reaches the CLI in its environment, not its arguments or the
+    job file. Returns the CLI's last line, which names the call."""
+    cli = shutil.which("modal")
+    if cli is None:
+        raise SystemExit("--backend modal needs the modal CLI on PATH")
+    with tempfile.TemporaryDirectory() as directory:
+        job_file = pathlib.Path(directory) / "job.json"
+        job_file.write_text(json.dumps(job), encoding="utf-8")
+        done = subprocess.run(
+            [cli, "run", "--detach", str(ROOT / "competition/grounded/modal_jobs.py"), "--job-file", str(job_file)],
+            env={**os.environ, MODAL_TOKEN_ENV: token},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    if done.returncode:
+        raise SystemExit(f"modal run exited {done.returncode}: {done.stderr[-2000:]}")
+    return done.stdout.strip().splitlines()[-1]
+
+
+def launch(
+    api: HfApi, *, image: str, spec: dict, flavor: str, timeout: str, label: str, token: str, backend: str = "hf"
+) -> str:
+    """Start one job running hf_job.py on ``spec`` in ``image`` on HF Jobs, or on Modal for ``backend`` "modal"; the
+    token travels only as the job's secret. Returns the HF job's id, or the line naming the Modal call."""
+    command = ["python3", "-c", BOOTSTRAP]
+    env = {"RUN_SPEC": json.dumps(spec), "HF_HUB_DISABLE_PROGRESS_BARS": "1"}
+    if backend == "modal":
+        job = modal_job(image=image, command=command, env=env, flavor=flavor, timeout=timeout, label=label)
+        started = _launch_modal(job, token)
+        logger.info("%s", started)
+        return started
     job = api.run_job(
         image=image,
-        command=["python3", "-c", BOOTSTRAP],
-        env={"RUN_SPEC": json.dumps(spec), "HF_HUB_DISABLE_PROGRESS_BARS": "1"},
+        command=command,
+        env=env,
         secrets={"HF_TOKEN": token},
         flavor=flavor,
         timeout=timeout,
@@ -141,7 +204,7 @@ def launch(api: HfApi, *, image: str, spec: dict, flavor: str, timeout: str, lab
         namespace=account(api),
     )
     logger.info("%s: job %s on %s (%s), timeout %s", label, job.id, flavor, image, timeout)
-    return job
+    return job.id
 
 
 def _job_cost(job: JobInfo, per_minute: dict[str, float], now: datetime.datetime) -> tuple[float, float]:

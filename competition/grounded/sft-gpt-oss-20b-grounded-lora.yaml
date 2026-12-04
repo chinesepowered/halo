@@ -24,9 +24,9 @@ reset_sinks: false
 attn_implementation: eager
 
 # --- Dataset ---
-# The launcher writes the rows to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_gpt_oss.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:gpt-oss_sft
 conversation_field: messages
 reasoning_effort_field: reasoning_effort
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only

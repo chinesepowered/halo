@@ -1,14 +1,20 @@
-"""The HF Jobs plumbing without the network: what a tree holds and its name, the job runner's steps and checkpoint
-handling, and the job specs both launchers build: python -m pytest competition/grounded/test_hf_runs.py"""
+"""The HF Jobs and Modal plumbing without the network: what a tree holds and its name, the job runner's steps and
+checkpoint handling, the job specs both launchers build, and what a Modal launch hands its CLI:
+python -m pytest competition/grounded/test_hf_runs.py"""
 
 import json
 import pathlib
+import subprocess
 
 import compare_replies
 import hf_job
+import hf_runs
 import hfjobs_eval
 import hfjobs_train
+import published
 import pytest
+import recipes
+import yaml
 from hf_runs import ROOT, job_tag, tree_digest, tree_files
 
 
@@ -82,21 +88,47 @@ def test_the_eval_job_scores_each_step_then_reports_it():
     assert steps[1]["continue_on_error"]
 
 
-def test_the_train_job_fills_the_recipe_dataset_path_and_trains_from_the_tree(tmp_path):
-    recipe = ROOT / "competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml"
-    assert hfjobs_train.recipe_data_paths(recipe) == ["/ftmeta/data/sft_train_qwen3.5-4b.jsonl"]
-    (tmp_path / "hub.yaml").write_text("dataset:\n- HuggingFaceH4/ultrachat_200k@train_sft\n")
-    with pytest.raises(SystemExit, match="no local dataset path"):
-        hfjobs_train.recipe_data_paths(tmp_path / "hub.yaml")
-    (step,) = hfjobs_train.build_steps("competition/grounded/x.yaml", ["--max_steps=3"])
+def test_the_train_job_trains_the_recipe_or_a_copy_naming_the_uploaded_rows():
+    recipe = "competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml"
+    plain = hfjobs_train.build_spec("run", recipe, [], data=False)
+    assert plain["steps"][0]["command"][2] == recipe and "place" not in plain and "inputs" not in plain
+    spec = hfjobs_train.build_spec("run", recipe, ["--max_steps=3"], data=True)
+    assert spec["inputs"] == {"sft.jsonl": "runs/run/inputs/sft.jsonl", "recipe.yaml": "runs/run/inputs/recipe.yaml"}
+    assert spec["place"] == {hfjobs_train.DATA_PATH: "sft.jsonl", hfjobs_train.RECIPE_PATH: "recipe.yaml"}
+    (step,) = spec["steps"]
     assert step["command"] == [
         "python",
         "scripts/training/sft.py",
-        "competition/grounded/x.yaml",
+        hfjobs_train.RECIPE_PATH,
         "--output_dir={out}/train",
         "--max_steps=3",
     ]
-    assert step["env"]["PYTHONPATH"] == hfjobs_train.TREE_ROOT
+    assert step["env"]["PYTHONPATH"] == hfjobs_train.TREE_ROOT and spec["adapter_from"] == "{out}/train"
+
+
+def test_a_recipe_copy_names_only_the_local_rows():
+    text = (ROOT / "competition/grounded/sft-ministral3-8b-grounded-lora.yaml").read_text()
+    original, copy = yaml.safe_load(text), yaml.safe_load(recipes.with_local_data(text, "/x/rows.jsonl"))
+    assert copy["dataset"] == ["/x/rows.jsonl"]
+    assert {k: v for k, v in copy.items() if k != "dataset"} == {k: v for k, v in original.items() if k != "dataset"}
+    with pytest.raises(ValueError, match="names no dataset"):
+        recipes.with_local_data("learning_rate: 1.0\n", "/x/rows.jsonl")
+
+
+@pytest.mark.parametrize(
+    ("recipe", "config"),
+    [
+        ("sft-glimmer-grounded-lora.yaml", "glimmer_sft"),
+        ("offline-grpo-glimmer-grounded.yaml", "glimmer_grpo"),
+        ("sft-qwen3.5-4b-grounded-lora.yaml", "qwen3.5-4b_sft"),
+        ("sft-nemotron-3.5-lightning-grounded-lora.yaml", "nemotron_sft"),
+        ("sft-ministral3-8b-grounded-lora.yaml", "ministral_sft"),
+        ("sft-gpt-oss-20b-grounded-lora.yaml", "gpt-oss_sft"),
+    ],
+)
+def test_each_final_recipe_names_its_published_rows(recipe, config):
+    dataset = yaml.safe_load((ROOT / "competition/grounded" / recipe).read_text())["dataset"]
+    assert dataset == [f"{published.DATASET_REPO}:{config}"]
 
 
 def test_replies_compare_by_item_and_seed(tmp_path):
@@ -109,3 +141,48 @@ def test_replies_compare_by_item_and_seed(tmp_path):
     b[("i1", 0)] = "other"
     del b[("2", 0)]
     assert compare_replies.differences(a, b) == [("2", 0), ("i1", 0)]
+
+
+def test_timeouts_read_as_seconds():
+    assert [hf_runs.timeout_seconds(t) for t in ("30s", "90m", "6h", "1.5h")] == [30, 5400, 21600, 5400]
+    with pytest.raises(SystemExit, match="number followed by"):
+        hf_runs.timeout_seconds("2 hours")
+
+
+def test_a_modal_launch_hands_the_token_only_through_the_cli_environment(monkeypatch):
+    seen = {}
+
+    def run(argv, env, **kwargs):
+        seen["argv"] = argv
+        seen["env"] = env
+        seen["job"] = json.loads(pathlib.Path(argv[argv.index("--job-file") + 1]).read_text())
+        return subprocess.CompletedProcess(
+            argv, 0, stdout="build lines\nlabel-x: Modal call fc-1 on H200\n", stderr=""
+        )
+
+    monkeypatch.setattr(hf_runs.shutil, "which", lambda name: "/opt/bin/modal")
+    monkeypatch.setattr(hf_runs.subprocess, "run", run)
+    spec = {"label": "label-x", "steps": [{"name": "eval", "command": ["bash", "x.sh"]}]}
+    started = hf_runs.launch(
+        None,
+        image="img",
+        spec=spec,
+        flavor="h200",
+        timeout="2h",
+        label="label-x",
+        token="tok-secret",
+        backend="modal",
+    )
+    assert started == "label-x: Modal call fc-1 on H200"
+    assert seen["argv"][:3] == ["/opt/bin/modal", "run", "--detach"]
+    assert seen["env"][hf_runs.MODAL_TOKEN_ENV] == "tok-secret"
+    job = seen["job"]
+    assert (job["image"], job["gpu"], job["timeout_seconds"]) == ("img", "H200", 7200)
+    assert job["secret_env"] == hf_runs.MODAL_TOKEN_ENV and json.loads(job["env"]["RUN_SPEC"]) == spec
+    assert job["command"] == ["python3", "-c", hf_runs.BOOTSTRAP]
+    assert "tok-secret" not in json.dumps(job) and "tok-secret" not in " ".join(seen["argv"])
+
+
+def test_a_flavor_with_no_modal_gpu_is_refused():
+    with pytest.raises(SystemExit, match="has no Modal GPU"):
+        hf_runs.modal_job(image="img", command=[], env={}, flavor="a10g-small", timeout="1h", label="x")
