@@ -2,9 +2,8 @@
 render text alone); the test that compares a pinned template with its release's skips when that is neither cached nor
 downloadable: python -m pytest competition/grounded/test_model_profiles.py"""
 
-import pathlib
-
 import dataclasses
+import pathlib
 
 import general_check
 import model_profiles
