@@ -1,19 +1,20 @@
-# Offline GRPO — gpt-oss-20b, LoRA on one H200, on the grounded cite-or-abstain task: the SFT model's own sampled
-# replies at the eval's settings (low effort, temperature 1.0), each rewarded by the eval's correctness term alone
-# (grpo_rewards.py, no White Circle term). Model, attention, sinks, template, LoRA targets and checkpointing as in
-# sft-gpt-oss-20b-grounded-lora.yaml; the GRPO settings as in offline-grpo-inkling2-mini-grounded.yaml.
+# Offline GRPO — gpt-oss-20b, LoRA on one H200, on the grounded cite-or-abstain task, pass 1 of two: the SFT model's
+# own sampled replies at the eval's settings (low effort, temperature 1.0), each rewarded by the eval's correctness
+# term alone (grpo_rewards.py, no White Circle term). Model, attention, sinks, template, LoRA targets and checkpointing
+# as in sft-gpt-oss-20b-grounded-lora.yaml; the GRPO settings as in offline-grpo-inkling2-mini-grounded.yaml.
 # The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base:
 # hfjobs_grpo.py folds the adapter into the release with merge_peft_adapters.py --streaming first, and concat_lora.py
 # stacks the two adapters into one on the base after training. The policy at step 0 is then the sampling model.
-# Two passes, the second from the first's folded adapter as the first runs from the SFT adapter.
-# Rows: sample_grpo.py --config <this file> on the base with the adapter the pass continues, on 2,490 train items (the
-# RL pool, and of the SFT pool every near-miss, unanswerable and bridge item and a seeded third of the others), then
-# build_grpo.py --min-spread 0.3 --max-groups 100000 --cap trap=100 --cap bridge=30 --cap form=0 without White Circle
-# scores, every guard group kept: pass 1 8 samples per item and --cap answer=20, pass 2 16 and --cap answer=70.
+# Pass 2 (offline-grpo-gpt-oss-20b-grounded-pass2.yaml) continues the same way from this pass's folded adapter.
+# Rows: sample_grpo.py --config <this file> on the base with the SFT adapter, 8 samples per item of 2,490 train items
+# (the RL pool, and of the SFT pool every near-miss, unanswerable and bridge item and a seeded third of the others),
+# then build_grpo.py --min-spread 0.3 --max-groups 100000 --cap trap=100 --cap bridge=30 --cap answer=20 --cap form=0
+# without White Circle scores, every guard group kept.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
 
 # --- Model ---
-model_name_or_path: /tmp/run/merged   # hfjobs_grpo.py's merge step writes the SFT model here, its experts still MXFP4
+# hfjobs_grpo.py's merge step writes the model this pass continues from here, its experts still MXFP4.
+model_name_or_path: /tmp/run/merged
 moe_balancing: none                   # the experts are frozen, so there is no routing to balance
 # Live, frozen sinks, as the SFT adapter trained and vLLM samples: the merge keeps them live.
 reset_sinks: false
@@ -21,9 +22,9 @@ reset_sinks: false
 attn_implementation: eager
 
 # --- Dataset ---
-# The rows hfjobs_grpo.py uploads, written here in the job; its --data trains on other rows through a copy of this file.
+# The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
 dataset:
-- /tmp/run/data/grpo.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:gpt-oss_grpo
 reasoning_effort_field: reasoning_effort   # the rows' level, "low", as the eval renders it
 test_size: 0.03                       # a few held-out groups for the eval loss
 

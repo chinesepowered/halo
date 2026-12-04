@@ -15,6 +15,7 @@ from model_profiles import INKLING2_MINI, QWEN3_5_4B
 RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded.yaml"
 PASS2_RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded-pass2.yaml"
 GPT_OSS_RECIPE = "competition/grounded/offline-grpo-gpt-oss-20b-grounded.yaml"
+GPT_OSS_PASS2_RECIPE = "competition/grounded/offline-grpo-gpt-oss-20b-grounded-pass2.yaml"
 # The recipes the job trains, each with the SFT recipe of the adapter it continues.
 SFT_RECIPES = {
     RECIPE: "competition/grounded/sft-inkling2-mini-grounded-lora.yaml",
@@ -102,8 +103,15 @@ def test_the_recipe_trains_the_merge_with_the_sft_adapters_targets(recipe, sft_r
     assert grpo["lora_alpha"] / grpo["lora_r"] == sft["lora_alpha"] / sft["lora_r"]
 
 
-def test_the_second_pass_trains_as_the_first_on_its_own_rows():
-    first, second = (yaml.safe_load((ROOT / recipe).read_text(encoding="utf-8")) for recipe in (RECIPE, PASS2_RECIPE))
+@pytest.mark.parametrize(
+    ("first_recipe", "second_recipe"),
+    [(RECIPE, PASS2_RECIPE), (GPT_OSS_RECIPE, GPT_OSS_PASS2_RECIPE)],
+    ids=lambda path: path.rsplit("/", 1)[-1],
+)
+def test_the_second_pass_trains_as_the_first_on_its_own_rows(first_recipe, second_recipe):
+    first, second = (
+        yaml.safe_load((ROOT / recipe).read_text(encoding="utf-8")) for recipe in (first_recipe, second_recipe)
+    )
     assert first["dataset"] != second["dataset"]
     assert {k: v for k, v in second.items() if k != "dataset"} == {k: v for k, v in first.items() if k != "dataset"}
 
