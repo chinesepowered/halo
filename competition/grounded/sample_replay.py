@@ -101,8 +101,10 @@ def main() -> None:
         output_tokens.append(len(completion.token_ids))
         stop = tokenizer.convert_ids_to_tokens(completion.token_ids[-1]) if completion.token_ids else ""
         sample = Sample(completion.text, completion.finish_reason, stop, len(completion.token_ids))
-        build = tool_row if prompt.tools else replay_row
-        row, reason = build(prompt, sample, shape, profile, tokenizer, level, max_length)
+        if prompt.tools:
+            row, reason = tool_row(prompt, sample, profile, tokenizer, level, max_length)
+        else:
+            row, reason = replay_row(prompt, sample, shape, profile, tokenizer, level, max_length)
         if row is None:
             dropped[f"{prompt.record.get('stratum')}: {reason}"] += 1
         else:

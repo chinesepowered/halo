@@ -1,6 +1,9 @@
 """Each model profile's renders and its agreement with its SFT recipe, with a tokenizer built in memory (the templates
 render text alone): python -m pytest competition/grounded/test_model_profiles.py"""
 
+import dataclasses
+
+import general_check
 import model_profiles
 import pytest
 import yaml
@@ -23,6 +26,18 @@ from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
 
 QWEN = [profile for profile in PROFILES.values() if profile.hub_id.startswith("Qwen/")]
+# The template Halo's Gemma 4 recipes render with; the profile's copy differs only where a turn's reasoning closes.
+HALO_GEMMA4 = dataclasses.replace(GEMMA4_26B_A4B, chat_template="jinja-templates/gemma4/gemma4-reasoning-effort.jinja")
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "area",
+            "description": "The area of a square.",
+            "parameters": {"type": "object", "properties": {"side": {"type": "integer"}}, "required": ["side"]},
+        },
+    }
+]
 
 
 def _tokenizer() -> PreTrainedTokenizerFast:
@@ -128,6 +143,34 @@ def test_gemma4_thinks_at_low_and_its_rows_answer_at_once():
     assert row[len(prompt) :].startswith("The council adopted the budget [D1.P1].<turn|>")
     generated = "<|channel>thought\nD1.P1.<channel|>It did [D1.P1].<turn|>"
     assert GEMMA4_26B_A4B.split_turn(prompt, generated) == ("", "D1.P1.", "It did [D1.P1].")
+
+
+@pytest.mark.parametrize(
+    "render",
+    [
+        lambda tokenizer, profile: profile.render_prompt(tokenizer, _item()),
+        lambda tokenizer, profile: profile.render_prompt(
+            tokenizer, _item(), template_kwargs={"enable_thinking": False}
+        ),
+        lambda tokenizer, profile: general_check.render_prompt(tokenizer, profile, {"prompt": "What is 2 + 3?"}),
+        lambda tokenizer, profile: general_check.render_prompt(
+            tokenizer, profile, {"prompt": "What is the area of a square of side 4?", "tools": TOOLS}
+        ),
+    ],
+    ids=["eval", "eval-thinking-off", "general", "general-tools"],
+)
+def test_gemma4_prompts_render_as_halos_template_renders_them(render):
+    # The base's eval and general-check numbers were measured with Halo's template, so no prompt may change.
+    assert GEMMA4_26B_A4B.template_text != HALO_GEMMA4.template_text
+    assert render(_tokenizer(), GEMMA4_26B_A4B) == render(_tokenizer(), HALO_GEMMA4)
+
+
+def test_gemma4_closes_a_turns_reasoning_as_the_model_does():
+    tokenizer, row = _tokenizer(), build_rows([_item()], GEMMA4_26B_A4B)[0]
+    row["messages"][-1]["reasoning_content"] = "D1.P1 says so."
+    ours, halos = GEMMA4_26B_A4B.render_row(tokenizer, row), HALO_GEMMA4.render_row(tokenizer, row)
+    assert "<|turn>model\n<|channel>thought\nD1.P1 says so.<channel|>The council adopted" in ours
+    assert halos.replace("D1.P1 says so.\n<channel|>", "D1.P1 says so.<channel|>") == ours
 
 
 def test_nemotron_pins_thinking_off_and_reads_the_answer_after_the_closed_block():

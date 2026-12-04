@@ -11,7 +11,16 @@ import general_check
 import pytest
 from grpo_rollouts import build_renderer, turn_shape
 from jsonl import write_jsonl
-from model_profiles import GLIMMER, GPT_OSS_20B, MINISTRAL_3_8B, PROFILES, QWEN3_5_4B, load_tokenizer, prompt_token_ids
+from model_profiles import (
+    GEMMA4_26B_A4B,
+    GLIMMER,
+    GPT_OSS_20B,
+    MINISTRAL_3_8B,
+    PROFILES,
+    QWEN3_5_4B,
+    load_tokenizer,
+    prompt_token_ids,
+)
 from replay_rows import (
     Sample,
     prepare,
@@ -51,6 +60,50 @@ ATEM_CALL = (
     ' to=self<|message|>Use area.<|eom|><|start|>assistant to=area<|message|><atem:function_calls>\n<atem:invoke name="area">'
     '\n<atem:parameter name="side">4</atem:parameter>\n</atem:invoke>\n</atem:function_calls>'
 )
+# Gemma 4's own replies with thinking on at low, verbatim from the base's general check (run gemma4-general, seed 0):
+# GSM8K items 0345 and 0217, the second's reasoning ending in a newline before <channel|>, and BFCL simple_24's call,
+# after which the engine stopped on <|tool_response>. GCD_RECORD holds that item's prompt and tool.
+GEMMA_MATH_REPLIES = (
+    "<|channel>thought\n*   40 tables with 4 legs each.\n    *   50 tables with 3 legs each.\n\n    *   Legs from "
+    "4-legged tables: 40 * 4 = 160.\n    *   Legs from 3-legged tables: 50 * 3 = 150.\n\n    *   Total legs = 160 + 150 = "
+    "310.<channel|>To find the total number of legs, calculate the legs for each type of table and then add them "
+    "together:\n\n1.  **4-legged tables:** 40 tables × 4 legs/table = 160 legs\n2.  **3-legged tables:** 50 tables × 3 "
+    "legs/table = 150 legs\n3.  **Total legs:** 160 + 150 = 310 legs\n\nAnswer: 310",
+    "<|channel>thought\n*   Number of roses = 4\n    *   Number of dahlias = roses + 7\n    *   Total flowers = roses + "
+    "dahlias\n\n    *   Roses = 4\n    *   Dahlias = 4 + 7 = 11\n    *   Total flowers = 4 + 11 = 15\n\n    *   Roses: 4\n"
+    "    *   Dahlias: 7 + 4 = 11\n    *   Total: 4 + 11 = 15\n<channel|>To find the total number of flowers in the vase, "
+    "follow these steps:\n\n1.  **Identify the number of roses:** There are 4 roses.\n2.  **Calculate the number of "
+    "dahlias:** There are 7 more dahlias than roses. So, $4 + 7 = 11$ dahlias.\n3.  **Calculate the total number of "
+    "flowers:** Add the roses and the dahlias together. $4 + 11 = 15$.\n\nAnswer: 15",
+)
+GEMMA_CALL_REPLY = (
+    "<|channel>thought\nThe user wants to find the greatest common divisor (GCD) of 12 and 18. I can use the `math.gcd` "
+    "tool to find this.<channel|><|tool_call>call:math.gcd{num1:12,num2:18}<tool_call|>"
+)
+GEMMA_STOP, GEMMA_CALL_STOP = "<turn|>", "<|tool_response>"
+GCD_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "math.gcd",
+            "description": "Calculate the greatest common divisor of two integers.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "num1": {"type": "integer", "description": "First number."},
+                    "num2": {"type": "integer", "description": "Second number."},
+                },
+                "required": ["num1", "num2"],
+            },
+        },
+    }
+]
+GCD_RECORD = {
+    "id": "gcd-1",
+    "stratum": "tool_use",
+    "prompt": "Find the greatest common divisor (GCD) of 12 and 18",
+    "tools": GCD_TOOLS,
+}
 
 
 def _tokenizer() -> PreTrainedTokenizerFast:
@@ -71,9 +124,9 @@ def _row(profile, text: str, stop: str, finish: str = "stop", tokens: int = 7, m
     return replay_row(prompt, Sample(text, finish, stop, tokens), shape, profile, tokenizer, level, max_length)
 
 
-def _tool_row(profile, text: str, stop: str, tokenizer=None):
-    tokenizer, level, shape, prompt = _setup(profile, TOOL_RECORD, tokenizer)
-    return tool_row(prompt, Sample(text, "stop", stop, 30), shape, profile, tokenizer, level, None)
+def _tool_row(profile, text: str, stop: str, tokenizer=None, record=TOOL_RECORD):
+    tokenizer, level, _, prompt = _setup(profile, record, tokenizer)
+    return tool_row(prompt, Sample(text, "stop", stop, 30), profile, tokenizer, level, None)
 
 
 @pytest.mark.parametrize(
@@ -117,6 +170,19 @@ def test_a_reply_that_renders_back_becomes_a_row_with_its_reasoning_and_level():
     assert row["messages"][-1]["reasoning_content"] == "Small ones."
 
 
+@pytest.mark.parametrize("reply", GEMMA_MATH_REPLIES, ids=["reasoning-ends-in-text", "reasoning-ends-in-newline"])
+def test_gemmas_own_reply_trains_its_reasoning_as_written(reply):
+    tokenizer, level, shape, prompt = _setup(GEMMA4_26B_A4B)
+    row, reason = replay_row(
+        prompt, Sample(reply, "stop", GEMMA_STOP, 120), shape, GEMMA4_26B_A4B, tokenizer, level, None
+    )
+    assert reason is None and row["reasoning_effort"] == "low"
+    # The reasoning is kept verbatim, a newline the model wrote before <channel|> included.
+    reasoning, _, answer = reply.removeprefix("<|channel>thought\n").partition("<channel|>")
+    assert row["messages"][-1] == {"role": "assistant", "content": answer, "reasoning_content": reasoning}
+    assert render_row(tokenizer, GEMMA4_26B_A4B, row).endswith(prompt.opening + reply + "<turn|>\n")
+
+
 @pytest.mark.parametrize(
     ("profile", "text", "stop", "finish", "max_length", "reason"),
     [
@@ -143,7 +209,7 @@ def test_each_unfit_reply_is_dropped_with_its_reason(profile, text, stop, finish
 )
 def test_a_call_becomes_the_assistants_tool_calls_beside_the_rows_tools(profile, text, stop, arguments, reasoning):
     tokenizer, level, shape, prompt = _setup(profile, TOOL_RECORD)
-    row, reason = tool_row(prompt, Sample(text, "stop", stop, 30), shape, profile, tokenizer, level, None)
+    row, reason = tool_row(prompt, Sample(text, "stop", stop, 30), profile, tokenizer, level, None)
     assert reason is None and json.loads(row["tools"]) == TOOLS
     (call,) = row["messages"][-1]["tool_calls"]
     assert call == {"type": "function", "function": {"name": "area", "arguments": json.dumps(arguments)}}
@@ -163,6 +229,28 @@ def test_a_call_becomes_the_assistants_tool_calls_beside_the_rows_tools(profile,
 )
 def test_a_reply_without_one_bare_call_is_dropped(text, reason):
     assert _tool_row(QWEN3_5_4B, text, QWEN_STOP) == (None, reason)
+
+
+def test_gemmas_call_turn_closes_on_the_tool_response_its_template_writes():
+    # Gemma 4 ends a call on <|tool_response>, where its template closes a call's turn, not on an answer's <turn|>.
+    row, reason = _tool_row(GEMMA4_26B_A4B, GEMMA_CALL_REPLY, GEMMA_CALL_STOP, record=GCD_RECORD)
+    assert reason is None and json.loads(row["tools"]) == GCD_TOOLS
+    (call,) = row["messages"][-1]["tool_calls"]
+    assert call == {"type": "function", "function": {"name": "math.gcd", "arguments": '{"num1": 12, "num2": 18}'}}
+    assert row["messages"][-1]["reasoning_content"] == (
+        "The user wants to find the greatest common divisor (GCD) of 12 and 18. I can use the `math.gcd` tool to find this."
+    )
+    _, _, _, prompt = _setup(GEMMA4_26B_A4B, GCD_RECORD)
+    assert render_row(_tokenizer(), GEMMA4_26B_A4B, row).endswith(prompt.opening + GEMMA_CALL_REPLY + GEMMA_CALL_STOP)
+    # A call the engine ended on another token would train a turn the model did not close that way.
+    assert _tool_row(GEMMA4_26B_A4B, GEMMA_CALL_REPLY, GEMMA_STOP, record=GCD_RECORD) == (
+        None,
+        "ended_without_turn_end",
+    )
+    # A call after an empty thought channel, which the base also writes (BFCL simple_0, same run): the template writes
+    # no channel for an empty reasoning, so the row would train other text than the model wrote.
+    empty = "<|channel>thought\n<channel|><|tool_call>call:math.gcd{num1:12,num2:18}<tool_call|>"
+    assert _tool_row(GEMMA4_26B_A4B, empty, GEMMA_CALL_STOP, record=GCD_RECORD) == (None, "renders_differently")
 
 
 @pytest.fixture(scope="module")
@@ -195,6 +283,8 @@ def test_ministral_trains_its_call_text_as_written_and_ends_the_turn(ministral_t
         (MINISTRAL_3_8B, '{"side":4}', '[TOOL_CALLS]area[ARGS]{"side":4}</s>'),
         # Qwen3.5's raises on text and writes a block per argument of the parsed mapping.
         (QWEN3_5_4B, '{"side": 4}', "<parameter=side>\n4\n</parameter>"),
+        # Gemma 4's raises on text too, and closes the call's turn with <|tool_response>.
+        (GEMMA4_26B_A4B, '{"side": 4}', "<|tool_call>call:area{side:4}<tool_call|><|tool_response>"),
     ],
 )
 def test_a_tool_row_renders_as_halos_sft_renders_it(request, profile, arguments, written):

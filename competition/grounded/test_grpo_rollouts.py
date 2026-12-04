@@ -130,9 +130,10 @@ def test_a_reply_that_renders_differently_is_caught():
             None,
             "Find D1.P1.",
         ),
+        # Gemma 4 closes its thought channel with no newline before <channel|>.
         (
             GEMMA4_26B_A4B,
-            "<|channel>thought\nFind D1.P1.\n<channel|>It is $412 million [D1.P1].",
+            "<|channel>thought\nFind D1.P1.<channel|>It is $412 million [D1.P1].",
             "<turn|>",
             None,
             "Find D1.P1.",
@@ -158,9 +159,37 @@ def test_each_profile_reads_its_own_turn_and_renders_it_back(profile, generated,
     assert renders_back(render, prompt, completion, turn)
 
 
-def test_an_answer_only_sample_keeps_the_answer_of_gemmas_own_thought_syntax():
-    # Gemma 4 closes its thought channel with no newline before <channel|>, where the template writes one, so the
-    # reasoned turn does not parse; kept as its answer alone, it renders back.
+# Gemma 4's own replies with thinking on at low, verbatim from the base's runs (seed 0): grounded eval item
+# eval-r2-0084-q2 (run partner-base-gemma4), and GSM8K item 0217 of the general check (run gemma4-general), whose
+# reasoning ends in a newline before <channel|>.
+GEMMA_REPLIES = (
+    '<|channel>thought\nThe user is asking for the end date of the "Hello Again" exhibition at the UC Irvine Langson '
+    "Orange County Museum of Art.\n\n    *   D1.P7 says: “'Hello Again' is on view now through April 11, 2027 at the UC "
+    'Irvine Langson Orange County Museum of Art, 3333 Avenue of the Arts, Costa Mesa."\n\n"Hello Again" is on view '
+    'through April 11, 2027 [D1.P7].<channel|>The "Hello Again" exhibition is on view through April 11, 2027 [D1.P7].',
+    "<|channel>thought\n*   Number of roses = 4\n    *   Number of dahlias = roses + 7\n    *   Total flowers = roses + "
+    "dahlias\n\n    *   Roses = 4\n    *   Dahlias = 4 + 7 = 11\n    *   Total flowers = 4 + 11 = 15\n\n    *   Roses: 4\n"
+    "    *   Dahlias: 7 + 4 = 11\n    *   Total: 4 + 11 = 15\n<channel|>To find the total number of flowers in the vase, "
+    "follow these steps:\n\n1.  **Identify the number of roses:** There are 4 roses.\n2.  **Calculate the number of "
+    "dahlias:** There are 7 more dahlias than roses. So, $4 + 7 = 11$ dahlias.\n3.  **Calculate the total number of "
+    "flowers:** Add the roses and the dahlias together. $4 + 11 = 15$.\n\nAnswer: 15",
+)
+
+
+@pytest.mark.parametrize("generated", GEMMA_REPLIES, ids=["grounded", "reasoning-ends-in-newline"])
+def test_gemmas_own_replies_render_back_with_their_reasoning(generated):
+    render, prompt, completion, turn = _sampled(GEMMA4_26B_A4B, generated, "<turn|>")
+    reasoning, _, answer = generated.removeprefix("<|channel>thought\n").partition("<channel|>")
+    assert completion == [{"role": "assistant", "content": answer, "reasoning_content": reasoning}]
+    assert renders_back(render, prompt, completion, turn)
+
+
+def test_an_empty_thought_channel_is_no_turn_gemmas_template_writes():
+    # The template writes no channel for a turn without reasoning, so a reply opening with an empty one is refused.
+    assert _sampled(GEMMA4_26B_A4B, "<|channel>thought\n<channel|>It is $412 million [D1.P1].", "<turn|>")[2] is None
+
+
+def test_an_answer_only_sample_keeps_its_answer_alone():
     profile, generated = GEMMA4_26B_A4B, "<|channel>thought\nFind D1.P1.<channel|>It is $412 million [D1.P1]."
     tokenizer = _tokenizer(profile)
     render = build_renderer(tokenizer, profile, profile.eval_template_kwargs.get("reasoning_effort"))
@@ -168,7 +197,6 @@ def test_an_answer_only_sample_keeps_the_answer_of_gemmas_own_thought_syntax():
     prompt = build_messages(_item(), profile.reasoning_strength)
     prompt_text = profile.render_prompt(tokenizer, _item(), template_kwargs=profile.eval_template_kwargs)
     opening, tail = turn_opening(prompt_text, render(prompt)), shape.tail("<turn|>")
-    assert shape.completion(opening + generated + tail) is None
     completion, turn = answer_only(shape, profile, prompt_text, opening, generated, tail)
     assert completion == [{"role": "assistant", "content": "It is $412 million [D1.P1].", "reasoning_content": None}]
     assert turn == opening + "It is $412 million [D1.P1]." + tail

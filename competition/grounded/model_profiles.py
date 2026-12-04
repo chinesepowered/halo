@@ -186,11 +186,12 @@ NEMOTRON_3_5_LIGHTNING = ModelProfile(
 )
 # Thinking on at effort low (the rows' level, stated in the system turn): a reasoning-free row renders no thought
 # channel, so the prompt ends on the model turn's opening. The thinking-off prompt adds an empty thought channel no row
-# holds. Sampling: the release's generation_config.json.
+# holds. The template is Halo's with the thought channel closed as the model closes it, so a turn renders back with its
+# reasoning; every prompt renders as Halo's does. Sampling: the release's generation_config.json.
 GEMMA4_26B_A4B = ModelProfile(
     hub_id="google/gemma-4-26B-A4B-it",
     revision="4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
-    chat_template="jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+    chat_template="competition/grounded/templates/gemma4-grounded.jinja",
     assistant_marker="<|turn>model\n",
     reasoning_strength=None,
     reasoning_effort="low",
