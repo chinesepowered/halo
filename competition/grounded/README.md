@@ -14,7 +14,8 @@ bash competition/grounded/run_eval.sh [--model <hub id>] [--adapter <hub id or d
 `run_eval.sh` runs `eval.py` in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` on one GPU: the 581 published
 eval items at sampling seeds 0, 1 and 2, the model's pinned settings from `model_profiles.py`, and no key. The grounded
 score is deterministic (`scoring.py`): half the share of answerable items answered correctly with every sentence cited,
-plus half the share of unanswerable items answered with the exact abstention. `eval_report.py` prints the tables,
+plus half the share of unanswerable items answered with the exact abstention, whose one optional extra sentence must
+cite what the documents do cover, as the prompt asks. `eval_report.py` prints the tables,
 `paired_bootstrap.py` compares two runs item by item, and `general_eval.py` with `general_check.py` checks that a
 fine-tune keeps its base model's math, knowledge, instruction following and tool use.
 
