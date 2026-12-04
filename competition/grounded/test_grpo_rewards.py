@@ -1,5 +1,6 @@
 """The offline-GRPO reward and row building on hand-written replies: python -m pytest competition/grounded/test_grpo_rewards.py"""
 
+import argparse
 import itertools
 import json
 import random
@@ -224,3 +225,59 @@ def test_spread_is_compared_at_the_rewards_precision():
     groups = [{"candidates": [{"reward": 0.95}, {"reward": 0.9}]}]
     build_grpo.select_groups(groups, keep=4, min_spread=0.05, max_groups=None, seed=0)
     assert groups[0]["fate"] == "kept" and groups[0]["spread"] == 0.05
+
+
+def _group(item: dict, answers: list[str]) -> dict:
+    group = build_grpo.build_group(item, _rollout(item["id"], answers, [1] * len(answers)), None)
+    build_grpo.select_groups([group], keep=4, min_spread=0.05, max_groups=None, seed=0)
+    return group
+
+
+def test_a_groups_role_is_what_its_chosen_completions_teach_about_abstaining():
+    answer, wrong = "It is $412 million [D1.P1].", "It is $400 million [D1.P1]."
+    trap = _item(answerable=False, item_id="t")
+    groups = {
+        "guard": _group(_item(item_id="g"), [answer, ABSTENTION]),
+        "bridge": _group(_item(item_id="b") | {"kind": "bridge"}, [answer, wrong]),
+        "answer": _group(_item(item_id="a"), [answer, wrong]),
+        "trap": _group(trap, [ABSTENTION, answer]),
+        "form": _group(trap, [ABSTENTION, f"{ABSTENTION} It names a year."]),
+    }
+    assert all(group["fate"] == "kept" for group in groups.values())
+    assert {role: build_grpo.group_role(group) for role, group in groups.items()} == {role: role for role in groups}
+
+
+def test_a_role_cap_draws_that_roles_groups_and_keeps_every_other_group():
+    answer = "It is $412 million [D1.P1]."
+
+    def capped(seed: int) -> tuple[list[dict], list[dict]]:
+        traps = [_group(_item(answerable=False, item_id=f"t{n}"), [ABSTENTION, answer]) for n in range(4)]
+        guards = [_group(_item(item_id=f"g{n}"), [answer, ABSTENTION]) for n in range(2)]
+        build_grpo.cap_roles(traps + guards, {"trap": 1}, seed)
+        return traps, guards
+
+    traps, guards = capped(0)
+    assert [group["fate"] for group in guards] == ["kept", "kept"]
+    assert sorted(group["fate"] for group in traps) == ["kept", *["over_role_cap"] * 3]
+    kept = {seed: next(n for n, group in enumerate(capped(seed)[0]) if group["fate"] == "kept") for seed in range(8)}
+    assert kept[0] == next(n for n, group in enumerate(traps) if group["fate"] == "kept")
+    assert len(set(kept.values())) > 1
+
+
+def test_cap_takes_a_role_and_a_count(tmp_path, monkeypatch):
+    assert build_grpo.role_cap("trap=100") == ("trap", 100)
+    for text in ("traps=1", "trap=-1", "trap"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            build_grpo.role_cap(text)
+    items = tmp_path / "items.jsonl"
+    items.write_text("".join(json.dumps(_item(answerable=False, item_id=f"t{n}")) + "\n" for n in range(2)))
+    rollouts = tmp_path / "rollouts.jsonl"
+    answers = [ABSTENTION, "It is $412 million [D1.P1]."]
+    rollouts.write_text("".join(json.dumps(_rollout(f"t{n}", answers, [1, 1])) + "\n" for n in range(2)))
+    out = tmp_path / "rows.jsonl"
+    argv = ["build_grpo.py", "--items", str(items), "--rollouts", str(rollouts), "--out", str(out), "--cap", "trap=1"]
+    monkeypatch.setattr(sys, "argv", argv)
+    build_grpo.main()
+    report = json.loads((tmp_path / "rows.jsonl.report.json").read_text(encoding="utf-8"))
+    assert report["fates"] == {"kept": 1, "over_role_cap": 1} and report["kept_groups_by_role"] == {"trap": 1}
+    assert len(out.read_text(encoding="utf-8").splitlines()) == 1

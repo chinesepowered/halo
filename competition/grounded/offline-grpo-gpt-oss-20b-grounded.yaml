@@ -1,0 +1,88 @@
+# Offline GRPO — gpt-oss-20b, LoRA on one H200, on the grounded cite-or-abstain task, pass 1 of two: the SFT model's
+# own sampled replies at the eval's settings (low effort, temperature 1.0), each rewarded by the eval's correctness
+# term alone (grpo_rewards.py, no White Circle term). Model, attention, sinks, template, LoRA targets and checkpointing
+# as in sft-gpt-oss-20b-grounded-lora.yaml; the GRPO settings as in offline-grpo-inkling2-mini-grounded.yaml.
+# The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base:
+# hfjobs_grpo.py folds the adapter into the release with merge_peft_adapters.py --streaming first, and concat_lora.py
+# stacks the two adapters into one on the base after training. The policy at step 0 is then the sampling model.
+# Pass 2 (offline-grpo-gpt-oss-20b-grounded-pass2.yaml) continues the same way from this pass's folded adapter.
+# Rows: sample_grpo.py --config <this file> on the base with the SFT adapter, 8 samples per item of 2,490 train items
+# (the RL pool, and of the SFT pool every near-miss, unanswerable and bridge item and a seeded third of the others),
+# then build_grpo.py --min-spread 0.3 --max-groups 100000 --cap trap=100 --cap bridge=30 --cap answer=20 --cap form=0
+# without White Circle scores, every guard group kept.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
+
+# --- Model ---
+# hfjobs_grpo.py's merge step writes the model this pass continues from here, its experts still MXFP4.
+model_name_or_path: /tmp/run/merged
+moe_balancing: none                   # the experts are frozen, so there is no routing to balance
+# Live, frozen sinks, as the SFT adapter trained and vLLM samples: the merge keeps them live.
+reset_sinks: false
+# Hopper has no fused kernel that carries live sinks, so eager, as in SFT.
+attn_implementation: eager
+
+# --- Dataset ---
+# The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
+dataset:
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:gpt-oss_grpo
+reasoning_effort_field: reasoning_effort   # the rows' level, "low", as the eval renders it
+test_size: 0.03                       # a few held-out groups for the eval loss
+
+# --- LoRA ---
+# The SFT adapter's targets, so concat_lora.py stacks the two module for module.
+use_peft: true
+lora_r: 32
+lora_alpha: 64                        # alpha / r = 2, the SFT adapter's scaling
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Offline GRPO ---
+advantage_method: z_norm              # the rewards' magnitudes carry meaning (correct vs. a citation slip); ranks drop it
+loss_type: dapo                       # token mean over the step's rows, each weighted 1/group_size
+drop_degenerate_groups: true          # build_grpo.py already drops them; this keeps a hand-made file honest
+kl_beta: 0.0                          # 1 epoch of LoRA from the sampling policy; a live PEFT reference costs a forward a row
+initial_min_log_prob: -0.5            # schedules to -3.0
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 completions (8 groups of 4) per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing: true          # SFT's trainer turns it on by default and offline GRPO's does not
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Lengths ---
+max_prompt_length: 6656               # the sampled prompts render up to 6,195 tokens; sample_grpo.py refuses a longer one
+max_completion_length: 1536           # sample_grpo.py's --max-tokens 1500 plus the turn's opening
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-gpt-oss-20b-grounded
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+generate_eval_examples: false         # HF generate on a 20B model per evaluation costs more than the eval itself
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- Tokens & chat template ---
+chat_template: competition/grounded/templates/gpt-oss-grounded.jinja
+force_chat_template: true
