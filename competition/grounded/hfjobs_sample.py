@@ -1,6 +1,6 @@
-"""Sample rollouts (sample_grpo.py) for any profiled model on one HF Jobs GPU in the public Halo vLLM image, for
-self-distillation or offline GRPO. The checkout and the items go to the runs dataset; the job downloads the weights
-anonymously, samples, and uploads the rollouts, their report and the log to runs/<label>/.
+"""Sample rollouts (sample_grpo.py) for any profiled model on one HF Jobs GPU in the public vLLM image that serves it
+(images.py), for self-distillation or offline GRPO. The checkout and the items go to the runs dataset; the job
+downloads the weights anonymously, samples, and uploads the rollouts, their report and the log to runs/<label>/.
   python competition/grounded/hfjobs_sample.py --token-file <file> --label ministral3-8b-rft-pilot \\
       --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --items pool_sft_v2.jsonl \\
       --exclude items_similar_to_heldout.jsonl --flags '--prompts 20 --samples 2 --temperature 0.8'
@@ -25,7 +25,7 @@ from hf_runs import (
     verify_adapter_run,
 )
 from huggingface_hub import HfApi
-from images import VLLM_IMAGE
+from images import serving_image
 from jsonl import read_jsonl
 from model_profiles import require_profile
 
@@ -68,6 +68,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     profile = require_profile(args.model)
+    image = serving_image(args.model)
     config = args.config or profile.recipe
     if config is None or not (ROOT / config).is_file():
         raise SystemExit(f"no training YAML {config} in the checkout: pass --config")
@@ -85,7 +86,7 @@ def main() -> None:
         ),
     }
     if args.dry_run:
-        plan = {"image": VLLM_IMAGE, "flavor": args.flavor, "timeout": args.timeout, "pool": len(pool), "spec": spec}
+        plan = {"image": image, "flavor": args.flavor, "timeout": args.timeout, "pool": len(pool), "spec": spec}
         logger.info("%s", json.dumps(plan, indent=1))
         return
     token = read_token(args.token_file)
@@ -100,7 +101,7 @@ def main() -> None:
         upload_input(api, repo, args.label, local, name)
     launch(
         api,
-        image=VLLM_IMAGE,
+        image=image,
         spec=spec,
         flavor=args.flavor,
         timeout=args.timeout,

@@ -70,7 +70,9 @@ def main() -> None:
     longest = max(len(p["prompt_token_ids"]) for p in prompts)
     if longest + args.max_tokens > args.max_model_len:
         raise ValueError(f"a prompt of {longest} tokens plus --max-tokens {args.max_tokens} exceeds --max-model-len")
-    adapter_path, lora_rank = resolve_adapter(args.adapter, args.adapter_revision) if args.adapter else (None, None)
+    adapter_path, lora_rank = (
+        resolve_adapter(args.adapter, args.adapter_revision, profile) if args.adapter else (None, None)
+    )
     lora = LoRARequest("adapter", 1, adapter_path) if adapter_path else None
 
     start = time.perf_counter()

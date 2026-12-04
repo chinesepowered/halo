@@ -6,6 +6,7 @@ import json
 import logging
 import sys
 
+import general_check
 import hfjobs_replay
 import pytest
 from jsonl import read_jsonl, write_jsonl
@@ -76,6 +77,7 @@ def test_strata_keep_only_the_named_strata(tmp_path, monkeypatch, caplog):
 
 
 def test_tool_prompts_stay_out_where_no_reader_reads_the_calls(tmp_path, monkeypatch, caplog):
+    monkeypatch.delitem(general_check.CALL_READERS, "inkling2")
     _mixed_prompts(tmp_path / "prompts.jsonl")
     argv = ["--label", "i", "--model", INKLING2_MINI.hub_id, "--prompts", str(tmp_path / "prompts.jsonl")]
     plan = _dry_run(monkeypatch, caplog, argv)
@@ -97,6 +99,7 @@ class _Api:
 
 
 def test_the_job_gets_the_selected_prompts_only(tmp_path, monkeypatch):
+    monkeypatch.delitem(general_check.CALL_READERS, "inkling2")
     prompts = _mixed_prompts(tmp_path / "prompts.jsonl")
     uploaded, launched = {}, {}
 

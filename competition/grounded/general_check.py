@@ -70,6 +70,11 @@ _GEMMA4_LEXEME_RE = re.compile(
     r'<\|"\|>(?P<string>.*?)<\|"\|>|(?P<key>[^\s{}\[\],:<][^{}\[\],:<]*?)(?=\s*:)|(?P<bare>[^\s{}\[\],:<][^{}\[\],:<]*)',
     re.DOTALL,
 )
+# An Inkling 2 call as its template writes one: a <|content_invoke_tool_json|> block holding {"name": ..., "args": {...}}
+# up to the message's end, or the end of the text.
+_INKLING2_CALL_RE = re.compile(
+    r"<\|content_invoke_tool_json\|>(.*?)(?:<\|end_message\|>|<\|content_model_end_sampling\|>|$)", re.DOTALL
+)
 # What BFCL's string comparison ignores besides case.
 _STRING_NOISE_RE = re.compile(r"[ ,./\-_*^]")
 
@@ -390,6 +395,20 @@ def gemma4_calls(turn: str) -> list[ToolCall]:
     return calls
 
 
+def inkling2_calls(turn: str) -> list[ToolCall]:
+    """The calls of an Inkling 2 turn: every <|content_invoke_tool_json|> block's ``name`` and ``args`` object, as
+    vLLM's inkling parser reads them. A block that is not a JSON object with both makes no call."""
+    calls = []
+    for block in _INKLING2_CALL_RE.findall(turn):
+        try:
+            call = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(call, dict) and isinstance(call.get("name"), str) and isinstance(call.get("args"), dict):
+            calls.append(ToolCall(call["name"], call["args"]))
+    return calls
+
+
 def _think_calls(turn: str) -> list[ToolCall]:
     """The calls a ``think``-format turn writes after its reasoning: <tool_call> blocks, or Mistral's calls."""
     answer = split_reply(turn, "think")[1] or ""
@@ -402,6 +421,7 @@ CALL_READERS: dict[str, Callable[[str], list[ToolCall]]] = {
     "think": _think_calls,
     "harmony": harmony_calls,
     "gemma4": gemma4_calls,
+    "inkling2": inkling2_calls,
 }
 
 

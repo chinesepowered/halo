@@ -203,13 +203,15 @@ GEMMA4_26B_A4B = ModelProfile(
     engine_lora_modules=("q_proj", "k_proj", "v_proj", "o_proj"),
     recipe="competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml",
 )
-# The template states the level as a system message ("Thinking effort level: 0.2"; 0.9 unset) and writes no
-# generation prompt: the model opens its own message. No vLLM build registers the looped model, so eval.py cannot
-# serve this profile; it renders the SFT rows. Sampling: the release's generation_config.json.
+# The template states the level as a system message ("Thinking effort level: 0.2"; 0.9 unset). The release's writes
+# no generation prompt; the pinned copy opens the model's message, so a reply starts on its first content type. vLLM's
+# nightly serves the looped model (images.py) on the release's NVFP4/MXFP8 experts, which take no LoRA, and adds an
+# adapter to the packed attention projections (engine_adapter.py names them). Sampling: the release's
+# generation_config.json.
 INKLING2_MINI = ModelProfile(
     hub_id="thinkingmachines/Inkling-2-Mini",
     revision="fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
-    chat_template=None,
+    chat_template="competition/grounded/templates/inkling2-mini-grounded.jinja",
     assistant_marker="<|message_model|>",
     reasoning_strength=None,
     reasoning_effort="low",
@@ -219,7 +221,7 @@ INKLING2_MINI = ModelProfile(
     top_p=1.0,
     top_k=0,
     multimodal=True,
-    engine_lora_modules=None,
+    engine_lora_modules=("qkvr", "wo_ud"),
     recipe="competition/grounded/sft-inkling2-mini-grounded-lora.yaml",
 )
 # Instruct-2512 has no reasoning mode: the reply is all answer. The release ships params.json and

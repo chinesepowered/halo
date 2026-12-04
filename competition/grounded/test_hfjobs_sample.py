@@ -7,7 +7,8 @@ import sys
 
 import hfjobs_sample
 import pytest
-from model_profiles import GPT_OSS_20B, MINISTRAL_3_8B
+from images import VLLM_IMAGE, VLLM_NIGHTLY_IMAGE
+from model_profiles import GPT_OSS_20B, INKLING2_MINI, MINISTRAL_3_8B
 
 
 def _item(item_id: str, split: str = "train") -> dict:
@@ -60,13 +61,19 @@ def test_a_dry_run_plans_the_profile_recipe_and_the_pool_less_its_exclusions(tmp
         ["--label", "pilot", "--model", MINISTRAL_3_8B.hub_id, "--items", items, "--exclude", exclude,
          "--flags", "--prompts 20 --samples 2"],
     )  # fmt: skip
-    assert plan["image"] == hfjobs_sample.VLLM_IMAGE and plan["pool"] == 2
+    assert plan["image"] == VLLM_IMAGE and plan["pool"] == 2
     assert plan["spec"]["inputs"] == {"items.jsonl": "runs/pilot/inputs/items.jsonl",
                                       "exclude.jsonl": "runs/pilot/inputs/exclude.jsonl"}  # fmt: skip
     command = plan["spec"]["steps"][0]["command"]
     assert command[command.index("--config") + 1] == MINISTRAL_3_8B.recipe
     assert command[-4:] == ["--prompts", "20", "--samples", "2"]
     assert plan["spec"]["input_dirs"] == {}
+
+
+def test_a_model_the_pinned_vllm_cannot_load_samples_in_the_image_that_serves_it(tmp_path, monkeypatch, caplog):
+    items = _write(tmp_path / "items.jsonl", [_item("a")])
+    plan = _dry_run(monkeypatch, caplog, ["--label", "ink", "--model", INKLING2_MINI.hub_id, "--items", items])
+    assert plan["image"] == VLLM_NIGHTLY_IMAGE
 
 
 def test_a_dry_run_on_a_training_run_fetches_its_adapter_and_samples_with_it(tmp_path, monkeypatch, caplog):
