@@ -31,6 +31,7 @@ of offline GRPO to its SFT adapter, each with `--num_train_epochs=2`, and `hfjob
 merges the adapter the pass continues from into the release, trains a fresh adapter on the merged model and folds the
 two adapters into the run's adapter. Pass 1 trains `offline-grpo-inkling2-mini-grounded.yaml` on the SFT model, and
 pass 2 trains `offline-grpo-inkling2-mini-grounded-pass2.yaml` on the release with pass 1's folded adapter merged in.
+`offline-grpo-gpt-oss-20b-grounded.yaml` continues gpt-oss-20b's SFT adapter the same way.
 
 ## How the data was made
 

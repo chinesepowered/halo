@@ -6,6 +6,7 @@ import logging
 import sys
 
 import hfjobs_grpo
+import pytest
 import yaml
 from hf_runs import ADAPTER_DIR, ROOT
 from images import HALO_IMAGE
@@ -13,6 +14,12 @@ from model_profiles import INKLING2_MINI, QWEN3_5_4B
 
 RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded.yaml"
 PASS2_RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded-pass2.yaml"
+GPT_OSS_RECIPE = "competition/grounded/offline-grpo-gpt-oss-20b-grounded.yaml"
+# The recipes the job trains, each with the SFT recipe of the adapter it continues.
+SFT_RECIPES = {
+    RECIPE: "competition/grounded/sft-inkling2-mini-grounded-lora.yaml",
+    GPT_OSS_RECIPE: "competition/grounded/sft-gpt-oss-20b-grounded-lora.yaml",
+}
 
 
 def test_the_job_merges_the_sft_adapter_trains_on_the_merge_and_folds_the_two():
@@ -73,17 +80,25 @@ def test_the_spec_fetches_the_sft_adapter_places_the_rows_and_uploads_the_fold()
     assert spec["adapter_from"] == "{out}/fold"
 
 
-def test_the_recipe_trains_the_merge_with_the_sft_adapters_targets():
-    grpo = yaml.safe_load((ROOT / RECIPE).read_text(encoding="utf-8"))
-    sft = yaml.safe_load(
-        (ROOT / "competition/grounded/sft-inkling2-mini-grounded-lora.yaml").read_text(encoding="utf-8")
-    )
+@pytest.mark.parametrize(("recipe", "sft_recipe"), SFT_RECIPES.items(), ids=lambda path: path.rsplit("/", 1)[-1])
+def test_the_recipe_trains_the_merge_with_the_sft_adapters_targets(recipe, sft_recipe):
+    grpo = yaml.safe_load((ROOT / recipe).read_text(encoding="utf-8"))
+    sft = yaml.safe_load((ROOT / sft_recipe).read_text(encoding="utf-8"))
     assert grpo["model_name_or_path"] == hfjobs_grpo.MERGED_PATH
-    for key in ("lora_target_modules", "chat_template", "pad_token", "reasoning_effort_field"):
-        assert grpo[key] == sft[key], key
+    # Each key that shapes the render or the forward is the SFT recipe's, or unset in both: gpt-oss's recipes set the
+    # attention and the sinks, Inkling's leave them.
+    for key in (
+        "lora_target_modules",
+        "chat_template",
+        "pad_token",
+        "reasoning_effort_field",
+        "attn_implementation",
+        "reset_sinks",
+    ):
+        assert grpo.get(key) == sft.get(key), key
     # SFT's trainer checkpoints by default and offline GRPO's does not: without it a row runs out of memory.
     assert grpo["gradient_checkpointing"] is True
-    assert grpo["gradient_checkpointing_kwargs"] == sft["gradient_checkpointing_kwargs"]
+    assert grpo.get("gradient_checkpointing_kwargs") == sft.get("gradient_checkpointing_kwargs")
     assert grpo["lora_alpha"] / grpo["lora_r"] == sft["lora_alpha"] / sft["lora_r"]
 
 
