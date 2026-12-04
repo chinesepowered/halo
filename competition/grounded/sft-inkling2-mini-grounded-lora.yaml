@@ -8,7 +8,8 @@
 # and tool-call replies; its thinking message is the row's reasoning_content, under the prompt it was sampled at: prompts.build_messages(item, None) (the rules, no reasoning line) and the rows' reasoning_effort column
 # "low", which the model's own template writes as the system message "Thinking effort level: 0.2" (0.9 when unset). The
 # template writes the reply back as sampled, after the model message the eval's prompts open.
-# Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+# Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config> \
+#     --tools_field=tools
 
 # --- Model ---
 # from_pretrained dequantizes the release's NVFP4/MXFP8 experts to bf16 (52.8 GB) and trains it whole at EP1, every
