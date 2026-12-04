@@ -3,13 +3,12 @@
 # tokens as in examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml, template the family's RL one with the thought
 # channel closed as the model closes it (templates/gemma4-grounded.jinja); LoRA rank, batch and learning rate as in
 # sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item
-# (sample_grpo.py, then build_rft.py), its thought channel as reasoning_content, under the prompt it was sampled at:
-# prompts.build_messages (item, None) (the rules, no reasoning line) and the rows' reasoning_effort column "low", with
-# which the template turns thinking on and states the level in the system turn. The template writes the reply back as
-# sampled, and the eval renders its prompts with the same template and level, whose generation prompt ends on the reply
-# turn's opening.
-# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+# Rows: per pool item the median-length one of the model's own qualifying replies (sample_grpo.py with thinking on, then
+# build_rft.py --answer-only), its reasoning cut, so the model learns to answer grounded questions at once; plus 30%
+# replay rows of the base model's own general and tool-call replies (sample_replay.py, mix_sft.py) that keep their
+# reasoning, so it still thinks on general prompts. Every row sits under the prompt it was sampled at, with the
+# reasoning_effort column "low", at which the template turns thinking on; the eval renders its prompts the same way.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config> --tools_field=tools
 
 # --- Model ---
 # 51.6 GB bf16, loaded whole at EP1: every routed expert on the one GPU, run by the grouped GEMM. Text rows take the
@@ -21,9 +20,9 @@ moe_balancing: none                   # Gemma 4 has no balancing path
 attn_implementation: sdpa
 
 # --- Dataset ---
-# The launcher writes the rows to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_gemma4.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:gemma4_sft
 conversation_field: messages
 reasoning_effort_field: reasoning_effort
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
