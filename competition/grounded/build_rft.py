@@ -1,9 +1,9 @@
 """Write the SFT rows of rejection-sampled self-distillation: for each item, the median-length one of the model's own
-sampled replies (sample_grpo.py's rollouts) that qualifies. A reply qualifies when the deterministic scorer marks it
-correct and well formed, it cites no id the documents lack, and on an answerable item it cites every required passage,
-only gold passages, and adopts no prior belief. The row is the item's prompt and that reply with its reasoning, which
-the chat template renders back to the text the model sampled, at the template level the rollout row records; with
---answer-only it keeps the answer alone, which trains the model to answer at once.
+sampled replies (sample_grpo.py's rollouts) that qualifies, or the shortest with --pick shortest. A reply qualifies
+when the deterministic scorer marks it correct and well formed, it cites no id the documents lack, and on an answerable
+item it cites every required passage, only gold passages, and adopts no prior belief. The row is the item's prompt and
+that reply with its reasoning, which the chat template renders back to the text the model sampled, at the template
+level the rollout row records; with --answer-only it keeps the answer alone, which trains the model to answer at once.
 
 Several --rollouts files are sampling rounds (the base, then the tuned model): an item's completions from every round
 are pooled before the pick. Items in --exclude (check_overlap.py --similar-out: questions like a held-out one) get
@@ -17,6 +17,7 @@ import logging
 import statistics
 from collections import Counter
 from pathlib import Path
+from typing import Literal, get_args
 
 from grpo_rollouts import row_level
 from jsonl import read_jsonl, write_jsonl
@@ -24,6 +25,9 @@ from scoring import ItemScore, score_item
 from whitecircle_pacing import term_from_config
 
 logger = logging.getLogger(__name__)
+
+# Which qualifying reply of an item becomes its row, by length with the reasoning.
+Pick = Literal["median", "shortest"]
 
 
 def qualifies(score: ItemScore) -> bool:
@@ -41,10 +45,12 @@ def reply_length(completion: list[dict]) -> int:
     return sum(len(message["content"]) + len(message.get("reasoning_content") or "") for message in completion)
 
 
-def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
-    """The index of the median-length qualifying completion (of an even count, the shorter middle one; the first drawn
-    on a tie; None when none qualifies) and how many qualify. The median keeps the base's usual reasoning length: a
-    pick of the shortest pushes the model to reason less, which cost SFT v1 its near-miss abstentions."""
+def choose(item: dict, completions: list[list[dict]], pick: Pick) -> tuple[int | None, int]:
+    """The index of the qualifying completion ``pick`` names by length, reasoning included: the median (of an even
+    count, the shorter middle one) or the shortest, the first drawn on a tie, and None when none qualifies; then how
+    many qualify. The median keeps the base's usual reasoning length. The shortest keeps the reasoning, but the least
+    of it, so it trains the model to reason less; rows with no reasoning at all (SFT v1's teacher replies) cost the
+    model its near-miss abstentions."""
     qualifying = [
         index
         for index, completion in enumerate(completions)
@@ -53,7 +59,7 @@ def choose(item: dict, completions: list[list[dict]]) -> tuple[int | None, int]:
     if not qualifying:
         return None, 0
     by_length = sorted(qualifying, key=lambda index: (reply_length(completions[index]), index))
-    return by_length[(len(by_length) - 1) // 2], len(qualifying)
+    return by_length[0 if pick == "shortest" else (len(by_length) - 1) // 2], len(qualifying)
 
 
 def answer_only(completion: list[dict]) -> list[dict]:
@@ -98,6 +104,9 @@ def main() -> None:
     parser.add_argument("--rewards-config", help="the rewards YAML --whitecircle was scored with")
     parser.add_argument("--term", default="grounding", help="the whitecircle term of the rewards YAML")
     parser.add_argument("--answer-only", action="store_true", help="rows keep the chosen reply without its reasoning")
+    parser.add_argument(
+        "--pick", choices=get_args(Pick), default="median", help="the qualifying reply of an item that becomes its row"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if bool(args.whitecircle) != bool(args.rewards_config):
@@ -114,7 +123,7 @@ def main() -> None:
     every, chosen = [], []
     for row in rows:
         item = items[str(row["item_id"])]
-        index, n = choose(item, row["completions"])
+        index, n = choose(item, row["completions"], args.pick)
         every.extend(row["completions"])
         qualifying[n] += 1
         if index is None:
@@ -134,6 +143,7 @@ def main() -> None:
     write_jsonl(args.out, sft)
     write_jsonl(f"{args.out}.chosen.jsonl", chosen_rows)
     report = {
+        "pick": args.pick,
         "items": len(items),
         "rollout_rows": len(every_row),
         "excluded": len(every_row) - len(rows),

@@ -30,6 +30,15 @@ def _reply(content: str, reasoning: str = "I read the passages.") -> list[dict]:
     return [{"role": "assistant", "content": content, "reasoning_content": reasoning}]
 
 
+# Qualifying, by length and then draw: 2, 3, 0. Reply 1 is the shortest of all, but wrong.
+COMPLETIONS = [
+    _reply("It carried 42 tons [D1.P1].", reasoning="A long look at every passage before answering."),
+    _reply("The documents do not answer this question.", reasoning="x"),
+    _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says it."),
+    _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says so."),  # as long as the one before it
+]
+
+
 def _row(item: dict, completions: list[list[dict]]) -> dict:
     return {
         "item_id": item["id"],
@@ -75,17 +84,19 @@ def test_a_reply_qualifies_only_when_correct_well_formed_and_precisely_cited(kin
 
 def test_the_median_length_qualifying_reply_is_chosen():
     item = _item("a", "single")
-    completions = [
-        _reply("It carried 42 tons [D1.P1].", reasoning="A long look at every passage before answering."),
-        _reply("The documents do not answer this question.", reasoning="x"),  # shortest, but wrong
-        _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says it."),
-        _reply("It carried 42 tons [D1.P1].", reasoning="Passage 1 says so."),  # as long as the one before it
-    ]
-    # Qualifying, by length and then draw: 2, 3, 0. The middle one is 3, not the shortest.
-    assert build_rft.choose(item, completions) == (3, 3)
+    # The middle one is 3, not the shortest.
+    assert build_rft.choose(item, COMPLETIONS, "median") == (3, 3)
     # Of two, the shorter; of none, nothing.
-    assert build_rft.choose(item, [completions[0], completions[2]]) == (1, 2)
-    assert build_rft.choose(item, completions[1:2]) == (None, 0)
+    assert build_rft.choose(item, [COMPLETIONS[0], COMPLETIONS[2]], "median") == (1, 2)
+    assert build_rft.choose(item, COMPLETIONS[1:2], "median") == (None, 0)
+
+
+def test_the_shortest_pick_takes_the_shortest_qualifying_reply_first_drawn_on_a_tie():
+    item = _item("a", "single")
+    # 2 and 3 are as long as each other, and 2 was drawn first; 1 is shorter but wrong.
+    assert build_rft.choose(item, COMPLETIONS, "shortest") == (2, 3)
+    assert build_rft.choose(item, [COMPLETIONS[0], COMPLETIONS[3]], "shortest") == (1, 2)
+    assert build_rft.choose(item, COMPLETIONS[1:2], "shortest") == (None, 0)
 
 
 def test_the_rows_hold_the_chosen_reply_and_white_circle_drops_a_flagged_one(monkeypatch, tmp_path):
@@ -137,6 +148,27 @@ def test_the_rows_hold_the_chosen_reply_and_white_circle_drops_a_flagged_one(mon
     rows, report = run("--exclude", _write(tmp_path / "similar.jsonl", [answerable]))
     assert rows == [{"messages": [*build_messages(unanswerable), *_reply(ABSTENTION)]}]
     assert report["excluded"] == 1 and report["rollout_rows"] == 3
+
+
+def test_the_pick_decides_which_reply_the_row_trains(monkeypatch, tmp_path):
+    item = _item("a", "single")
+    replies = [
+        _reply("It carried 42 tons [D1.P1].", reasoning) for reasoning in ("P1, read twice.", "P1.", "P1 says.")
+    ]
+    rollouts, items = _write(tmp_path / "r.jsonl", [_row(item, replies)]), _write(tmp_path / "i.jsonl", [item])
+    out = tmp_path / "sft.jsonl"
+
+    def reasoning(*extra: str) -> tuple[str, str]:
+        argv = ["build_rft.py", "--rollouts", rollouts, "--items", items, "--out", str(out), *extra]
+        monkeypatch.setattr(sys, "argv", argv)
+        build_rft.main()
+        (row,) = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+        report = json.loads((tmp_path / "sft.jsonl.report.json").read_text(encoding="utf-8"))
+        return row["messages"][-1]["reasoning_content"], report["pick"]
+
+    # By length: 1, 2, 0. The median stays the default; the shortest keeps its reasoning.
+    assert reasoning() == ("P1 says.", "median")
+    assert reasoning("--pick", "shortest") == ("P1.", "shortest")
 
 
 def test_white_circle_needs_its_rewards_config(monkeypatch, tmp_path):
