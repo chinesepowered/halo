@@ -1,8 +1,10 @@
 """The offline-GRPO reward and row building on hand-written replies: python -m pytest competition/grounded/test_grpo_rewards.py"""
 
 import itertools
+import json
 import random
 import statistics
+import sys
 
 import build_grpo
 import pytest
@@ -170,6 +172,37 @@ def test_white_circle_rewards_add_and_unscored_completions_drop():
         pytest.approx(0.4 + CORRECT_CREDIT + PRECISION_WEIGHT + RECALL_WEIGHT),
     ]
     assert group["unscored"] == 1
+
+
+def test_white_circle_rewards_of_two_runs_merge_per_item():
+    first, second = _reply("It is $412 million [D1.P1]."), _reply("It is $400 million [D1.P1].")
+    scored = build_grpo.whitecircle_rewards(
+        [
+            {"item_id": "a", "completions": [first], "rewards": [0.5]},
+            {"item_id": "a", "completions": [second], "rewards": [0.4]},
+        ]
+    )
+    assert sorted(scored["a"].values()) == [0.4, 0.5]
+
+
+def test_runs_that_each_agree_pool_into_a_group_with_a_spread(tmp_path, monkeypatch):
+    items = tmp_path / "items.jsonl"
+    items.write_text(json.dumps(_item(item_id="a")) + "\n", encoding="utf-8")
+    runs = []
+    for n, answer in enumerate(("It is $412 million [D1.P1].", "It is $400 million [D1.P1].")):
+        runs.append(tmp_path / f"run{n}.jsonl")
+        runs[-1].write_text(json.dumps(_rollout("a", [answer], [4])) + "\n", encoding="utf-8")
+    out = tmp_path / "rows.jsonl"
+    argv = ["build_grpo.py", "--items", str(items), "--out", str(out), "--rollouts"]
+    monkeypatch.setattr(sys, "argv", [*argv, str(runs[0])])
+    with pytest.raises(SystemExit, match="nothing to train on"):
+        build_grpo.main()
+    monkeypatch.setattr(sys, "argv", [*argv, *map(str, runs)])
+    build_grpo.main()
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1 and rows[0]["rewards"] == [1.0, 1.0, 0.0, 0.0]
+    report = json.loads((tmp_path / "rows.jsonl.report.json").read_text(encoding="utf-8"))
+    assert report["fates"] == {"kept": 1} and report["whitecircle_checks"] == 2
 
 
 def test_min_spread_and_max_groups_keep_the_widest_groups():

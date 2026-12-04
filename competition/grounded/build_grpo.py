@@ -2,7 +2,8 @@
 correctness term (grpo_rewards.correctness) plus the White Circle reward `score_offline_grpo.py` wrote for it with
 grpo-rewards-whitecircle.yaml; a completion White Circle could not score is left out, as Halo's scorer leaves it out.
 Each distinct completion counts as often as it was drawn. A group keeps the --keep completions whose rewards vary
-most, is dropped when their spread is under --min-spread, and the --max-groups widest spreads are kept.
+most, is dropped when their spread is under --min-spread, and the --max-groups widest spreads are kept. Several
+--rollouts files, runs of one model on the same items, pool each item's samples into one group.
 
 Without --scored every White Circle reward is 0: a dry run that calls nothing and shows how many groups the
 correctness term alone separates, and how many White Circle checks the scoring would send.
@@ -20,18 +21,21 @@ from pathlib import Path
 import yaml
 from build_sft import TRAIN_SPLITS
 from grpo_rewards import CORRECTNESS_WEIGHT, correctness, max_variance_subset, reply_answer
-from grpo_rollouts import completion_key, row_level
+from grpo_rollouts import completion_key, merge_rollouts, row_level
 from jsonl import read_jsonl, write_jsonl
 
 logger = logging.getLogger(__name__)
 
 
 def whitecircle_rewards(scored_rows: list[dict]) -> dict[str, dict[str, float]]:
-    """Per item id, each scored completion's White Circle reward (the `rewards` the scorer wrote, by completion)."""
+    """Per item id, each scored completion's White Circle reward (the `rewards` the scorer wrote, by completion), over
+    every row the scorer wrote for the item."""
     rewards: dict[str, dict[str, float]] = {}
     for row in scored_rows:
         pairs = zip(row["completions"], row["rewards"], strict=True)
-        rewards[str(row["item_id"])] = {completion_key(completion): reward for completion, reward in pairs}
+        rewards.setdefault(str(row["item_id"]), {}).update(
+            {completion_key(completion): reward for completion, reward in pairs}
+        )
     return rewards
 
 
@@ -147,8 +151,12 @@ def summarize(groups: list[dict], rollouts: list[dict], scored: bool, whitecircl
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--items", required=True, help="the items the rollouts answer (gold labels)")
-    parser.add_argument("--rollouts", required=True, help="sample_grpo.py's rollouts JSONL")
-    parser.add_argument("--scored", help="score_offline_grpo.py's output for --rollouts; omit for the dry run")
+    parser.add_argument(
+        "--rollouts", required=True, nargs="+", help="sample_grpo.py's rollouts JSONL, one file per sampling run"
+    )
+    parser.add_argument(
+        "--scored", nargs="+", help="score_offline_grpo.py's output for each --rollouts file; omit for the dry run"
+    )
     parser.add_argument(
         "--rewards-config",
         help="the filled rewards YAML --scored was written with, for the report's White Circle score",
@@ -162,18 +170,18 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     items = {str(item["id"]): item for item in read_jsonl(args.items)}
-    rollouts = read_jsonl(args.rollouts)
+    rollouts = merge_rollouts([read_jsonl(path) for path in args.rollouts])
     if not items or not rollouts:
-        raise SystemExit(f"{args.items if not items else args.rollouts} holds no rows")
+        raise SystemExit(f"{args.items if not items else ' '.join(args.rollouts)} holds no rows")
     splits = Counter(item.get("split") for item in items.values())
     if not set(splits) <= TRAIN_SPLITS:
         raise SystemExit(f"GRPO rows come from train items only; {args.items} holds {dict(splits)}")
     missing = [row["item_id"] for row in rollouts if str(row["item_id"]) not in items]
     if missing:
         raise SystemExit(f"{len(missing)} rollouts answer items {args.items} lacks, e.g. {missing[:3]}")
-    scored = whitecircle_rewards(read_jsonl(args.scored)) if args.scored else None
+    scored = whitecircle_rewards([row for path in args.scored for row in read_jsonl(path)]) if args.scored else None
     if scored == {}:
-        raise SystemExit(f"{args.scored} holds no scored rows")
+        raise SystemExit(f"{' '.join(args.scored)} holds no scored rows")
     groups = [
         build_group(items[str(row["item_id"])], row, None if scored is None else scored.get(str(row["item_id"]), {}))
         for row in rollouts

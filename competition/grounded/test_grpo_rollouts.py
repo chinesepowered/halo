@@ -11,6 +11,7 @@ from grpo_rollouts import (
     answer_only,
     build_renderer,
     distinct_completions,
+    merge_rollouts,
     renders_back,
     row_level,
     select_items,
@@ -261,6 +262,25 @@ def test_a_rollout_row_hands_its_template_level_to_the_training_row():
 def test_distinct_completions_count_repeats_in_first_drawn_order():
     a, b = [{"role": "assistant", "content": "A"}], [{"role": "assistant", "content": "B"}]
     assert distinct_completions([a, b, a, a]) == ([a, b], [3, 1])
+
+
+def test_runs_of_one_model_pool_each_items_samples_in_first_drawn_order():
+    a, b, c = ([{"role": "assistant", "content": text}] for text in "ABC")
+    prompt = [{"role": "user", "content": "q"}]
+    first = [{"item_id": "x", "prompt": prompt, "completions": [a, b], "counts": [2, 1], "reasoning_effort": "low"}]
+    second = [
+        {"item_id": "x", "prompt": prompt, "completions": [c, a], "counts": [1, 3], "reasoning_effort": "low"},
+        {"item_id": "y", "prompt": prompt, "completions": [b], "counts": [4], "reasoning_effort": "low"},
+    ]
+    merged = merge_rollouts([first, second])
+    assert [row["item_id"] for row in merged] == ["x", "y"]
+    assert merged[0]["completions"] == [a, b, c] and merged[0]["counts"] == [5, 1, 1]
+    assert merged[0]["reasoning_effort"] == "low" and merged[1]["counts"] == [4]
+    assert first[0]["completions"] == [a, b] and first[0]["counts"] == [2, 1]
+    assert merge_rollouts([first]) == first
+    for other in ({"reasoning_effort": "medium"}, {"prompt": [{"role": "user", "content": "other"}]}):
+        with pytest.raises(ValueError, match="item x: the runs rendered its prompt differently"):
+            merge_rollouts([first, [{**second[0], **other}]])
 
 
 def test_selection_keeps_the_pool_share_of_unanswerable_items_and_skips_exclusions():

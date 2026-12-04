@@ -173,6 +173,32 @@ def distinct_completions(completions: Sequence[list[dict]]) -> tuple[list[list[d
     return distinct, [counts[completion_key(completion)] for completion in distinct]
 
 
+def merge_rollouts(runs: Sequence[Sequence[dict]]) -> list[dict]:
+    """One rollout row per item from several sampling runs of one model on the same items: the item's distinct
+    completions in the order first drawn, each counted as often as the runs drew it. Raises when two runs rendered an
+    item's prompt or template level differently."""
+    merged: dict[str, dict] = {}
+    drawn: dict[str, Counter] = {}
+    for rows in runs:
+        for row in rows:
+            item_id = str(row["item_id"])
+            pooled = merged.setdefault(item_id, {**row, "completions": []})
+            if pooled["prompt"] != row["prompt"] or row_level(pooled) != row_level(row):
+                raise ValueError(
+                    f"item {item_id}: the runs rendered its prompt differently; pool runs of one template"
+                )
+            counts = drawn.setdefault(item_id, Counter())
+            for completion, count in zip(row["completions"], row["counts"], strict=True):
+                key = completion_key(completion)
+                if key not in counts:
+                    pooled["completions"].append(completion)
+                counts[key] += count
+    return [
+        {**row, "counts": [drawn[item_id][completion_key(completion)] for completion in row["completions"]]}
+        for item_id, row in merged.items()
+    ]
+
+
 def _quantiles(values: Sequence[int]) -> dict[str, float]:
     return {"min": min(values), "median": statistics.median(values), "max": max(values)}
 
