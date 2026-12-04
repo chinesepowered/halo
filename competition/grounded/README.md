@@ -11,8 +11,11 @@ Hugging Face dataset `chinesepowered-nelson/halo-grounded-cite-or-abstain`, pinn
 bash competition/grounded/run_eval.sh [--model <hub id>] [--adapter <hub id or directory>]
 ```
 
-`run_eval.sh` runs `eval.py` in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` on one GPU: the 581 published
-eval items at sampling seeds 0, 1 and 2, the model's pinned settings from `model_profiles.py`, and no key. The grounded
+`run_eval.sh` runs `eval.py` on one GPU in the public vLLM image that serves the model (`images.py`):
+`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, or for Inkling-2-Mini, whose looped architecture that build lacks,
+vLLM's nightly `vllm/vllm-openai:nightly-3d7020db2ea8e435eee38150c48bb758d9e34749`, which loads an adapter under the
+release checkpoint's module names (`engine_adapter.py` writes that copy). It scores the 581 published eval items at
+sampling seeds 0, 1 and 2 with the model's pinned settings from `model_profiles.py`, and needs no key. The grounded
 score is deterministic (`scoring.py`): half the share of answerable items answered correctly with every sentence cited,
 plus half the share of unanswerable items answered with the exact abstention, whose one optional extra sentence must
 cite what the documents do cover, as the prompt asks. `eval_report.py` prints the tables,

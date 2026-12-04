@@ -17,7 +17,7 @@ from grpo_rollouts import (
     turn_opening,
     turn_shape,
 )
-from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, QWEN3_5_4B, ModelProfile
+from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, INKLING2_MINI, QWEN3_5_4B, ModelProfile
 from prompts import build_messages
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
@@ -28,6 +28,15 @@ _SPECIALS = {
     GPT_OSS_20B.hub_id: ["<|start|>", "<|channel|>", "<|message|>", "<|end|>", "<|return|>", "<|call|>"],
     GEMMA4_26B_A4B.hub_id: ["<|turn>", "<turn|>", "<|channel>", "<channel|>", "<|think|>", "<|tool_response>"],
     QWEN3_5_4B.hub_id: ["<|im_start|>", "<|im_end|>", "<think>", "</think>", "<tool_call>"],
+    INKLING2_MINI.hub_id: [
+        "<|message_system|>",
+        "<|message_user|>",
+        "<|message_model|>",
+        "<|content_text|>",
+        "<|content_thinking|>",
+        "<|end_message|>",
+        "<|content_model_end_sampling|>",
+    ],
 }
 
 
@@ -138,6 +147,15 @@ def test_a_reply_that_renders_differently_is_caught():
             None,
             "Find D1.P1.",
         ),
+        # The prompt opened the model's message, so the reply starts on its thinking.
+        (
+            INKLING2_MINI,
+            "<|content_thinking|>Find D1.P1.<|end_message|><|message_model|><|content_text|>It is $412 million "
+            "[D1.P1].<|end_message|>",
+            "<|content_model_end_sampling|>",
+            None,
+            "Find D1.P1.",
+        ),
         # Thinking off, the profile's pinned render: the prompt closed an empty block, so the reply is all answer.
         (QWEN3_5_4B, "It is $412 million [D1.P1].", "<|im_end|>", None, None),
         # Thinking on at low, as self-distillation samples a thinking model: the prompt opened the block.
@@ -149,7 +167,7 @@ def test_a_reply_that_renders_differently_is_caught():
             "Find D1.P1.",
         ),
     ],
-    ids=["gpt-oss", "gemma4", "qwen3.5-off", "qwen3.5-on-low"],
+    ids=["gpt-oss", "gemma4", "inkling2", "qwen3.5-off", "qwen3.5-on-low"],
 )
 def test_each_profile_reads_its_own_turn_and_renders_it_back(profile, generated, stop, template_kwargs, reasoning):
     render, prompt, completion, turn = _sampled(profile, generated, stop, template_kwargs)

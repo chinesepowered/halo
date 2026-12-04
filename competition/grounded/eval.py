@@ -15,6 +15,7 @@ from typing import get_args
 
 import scoring
 import torch
+from engine_adapter import ENGINE_RENAMES, save_engine_adapter
 from huggingface_hub import HfFileSystem, snapshot_download
 from jsonl import read_jsonl
 from model_profiles import GLIMMER, ModelProfile, load_tokenizer, prompt_token_ids, require_profile
@@ -114,14 +115,19 @@ def render_prompts(
     return texts, [prompt_token_ids(tokenizer, text) for text in texts]
 
 
-def resolve_adapter(adapter: str, revision: str | None) -> tuple[str, int]:
-    """The adapter's local directory (downloaded from the hub unless ``adapter`` is a directory) and the smallest
-    max_lora_rank vLLM accepts that holds its rank."""
+def resolve_adapter(adapter: str, revision: str | None, profile: ModelProfile) -> tuple[str, int]:
+    """The directory vLLM loads the adapter from and the smallest max_lora_rank vLLM accepts that holds its rank: the
+    adapter downloaded from the hub unless ``adapter`` is a directory, written into a temporary directory under the
+    engine's module names where vLLM names them otherwise (engine_adapter.ENGINE_RENAMES)."""
     path = adapter if pathlib.Path(adapter).is_dir() else snapshot_download(adapter, revision=revision)
     rank = json.loads((pathlib.Path(path) / "adapter_config.json").read_text())["r"]
     fitting = [r for r in get_args(MaxLoRARanks) if r >= rank]
     if not fitting:
         raise ValueError(f"adapter rank {rank} exceeds vLLM's largest max_lora_rank {max(get_args(MaxLoRARanks))}")
+    if profile.hub_id in ENGINE_RENAMES:
+        engine = tempfile.mkdtemp(prefix="engine-adapter-")
+        save_engine_adapter(profile.hub_id, path, engine)
+        path = engine
     return path, min(fitting)
 
 
@@ -199,7 +205,9 @@ def main() -> None:
     longest = max(len(p["prompt_token_ids"]) for p in prompts)
     if longest + args.max_tokens > args.max_model_len:
         raise ValueError(f"a prompt of {longest} tokens plus --max-tokens {args.max_tokens} exceeds --max-model-len")
-    adapter_path, lora_rank = resolve_adapter(args.adapter, args.adapter_revision) if args.adapter else (None, None)
+    adapter_path, lora_rank = (
+        resolve_adapter(args.adapter, args.adapter_revision, profile) if args.adapter else (None, None)
+    )
     lora = LoRARequest("adapter", 1, adapter_path) if adapter_path else None
 
     start = time.perf_counter()

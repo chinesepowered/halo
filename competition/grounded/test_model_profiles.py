@@ -1,5 +1,8 @@
 """Each model profile's renders and its agreement with its SFT recipe, with a tokenizer built in memory (the templates
-render text alone): python -m pytest competition/grounded/test_model_profiles.py"""
+render text alone); the test that compares a pinned template with its release's skips when that is neither cached nor
+downloadable: python -m pytest competition/grounded/test_model_profiles.py"""
+
+import pathlib
 
 import dataclasses
 
@@ -8,10 +11,12 @@ import model_profiles
 import pytest
 import yaml
 from build_sft import build_rows
+from huggingface_hub import hf_hub_download
 from model_profiles import (
     GEMMA4_26B_A4B,
     GLIMMER,
     GPT_OSS_20B,
+    INKLING2_MINI,
     MINISTRAL_3_8B,
     NEMOTRON_3_5_LIGHTNING,
     PROFILES,
@@ -178,6 +183,46 @@ def test_nemotron_pins_thinking_off_and_reads_the_answer_after_the_closed_block(
     assert "reasoning_effort" not in build_rows([_item()], NEMOTRON_3_5_LIGHTNING)[0]
     prompt = "<|im_start|>user\nq<|im_end|>\n<|im_start|>assistant\n<think></think>"
     assert NEMOTRON_3_5_LIGHTNING.split_turn(prompt, "It did [D1.P1].") == ("<think></think>", "", "It did [D1.P1].")
+
+
+def test_inkling2_opens_the_model_message_after_the_level_and_the_question():
+    tokenizer, item = _tokenizer(), _item()
+    prompt = INKLING2_MINI.render_prompt(tokenizer, item)
+    level = "<|message_system|><|content_text|>Thinking effort level: 0.2<|end_message|>"
+    assert f"{level}<|message_user|><|content_text|>Document D1: Budget" in prompt
+    assert prompt.endswith(f"Question: {item['question']}<|end_message|><|message_model|>")
+    row = INKLING2_MINI.render_row(tokenizer, build_rows([item], INKLING2_MINI)[0])
+    assert row == f"{prompt}<|content_text|>{item['reference_reply']}<|end_message|><|content_model_end_sampling|>"
+    generated = (
+        "<|content_thinking|>D1.P1 says so.<|end_message|><|message_model|><|content_text|>It did [D1.P1]."
+        "<|end_message|>"
+    )
+    assert INKLING2_MINI.split_turn(prompt, generated) == ("", "D1.P1 says so.", "It did [D1.P1].")
+
+
+def test_the_pinned_inkling2_template_renders_as_the_release_and_opens_the_model_message():
+    try:
+        path = hf_hub_download(
+            INKLING2_MINI.hub_id, "chat_template.jinja", revision=INKLING2_MINI.revision, token=False
+        )
+    except OSError as error:
+        pytest.skip(f"Inkling-2-Mini's chat template is neither cached nor downloadable: {error}")
+    tokenizer = _tokenizer()
+    reply = {"role": "assistant", "content": "It did [D1.P1].", "reasoning_content": "D1.P1 says so."}
+    messages = build_rows([_item()], INKLING2_MINI)[0]["messages"][:2]
+
+    def render(template: str, conversation: list[dict], generation: bool) -> str:
+        return tokenizer.apply_chat_template(
+            conversation,
+            chat_template=template,
+            add_generation_prompt=generation,
+            tokenize=False,
+            reasoning_effort="low",
+        )
+
+    release = pathlib.Path(path).read_text(encoding="utf-8")
+    assert render(INKLING2_MINI.template_text, [*messages, reply], False) == render(release, [*messages, reply], False)
+    assert render(INKLING2_MINI.template_text, messages, True) == render(release, messages, True) + "<|message_model|>"
 
 
 def test_require_profile_names_the_known_models():

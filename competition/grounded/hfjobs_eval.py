@@ -1,8 +1,9 @@
 """Run the grounded eval (run_eval.sh, then eval_report.py) for any profiled model on one HF Jobs GPU in the public
-Halo vLLM image. The checkout and the items files go to the runs dataset; the job downloads the weights anonymously,
-runs each step's eval and its report, and uploads replies, metrics, logs and reports to runs/<label>/<step>*.
---adapter-run fetches the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to {in}/adapter, which a step
-serves by naming it, so one job can run the base and the adapter on the same requests (the zero-adapter check).
+vLLM image that serves it (images.py). The checkout and the items files go to the runs dataset; the job downloads the
+weights anonymously, runs each step's eval and its report, and uploads replies, metrics, logs and reports to
+runs/<label>/<step>*. --adapter-run fetches the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to
+{in}/adapter, which a step serves by naming it, so one job can run the base and the adapter on the same requests (the
+zero-adapter check).
   python competition/grounded/hfjobs_eval.py --token-file <file> --label qwen3.5-4b-base --model Qwen/Qwen3.5-4B \\
       --items standard=items_eval_final_variants.jsonl hard=items_hard_eval.jsonl \\
       --step 'off=--latency-probe 20' \\
@@ -19,7 +20,7 @@ import shlex
 
 from hf_runs import launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
-from images import VLLM_IMAGE
+from images import serving_image
 from model_profiles import require_profile
 
 logger = logging.getLogger(__name__)
@@ -69,6 +70,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     require_profile(args.model)
+    image = serving_image(args.model)
     files = dict(entry.split("=", 1) for entry in args.items)
     steps = {name: shlex.split(flags) for name, flags in (entry.split("=", 1) for entry in args.step)}
     spec = {
@@ -79,7 +81,7 @@ def main() -> None:
         "steps": build_steps(args.model, list(files), steps),
     }
     if args.dry_run:
-        plan = {"image": VLLM_IMAGE, "flavor": args.flavor, "timeout": args.timeout, "spec": spec}
+        plan = {"image": image, "flavor": args.flavor, "timeout": args.timeout, "spec": spec}
         logger.info("%s", json.dumps(plan, indent=1))
         return
     token = read_token(args.token_file)
@@ -92,7 +94,7 @@ def main() -> None:
         upload_input(api, repo, args.label, local, f"{name}.jsonl")
     launch(
         api,
-        image=VLLM_IMAGE,
+        image=image,
         spec=spec,
         flavor=args.flavor,
         timeout=args.timeout,

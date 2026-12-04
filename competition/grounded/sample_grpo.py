@@ -126,7 +126,9 @@ def main() -> None:
             f"--max-tokens {args.max_tokens}, --max-model-len {args.max_model_len}"
         )
     max_length = config.get("max_length")
-    adapter_path, lora_rank = resolve_adapter(args.adapter, args.adapter_revision) if args.adapter else (None, None)
+    adapter_path, lora_rank = (
+        resolve_adapter(args.adapter, args.adapter_revision, profile) if args.adapter else (None, None)
+    )
     lora = LoRARequest("adapter", 1, adapter_path) if adapter_path else None
 
     start = time.perf_counter()

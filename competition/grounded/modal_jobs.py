@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 import modal
-from images import HALO_IMAGE, VLLM_IMAGE
+from images import HALO_IMAGE, VLLM_IMAGE, VLLM_NIGHTLY_IMAGE
 
 logger = logging.getLogger(__name__)
 
@@ -48,13 +48,21 @@ def run_vllm(command: list[str], env: dict[str, str]) -> int:
     return _run(command, env)
 
 
+@app.function(
+    image=_image(VLLM_NIGHTLY_IMAGE), gpu="H200", cpu=8, memory=65536, volumes={"/cache": cache}, timeout=3600
+)
+def run_vllm_nightly(command: list[str], env: dict[str, str]) -> int:
+    """A job in vLLM's nightly image; the launch sets its GPU, timeout and secret."""
+    return _run(command, env)
+
+
 @app.function(image=_image(HALO_IMAGE), gpu="H200", cpu=8, memory=65536, volumes={"/cache": cache}, timeout=3600)
 def run_halo(command: list[str], env: dict[str, str]) -> int:
     """A job in the Halo training image; the launch sets its GPU, timeout and secret."""
     return _run(command, env)
 
 
-RUNNERS = {VLLM_IMAGE: run_vllm, HALO_IMAGE: run_halo}
+RUNNERS = {VLLM_IMAGE: run_vllm, VLLM_NIGHTLY_IMAGE: run_vllm_nightly, HALO_IMAGE: run_halo}
 
 
 @app.local_entrypoint()
@@ -62,7 +70,7 @@ def main(job_file: str) -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     job = json.loads(pathlib.Path(job_file).read_text(encoding="utf-8"))
     if job["image"] not in RUNNERS:
-        raise SystemExit(f"no Modal runner for {job['image']}; add one beside run_vllm and run_halo")
+        raise SystemExit(f"no Modal runner for {job['image']}; add one beside those of RUNNERS")
     secret = modal.Secret.from_dict({"HF_TOKEN": os.environ[job["secret_env"]]})
     runner = RUNNERS[job["image"]].with_options(gpu=job["gpu"], timeout=job["timeout_seconds"], secrets=[secret])
     call = runner.spawn(job["command"], job["env"])

@@ -1,6 +1,6 @@
-"""Sample the replay rows (sample_replay.py) for any profiled base model on one HF Jobs GPU in the public Halo vLLM
-image. The checkout and the prompts go to the runs dataset; the job downloads the weights anonymously, samples, and
-uploads the rows, their report and the log to runs/<label>/.
+"""Sample the replay rows (sample_replay.py) for any profiled base model on one HF Jobs GPU in the public vLLM image
+that serves it (images.py). The checkout and the prompts go to the runs dataset; the job downloads the weights
+anonymously, samples, and uploads the rows, their report and the log to runs/<label>/.
   python competition/grounded/hfjobs_replay.py --token-file <file> --label ministral3-8b-replay \\
       --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --prompts replay_prompts.jsonl [--strata tool_use]
 --strata keeps the named strata only; where general_check reads no tool calls in the model's reply format, the tool
@@ -19,7 +19,7 @@ from collections import Counter
 import general_check
 from hf_runs import ROOT, launch, read_token, runs_repo, upload_input, upload_tree
 from huggingface_hub import HfApi
-from images import VLLM_IMAGE
+from images import serving_image
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import require_profile
 from replay_rows import require_prompts
@@ -77,6 +77,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     profile = require_profile(args.model)
+    image = serving_image(args.model)
     config = args.config or profile.recipe
     if config is None or not (ROOT / config).is_file():
         raise SystemExit(f"no SFT recipe {config} in the checkout: pass --config")
@@ -94,7 +95,7 @@ def main() -> None:
     }
     if args.dry_run:
         plan = {
-            "image": VLLM_IMAGE,
+            "image": image,
             "flavor": args.flavor,
             "timeout": args.timeout,
             "prompts": dict(Counter(record.get("stratum") for record in prompts)),
@@ -117,7 +118,7 @@ def main() -> None:
         upload_input(api, repo, args.label, local, PROMPTS)
     launch(
         api,
-        image=VLLM_IMAGE,
+        image=image,
         spec=spec,
         flavor=args.flavor,
         timeout=args.timeout,

@@ -1,8 +1,8 @@
-"""Run the general-skills check (general_eval.py) for any profiled model on one HF Jobs GPU in the public Halo vLLM
-image. The checkout and the items go to the runs dataset; the job downloads the weights anonymously, runs each step's
-check on the same items and uploads its replies, metrics.json and log to runs/<label>/<step>*. --adapter-run fetches
-the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to {in}/adapter, so one job runs the base and the tuned
-model:
+"""Run the general-skills check (general_eval.py) for any profiled model on one HF Jobs GPU in the public vLLM image
+that serves it (images.py). The checkout and the items go to the runs dataset; the job downloads the weights
+anonymously, runs each step's check on the same items and uploads its replies, metrics.json and log to
+runs/<label>/<step>*. --adapter-run fetches the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to
+{in}/adapter, so one job runs the base and the tuned model:
   python competition/grounded/hfjobs_general.py --token-file <file> --label qwen3.5-4b-general \\
       --model Qwen/Qwen3.5-4B --items general_items.jsonl --adapter-run <train label> \\
       --step 'base=' --step 'tuned=--adapter {in}/adapter'
@@ -32,7 +32,7 @@ from hf_runs import (
     verify_adapter_run,
 )
 from huggingface_hub import HfApi
-from images import VLLM_IMAGE
+from images import serving_image
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import require_profile
 
@@ -68,6 +68,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     profile = require_profile(args.model)
+    image = serving_image(args.model)
     steps = {name: shlex.split(flags) for name, flags in (entry.split("=", 1) for entry in args.step)}
     if any(ADAPTER_DIR in flag for flags in steps.values() for flag in flags) != bool(args.adapter_run):
         raise SystemExit(
@@ -97,7 +98,7 @@ def main() -> None:
     }
     if args.dry_run:
         plan = {
-            "image": VLLM_IMAGE,
+            "image": image,
             "flavor": args.flavor,
             "timeout": args.timeout,
             "items": dict(Counter(item["task"] for item in kept)),
@@ -122,7 +123,7 @@ def main() -> None:
         upload_input(api, repo, args.label, local, ITEMS)
     launch(
         api,
-        image=VLLM_IMAGE,
+        image=image,
         spec=spec,
         flavor=args.flavor,
         timeout=args.timeout,

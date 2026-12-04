@@ -5,8 +5,10 @@ import json
 import logging
 import sys
 
+import general_check
 import hfjobs_general
 import pytest
+from images import VLLM_IMAGE
 from jsonl import read_jsonl, write_jsonl
 from model_profiles import GEMMA4_26B_A4B, GPT_OSS_20B, INKLING2_MINI, QWEN3_5_4B
 
@@ -53,7 +55,7 @@ def test_a_dry_run_plans_the_base_and_the_fetched_adapter_on_every_item(tmp_path
     argv = ["--label", "general", "--model", QWEN3_5_4B.hub_id, "--items", _items(tmp_path)]
     argv += ["--adapter-run", "qwen4b-sft", "--step", "base=", "--step", "tuned=--adapter {in}/adapter --seeds 0"]
     plan = _dry_run(monkeypatch, caplog, argv)
-    assert plan["image"] == hfjobs_general.VLLM_IMAGE
+    assert plan["image"] == VLLM_IMAGE
     assert plan["items"] == dict.fromkeys(TASKS, 2) and plan["left_out"] == {}
     spec = plan["spec"]
     assert spec["inputs"] == {"general_items.jsonl": "runs/general/inputs/general_items.jsonl"}
@@ -101,6 +103,7 @@ def _launch(monkeypatch, argv: list[str], existing: frozenset[str] = frozenset()
 
 
 def test_a_format_the_check_reads_no_calls_in_uploads_its_items_without_the_tool_items(tmp_path, monkeypatch):
+    monkeypatch.delitem(general_check.CALL_READERS, "inkling2")
     items = _items(tmp_path)
     uploads, launched = _launch(
         monkeypatch, ["--label", "ink", "--model", INKLING2_MINI.hub_id, "--items", items, "--step", "base="]

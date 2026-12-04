@@ -36,6 +36,7 @@ from general_check import (
     format_comparison,
     gemma4_calls,
     harmony_calls,
+    inkling2_calls,
     mistral_calls,
     reject_unscorable,
     render_prompt,
@@ -51,7 +52,7 @@ from general_check import (
 from huggingface_hub import hf_hub_download
 from jinja2.exceptions import TemplateError
 from jsonl import read_jsonl, write_jsonl
-from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, QWEN3_5_4B, prompt_token_ids
+from model_profiles import GEMMA4_26B_A4B, GLIMMER, GPT_OSS_20B, INKLING2_MINI, QWEN3_5_4B, prompt_token_ids
 from prompts import ABSTENTION
 from prompts import system_prompt as grounded_system_prompt
 from tokenizers import Tokenizer, models, pre_tokenizers
@@ -488,6 +489,32 @@ def test_gemma4_calls_read_its_argument_syntax(turn, calls):
     assert gemma4_calls(turn) == calls
 
 
+@pytest.mark.parametrize(
+    ("turn", "calls"),
+    [
+        # After its thinking, the model opens a message named for the tool, holding the call as JSON.
+        (
+            '<|content_thinking|>Call it.<|end_message|><|message_model|>area<|content_invoke_tool_json|>{"name":"area",'
+            '"args":{"base":10,"city":"SF"}}<|end_message|>',
+            [ToolCall("area", {"base": 10, "city": "SF"})],
+        ),
+        # Two calls, the second cut before its message ends.
+        (
+            '<|message_model|>a<|content_invoke_tool_json|>{"name":"a","args":{}}<|end_message|><|message_model|>b'
+            '<|content_invoke_tool_json|> {"name": "b", "args": {"x": [1]}} ',
+            [ToolCall("a", {}), ToolCall("b", {"x": [1]})],
+        ),
+        # A text answer makes no call; nor does broken JSON, or an object without its name or its args object.
+        ("<|content_thinking|>Easy.<|end_message|><|message_model|><|content_text|>It is 50.<|end_message|>", []),
+        ('<|content_invoke_tool_json|>{"name":"area","args":{"base":10<|end_message|>', []),
+        ('<|content_invoke_tool_json|>{"args":{"base":10}}<|end_message|>', []),
+        ('<|content_invoke_tool_json|>{"name":"area","arguments":{"base":10}}<|end_message|>', []),
+    ],
+)
+def test_inkling2_calls_read_each_json_call_block(turn, calls):
+    assert inkling2_calls(turn) == calls
+
+
 def _round_trip(profile, assistant: dict) -> list[ToolCall]:
     """The calls the profile's reader finds in the assistant turn its template renders from ``assistant``."""
     tokenizer, item = _tokenizer(), _tool_item()
@@ -522,9 +549,10 @@ def test_each_reader_reads_the_call_its_template_writes():
     assert _round_trip(GLIMMER, glimmer) == [ToolCall("area", {"base": 10, "city": "San Francisco"})]
     qwen = {"role": "assistant", "content": "", "tool_calls": [call]}
     assert _round_trip(QWEN3_5_4B, qwen) == [ToolCall("area", {"base": "10", "city": "San Francisco"})]
-    # gpt-oss writes JSON and Gemma 4 its own syntax after the reasoning; each argument reads back in its type.
+    # gpt-oss and Inkling 2 write JSON and Gemma 4 its own syntax after the reasoning; each argument reads back in
+    # its type.
     typed = {"type": "function", "function": {"name": "geo.area", "arguments": TYPED_ARGUMENTS}}
-    for profile in (GPT_OSS_20B, GEMMA4_26B_A4B):
+    for profile in (GPT_OSS_20B, GEMMA4_26B_A4B, INKLING2_MINI):
         reasoned = {"role": "assistant", "content": "", "reasoning_content": "Call it.", "tool_calls": [typed]}
         assert _round_trip(profile, reasoned) == [ToolCall("geo.area", TYPED_ARGUMENTS)]
 
@@ -714,10 +742,12 @@ def test_glimmer_prompts_tokenize_as_halo_tokenizes_a_row(glimmer_tokenizer):
         assert GLIMMER.split_turn(text, _glimmer("Answer: 18"))[2] == "Answer: 18"
 
 
-def test_reject_unscorable():
-    assert scorable_tasks("think") == scorable_tasks("harmony") == scorable_tasks("gemma4") == TASKS
+def test_reject_unscorable(monkeypatch):
+    assert scorable_tasks("think") == scorable_tasks("harmony") == scorable_tasks("inkling2") == TASKS
+    reject_unscorable([_math_item(), _tool_item()], "inkling2")
+    # A reply format with no call reader scores every task but tool use.
+    monkeypatch.delitem(general_check.CALL_READERS, "inkling2")
     assert scorable_tasks("inkling2") == ("math", "knowledge", "instruction_following")
-    reject_unscorable([_math_item(), _tool_item()], "channels")
     reject_unscorable([_math_item()], "inkling2")
     with pytest.raises(ValueError, match="no tool calls in the 'inkling2' reply format"):
         reject_unscorable([_math_item(), _tool_item()], "inkling2")

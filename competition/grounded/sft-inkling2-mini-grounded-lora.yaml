@@ -2,12 +2,11 @@
 # per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, LoRA targets,
 # checkpointing and tokens as in examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml; LoRA rank, batch and learning
 # rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item (build_rft.py
-# over rollouts in sample_grpo.py's row shape; no vLLM build serves this model), its thinking message as
-# reasoning_content, under the prompt it was sampled at: prompts.build_messages(item, None) (the rules, no reasoning
-# line) and the rows' reasoning_effort column "low", which the model's own template writes as the system message
-# "Thinking effort level: 0.2" (0.9 when unset). The template writes the reply back as sampled, and the eval's prompts
-# end where it opens.
+# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item (sample_grpo.py
+# in vLLM's nightly image, then build_rft.py), its thinking message as reasoning_content, under the prompt it was
+# sampled at: prompts.build_messages(item, None) (the rules, no reasoning line) and the rows' reasoning_effort column
+# "low", which the model's own template writes as the system message "Thinking effort level: 0.2" (0.9 when unset). The
+# template writes the reply back as sampled, after the model message the eval's prompts open.
 # Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---
@@ -68,5 +67,8 @@ report_to: none
 dataloader_num_workers: 4
 
 # --- Tokens & chat template ---
+# The release's template with a generation prompt: a training row renders as the release's own template renders it.
+chat_template: competition/grounded/templates/inkling2-mini-grounded.jinja
+force_chat_template: true
 pad_token: "<|endoftext|>"            # the release's tokenizer names no pad (nor eos) token
 assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it
