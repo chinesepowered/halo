@@ -3,7 +3,9 @@ correctness term (grpo_rewards.correctness) plus the White Circle reward `score_
 grpo-rewards-whitecircle.yaml; a completion White Circle could not score is left out, as Halo's scorer leaves it out.
 Each distinct completion counts as often as it was drawn. A group keeps the --keep completions whose rewards vary
 most, is dropped when their spread is under --min-spread, and the --max-groups widest spreads are kept. Several
---rollouts files, runs of one model on the same items, pool each item's samples into one group.
+--rollouts files, runs of one model on the same items, pool each item's samples into one group. --cap ROLE=N keeps N
+of the kept groups of a role (group_role), drawn at random, so the groups that push toward abstaining can be bounded
+while every group that pushes against it trains.
 
 Without --scored every White Circle reward is 0: a dry run that calls nothing and shows how many groups the
 correctness term alone separates, and how many White Circle checks the scoring would send.
@@ -23,8 +25,12 @@ from build_sft import TRAIN_SPLITS
 from grpo_rewards import CORRECTNESS_WEIGHT, correctness, max_variance_subset, reply_answer
 from grpo_rollouts import completion_key, merge_rollouts, row_level
 from jsonl import read_jsonl, write_jsonl
+from prompts import ABSTENTION
 
 logger = logging.getLogger(__name__)
+
+# The roles group_role names, in the order --cap draws them.
+GROUP_ROLES = ("trap", "bridge", "answer", "form", "guard")
 
 
 def whitecircle_rewards(scored_rows: list[dict]) -> dict[str, dict[str, float]]:
@@ -83,6 +89,41 @@ def select_groups(groups: list[dict], keep: int, min_spread: float, max_groups: 
         group["fate"] = "over_max_groups"
 
 
+def group_role(group: dict) -> str:
+    """What a group's chosen completions teach about abstaining: on an answerable item, "guard" when one of them
+    abstains (the only groups that push against abstaining), else "bridge" on a bridge item and "answer" on any other;
+    on an unanswerable item, "trap" when one of them answers, else "form" (abstentions that differ in form alone)."""
+    abstains = [
+        (reply_answer(group["candidates"][index]["completion"]) or "").startswith(ABSTENTION)
+        for index in group["chosen"]
+    ]
+    if group["item"]["answerable"]:
+        return "guard" if any(abstains) else "bridge" if group["item"].get("kind") == "bridge" else "answer"
+    return "form" if all(abstains) else "trap"
+
+
+def cap_roles(groups: list[dict], caps: dict[str, int], seed: int) -> None:
+    """Keep at most ``caps[role]`` of the kept groups of each capped role, drawn at random with ``seed`` role by role
+    in GROUP_ROLES order, and mark the rest ``over_role_cap`` in place; a role without a cap keeps all its groups."""
+    rng = random.Random(seed)
+    kept = [group for group in groups if group["fate"] == "kept"]
+    for role in GROUP_ROLES:
+        if role not in caps:
+            continue
+        pool = [group for group in kept if group_role(group) == role]
+        rng.shuffle(pool)
+        for group in pool[caps[role] :]:
+            group["fate"] = "over_role_cap"
+
+
+def role_cap(text: str) -> tuple[str, int]:
+    """``role=N`` as a --cap entry; raises on a role group_role never names or a negative count."""
+    role, _, count = text.partition("=")
+    if role not in GROUP_ROLES or not count.isdigit():
+        raise argparse.ArgumentTypeError(f"{text!r} is not role=N with a role of {GROUP_ROLES} and N >= 0")
+    return role, int(count)
+
+
 def training_row(group: dict) -> dict:
     """The offline-GRPO row of a kept group: its prompt, chosen completions and their rewards, and the template level
     its prompt rendered at where there is one."""
@@ -103,6 +144,7 @@ def group_record(group: dict) -> dict:
         "kind": item.get("kind"),
         "answerable": item["answerable"],
         "fate": group["fate"],
+        "role": group_role(group),
         "spread": group["spread"],
         "chosen": group["chosen"],
         "unscored": group["unscored"],
@@ -130,6 +172,7 @@ def summarize(groups: list[dict], rollouts: list[dict], scored: bool, whitecircl
         "groups": len(groups),
         "fates": dict(Counter(group["fate"] for group in groups)),
         "kept_groups_by_kind": dict(Counter(group["item"].get("kind") for group in kept)),
+        "kept_groups_by_role": dict(Counter(group_role(group) for group in kept)),
         "training_rows": sum(len(group["chosen"]) for group in kept),
         "unscored_samples": sum(group["unscored"] for group in groups),
         "correctness_mean_by_kind": {
@@ -165,6 +208,13 @@ def main() -> None:
     parser.add_argument("--keep", type=int, default=4, help="completions per group to train on")
     parser.add_argument("--min-spread", type=float, default=0.05, help="drop a group whose kept rewards span less")
     parser.add_argument("--max-groups", type=int, default=500, help="keep at most this many groups, widest first")
+    parser.add_argument(
+        "--cap",
+        type=role_cap,
+        action="append",
+        default=[],
+        help=f"role=N: keep at most N kept groups of that role, drawn at random (roles: {', '.join(GROUP_ROLES)})",
+    )
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -187,6 +237,7 @@ def main() -> None:
         for row in rollouts
     ]
     select_groups(groups, args.keep, args.min_spread, args.max_groups, args.seed)
+    cap_roles(groups, dict(args.cap), args.seed)
     kept = [group for group in groups if group["fate"] == "kept"]
     if not kept:
         raise SystemExit("no group's kept completions differ in reward: nothing to train on")
@@ -199,7 +250,7 @@ def main() -> None:
         terms = yaml.safe_load(Path(args.rewards_config).read_text(encoding="utf-8"))["rewards"]
         weight = sum(term.get("weight", 1.0) for term in terms)
     report = summarize(groups, rollouts, scored is not None, weight)
-    report["settings"] = {key: getattr(args, key) for key in ("keep", "min_spread", "max_groups", "seed")}
+    report["settings"] = {key: getattr(args, key) for key in ("keep", "min_spread", "max_groups", "cap", "seed")}
     report["correctness_weight"] = CORRECTNESS_WEIGHT
     Path(f"{args.out}.report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     logger.info("%s", json.dumps(report, indent=1))
