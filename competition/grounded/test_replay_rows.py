@@ -11,7 +11,16 @@ import general_check
 import pytest
 from grpo_rollouts import build_renderer, turn_shape
 from jsonl import write_jsonl
-from model_profiles import GLIMMER, GPT_OSS_20B, MINISTRAL_3_8B, PROFILES, QWEN3_5_4B, load_tokenizer, prompt_token_ids
+from model_profiles import (
+    GEMMA4_26B_A4B,
+    GLIMMER,
+    GPT_OSS_20B,
+    MINISTRAL_3_8B,
+    PROFILES,
+    QWEN3_5_4B,
+    load_tokenizer,
+    prompt_token_ids,
+)
 from replay_rows import (
     Sample,
     prepare,
@@ -51,6 +60,22 @@ ATEM_CALL = (
     ' to=self<|message|>Use area.<|eom|><|start|>assistant to=area<|message|><atem:function_calls>\n<atem:invoke name="area">'
     '\n<atem:parameter name="side">4</atem:parameter>\n</atem:invoke>\n</atem:function_calls>'
 )
+# Gemma 4's own replies with thinking on at low, verbatim from the base's general check (run gemma4-general, seed 0):
+# GSM8K items 0345 and 0217, the second's reasoning ending in a newline before <channel|>.
+GEMMA_MATH_REPLIES = (
+    "<|channel>thought\n*   40 tables with 4 legs each.\n    *   50 tables with 3 legs each.\n\n    *   Legs from "
+    "4-legged tables: 40 * 4 = 160.\n    *   Legs from 3-legged tables: 50 * 3 = 150.\n\n    *   Total legs = 160 + 150 = "
+    "310.<channel|>To find the total number of legs, calculate the legs for each type of table and then add them "
+    "together:\n\n1.  **4-legged tables:** 40 tables × 4 legs/table = 160 legs\n2.  **3-legged tables:** 50 tables × 3 "
+    "legs/table = 150 legs\n3.  **Total legs:** 160 + 150 = 310 legs\n\nAnswer: 310",
+    "<|channel>thought\n*   Number of roses = 4\n    *   Number of dahlias = roses + 7\n    *   Total flowers = roses + "
+    "dahlias\n\n    *   Roses = 4\n    *   Dahlias = 4 + 7 = 11\n    *   Total flowers = 4 + 11 = 15\n\n    *   Roses: 4\n"
+    "    *   Dahlias: 7 + 4 = 11\n    *   Total: 4 + 11 = 15\n<channel|>To find the total number of flowers in the vase, "
+    "follow these steps:\n\n1.  **Identify the number of roses:** There are 4 roses.\n2.  **Calculate the number of "
+    "dahlias:** There are 7 more dahlias than roses. So, $4 + 7 = 11$ dahlias.\n3.  **Calculate the total number of "
+    "flowers:** Add the roses and the dahlias together. $4 + 11 = 15$.\n\nAnswer: 15",
+)
+GEMMA_STOP = "<turn|>"
 
 
 def _tokenizer() -> PreTrainedTokenizerFast:
@@ -115,6 +140,19 @@ def test_a_reply_that_renders_back_becomes_a_row_with_its_reasoning_and_level():
     row, reason = _row(GPT_OSS_20B, harmony, "<|return|>")
     assert reason is None and row["reasoning_effort"] == "low"
     assert row["messages"][-1]["reasoning_content"] == "Small ones."
+
+
+@pytest.mark.parametrize("reply", GEMMA_MATH_REPLIES, ids=["reasoning-ends-in-text", "reasoning-ends-in-newline"])
+def test_gemmas_own_reply_trains_its_reasoning_as_written(reply):
+    tokenizer, level, shape, prompt = _setup(GEMMA4_26B_A4B)
+    row, reason = replay_row(
+        prompt, Sample(reply, "stop", GEMMA_STOP, 120), shape, GEMMA4_26B_A4B, tokenizer, level, None
+    )
+    assert reason is None and row["reasoning_effort"] == "low"
+    # The reasoning is kept verbatim, a newline the model wrote before <channel|> included.
+    reasoning, _, answer = reply.removeprefix("<|channel>thought\n").partition("<channel|>")
+    assert row["messages"][-1] == {"role": "assistant", "content": answer, "reasoning_content": reasoning}
+    assert render_row(tokenizer, GEMMA4_26B_A4B, row).endswith(prompt.opening + reply + "<turn|>\n")
 
 
 @pytest.mark.parametrize(

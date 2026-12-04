@@ -1,7 +1,8 @@
 # SFT — Gemma 4 26B-A4B LoRA for grounded answering on one H200 (141 GB): answer only from fresh documents (up to five
 # per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, attention and
-# tokens as in examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml, template as the family's RL recipes; LoRA rank,
-# batch and learning rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
+# tokens as in examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml, template the family's RL one with the thought
+# channel closed as the model closes it (templates/gemma4-grounded.jinja); LoRA rank, batch and learning rate as in
+# sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
 # Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item
 # (sample_grpo.py, then build_rft.py), its thought channel as reasoning_content, under the prompt it was sampled at:
 # prompts.build_messages (item, None) (the rules, no reasoning line) and the rows' reasoning_effort column "low", with
@@ -70,7 +71,7 @@ remove_unused_columns: false
 dataloader_num_workers: 4
 
 # --- Tokens & chat template ---
-chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+chat_template: competition/grounded/templates/gemma4-grounded.jinja
 force_chat_template: true
 assistant_message_template: "<|turn>model\n"
 pad_token: <pad>
