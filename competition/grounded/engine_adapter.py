@@ -1,8 +1,10 @@
 """A trained LoRA adapter as the serving vLLM build loads it. vLLM's Inkling 2 LoRA keys an adapter by the release
 checkpoint's module names, which transformers renames on load and PEFT saves under; for such a model the adapter is
 written again with each tensor under the engine's module path (ENGINE_RENAMES) and its config's target_modules those
-modules' names."""
+modules' names. eval.py writes that copy before vLLM loads an adapter; run alone, this writes it to a directory:
+  python3 competition/grounded/engine_adapter.py --adapter <adapter dir> --out <dir> [--model <hub id>]"""
 
+import argparse
 import json
 import pathlib
 import re
@@ -62,3 +64,20 @@ def save_engine_adapter(model: str, source: str, target: str) -> None:
     (directory / ADAPTER_CONFIG).write_text(
         json.dumps(config | {"target_modules": modules}, indent=1), encoding="utf-8"
     )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--adapter", required=True, help="the adapter directory as PEFT saved it")
+    parser.add_argument("--out", required=True, help="the directory to write the copy vLLM loads")
+    parser.add_argument("--model", help="the base's hub id (default: the adapter config's base_model_name_or_path)")
+    args = parser.parse_args()
+    config = json.loads((pathlib.Path(args.adapter) / ADAPTER_CONFIG).read_text(encoding="utf-8"))
+    model = args.model or config["base_model_name_or_path"]
+    if model not in ENGINE_RENAMES:
+        raise SystemExit(f"vLLM loads {model}'s adapters under the names PEFT saves: serve {args.adapter} as it is")
+    save_engine_adapter(model, args.adapter, args.out)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,12 +3,14 @@ vLLM image that serves it (images.py). The checkout and the items files go to th
 weights anonymously, runs each step's eval and its report, and uploads replies, metrics, logs and reports to
 runs/<label>/<step>*. --adapter-run fetches the adapter a hfjobs_train.py run saved (runs/<run>/adapter) to
 {in}/adapter, which a step serves by naming it, so one job can run the base and the adapter on the same requests (the
-zero-adapter check).
+zero-adapter check); repeated as name=<run>, it fetches each run's adapter to {in}/<name>, so one job compares several
+adapters on the same requests and seeds.
   python competition/grounded/hfjobs_eval.py --token-file <file> --label qwen3.5-4b-base --model Qwen/Qwen3.5-4B \\
       --items standard=items_eval_final_variants.jsonl hard=items_hard_eval.jsonl \\
       --step 'off=--latency-probe 20' \\
       --step 'on-low=--template-kwargs reasoning_effort=low --temperature 1.0 --top-p 0.95 --latency-probe 20'
   ... --adapter-run <train label> --step 'tuned=--adapter {in}/adapter --latency-probe 20'
+  ... --adapter-run r2=<run> --adapter-run r3=<run> --step 'r2=--adapter {in}/r2' --step 'r3=--adapter {in}/r3'
 --tree reruns an uploaded checkout, so runs compare on one code; --dry-run prints the job it would start and uploads
 nothing. Watch and fetch with hf_runs.py."""
 
@@ -26,6 +28,19 @@ from model_profiles import require_profile
 logger = logging.getLogger(__name__)
 
 TREE_ROOT = "/tmp/run/tree"
+
+
+def adapter_dirs(entries: list[str]) -> dict[str, str]:
+    """The job spec's input_dirs for the --adapter-run entries: a bare run's adapter to {in}/adapter, a name=<run>
+    entry's to {in}/<name>; raises when two entries take one name."""
+    dirs: dict[str, str] = {}
+    for entry in entries:
+        name, _, run = entry.rpartition("=")
+        name = name or "adapter"
+        if name in dirs:
+            raise SystemExit(f"two --adapter-run entries fetch to {{in}}/{name}: name each, as name=<run>")
+        dirs[name] = f"runs/{run}/adapter"
+    return dirs
 
 
 def build_steps(model: str, names: list[str], steps: dict[str, list[str]]) -> list[dict]:
@@ -57,7 +72,12 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="a hub id model_profiles.PROFILES holds")
     parser.add_argument("--items", nargs="+", required=True, help="name=items.jsonl, scored together")
     parser.add_argument("--step", action="append", required=True, help="name=<eval.py flags>, run in order")
-    parser.add_argument("--adapter-run", help="a hfjobs_train.py run whose adapter the job fetches to {in}/adapter")
+    parser.add_argument(
+        "--adapter-run",
+        action="append",
+        default=[],
+        help="a hfjobs_train.py run whose adapter the job fetches to {in}/adapter, or name=<run> to {in}/<name>",
+    )
     parser.add_argument(
         "--tree", help="an uploaded tree (trees/grounded-<digest>.tar.gz) to run instead of this checkout"
     )
@@ -77,7 +97,7 @@ def main() -> None:
         "root": TREE_ROOT,
         "label": args.label,
         "inputs": {f"{name}.jsonl": f"runs/{args.label}/inputs/{name}.jsonl" for name in files},
-        "input_dirs": {"adapter": f"runs/{args.adapter_run}/adapter"} if args.adapter_run else {},
+        "input_dirs": adapter_dirs(args.adapter_run),
         "steps": build_steps(args.model, list(files), steps),
     }
     if args.dry_run:

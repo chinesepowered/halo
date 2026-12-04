@@ -2,7 +2,9 @@
 python -m pytest competition/grounded/test_engine_adapter.py"""
 
 import json
+import sys
 
+import engine_adapter
 import pytest
 import torch
 from engine_adapter import ADAPTER_CONFIG, ADAPTER_WEIGHTS, resolve_engine_module, save_engine_adapter
@@ -86,3 +88,23 @@ def test_a_module_path_is_respelled_only_whole():
     assert resolve_engine_module(INKLING2_MINI.hub_id, module) == "base_model.model.model.llm.layers.12.attn.wr_du"
     with pytest.raises(ValueError, match="no ENGINE_RENAMES pattern"):
         resolve_engine_module(INKLING2_MINI.hub_id, f"{PEFT_LAYER}.q_proj.linear.extra")
+
+
+def test_the_command_line_writes_the_copy_for_the_adapters_own_base(tmp_path, monkeypatch):
+    _adapter(
+        tmp_path / "peft", [f"{PEFT_LAYER}.{name}" for name in TRAINED], base_model_name_or_path=INKLING2_MINI.hub_id
+    )
+    argv = ["engine_adapter.py", "--adapter", str(tmp_path / "peft"), "--out", str(tmp_path / "engine")]
+    monkeypatch.setattr(sys, "argv", argv)
+    engine_adapter.main()
+    saved = load_file(tmp_path / "engine" / ADAPTER_WEIGHTS)
+    assert {key.rpartition(".lora_")[0] for key in saved} == {f"{ENGINE_LAYER}.{name}" for name in TRAINED.values()}
+
+
+def test_the_command_line_refuses_a_base_vllm_names_as_peft_does(tmp_path, monkeypatch):
+    _adapter(tmp_path / "peft", [f"{PEFT_LAYER}.q_proj.linear"], base_model_name_or_path="Qwen/Qwen3.5-4B")
+    argv = ["engine_adapter.py", "--adapter", str(tmp_path / "peft"), "--out", str(tmp_path / "engine")]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit, match="as it is"):
+        engine_adapter.main()
+    assert not (tmp_path / "engine").exists()
