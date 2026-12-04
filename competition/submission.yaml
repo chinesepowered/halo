@@ -131,7 +131,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal ran the development on the public Halo image, each job in its own 16-CPU container: the A/Bs behind the ablations up to the last two changes, every profile and every reference-kit run before the final ones (about 70 jobs and $18 of compute), with detached jobs writing their results to a Modal Volume, plus one H200 job that trained LoRA adapters on Muse-Glimmer-30B. The final measurements, and the A/Bs of the last two changes, ran natively on a whole HuggingFace Jobs host. The drivers ship on each branch under competition/harness."          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://huggingface.co/spaces/chinesepowered-nlai/halo-tokenization"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -160,7 +160,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: ["https://github.com/marcelroed/gigatoken"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/chinesepowered-nlai/halo-tokenization"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
