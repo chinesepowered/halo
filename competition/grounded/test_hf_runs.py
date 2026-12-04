@@ -88,6 +88,22 @@ def test_the_eval_job_scores_each_step_then_reports_it():
     assert steps[1]["continue_on_error"]
 
 
+def test_the_eval_job_fetches_one_adapter_or_several_by_name():
+    assert hfjobs_eval.adapter_dirs([]) == {}
+    assert hfjobs_eval.adapter_dirs(["sft-run"]) == {"adapter": "runs/sft-run/adapter"}
+    assert hfjobs_eval.adapter_dirs(["r2=sft-run", "r3=grpo-run"]) == {
+        "r2": "runs/sft-run/adapter",
+        "r3": "runs/grpo-run/adapter",
+    }
+    with pytest.raises(SystemExit, match="name each"):
+        hfjobs_eval.adapter_dirs(["sft-run", "grpo-run"])
+    # Two adapters served in one job report under their own directories.
+    steps = hfjobs_eval.build_steps(
+        "m/Model", ["fresh"], {"r2": ["--adapter", "{in}/r2"], "r3": ["--adapter", "{in}/r3"]}
+    )
+    assert "{out}/r2/r2" in steps[1]["command"] and "{out}/r3/r3" in steps[3]["command"]
+
+
 def test_the_train_job_trains_the_recipe_or_a_copy_naming_the_uploaded_rows():
     recipe = "competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml"
     plain = hfjobs_train.build_spec("run", recipe, [], data=False)
