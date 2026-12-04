@@ -1,0 +1,78 @@
+# Offline GRPO — Inkling-2-Mini, LoRA on one H200, on the grounded cite-or-abstain task: the round-2 SFT model's own
+# sampled replies, each rewarded by the eval's correctness term alone (grpo_rewards.py, no White Circle term). Model,
+# template, LoRA targets and checkpointing as in sft-inkling2-mini-grounded-lora.yaml; the GRPO settings as in
+# offline-grpo-glimmer-grounded.yaml.
+# The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base:
+# hfjobs_grpo.py folds the adapter into the release with merge_peft_adapters.py --streaming first, and concat_lora.py
+# stacks the two adapters into one on the base after training. The policy at step 0 is then the sampling model.
+# Rows: sample_grpo.py --config <this file> on the SFT model, then build_grpo.py without White Circle scores.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
+
+# --- Model ---
+model_name_or_path: /tmp/run/merged   # hfjobs_grpo.py's merge step writes the SFT model here
+moe_balancing: none                   # the experts are frozen, so there is no routing to balance
+
+# --- Dataset ---
+# The rows hfjobs_grpo.py uploads, written here in the job; its --data trains on other rows through a copy of this file.
+dataset:
+- /tmp/run/data/grpo.jsonl
+reasoning_effort_field: reasoning_effort   # the rows' level, "low", as the eval renders it
+test_size: 0.03                       # a few held-out groups for the eval loss
+
+# --- LoRA ---
+# The SFT adapter's targets, so concat_lora.py stacks the two module for module and engine_adapter.py maps the result.
+use_peft: true
+lora_r: 32
+lora_alpha: 64                        # alpha / r = 2, the SFT adapter's scaling
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Offline GRPO ---
+advantage_method: z_norm              # the rewards' magnitudes carry meaning (correct vs. a citation slip); ranks drop it
+loss_type: dapo                       # token mean over the step's rows, each weighted 1/group_size
+drop_degenerate_groups: true          # build_grpo.py already drops them; this keeps a hand-made file honest
+kl_beta: 0.0                          # 1 epoch of LoRA from the sampling policy; a live PEFT reference costs a forward a row
+initial_min_log_prob: -0.5            # schedules to -3.0
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 completions (8 groups of 4) per optimizer step
+num_train_epochs: 1.0
+gradient_checkpointing: true          # SFT's trainer turns it on by default and offline GRPO's does not; off, a row OOMs
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.05                    # below 1: a share of the run's steps
+seed: 42
+
+# --- Sequence Lengths ---
+max_prompt_length: 7680               # hard prompts render up to ~7,450 tokens; sample_grpo.py refuses a longer one
+max_completion_length: 1536           # sample_grpo.py's --max-tokens 1500 plus the turn's opening
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-inkling2-mini-grounded
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+generate_eval_examples: false         # HF generate on a 26B model per evaluation costs more than the eval itself
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- Tokens & chat template ---
+chat_template: competition/grounded/templates/inkling2-mini-grounded.jinja
+force_chat_template: true
+pad_token: "<|endoftext|>"            # the release's tokenizer names no pad (nor eos) token

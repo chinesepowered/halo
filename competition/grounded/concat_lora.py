@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import torch
+from hf_job import newest_checkpoint
 from safetensors.torch import load_file, save_file
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,17 @@ def read_adapter(directory: Path) -> tuple[dict, dict[str, torch.Tensor]]:
     if other:
         raise ValueError(f"{directory}: tensors other than LoRA factors, such as {other[0]}, cannot be folded")
     return config, weights
+
+
+def adapter_directory(path: Path) -> Path:
+    """``path`` when it holds an adapter, else the newest checkpoint-<step> of the training output directory ``path``;
+    raises when it holds neither."""
+    if (path / ADAPTER_CONFIG).is_file():
+        return path
+    newest = newest_checkpoint(path)
+    if newest is None:
+        raise FileNotFoundError(f"{path} holds no {ADAPTER_CONFIG} and no checkpoint-<step> directory")
+    return newest
 
 
 def lora_scale(config: dict) -> float:
@@ -68,15 +80,23 @@ def fold(first: tuple[dict, dict], second: tuple[dict, dict]) -> tuple[dict, dic
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--first", required=True, type=Path, help="the adapter trained on the base (SFT)")
-    parser.add_argument("--second", required=True, type=Path, help="the adapter trained on base + first, merged")
+    parser.add_argument(
+        "--second",
+        required=True,
+        type=Path,
+        help="the adapter trained on base + first, merged, or that run's output directory (its newest checkpoint)",
+    )
     parser.add_argument("--out", required=True, type=Path, help="directory for the folded adapter")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    config, weights = fold(read_adapter(args.first), read_adapter(args.second))
+    second = adapter_directory(args.second)
+    config, weights = fold(read_adapter(args.first), read_adapter(second))
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / ADAPTER_CONFIG).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     save_file(weights, str(args.out / ADAPTER_WEIGHTS), metadata={"format": "pt"})
-    logger.info("folded %d modules at rank %d into %s", len(module_names(weights)), config["r"], args.out)
+    logger.info(
+        "folded %d modules of %s at rank %d into %s", len(module_names(weights)), second, config["r"], args.out
+    )
 
 
 if __name__ == "__main__":

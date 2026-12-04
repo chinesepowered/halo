@@ -69,3 +69,29 @@ def test_a_non_lora_tensor_is_refused(tmp_path):
     )
     with pytest.raises(ValueError, match="other than LoRA factors"):
         concat_lora.read_adapter(directory)
+
+
+def test_a_training_output_directory_folds_its_newest_checkpoint(monkeypatch, tmp_path):
+    first, weights1 = _adapter(tmp_path, "sft", rank=4, alpha=8, seed=0, base_model_name_or_path="hub/base")
+    run = tmp_path / "train"
+    run.mkdir()
+    older, _ = _adapter(run, "checkpoint-20", rank=2, alpha=4, seed=1)
+    newest, weights2 = _adapter(run, "checkpoint-100", rank=2, alpha=4, seed=2)
+    (run / "checkpoint-7").mkdir()
+    out = tmp_path / "folded"
+    monkeypatch.setattr(
+        sys, "argv", ["concat_lora.py", "--first", str(first), "--second", str(run), "--out", str(out)]
+    )
+
+    concat_lora.main()
+
+    assert concat_lora.adapter_directory(run) == newest and concat_lora.adapter_directory(older) == older
+    _, folded = concat_lora.read_adapter(out)
+    for module in MODULES:
+        expected = _delta(weights1, module, 2.0) + _delta(weights2, module, 2.0)
+        assert torch.allclose(_delta(folded, module, 1.0), expected, atol=1e-5)
+
+
+def test_a_directory_with_no_adapter_and_no_checkpoint_is_refused(tmp_path):
+    with pytest.raises(FileNotFoundError, match="no checkpoint"):
+        concat_lora.adapter_directory(tmp_path)
