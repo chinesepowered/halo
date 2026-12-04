@@ -62,7 +62,7 @@ eval_strategy: steps
 eval_steps: 20
 save_strategy: steps
 save_steps: 20
-save_total_limit: 3
+save_total_limit: 1                   # the run uploads its last checkpoint beside the fold, and nothing older
 save_only_model: true
 
 # --- Logging ---
