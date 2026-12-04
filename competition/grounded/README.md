@@ -26,9 +26,11 @@ fine-tune keeps its base model's math, knowledge, instruction following and tool
 
 The recipe of each entry names its published rows, so `python scripts/training/sft.py <recipe>` trains it as it stands.
 The Glimmer entry adds offline GRPO on the merged SFT model (`offline-grpo-glimmer-grounded.yaml`), and
-`concat_lora.py` folds the two adapters into one exact adapter on the base. For Inkling-2-Mini, `hfjobs_grpo.py` runs
-the three steps in one job: it merges an SFT run's adapter into the release, trains
-`offline-grpo-inkling2-mini-grounded.yaml` on the merged model and folds the two adapters into the run's adapter.
+`concat_lora.py` folds the two adapters into one exact adapter on the base. The Inkling-2-Mini entry adds two passes
+of offline GRPO to its SFT adapter, each with `--num_train_epochs=2`, and `hfjobs_grpo.py` runs a pass in one job: it
+merges the adapter the pass continues from into the release, trains a fresh adapter on the merged model and folds the
+two adapters into the run's adapter. Pass 1 trains `offline-grpo-inkling2-mini-grounded.yaml` on the SFT model, and
+pass 2 trains `offline-grpo-inkling2-mini-grounded-pass2.yaml` on the release with pass 1's folded adapter merged in.
 
 ## How the data was made
 
@@ -39,7 +41,7 @@ the three steps in one job: it merges an SFT run's adapter into the release, tra
 | Pools: the train items, split between SFT and GRPO | `build_pools.py`, `build_rl_items.py` |
 | SFT rows: the model's own sampled replies, the median-length qualifying one per item (for Glimmer also checked by White Circle) | `sample_grpo.py`, `build_rft.py`, `whitecircle_context.py`, `whitecircle_pacing.py` |
 | Replay rows: the base model's own general replies, tool calls included, about 30% of a mix | `build_replay_prompts.py`, `sample_replay.py`, `replay_rows.py`, `mix_sft.py` |
-| GRPO rows: sampled groups, rewarded by the eval's rules, for Glimmer plus White Circle | `grpo_rewards.py`, `score_rollouts.py`, `build_grpo.py`, `grpo-rewards-whitecircle.yaml` |
+| GRPO rows: sampled groups, rewarded by the eval's rules, for Glimmer plus White Circle; Inkling's second pass pools two sampling runs per item | `grpo_rewards.py`, `grpo_rollouts.py`, `score_rollouts.py`, `build_grpo.py`, `grpo-rewards-whitecircle.yaml` |
 | Judges: an LLM panel rates whether each cited passage supports its sentence | `judge_attribution.py` |
 
 `prompts.py` holds the system prompt and the abstention sentence that data, training and eval share.

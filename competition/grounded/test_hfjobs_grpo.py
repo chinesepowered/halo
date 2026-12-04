@@ -12,6 +12,7 @@ from images import HALO_IMAGE
 from model_profiles import INKLING2_MINI, QWEN3_5_4B
 
 RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded.yaml"
+PASS2_RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded-pass2.yaml"
 
 
 def test_the_job_merges_the_sft_adapter_trains_on_the_merge_and_folds_the_two():
@@ -72,19 +73,24 @@ def test_the_spec_fetches_the_sft_adapter_places_the_rows_and_uploads_the_fold()
     assert spec["adapter_from"] == "{out}/fold"
 
 
-def test_the_recipe_trains_the_merge_on_the_rows_the_job_places_with_the_sft_adapters_targets():
+def test_the_recipe_trains_the_merge_with_the_sft_adapters_targets():
     grpo = yaml.safe_load((ROOT / RECIPE).read_text(encoding="utf-8"))
     sft = yaml.safe_load(
         (ROOT / "competition/grounded/sft-inkling2-mini-grounded-lora.yaml").read_text(encoding="utf-8")
     )
     assert grpo["model_name_or_path"] == hfjobs_grpo.MERGED_PATH
-    assert grpo["dataset"] == [hfjobs_grpo.DATA_PATH]
     for key in ("lora_target_modules", "chat_template", "pad_token", "reasoning_effort_field"):
         assert grpo[key] == sft[key], key
     # SFT's trainer checkpoints by default and offline GRPO's does not: without it a row runs out of memory.
     assert grpo["gradient_checkpointing"] is True
     assert grpo["gradient_checkpointing_kwargs"] == sft["gradient_checkpointing_kwargs"]
     assert grpo["lora_alpha"] / grpo["lora_r"] == sft["lora_alpha"] / sft["lora_r"]
+
+
+def test_the_second_pass_trains_as_the_first_on_its_own_rows():
+    first, second = (yaml.safe_load((ROOT / recipe).read_text(encoding="utf-8")) for recipe in (RECIPE, PASS2_RECIPE))
+    assert first["dataset"] != second["dataset"]
+    assert {k: v for k, v in second.items() if k != "dataset"} == {k: v for k, v in first.items() if k != "dataset"}
 
 
 def test_a_dry_run_plans_the_training_image_and_uploads_nothing(tmp_path, monkeypatch, caplog):

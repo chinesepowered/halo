@@ -1,21 +1,24 @@
-# Offline GRPO — Inkling-2-Mini, LoRA on one H200, on the grounded cite-or-abstain task: the round-2 SFT model's own
-# sampled replies, each rewarded by the eval's correctness term alone (grpo_rewards.py, no White Circle term). Model,
-# template, LoRA targets and checkpointing as in sft-inkling2-mini-grounded-lora.yaml; the GRPO settings as in
-# offline-grpo-glimmer-grounded.yaml.
+# Offline GRPO — Inkling-2-Mini, LoRA on one H200, on the grounded cite-or-abstain task, pass 1 of two: the round-2
+# SFT model's own sampled replies, each rewarded by the eval's correctness term alone (grpo_rewards.py, no White Circle
+# term). Model, template, LoRA targets and checkpointing as in sft-inkling2-mini-grounded-lora.yaml; the GRPO settings
+# as in offline-grpo-glimmer-grounded.yaml.
 # The run continues from the SFT adapter by training a fresh adapter on the SFT model merged into the base:
 # hfjobs_grpo.py folds the adapter into the release with merge_peft_adapters.py --streaming first, and concat_lora.py
 # stacks the two adapters into one on the base after training. The policy at step 0 is then the sampling model.
-# Rows: sample_grpo.py --config <this file> on the SFT model, then build_grpo.py without White Circle scores.
-# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
+# Pass 2 (offline-grpo-inkling2-mini-grounded-pass2.yaml) continues the same way from this pass's folded adapter.
+# Rows: sample_grpo.py --config <this file> on the SFT model, 8 samples per RL-pool item, then build_grpo.py
+# --min-spread 0.3 without White Circle scores.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config> \
+#     --num_train_epochs=2
 
 # --- Model ---
-model_name_or_path: /tmp/run/merged   # hfjobs_grpo.py's merge step writes the SFT model here
+model_name_or_path: /tmp/run/merged   # hfjobs_grpo.py's merge step writes the model this pass continues from here
 moe_balancing: none                   # the experts are frozen, so there is no routing to balance
 
 # --- Dataset ---
-# The rows hfjobs_grpo.py uploads, written here in the job; its --data trains on other rows through a copy of this file.
+# The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
 dataset:
-- /tmp/run/data/grpo.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:inkling_grpo
 reasoning_effort_field: reasoning_effort   # the rows' level, "low", as the eval renders it
 test_size: 0.03                       # a few held-out groups for the eval loss
 
