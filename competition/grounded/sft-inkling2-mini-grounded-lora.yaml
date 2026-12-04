@@ -2,9 +2,10 @@
 # per question), cite a passage id after every claim, or reply with the fixed abstention sentence. Model, LoRA targets,
 # checkpointing and tokens as in examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml; LoRA rank, batch and learning
 # rate as in sft-glimmer-grounded-lora.yaml, one epoch as its sft-v1b run.
-# Self-distillation: a row is the median-length one of the model's own qualifying replies to a pool item (sample_grpo.py
-# in vLLM's nightly image, then build_rft.py), its thinking message as reasoning_content, under the prompt it was
-# sampled at: prompts.build_messages(item, None) (the rules, no reasoning line) and the rows' reasoning_effort column
+# Self-distillation over two rounds: a row is the median-length one of the model's own qualifying replies to a pool item,
+# pooled from the base's samples and the round-1 model's (sample_grpo.py in vLLM's nightly image, then build_rft.py;
+# an abstention qualifies only when its optional extra sentence cites), plus 30% replay rows of the base's own general
+# and tool-call replies; its thinking message is the row's reasoning_content, under the prompt it was sampled at: prompts.build_messages(item, None) (the rules, no reasoning line) and the rows' reasoning_effort column
 # "low", which the model's own template writes as the system message "Thinking effort level: 0.2" (0.9 when unset). The
 # template writes the reply back as sampled, after the model message the eval's prompts open.
 # Launch: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
@@ -17,9 +18,9 @@ model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
 moe_balancing: none                   # the experts are frozen, so there is no routing to balance
 
 # --- Dataset ---
-# The launcher writes the rows to this path; a published run names the HF dataset.
+# The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- /ftmeta/data/sft_train_inkling2.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:inkling_sft
 conversation_field: messages
 reasoning_effort_field: reasoning_effort
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only

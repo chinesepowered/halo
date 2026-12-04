@@ -125,6 +125,7 @@ def test_a_recipe_copy_names_only_the_local_rows():
         ("sft-ministral3-8b-grounded-lora.yaml", "ministral_sft"),
         ("sft-gpt-oss-20b-grounded-lora.yaml", "gpt-oss_sft"),
         ("sft-gemma4-26b-a4b-grounded-lora.yaml", "gemma4_sft"),
+        ("sft-inkling2-mini-grounded-lora.yaml", "inkling_sft"),
     ],
 )
 def test_each_final_recipe_names_its_published_rows(recipe, config):
