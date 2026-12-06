@@ -1,0 +1,16 @@
+{
+ "gpu": "NVIDIA H200, 143771 MiB",
+ "steps": {
+  "medium": {
+   "flags": [
+    "--reasoning-strength",
+    "medium",
+    "--latency-probe",
+    "20"
+   ],
+   "exit_code": 0,
+   "seconds": 398.5
+  }
+ },
+ "function_seconds": 402.4
+}

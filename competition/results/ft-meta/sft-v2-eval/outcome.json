@@ -1,0 +1,16 @@
+{
+ "gpu": "NVIDIA H200, 143771 MiB",
+ "steps": {
+  "ours": {
+   "flags": [
+    "--adapter",
+    "/ftmeta/checkpoints/sft-v2/checkpoint-81",
+    "--latency-probe",
+    "20"
+   ],
+   "exit_code": 0,
+   "seconds": 393.8
+  }
+ },
+ "function_seconds": 394.0
+}

@@ -1,0 +1,238 @@
+{
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "low/Muse-Glimmer-30B": {
+   "judges": {
+    "google/gemini-4-hydrogen": {
+     "replies": 430,
+     "judged": 424,
+     "unparsed": 6,
+     "fully_supported": 0.8820754716981132,
+     "sentences": 605,
+     "supported": 0.9107438016528926,
+     "partial": 0.0512396694214876,
+     "unsupported": 0.03801652892561983,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 6
+     },
+     "calls": 442,
+     "prompt_tokens": 369319,
+     "completion_tokens": 336733,
+     "reasoning_tokens": 322588,
+     "usd": 3.0795,
+     "by_kind": {
+      "bridge": {
+       "replies": 34,
+       "judged": 32,
+       "unparsed": 2,
+       "fully_supported": 0.625,
+       "sentences": 81,
+       "supported": 0.8271604938271605,
+       "partial": 0.07407407407407407,
+       "unsupported": 0.09876543209876543
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.925,
+       "sentences": 60,
+       "supported": 0.95,
+       "partial": 0.05,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 78,
+       "unparsed": 1,
+       "fully_supported": 0.7564102564102564,
+       "sentences": 133,
+       "supported": 0.849624060150376,
+       "partial": 0.10526315789473684,
+       "unsupported": 0.045112781954887216
+      },
+      "single": {
+       "replies": 277,
+       "judged": 274,
+       "unparsed": 3,
+       "fully_supported": 0.9416058394160584,
+       "sentences": 331,
+       "supported": 0.9486404833836858,
+       "partial": 0.02416918429003021,
+       "unsupported": 0.027190332326283987
+      }
+     }
+    },
+    "mistralai/mistral-large-4-0": {
+     "replies": 430,
+     "judged": 402,
+     "unparsed": 28,
+     "fully_supported": 0.9676616915422885,
+     "sentences": 558,
+     "supported": 0.9767025089605734,
+     "partial": 0.008960573476702509,
+     "unsupported": 0.014336917562724014,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 27,
+      "no_json": 1
+     },
+     "calls": 474,
+     "prompt_tokens": 378816,
+     "completion_tokens": 748233,
+     "reasoning_tokens": 734203,
+     "usd": 1.8365,
+     "by_kind": {
+      "bridge": {
+       "replies": 34,
+       "judged": 25,
+       "unparsed": 9,
+       "fully_supported": 0.84,
+       "sentences": 62,
+       "supported": 0.9354838709677419,
+       "partial": 0.03225806451612903,
+       "unsupported": 0.03225806451612903
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 37,
+       "unparsed": 3,
+       "fully_supported": 1.0,
+       "sentences": 55,
+       "supported": 1.0,
+       "partial": 0.0,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 70,
+       "unparsed": 9,
+       "fully_supported": 0.9714285714285714,
+       "sentences": 117,
+       "supported": 0.9829059829059829,
+       "partial": 0.008547008547008548,
+       "unsupported": 0.008547008547008548
+      },
+      "single": {
+       "replies": 277,
+       "judged": 270,
+       "unparsed": 7,
+       "fully_supported": 0.9740740740740741,
+       "sentences": 324,
+       "supported": 0.9783950617283951,
+       "partial": 0.006172839506172839,
+       "unsupported": 0.015432098765432098
+      }
+     }
+    },
+    "muse-spark-1.3": {
+     "replies": 430,
+     "judged": 408,
+     "unparsed": 22,
+     "fully_supported": 0.9534313725490197,
+     "sentences": 568,
+     "supported": 0.9647887323943662,
+     "partial": 0.014084507042253521,
+     "unsupported": 0.02112676056338028,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 21,
+      "no_json": 1
+     },
+     "calls": 466,
+     "prompt_tokens": 365571,
+     "completion_tokens": 791640,
+     "reasoning_tokens": 775383,
+     "usd": 3.8214,
+     "by_kind": {
+      "bridge": {
+       "replies": 34,
+       "judged": 28,
+       "unparsed": 6,
+       "fully_supported": 0.8214285714285714,
+       "sentences": 69,
+       "supported": 0.9130434782608695,
+       "partial": 0.028985507246376812,
+       "unsupported": 0.057971014492753624
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.975,
+       "sentences": 60,
+       "supported": 0.9833333333333333,
+       "partial": 0.016666666666666666,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 71,
+       "unparsed": 8,
+       "fully_supported": 0.9295774647887324,
+       "sentences": 117,
+       "supported": 0.9572649572649573,
+       "partial": 0.017094017094017096,
+       "unsupported": 0.02564102564102564
+      },
+      "single": {
+       "replies": 277,
+       "judged": 269,
+       "unparsed": 8,
+       "fully_supported": 0.9702602230483272,
+       "sentences": 322,
+       "supported": 0.9751552795031055,
+       "partial": 0.009316770186335404,
+       "unsupported": 0.015527950310559006
+      }
+     }
+    }
+   },
+   "agreement": [
+    {
+     "judges": [
+      "google/gemini-4-hydrogen",
+      "mistralai/mistral-large-4-0"
+     ],
+     "replies": 397,
+     "fully_supported_agreement": 0.9546599496221663,
+     "fully_supported_kappa": 0.5711199135758013,
+     "sentences": 551,
+     "sentence_agreement": 0.9655172413793104,
+     "sentence_kappa": 0.5573361522198736
+    },
+    {
+     "judges": [
+      "google/gemini-4-hydrogen",
+      "muse-spark-1.3"
+     ],
+     "replies": 403,
+     "fully_supported_agreement": 0.9503722084367245,
+     "fully_supported_kappa": 0.6055207517619419,
+     "sentences": 561,
+     "sentence_agreement": 0.9625668449197861,
+     "sentence_kappa": 0.6119053893793645
+    },
+    {
+     "judges": [
+      "mistralai/mistral-large-4-0",
+      "muse-spark-1.3"
+     ],
+     "replies": 392,
+     "fully_supported_agreement": 0.9846938775510204,
+     "fully_supported_kappa": 0.7196662693682964,
+     "sentences": 539,
+     "sentence_agreement": 0.9888682745825603,
+     "sentence_kappa": 0.7229978586723776
+    }
+   ]
+  }
+ }
+}

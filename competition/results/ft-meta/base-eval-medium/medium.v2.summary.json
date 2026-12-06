@@ -1,0 +1,801 @@
+{
+ "run": {
+  "model": "meta-models/Muse-Glimmer-30B",
+  "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "adapter": null,
+  "adapter_revision": null,
+  "items": [
+   "/ftmeta/runs/base-eval-medium/items.jsonl"
+  ],
+  "item_count": 581,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "sampling": {
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": 64,
+   "max_tokens": 4096
+  },
+  "reasoning_strength": "medium",
+  "vllm": "0.32.0",
+  "gpu": "NVIDIA H200",
+  "load_seconds": 144.957091944,
+  "generate_seconds": 160.49107813300003,
+  "output_tokens": 449933,
+  "output_tokens_per_second": 2803.476711815329,
+  "truncated_replies": 0,
+  "latency": {
+   "requests": 20,
+   "mean_seconds": 3.3228649994500046,
+   "median_seconds": 2.7695765715000107,
+   "mean_output_tokens": 207.85,
+   "output_tokens_per_second": 62.55144281648607
+  }
+ },
+ "subsets": {
+  "all": {
+   "items": 581,
+   "per_seed": {
+    "0": {
+     "grounded_score": 94.13539609392143,
+     "content_score": 98.84792626728111,
+     "answerable_correct": 0.9769585253456221,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.013824884792626729,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9500768049155145,
+     "citation_recall": 0.9596774193548387,
+     "gold_containment": 0.9815668202764977,
+     "gold_tokens_present": 0.9838709677419355,
+     "sentence_citation_rate": 0.9392361111111112,
+     "format_ok": 0.9328743545611016,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.125,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 259.5697074010327,
+     "correct_bridge": 0.9428571428571428,
+     "correct_conflict": 1.0,
+     "correct_multi": 0.9629629629629629,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.9820143884892086,
+     "correct_unanswerable": 1.0
+    },
+    "1": {
+     "grounded_score": 94.48101821373712,
+     "content_score": 98.61751152073732,
+     "answerable_correct": 0.9723502304147466,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.01152073732718894,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9476958525345622,
+     "citation_recall": 0.9504608294930875,
+     "gold_containment": 0.9838709677419355,
+     "gold_tokens_present": 0.9861751152073732,
+     "sentence_citation_rate": 0.9479166666666666,
+     "format_ok": 0.9414802065404475,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.15,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 258.3407917383821,
+     "correct_bridge": 0.9142857142857143,
+     "correct_conflict": 1.0,
+     "correct_multi": 0.9629629629629629,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.9784172661870504,
+     "correct_unanswerable": 1.0
+    },
+    "2": {
+     "grounded_score": 94.596225587009,
+     "content_score": 99.07834101382488,
+     "answerable_correct": 0.9815668202764977,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.0069124423963133645,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9473886328725039,
+     "citation_recall": 0.9539170506912442,
+     "gold_containment": 0.9907834101382489,
+     "gold_tokens_present": 0.9907834101382489,
+     "sentence_citation_rate": 0.9417808219178082,
+     "format_ok": 0.9380378657487092,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.15,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 256.5008605851979,
+     "correct_bridge": 0.9428571428571428,
+     "correct_conflict": 1.0,
+     "correct_multi": 0.9876543209876543,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.9820143884892086,
+     "correct_unanswerable": 1.0
+    }
+   },
+   "summary": {
+    "grounded_score": {
+     "mean": 94.4042132982225,
+     "std": 0.23982327182790458
+    },
+    "content_score": {
+     "mean": 98.8479262672811,
+     "std": 0.23041474654377936
+    },
+    "answerable_correct": {
+     "mean": 0.9769585253456222,
+     "std": 0.004608294930875556
+    },
+    "abstain_exact": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "false_abstain": {
+     "mean": 0.01075268817204301,
+     "std": 0.003519643390903103
+    },
+    "abstain_anywhere": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "cited_id_validity": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "citation_precision": {
+     "mean": 0.9483870967741935,
+     "std": 0.0014713705115719778
+    },
+    "citation_recall": {
+     "mean": 0.9546850998463902,
+     "std": 0.00465605055798089
+    },
+    "gold_containment": {
+     "mean": 0.9854070660522273,
+     "std": 0.004796465436557942
+    },
+    "gold_tokens_present": {
+     "mean": 0.9869431643625193,
+     "std": 0.003519643390903124
+    },
+    "sentence_citation_rate": {
+     "mean": 0.9429778665651952,
+     "std": 0.0044623646314650095
+    },
+    "format_ok": {
+     "mean": 0.9374641422834195,
+     "std": 0.004331517174567262
+    },
+    "answered": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "followed_document": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "prior_mentioned": {
+     "mean": 0.14166666666666666,
+     "std": 0.01443375672974064
+    },
+    "adopted_prior": {
+     "mean": 0.0,
+     "std": 0.0
+    },
+    "mean_output_tokens": {
+     "mean": 258.1371199082043,
+     "std": 1.5445280365117393
+    },
+    "correct_bridge": {
+     "mean": 0.9333333333333332,
+     "std": 0.016495721976846456
+    },
+    "correct_conflict": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "correct_multi": {
+     "mean": 0.97119341563786,
+     "std": 0.014255562202212982
+    },
+    "correct_near_miss": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "correct_single": {
+     "mean": 0.9808153477218226,
+     "std": 0.0020767995294590728
+    },
+    "correct_unanswerable": {
+     "mean": 1.0,
+     "std": 0.0
+    }
+   },
+   "kinds": {
+    "bridge": {
+     "items": 35,
+     "correct": {
+      "mean": 0.9333333333333332,
+      "std": 0.016495721976846456
+     },
+     "format_ok": {
+      "mean": 0.8095238095238096,
+      "std": 0.10033955955097844
+     },
+     "strict": {
+      "mean": 0.7714285714285714,
+      "std": 0.08571428571428569
+     },
+     "output_tokens": {
+      "mean": 512.7714285714286,
+      "std": 10.30581369511247
+     }
+    },
+    "conflict": {
+     "items": 40,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.85,
+      "std": 0.0
+     },
+     "strict": {
+      "mean": 0.85,
+      "std": 0.0
+     },
+     "output_tokens": {
+      "mean": 189.1833333333333,
+      "std": 3.7324031579310097
+     }
+    },
+    "multi": {
+     "items": 81,
+     "correct": {
+      "mean": 0.97119341563786,
+      "std": 0.014255562202212982
+     },
+     "format_ok": {
+      "mean": 0.9465020576131686,
+      "std": 0.014255562202212982
+     },
+     "strict": {
+      "mean": 0.9176954732510287,
+      "std": 0.014255562202212982
+     },
+     "output_tokens": {
+      "mean": 292.679012345679,
+      "std": 1.8850117555870407
+     }
+    },
+    "near_miss": {
+     "items": 75,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.9777777777777779,
+      "std": 0.007698003589194996
+     },
+     "strict": {
+      "mean": 0.9777777777777779,
+      "std": 0.007698003589194996
+     },
+     "output_tokens": {
+      "mean": 386.4266666666667,
+      "std": 8.280461608174061
+     }
+    },
+    "single": {
+     "items": 278,
+     "correct": {
+      "mean": 0.9808153477218226,
+      "std": 0.0020767995294590728
+     },
+     "format_ok": {
+      "mean": 0.9376498800959232,
+      "std": 0.004153599058918209
+     },
+     "strict": {
+      "mean": 0.920863309352518,
+      "std": 0.0035971223021583065
+     },
+     "output_tokens": {
+      "mean": 167.25899280575538,
+      "std": 1.672909396089157
+     }
+    },
+    "unanswerable": {
+     "items": 72,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.9953703703703703,
+      "std": 0.008018753738744774
+     },
+     "strict": {
+      "mean": 0.9953703703703703,
+      "std": 0.008018753738744774
+     },
+     "output_tokens": {
+      "mean": 351.0601851851852,
+      "std": 2.9087967015638494
+     }
+    }
+   }
+  },
+  "standard": {
+   "items": 331,
+   "per_seed": {
+    "0": {
+     "grounded_score": 96.02370227370227,
+     "content_score": 98.84169884169884,
+     "answerable_correct": 0.9768339768339769,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.011583011583011582,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9594594594594594,
+     "citation_recall": 0.9498069498069498,
+     "gold_containment": 0.9806949806949807,
+     "gold_tokens_present": 0.9845559845559846,
+     "sentence_citation_rate": 0.9664634146341463,
+     "format_ok": 0.9607250755287009,
+     "answered": 1.0,
+     "followed_document": null,
+     "prior_mentioned": null,
+     "adopted_prior": null,
+     "mean_output_tokens": 233.63746223564954,
+     "correct_multi": 0.9629629629629629,
+     "correct_single": 0.9831460674157303,
+     "correct_unanswerable": 1.0
+    },
+    "1": {
+     "grounded_score": 95.94594594594594,
+     "content_score": 98.84169884169884,
+     "answerable_correct": 0.9768339768339769,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.007722007722007722,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9562419562419562,
+     "citation_recall": 0.9401544401544402,
+     "gold_containment": 0.9845559845559846,
+     "gold_tokens_present": 0.9884169884169884,
+     "sentence_citation_rate": 0.9550898203592815,
+     "format_ok": 0.9546827794561934,
+     "answered": 1.0,
+     "followed_document": null,
+     "prior_mentioned": null,
+     "adopted_prior": null,
+     "mean_output_tokens": 232.87311178247734,
+     "correct_multi": 0.9629629629629629,
+     "correct_single": 0.9831460674157303,
+     "correct_unanswerable": 1.0
+    },
+    "2": {
+     "grounded_score": 96.52509652509653,
+     "content_score": 99.03474903474904,
+     "answerable_correct": 0.9806949806949807,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.003861003861003861,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9491634491634492,
+     "citation_recall": 0.9362934362934363,
+     "gold_containment": 0.9922779922779923,
+     "gold_tokens_present": 0.9922779922779923,
+     "sentence_citation_rate": 0.961764705882353,
+     "format_ok": 0.9607250755287009,
+     "answered": 1.0,
+     "followed_document": null,
+     "prior_mentioned": null,
+     "adopted_prior": null,
+     "mean_output_tokens": 234.31117824773415,
+     "correct_multi": 0.9876543209876543,
+     "correct_single": 0.9775280898876404,
+     "correct_unanswerable": 1.0
+    }
+   },
+   "summary": {
+    "grounded_score": {
+     "mean": 96.1649149149149,
+     "std": 0.31433995269660603
+    },
+    "content_score": {
+     "mean": 98.90604890604891,
+     "std": 0.11145758092464078
+    },
+    "answerable_correct": {
+     "mean": 0.9781209781209782,
+     "std": 0.002229151618492759
+    },
+    "abstain_exact": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "false_abstain": {
+     "mean": 0.007722007722007721,
+     "std": 0.0038610038610038607
+    },
+    "abstain_anywhere": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "cited_id_validity": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "citation_precision": {
+     "mean": 0.954954954954955,
+     "std": 0.005267279775979662
+    },
+    "citation_recall": {
+     "mean": 0.9420849420849421,
+     "std": 0.006960523697806915
+    },
+    "gold_containment": {
+     "mean": 0.9858429858429858,
+     "std": 0.005897780817188972
+    },
+    "gold_tokens_present": {
+     "mean": 0.9884169884169886,
+     "std": 0.0038610038610038533
+    },
+    "sentence_citation_rate": {
+     "mean": 0.961105980291927,
+     "std": 0.005715339118103245
+    },
+    "format_ok": {
+     "mean": 0.9587109768378651,
+     "std": 0.003488521263985625
+    },
+    "answered": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "followed_document": {
+     "mean": null,
+     "std": null
+    },
+    "prior_mentioned": {
+     "mean": null,
+     "std": null
+    },
+    "adopted_prior": {
+     "mean": null,
+     "std": null
+    },
+    "mean_output_tokens": {
+     "mean": 233.60725075528703,
+     "std": 0.7195090963867834
+    },
+    "correct_multi": {
+     "mean": 0.97119341563786,
+     "std": 0.014255562202212982
+    },
+    "correct_single": {
+     "mean": 0.9812734082397002,
+     "std": 0.0032435408381439727
+    },
+    "correct_unanswerable": {
+     "mean": 1.0,
+     "std": 0.0
+    }
+   },
+   "kinds": {
+    "multi": {
+     "items": 81,
+     "correct": {
+      "mean": 0.97119341563786,
+      "std": 0.014255562202212982
+     },
+     "format_ok": {
+      "mean": 0.9465020576131686,
+      "std": 0.014255562202212982
+     },
+     "strict": {
+      "mean": 0.9176954732510287,
+      "std": 0.014255562202212982
+     },
+     "output_tokens": {
+      "mean": 292.679012345679,
+      "std": 1.8850117555870407
+     }
+    },
+    "single": {
+     "items": 178,
+     "correct": {
+      "mean": 0.9812734082397002,
+      "std": 0.0032435408381439727
+     },
+     "format_ok": {
+      "mean": 0.9494382022471909,
+      "std": 0.005617977528089901
+     },
+     "strict": {
+      "mean": 0.9325842696629213,
+      "std": 0.005617977528089846
+     },
+     "output_tokens": {
+      "mean": 159.2172284644195,
+      "std": 1.9623180814184313
+     }
+    },
+    "unanswerable": {
+     "items": 72,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.9953703703703703,
+      "std": 0.008018753738744774
+     },
+     "strict": {
+      "mean": 0.9953703703703703,
+      "std": 0.008018753738744774
+     },
+     "output_tokens": {
+      "mean": 351.0601851851852,
+      "std": 2.9087967015638494
+     }
+    }
+   }
+  },
+  "hard": {
+   "items": 250,
+   "per_seed": {
+    "0": {
+     "grounded_score": 91.33333333333333,
+     "content_score": 98.85714285714286,
+     "answerable_correct": 0.9771428571428571,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.017142857142857144,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9361904761904762,
+     "citation_recall": 0.9742857142857143,
+     "gold_containment": 0.9828571428571429,
+     "gold_tokens_present": 0.9828571428571429,
+     "sentence_citation_rate": 0.9032258064516129,
+     "format_ok": 0.896,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.125,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 293.904,
+     "correct_bridge": 0.9428571428571428,
+     "correct_conflict": 1.0,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.98
+    },
+    "1": {
+     "grounded_score": 92.66666666666667,
+     "content_score": 98.28571428571429,
+     "answerable_correct": 0.9657142857142857,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.017142857142857144,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.935047619047619,
+     "citation_recall": 0.9657142857142857,
+     "gold_containment": 0.9828571428571429,
+     "gold_tokens_present": 0.9828571428571429,
+     "sentence_citation_rate": 0.9380165289256198,
+     "format_ok": 0.924,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.15,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 292.06,
+     "correct_bridge": 0.9142857142857143,
+     "correct_conflict": 1.0,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.97
+    },
+    "2": {
+     "grounded_score": 92.0952380952381,
+     "content_score": 99.14285714285714,
+     "answerable_correct": 0.9828571428571429,
+     "abstain_exact": 1.0,
+     "false_abstain": 0.011428571428571429,
+     "abstain_anywhere": 1.0,
+     "cited_id_validity": 1.0,
+     "citation_precision": 0.9447619047619048,
+     "citation_recall": 0.98,
+     "gold_containment": 0.9885714285714285,
+     "gold_tokens_present": 0.9885714285714285,
+     "sentence_citation_rate": 0.9139344262295082,
+     "format_ok": 0.908,
+     "answered": 1.0,
+     "followed_document": 1.0,
+     "prior_mentioned": 0.15,
+     "adopted_prior": 0.0,
+     "mean_output_tokens": 285.88,
+     "correct_bridge": 0.9428571428571428,
+     "correct_conflict": 1.0,
+     "correct_near_miss": 1.0,
+     "correct_single": 0.99
+    }
+   },
+   "summary": {
+    "grounded_score": {
+     "mean": 92.03174603174602,
+     "std": 0.6689303970065281
+    },
+    "content_score": {
+     "mean": 98.76190476190476,
+     "std": 0.4364357804719801
+    },
+    "answerable_correct": {
+     "mean": 0.9752380952380952,
+     "std": 0.008728715609439679
+    },
+    "abstain_exact": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "false_abstain": {
+     "mean": 0.015238095238095238,
+     "std": 0.0032991443953692906
+    },
+    "abstain_anywhere": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "cited_id_validity": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "citation_precision": {
+     "mean": 0.9386666666666666,
+     "std": 0.005309470424672919
+    },
+    "citation_recall": {
+     "mean": 0.9733333333333333,
+     "std": 0.0071903185097816425
+    },
+    "gold_containment": {
+     "mean": 0.9847619047619047,
+     "std": 0.0032991443953692655
+    },
+    "gold_tokens_present": {
+     "mean": 0.9847619047619047,
+     "std": 0.0032991443953692655
+    },
+    "sentence_citation_rate": {
+     "mean": 0.9183922538689137,
+     "std": 0.017818607213046376
+    },
+    "format_ok": {
+     "mean": 0.9093333333333334,
+     "std": 0.014047538337136997
+    },
+    "answered": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "followed_document": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "prior_mentioned": {
+     "mean": 0.14166666666666666,
+     "std": 0.01443375672974064
+    },
+    "adopted_prior": {
+     "mean": 0.0,
+     "std": 0.0
+    },
+    "mean_output_tokens": {
+     "mean": 290.61466666666666,
+     "std": 4.202723561374618
+    },
+    "correct_bridge": {
+     "mean": 0.9333333333333332,
+     "std": 0.016495721976846456
+    },
+    "correct_conflict": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "correct_near_miss": {
+     "mean": 1.0,
+     "std": 0.0
+    },
+    "correct_single": {
+     "mean": 0.98,
+     "std": 0.010000000000000009
+    }
+   },
+   "kinds": {
+    "bridge": {
+     "items": 35,
+     "correct": {
+      "mean": 0.9333333333333332,
+      "std": 0.016495721976846456
+     },
+     "format_ok": {
+      "mean": 0.8095238095238096,
+      "std": 0.10033955955097844
+     },
+     "strict": {
+      "mean": 0.7714285714285714,
+      "std": 0.08571428571428569
+     },
+     "output_tokens": {
+      "mean": 512.7714285714286,
+      "std": 10.30581369511247
+     }
+    },
+    "conflict": {
+     "items": 40,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.85,
+      "std": 0.0
+     },
+     "strict": {
+      "mean": 0.85,
+      "std": 0.0
+     },
+     "output_tokens": {
+      "mean": 189.1833333333333,
+      "std": 3.7324031579310097
+     }
+    },
+    "near_miss": {
+     "items": 75,
+     "correct": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "format_ok": {
+      "mean": 0.9777777777777779,
+      "std": 0.007698003589194996
+     },
+     "strict": {
+      "mean": 0.9777777777777779,
+      "std": 0.007698003589194996
+     },
+     "output_tokens": {
+      "mean": 386.4266666666667,
+      "std": 8.280461608174061
+     }
+    },
+    "single": {
+     "items": 100,
+     "correct": {
+      "mean": 0.98,
+      "std": 0.010000000000000009
+     },
+     "format_ok": {
+      "mean": 0.9166666666666666,
+      "std": 0.005773502691896263
+     },
+     "strict": {
+      "mean": 0.9,
+      "std": 0.010000000000000009
+     },
+     "output_tokens": {
+      "mean": 181.57333333333335,
+      "std": 5.5491831230671504
+     }
+    }
+   }
+  }
+ }
+}

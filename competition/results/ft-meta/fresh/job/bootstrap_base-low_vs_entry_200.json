@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 85.70532915360502,
+   "ours": 97.11598746081505,
+   "difference": 11.410658307210028,
+   "difference_ci": [
+    8.252055480203236,
+    14.767790936181747
+   ],
+   "base_ci": [
+    81.39124832293243,
+    89.44354732488607
+   ],
+   "ours_ci": [
+    94.08420514670516,
+    99.2999237128412
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 97.37722048066875,
+   "ours": 97.53396029258097,
+   "difference": 0.15673981191221742,
+   "difference_ci": [
+    -1.1220144581377425,
+    1.3534964346320977
+   ],
+   "base_ci": [
+    94.74600870144349,
+    99.32384275723092
+   ],
+   "ours_ci": [
+    94.5006399750194,
+    99.65277777777777
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.960536398467433,
+   "ours": 0.9720306513409961,
+   "difference": 0.011494252873563093,
+   "difference_ci": [
+    -0.005159657987895478,
+    0.027600849256900095
+   ],
+   "base_ci": [
+    0.9409716151903652,
+    0.9778528528528527
+   ],
+   "ours_ci": [
+    0.9540100087644062,
+    0.9874429223744293
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 169.83833333333334,
+   "ours": 164.04833333333332,
+   "difference": -5.7900000000000205,
+   "difference_ci": [
+    -10.594035532994885,
+    -1.0353490939546093
+   ],
+   "base_ci": [
+    158.26497469955723,
+    182.5702726537217
+   ],
+   "ours_ci": [
+    153.75943316412858,
+    175.29558338117107
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftmeta/low/Muse-Glimmer-30B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftmeta/ours/adapter"
+}

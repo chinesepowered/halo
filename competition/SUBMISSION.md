@@ -5,41 +5,61 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-meta
+- Model: meta-models/Muse-Glimmer-30B
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: modal, baseten, nebius, firecrawl, openrouter, white-circle
+- Team lead: @chinesepowered
+- Branch of the public fork that holds the final code: ft-meta
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Muse Glimmer 30B answers a question from one to five web pages published after its release. It must end every
+sentence with the ids of the passages that support it, or reply with one fixed sentence when the pages do not hold
+the answer. At its pinned low reasoning setting the base model leaves sentences uncited; at high reasoning it scores
+well but writes 2.5 times the tokens. We LoRA-tuned it with Halo in two stages. SFT trains on its own replies:
+sampled, scored by the eval's deterministic rules, the median-length qualifying reply kept and checked by White
+Circle. Offline GRPO then trains on its own samples, rewarded by those rules plus White Circle's policy checks. The
+two adapters fold into one exact adapter on the base. The code is in `competition/grounded/`.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+On the 581-item eval at low reasoning, 3 sampling seeds each, the grounded score rises from 89.4 for the base
+model to 98.7. The tuned model writes 163.9 output tokens per reply against the base's 166.8. The base at high
+reasoning scores 97.2 with 425.8, so on our eval the tuned model beats high reasoning at 61% fewer tokens. The
+content score, which ignores format, goes from 98.7 to 99.2.
+Citation precision goes from 95.3 to 96.6 and recall from 94.0 to 94.4. General
+skills hold: math, knowledge, instruction following and tool use each score a little above the base.
+On 199 fresh items written after training from pages of Dec 3-4, the tuned model leads the base at low by
+11.2 points (95% interval 8.1 to 14.5) but is only level with the base at high (+1.0, interval -0.6 to 2.9).
+An independent judge, DeepSeek-V4-Pro on Nebius, rates 1.4% of the tuned model's cited sentences unsupported by
+their passages, against 2.4% for the base at low and 1.4% at high.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-nelson/glimmer-30b-cite-or-abstain
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+It runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, with no key; in our jobs the adapter run
+took 504 s and the base run 305 s, model load included. Run it again without `--adapter` for the base model.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+The base model, meta-models/Muse-Glimmer-30B; GLM-5.3 on Baseten wrote the questions and reference replies, and
+gpt-4.1-mini verified them; the documents are public web pages fetched with Firecrawl, each kept with its URL.
+On Nebius Token Factory, GLM-5.3 wrote the fresh items and DeepSeek-V4-Pro judged attribution.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+One task and one eval set, in English, mostly from U.S. and U.K. sources; every item is machine-written and
+machine-verified. Each stage trained once, at one seed, so no interval covers training variance. Served from vLLM's
+LoRA slot, the tuned model answers in 2.82 s per reply against 2.09 s for the base at low reasoning, though it writes
+as many tokens; we did not measure merged weights.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @chinesepowered, 2026-12-02

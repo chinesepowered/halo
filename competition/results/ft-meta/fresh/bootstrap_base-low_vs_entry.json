@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 85.85858585858585,
+   "ours": 97.11279461279462,
+   "difference": 11.254208754208761,
+   "difference_ci": [
+    8.16320666197514,
+    14.569328627508334
+   ],
+   "base_ci": [
+    81.57075557495726,
+    89.56022058710262
+   ],
+   "ours_ci": [
+    94.07915534078326,
+    99.29626078619368
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 97.37163299663301,
+   "ours": 97.53156565656566,
+   "difference": 0.15993265993265027,
+   "difference_ci": [
+    -1.1204668770443353,
+    1.364742381440246
+   ],
+   "base_ci": [
+    94.74362409344018,
+    99.31972789115646
+   ],
+   "ours_ci": [
+    94.50057628757367,
+    99.65041035353535
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9602623456790124,
+   "ours": 0.9718364197530865,
+   "difference": 0.011574074074074181,
+   "difference_ci": [
+    -0.005208624627143954,
+    0.027777777777777905
+   ],
+   "base_ci": [
+    0.9406272849580298,
+    0.9776289763736563
+   ],
+   "ours_ci": [
+    0.9537642928163061,
+    0.9873015873015873
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 169.94472361809045,
+   "ours": 164.17420435510886,
+   "difference": -5.770519262981594,
+   "difference_ci": [
+    -10.599069373942477,
+    -0.9884092165374446
+   ],
+   "base_ci": [
+    158.29649100766994,
+    182.67014749526496
+   ],
+   "ours_ci": [
+    153.80411368116245,
+    175.45287144053603
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftmeta/low",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftmeta/ours"
+}

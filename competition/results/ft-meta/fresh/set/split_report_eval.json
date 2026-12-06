@@ -1,0 +1,27 @@
+{
+ "split": "eval",
+ "documents": 39,
+ "documents_by_category": {
+  "product_release_notes": 5,
+  "government_regulatory": 3,
+  "standards_bodies": 5,
+  "science_tech_news": 4,
+  "sports_events": 10,
+  "local_government": 3,
+  "culture_education": 4,
+  "energy_environment": 4,
+  "health_guidance": 1
+ },
+ "bundles": 51,
+ "bundle_sizes": {
+  "2": 27,
+  "1": 21,
+  "3": 3
+ },
+ "bundle_tokens": {
+  "min": 439,
+  "mean": 1610,
+  "max": 2469
+ },
+ "dropped_documents": []
+}

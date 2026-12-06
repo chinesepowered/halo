@@ -1,0 +1,39 @@
+{
+ "whitecircle_scored": true,
+ "rollout_rows": 899,
+ "whitecircle_checks": 7184,
+ "groups": 899,
+ "fates": {
+  "all_alike": 582,
+  "kept": 317
+ },
+ "kept_groups_by_kind": {
+  "conflict": 49,
+  "single": 100,
+  "unanswerable": 15,
+  "multi": 79,
+  "bridge": 55,
+  "near_miss": 19
+ },
+ "training_rows": 1268,
+ "unscored_samples": 2,
+ "correctness_mean_by_kind": {
+  "bridge": 0.8881,
+  "conflict": 0.9362,
+  "multi": 0.9417,
+  "near_miss": 0.954,
+  "single": 0.974,
+  "unanswerable": 0.9911
+ },
+ "kept_spread": {
+  "mean": 0.3112,
+  "min": 0.05
+ },
+ "settings": {
+  "keep": 4,
+  "min_spread": 0.05,
+  "max_groups": 500,
+  "seed": 0
+ },
+ "correctness_weight": 1.0
+}

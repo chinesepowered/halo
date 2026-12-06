@@ -1,0 +1,168 @@
+competition/results/ft-meta/README.txt
+
+Where each number of competition/submission.yaml comes from. Paths are relative to this folder. Every eval score is
+  on eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a...), the mean over sampling seeds 0, 1 and 2, scored by
+  competition/grounded/scoring.py at commit 5713b61: an abstention may add one sentence, which must cite a passage
+  and cite no id the documents lack.
+
+Scorer: every eval report and summary JSON here (*.report.txt, *.summary.json) and every bootstrap report was
+  regenerated on CPU from the runs' saved replies with eval_report.py and paired_bootstrap.py at 5713b61. The
+  entry's metrics.json, which eval.py wrote at run time, equals a fresh score at that commit. The grounded eval logs
+  in base-eval/, base-eval-medium/, sft-v1b-eval2/, sft-v2-eval/ and v2-grpo-eval/ keep the tables eval.py printed
+  at run time, scored before 5713b61.
+
+Rounding (AGENTS.md: never round a result in the participant's favour): the tuned side of a point rounds against us
+  (higher-is-better down, output tokens and latency up); a baseline rounds against us too (higher-is-better up,
+  tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
+  and the base side up; a bootstrap lead and its interval bounds round down. Float noise below 1e-9 is cleared
+  before rounding.
+
+Folders
+- base-eval/: the base model at low and high reasoning (Modal run base-eval): low.log and high.log are the eval
+  logs, scored at run time on the eval file before its answer-variant fix; low.v2.* and high.v2.* rescore the saved
+  replies on CPU against eval_items_v2.jsonl with competition/grounded/eval_report.py (report and summary JSON);
+  outcome.json holds each step's seconds.
+- base-eval-medium/: the base at medium reasoning, same layout.
+- sft-v1b-eval2/: SFT v1 (the teacher's reference replies, an ablation): eval log and its v2 rescore.
+- sft-v2-eval/: SFT v2 alone (an ablation): eval log (run on eval_items_v2.jsonl), outcome.json, and
+  eval_report.py's report and summary of its replies.
+- v2-grpo-eval/: the entry, SFT v2 and GRPO folded into one adapter: eval log, outcome.json, eval.py's metrics.json
+  (per-item scores at seeds 0-2), and eval_report.py's report and summary (per-kind tables).
+- general/: general checks, each side in its own Modal job: general-base (the base), general-v2-grpo (the entry)
+  and general-sft-v2 (SFT v2 alone), each with eval metrics.json; v2-grpo.compare.txt and sft-v2.compare.txt are
+  general_check.py compare outputs against the base.
+- bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0, seeds 0-2 per side.
+- judge/: judge_attribution.py panel reports, seed 0: the entry (v2grpo), the base at low and at high.
+- rows/: up to 20 rows of each kind, verbatim and drawn with seed 0, from the two training files the dataset
+  publishes as glimmer_sft (SFT v2, 2,641 rows) and glimmer_grpo (GRPO, 317 groups of 4); each .index.jsonl gives a
+  sampled row's line in the full file, its item id and kind; the .report.json files are the builders' reports of
+  the full files.
+- judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
+- fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
+  5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
+  job on one H200 ran low, high, ours on 200 items with the headline flags; job/ keeps its meta.json, eval logs,
+  eval_report.py output and 200-item bootstraps as the job and the first check wrote them. The files at the top
+  rescore the saved replies on CPU without the dropped item (hard_eval-0033-q4, a conflict item whose fact, the 2026
+  Formula 1 champion, a training item teaches): <step>.summary.json and <step>.report.log with eval_report.py,
+  bootstrap_*.json with paired_bootstrap.py (199 items in 86 bundles, 10,000 draws, seed 0, seeds 0-2 per side).
+  overlap_check.json is check_overlap.py's report on the 199 items against every training and eval file
+  (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's report
+  and the generation's usage ledger.
+
+result.baseline and result.value
+- result.baseline 89.4: the first point below.
+- result.value 98.7: the first point below.
+
+result.points (manifest value = unrounded source value, rounded as stated)
+[1] grounded score, base at low reasoning vs tuned
+    baseline 89.4 = base-eval/low.v2.summary.json subsets.all.summary.grounded_score.mean = 89.3753, rounded up
+    value 98.7 = v2-grpo-eval/metrics.json summary.grounded_score.mean = 98.7748, rounded down
+[2] content score (format ignored)
+    baseline 98.7 = base-eval/low.v2.summary.json subsets.all.summary.content_score.mean = 98.6980, rounded up
+    value 99.2 = v2-grpo-eval/metrics.json summary.content_score.mean = 99.2704, rounded down
+[3] citation precision
+    baseline 95.3 = base-eval/low.v2.summary.json subsets.all.summary.citation_precision.mean x 100 = 95.2253,
+      rounded up
+    value 96.6 = v2-grpo-eval/metrics.json summary.citation_precision.mean x 100 = 96.6462, rounded down
+[4] citation recall
+    baseline 94.0 = base-eval/low.v2.summary.json subsets.all.summary.citation_recall.mean x 100 = 93.9324, rounded
+      up
+    value 94.4 = v2-grpo-eval/metrics.json summary.citation_recall.mean x 100 = 94.4700, rounded down
+[5] mean output tokens per reply (lower is better)
+    baseline 166.8 = base-eval/low.v2.summary.json subsets.all.summary.mean_output_tokens.mean = 166.8566, rounded
+      down
+    value 163.9 = v2-grpo-eval/metrics.json summary.mean_output_tokens.mean = 163.8600, rounded up
+[6] mean latency, seconds per reply, one request at a time (lower is better; slower with the adapter)
+    baseline 2.09 = base-eval/low.v2.summary.json run.latency.mean_seconds = 2.0959, rounded down
+    value 2.82 = v2-grpo-eval/metrics.json run.latency.mean_seconds = 2.8126, rounded up
+[7] grounded score, base at high reasoning (reference, 425.8 tokens) vs tuned at low
+    baseline 97.2 = base-eval/high.v2.summary.json subsets.all.summary.grounded_score.mean = 97.1271, rounded up
+    value 98.7 = v2-grpo-eval/metrics.json summary.grounded_score.mean = 98.7748, rounded down
+[8] grounded score, base at medium reasoning (reference, 258.1 tokens) vs tuned at low
+    baseline 94.5 = base-eval-medium/medium.v2.summary.json subsets.all.summary.grounded_score.mean = 94.4042,
+      rounded up
+    value 98.7 = v2-grpo-eval/metrics.json summary.grounded_score.mean = 98.7748, rounded down
+[9] general check, math (GSM8K, 150 items), %
+    baseline 95.4 = general/general-base/metrics.json summary.math.mean x 100 = 95.3333, rounded up
+    value 96.0 = general/general-v2-grpo/metrics.json summary.math.mean x 100 = 96.0000, rounded down
+[10] general check, knowledge (MMLU, 200 items), %
+    baseline 88.7 = general/general-base/metrics.json summary.knowledge.mean x 100 = 88.6667, rounded up
+    value 89.6 = general/general-v2-grpo/metrics.json summary.knowledge.mean x 100 = 89.6667, rounded down
+[11] general check, instruction following (IFEval, 120 items), %
+    baseline 90.0 = general/general-base/metrics.json summary.instruction_following.mean x 100 = 90.0000, rounded
+      up
+    value 91.1 = general/general-v2-grpo/metrics.json summary.instruction_following.mean x 100 = 91.1111, rounded
+      down
+[12] general check, tool use (BFCL simple, 60 items), %
+    baseline 96.7 = general/general-base/metrics.json summary.tool_use.mean x 100 = 96.6667, rounded up
+    value 97.7 = general/general-v2-grpo/metrics.json summary.tool_use.mean x 100 = 97.7778, rounded down
+[13] general check, output tokens per reply
+    baseline 297.4 = general/general-base/metrics.json summary.mean_output_tokens.mean = 297.3038, rounded up
+    value 286.0 = general/general-v2-grpo/metrics.json summary.mean_output_tokens.mean = 286.0050, rounded down
+[14] ablation, SFT v2 alone (before GRPO): grounded score
+    baseline 89.4 = base-eval/low.v2.summary.json subsets.all.summary.grounded_score.mean = 89.3753, rounded up
+    value 94.3 = sft-v2-eval/ours.summary.json subsets.all.summary.grounded_score.mean = 94.3366, rounded down
+[15] ablation, SFT v1 on the teacher's reference replies: grounded score
+    baseline 89.4 = base-eval/low.v2.summary.json subsets.all.summary.grounded_score.mean = 89.3753, rounded up
+    value 94.8 = sft-v1b-eval2/low.v2.summary.json subsets.all.summary.grounded_score.mean = 94.8029, rounded down
+[16] fresh items (199, documents of Dec 3-4): grounded score, base at low reasoning vs tuned
+    baseline 85.9 = fresh/low.summary.json subsets.all.summary.grounded_score.mean = 85.8586, rounded up
+    value 97.1 = fresh/ours.summary.json subsets.all.summary.grounded_score.mean = 97.1128, rounded down
+[17] fresh items (199, documents of Dec 3-4): grounded score, base at high reasoning vs tuned at low
+    baseline 96.1 = fresh/high.summary.json subsets.all.summary.grounded_score.mean = 96.0269, rounded up
+    value 97.1 = fresh/ours.summary.json subsets.all.summary.grounded_score.mean = 97.1128, rounded down
+[18] fresh items: mean output tokens per reply, base at high reasoning vs tuned at low (lower is better)
+    baseline 453.5 = fresh/high.summary.json subsets.all.summary.mean_output_tokens.mean = 453.5109, rounded down
+    value 164.2 = fresh/ours.summary.json subsets.all.summary.mean_output_tokens.mean = 164.1742, rounded up
+
+[19] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, base at low reasoning vs tuned (lower is better)
+    baseline 2.4 = judge-nebius/low_report.json runs.low/Muse-Glimmer-30B.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 2.4752, rounded down
+    value 1.4 = judge-nebius/v2grpo_report.json runs.ours/v2-grpo.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.3672, rounded up
+
+[20] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, base at high reasoning vs tuned at low (lower is better)
+    baseline 1.4 = judge-nebius/high_report.json runs.high/Muse-Glimmer-30B.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.4760, rounded down
+    value 1.4 = judge-nebius/v2grpo_report.json runs.ours/v2-grpo.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.3672, rounded up
+
+Numbers in notes and elsewhere with a staged source
+- bootstrap lead over the base at low: +9.3, 95% interval 7.9 to 10.9 =
+  bootstrap/bootstrap_base-low_vs_v2-grpo.json metrics.grounded_score.difference 9.3995, difference_ci [7.9256,
+  10.9642], each rounded down
+- bootstrap lead over the base at high: +1.6, 95% interval 0.9 to 2.4 =
+  bootstrap/bootstrap_base-high_vs_v2-grpo.json metrics.grounded_score.difference 1.6476, difference_ci [0.9210,
+  2.4569], each rounded down
+- bootstrap lead over SFT v2 alone: +4.4, 95% interval 3.2 to 5.8 = bootstrap/bootstrap_sft-v2_vs_v2-grpo.json
+  metrics.grounded_score.difference 4.4382, difference_ci [3.2099, 5.8498], each rounded down
+- base run (low): 304.9 s = base-eval/outcome.json, step 'low' seconds
+- adapter run: 503.6 s = v2-grpo-eval/outcome.json, step 'ours' seconds
+- judge panel, share of answers fully supported, rounded down for the entry and up for a baseline; unsupported
+  sentences the other way = judge/<run>_panel_report.json, runs.<run>.judges.<judge>.fully_supported / .unsupported
+- seed std of the grounded score 1.4 (base, down) and 0.3 (entry, up) = base-eval/low.v2.summary.json,
+  v2-grpo-eval/metrics.json, grounded_score.std
+- 2,641 SFT v2 rows, 89 dropped by White Circle, 5 excluded = rows/sft_train_v2.jsonl.report.json, rows,
+  whitecircle.dropped, excluded
+- 317 of 899 GRPO groups, 1,268 rows = rows/grpo_train_v2.jsonl.report.json, fates.kept, groups, training_rows
+- 2.5 times the tokens (base at high over base at low, 2.552, rounded down) = base-eval/high.v2.summary.json,
+  base-eval/low.v2.summary.json, subsets.all.summary.mean_output_tokens.mean
+- fresh items, bootstrap lead over the base at low: +11.2, 95% interval 8.1 to 14.5 =
+  fresh/bootstrap_base-low_vs_entry.json metrics.grounded_score.difference 11.2542, difference_ci [8.1632, 14.5693],
+  each rounded down
+- fresh items, bootstrap lead over the base at high: +1.0, 95% interval -0.6 to 2.9 =
+  fresh/bootstrap_base-high_vs_entry.json metrics.grounded_score.difference 1.0859, difference_ci [-0.5152, 2.9209],
+  each rounded down
+- fresh items, output tokens per reply: entry 164.2 (up) and base at high 453.5 (down) = fresh/ours.summary.json and
+  fresh/high.summary.json subsets.all.summary.mean_output_tokens.mean = 164.174 and 453.511
+- 61% fewer tokens than the base at high on our eval = 1 - 163.8600 / 425.8394 = 0.6152 (v2-grpo-eval/metrics.json,
+  base-eval/high.v2.summary.json mean_output_tokens), and 63% on the fresh items = 1 - 164.174 / 453.511 = 0.6380,
+  each rounded down
+- fresh items, how the set was made: 39 pages = fresh/set/split_report_eval.json documents (40 kept by the crawl,
+  fresh/set/crawl_log_eval.json documents, less one that retells an original eval page,
+  fresh/set/crawl_filter_report.json); 87% and 82% kept = fresh/set/items_eval.report.json kept_after_checks /
+  generated = 180 / 207 = 0.8696 and fresh/set/items_hard_eval.report.json 180 / 219 = 0.8219; the 6,000-token cap =
+  make_items.py --max-tokens default, which 3 default-effort calls reached with no reply (fresh/set/usage.jsonl,
+  purpose generate:eval, completion_tokens 6000); 200 items run and 199 scored, 86 bundles =
+  fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
+  (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+
+Not staged: costs (Modal billing, data/usage.jsonl token and call counts, Firecrawl credits, White Circle request
+  counts), SFT v2's train_runtime (its Modal training log) and GRPO's job seconds (the launcher's call result) come
+  from the team's run records and are not staged here.

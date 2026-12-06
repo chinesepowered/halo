@@ -1,0 +1,237 @@
+{
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "high/Muse-Glimmer-30B": {
+   "judges": {
+    "google/gemini-4-hydrogen": {
+     "replies": 430,
+     "judged": 422,
+     "unparsed": 8,
+     "fully_supported": 0.9218009478672986,
+     "sentences": 531,
+     "supported": 0.935969868173258,
+     "partial": 0.047080979284369114,
+     "unsupported": 0.01694915254237288,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 8
+     },
+     "calls": 444,
+     "prompt_tokens": 375094,
+     "completion_tokens": 309534,
+     "reasoning_tokens": 296962,
+     "usd": 2.8841,
+     "by_kind": {
+      "bridge": {
+       "replies": 33,
+       "judged": 32,
+       "unparsed": 1,
+       "fully_supported": 0.8125,
+       "sentences": 65,
+       "supported": 0.8923076923076924,
+       "partial": 0.06153846153846154,
+       "unsupported": 0.046153846153846156
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 38,
+       "unparsed": 2,
+       "fully_supported": 0.868421052631579,
+       "sentences": 47,
+       "supported": 0.8936170212765957,
+       "partial": 0.10638297872340426,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 77,
+       "unparsed": 2,
+       "fully_supported": 0.8831168831168831,
+       "sentences": 128,
+       "supported": 0.9296875,
+       "partial": 0.0546875,
+       "unsupported": 0.015625
+      },
+      "single": {
+       "replies": 278,
+       "judged": 275,
+       "unparsed": 3,
+       "fully_supported": 0.9527272727272728,
+       "sentences": 291,
+       "supported": 0.9553264604810997,
+       "partial": 0.030927835051546393,
+       "unsupported": 0.013745704467353952
+      }
+     }
+    },
+    "mistralai/mistral-large-4-0": {
+     "replies": 430,
+     "judged": 419,
+     "unparsed": 11,
+     "fully_supported": 0.9880668257756563,
+     "sentences": 523,
+     "supported": 0.9904397705544933,
+     "partial": 0.0,
+     "unsupported": 0.009560229445506692,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 11
+     },
+     "calls": 453,
+     "prompt_tokens": 365656,
+     "completion_tokens": 565528,
+     "reasoning_tokens": 552226,
+     "usd": 1.4436,
+     "by_kind": {
+      "bridge": {
+       "replies": 33,
+       "judged": 30,
+       "unparsed": 3,
+       "fully_supported": 0.9333333333333333,
+       "sentences": 61,
+       "supported": 0.9672131147540983,
+       "partial": 0.0,
+       "unsupported": 0.03278688524590164
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 38,
+       "unparsed": 2,
+       "fully_supported": 1.0,
+       "sentences": 45,
+       "supported": 1.0,
+       "partial": 0.0,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 78,
+       "unparsed": 1,
+       "fully_supported": 1.0,
+       "sentences": 129,
+       "supported": 1.0,
+       "partial": 0.0,
+       "unsupported": 0.0
+      },
+      "single": {
+       "replies": 278,
+       "judged": 273,
+       "unparsed": 5,
+       "fully_supported": 0.989010989010989,
+       "sentences": 288,
+       "supported": 0.9895833333333334,
+       "partial": 0.0,
+       "unsupported": 0.010416666666666666
+      }
+     }
+    },
+    "muse-spark-1.3": {
+     "replies": 430,
+     "judged": 424,
+     "unparsed": 6,
+     "fully_supported": 0.9740566037735849,
+     "sentences": 530,
+     "supported": 0.9792452830188679,
+     "partial": 0.005660377358490566,
+     "unsupported": 0.01509433962264151,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 5,
+      "no_json": 1
+     },
+     "calls": 446,
+     "prompt_tokens": 353673,
+     "completion_tokens": 616197,
+     "reasoning_tokens": 600514,
+     "usd": 3.0609,
+     "by_kind": {
+      "bridge": {
+       "replies": 33,
+       "judged": 32,
+       "unparsed": 1,
+       "fully_supported": 0.9375,
+       "sentences": 65,
+       "supported": 0.9692307692307692,
+       "partial": 0.0,
+       "unsupported": 0.03076923076923077
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.95,
+       "sentences": 49,
+       "supported": 0.9591836734693877,
+       "partial": 0.04081632653061224,
+       "unsupported": 0.0
+      },
+      "multi": {
+       "replies": 79,
+       "judged": 76,
+       "unparsed": 3,
+       "fully_supported": 0.9736842105263158,
+       "sentences": 125,
+       "supported": 0.984,
+       "partial": 0.008,
+       "unsupported": 0.008
+      },
+      "single": {
+       "replies": 278,
+       "judged": 276,
+       "unparsed": 2,
+       "fully_supported": 0.9818840579710145,
+       "sentences": 291,
+       "supported": 0.9828178694158075,
+       "partial": 0.0,
+       "unsupported": 0.01718213058419244
+      }
+     }
+    }
+   },
+   "agreement": [
+    {
+     "judges": [
+      "google/gemini-4-hydrogen",
+      "mistralai/mistral-large-4-0"
+     ],
+     "replies": 411,
+     "fully_supported_agreement": 0.9513381995133819,
+     "fully_supported_kappa": 0.31953642384105874,
+     "sentences": 512,
+     "sentence_agreement": 0.9609375,
+     "sentence_kappa": 0.32653732324893125
+    },
+    {
+     "judges": [
+      "google/gemini-4-hydrogen",
+      "muse-spark-1.3"
+     ],
+     "replies": 416,
+     "fully_supported_agreement": 0.9471153846153846,
+     "fully_supported_kappa": 0.4549136390708752,
+     "sentences": 519,
+     "sentence_agreement": 0.9556840077071291,
+     "sentence_kappa": 0.4531586421732563
+    },
+    {
+     "judges": [
+      "mistralai/mistral-large-4-0",
+      "muse-spark-1.3"
+     ],
+     "replies": 414,
+     "fully_supported_agreement": 0.9951690821256038,
+     "fully_supported_kappa": 0.8309514087382598,
+     "sentences": 514,
+     "sentence_agreement": 0.9961089494163424,
+     "sentence_kappa": 0.8315582500409642
+    }
+   ]
+  }
+ }
+}

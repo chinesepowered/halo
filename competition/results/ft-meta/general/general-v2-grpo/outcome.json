@@ -1,0 +1,14 @@
+{
+ "gpu": "NVIDIA H200, 143771 MiB",
+ "steps": {
+  "ours": {
+   "flags": [
+    "--adapter",
+    "/ftmeta/checkpoints/v2-grpo"
+   ],
+   "exit_code": 0,
+   "seconds": 409.4
+  }
+ },
+ "function_seconds": 410.0
+}

@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 89.37532002048131,
+   "ours": 94.4042132982225,
+   "difference": 5.02889327774119,
+   "difference_ci": [
+    3.7370215551935324,
+    6.37538022752089
+   ],
+   "base_ci": [
+    87.70368222117958,
+    90.9781422669814
+   ],
+   "ours_ci": [
+    92.91596809942548,
+    95.74213152320114
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 98.69797381318119,
+   "ours": 98.8479262672811,
+   "difference": 0.14995245409990332,
+   "difference_ci": [
+    -0.32888996307215695,
+    0.6332630172998462
+   ],
+   "base_ci": [
+    98.04357604715545,
+    99.2971854474259
+   ],
+   "ours_ci": [
+    98.20336391437309,
+    99.41728329809725
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9522529441884281,
+   "ours": 0.9483870967741935,
+   "difference": -0.003865847414234569,
+   "difference_ci": [
+    -0.011240017806075694,
+    0.0032266458495966432
+   ],
+   "base_ci": [
+    0.9379083080499327,
+    0.9659708105394609
+   ],
+   "ours_ci": [
+    0.9332032190104805,
+    0.9623751938490079
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 166.85656913367757,
+   "ours": 258.1371199082043,
+   "difference": 91.28055077452672,
+   "difference_ci": [
+    85.75964362959982,
+    96.90641053082189
+   ],
+   "base_ci": [
+    160.03156089404106,
+    173.7675306889106
+   ],
+   "ours_ci": [
+    247.407374827138,
+    269.23389173162525
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/base-eval/low/Muse-Glimmer-30B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/medium-fetch/base-eval-medium/medium/Muse-Glimmer-30B"
+}

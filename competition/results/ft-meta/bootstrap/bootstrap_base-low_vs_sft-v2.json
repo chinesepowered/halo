@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 89.37532002048131,
+   "ours": 94.3365518250311,
+   "difference": 4.961231804549783,
+   "difference_ci": [
+    3.438482932973249,
+    6.486950933291926
+   ],
+   "base_ci": [
+    87.70368222117958,
+    90.9781422669814
+   ],
+   "ours_ci": [
+    92.67342704659444,
+    95.82240733664783
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 98.69797381318119,
+   "ours": 98.50961890132396,
+   "difference": -0.18835491185723185,
+   "difference_ci": [
+    -0.8727877322338737,
+    0.4275012963643837
+   ],
+   "base_ci": [
+    98.04357604715545,
+    99.2971854474259
+   ],
+   "ours_ci": [
+    97.64874553248066,
+    99.25097687476816
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9522529441884281,
+   "ours": 0.9611239119303635,
+   "difference": 0.00887096774193541,
+   "difference_ci": [
+    0.0019406347177617857,
+    0.016466725837454625
+   ],
+   "base_ci": [
+    0.9379083080499327,
+    0.9659708105394609
+   ],
+   "ours_ci": [
+    0.9483022660818715,
+    0.9733412143413592
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 166.85656913367757,
+   "ours": 164.62937464142283,
+   "difference": -2.227194492254739,
+   "difference_ci": [
+    -4.721251697028569,
+    0.23150435612844522
+   ],
+   "base_ci": [
+    160.03156089404106,
+    173.7675306889106
+   ],
+   "ours_ci": [
+    157.6932273472422,
+    171.74985492716417
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/base-eval/low/Muse-Glimmer-30B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/v2-fetch/sft-v2-eval/ours/checkpoint-81"
+}

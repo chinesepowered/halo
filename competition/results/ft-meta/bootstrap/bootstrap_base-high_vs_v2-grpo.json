@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 97.12713042206131,
+   "ours": 98.77477872869576,
+   "difference": 1.6476483066344514,
+   "difference_ci": [
+    0.9209556032706558,
+    2.4569300431369356
+   ],
+   "base_ci": [
+    95.94415853672696,
+    98.12993463929108
+   ],
+   "ours_ci": [
+    97.94560670183165,
+    99.44879709439995
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 98.963133640553,
+   "ours": 99.27035330261135,
+   "difference": 0.30721966205835827,
+   "difference_ci": [
+    -0.03885003885004359,
+    0.681818181818187
+   ],
+   "base_ci": [
+    98.32926479295851,
+    99.51201658976049
+   ],
+   "ours_ci": [
+    98.71512273533986,
+    99.73056197074673
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9427803379416283,
+   "ours": 0.9664618535586277,
+   "difference": 0.023681515616999382,
+   "difference_ci": [
+    0.015388478851752808,
+    0.032495475231968926
+   ],
+   "base_ci": [
+    0.9280824372759856,
+    0.9572446555819477
+   ],
+   "ours_ci": [
+    0.9539608172670387,
+    0.9780017533840836
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 425.83935742971886,
+   "ours": 163.8600114744693,
+   "difference": -261.9793459552495,
+   "difference_ci": [
+    -275.3912267048795,
+    -248.82073939533873
+   ],
+   "base_ci": [
+    407.9453750435564,
+    444.0687401529
+   ],
+   "ours_ci": [
+    157.66762166285278,
+    170.0564968336212
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/base-eval/high/Muse-Glimmer-30B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/modal/grpo-fetch/v2-grpo-eval/ours/v2-grpo"
+}
