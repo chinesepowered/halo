@@ -561,6 +561,15 @@ def main():
         callbacks=callbacks,
         **distributed_trainer_kwargs(args, parallelism_config, dataset_presharded=dataset_presharded),
     )
+    if (
+        getattr(sft_config, "use_liger_kernel", False)
+        and not parallelism_config.is_tp_mode
+        and not parallelism_config.is_pp_mode
+        and not parallelism_config.is_cp_mode
+    ):
+        from halo.model_loading.liger.cross_entropy import install_fused_head_loss_forward
+
+        install_fused_head_loss_forward(trainer.model)
     run_trainer(trainer, context, method_name="SFT", extra_start_log=[f"modality: {'vlm' if is_vlm else 'text'}"])
 
 
