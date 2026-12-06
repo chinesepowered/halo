@@ -405,3 +405,21 @@ Not staged: job and run minutes and dollars (HuggingFace Jobs listing; Modal app
   2,693 that fails the current scorer, an abstention whose second sentence cites nothing (the chosen replies), the
   entry's mean answer length of 137.9 characters (the rows), and the reasoning counts on the general check (1,557 of
   the entry's 1,590 replies and 1,579 of the base's: the general jobs' replies).
+
+GRPO pass 3 (the entry, run gemma4-grpo-r3, rank-96 fold on top of the SFT adapter gemma4-sft-answers)
+- Folders:
+  - gemma4-grpo-r3-eval/: same-job Modal H200 eval of shipped SFT (shipped.*) and GRPO pass 3 (grpo.*) on eval_items_v2.jsonl (581 items, seeds 0, 1 and 2, thinking on at low effort, temperature 1.0, top_p 0.95, top_k 64, --latency-probe 20).
+  - fresh/job-grpo-r3/: same-job Modal H200 eval of shipped SFT (shipped.*) and GRPO pass 3 (grpo.*) on fresh_items_dec3-4.jsonl (199 items, seeds 0-2).
+  - general/gemma4-grpo-r3-general/: same-job Modal H200 general check of base and GRPO pass 3 on 530 items (compare.txt from general_check.py compare).
+  - train/gemma4-grpo-r3/: meta.json (634 s total: merge 60 s, train 569 s, fold 3 s), adapter_config.json (rank 96, alpha 96), trainer_state.json (26 steps, 1 epoch).
+  - rows/gemma_r3.jsonl.report.json: 214 kept groups (856 rows; trap 74, guard 60, answer 50, form 17, bridge 13; guard capped at 60) from pooled rollouts on gemma4-sft-answers at eval settings; published as gemma_grpo (sha256 022c1e95a7b9015e...).
+  - bootstrap/gemma_r3_vs_shipped-samejob.json: main 95.6752 vs 94.8778 (+0.7973, 95% CI [+0.1656, +1.5030]); tokens 37.3907 vs 37.5909 (-0.2002, CI [-0.3910, +0.0040]).
+  - bootstrap/gemma_r3_fresh_vs_shipped-samejob.json: fresh 96.8813 vs 96.1153 (+0.7660, 95% CI [+0.0955, +1.5542]); tokens 36.2161 vs 36.6918 (-0.4757, CI [-0.8898, -0.0680]).
+  - grpo-attempt/: earlier GRPO tries kept in full: r1 (95.78 vs 95.22, +0.56, CI [-0.24, +1.49], did not clear 0) and r2 (92.51 vs 94.80, -2.30, over-trained 61 steps and dropped near-miss to 80.4%).
+- Honest rounding for GRPO pass 3 (against trained model):
+  - Main grounded score: 95.6 (95.6752 down) vs SFT same-job 94.9 (94.8778 up); bootstrap +0.7 (+0.1 to +1.5).
+  - Main output tokens: 37.4 (37.3907 up) vs SFT same-job 37.5 (37.5909 down) and base 476.6 (476.6087 down).
+  - Main latency: 0.30 s (0.2942 up) vs SFT same-job 0.27 s (0.2773 down) and base 2.04 s.
+  - Main near-miss strict: 89.7% (89.7778 down) vs SFT same-job 88.5% (88.4444 up); bridge strict 97.1% vs 95.3%; unanswerable strict 97.2% vs 96.3%; wrongful abstention 0.7% vs 0.9%.
+  - Fresh grounded score: 96.8 (96.8813 down) vs SFT same-job 96.2 (96.1153 up); bootstrap +0.7 (+0.09 to +1.5); fresh tokens 36.3 (36.2161 up) vs SFT 36.6 (36.6918 down).
+  - General check (530 items): math 92.3 -> 92.8 (+0.7, SE 0.8), knowledge 86.3 -> 85.6 (-0.5, SE 0.9), instruction following 85.9 -> 85.2 (-0.6, SE 1.7), tool use 93.9 -> 94.4 (+0.6, SE 0.6), abstained 0.0 -> 0.0, tokens 1119.9 -> 1064.7. No clear drop.

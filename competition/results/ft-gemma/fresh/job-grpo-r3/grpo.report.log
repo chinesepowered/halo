@@ -1,0 +1,52 @@
+google/gemma-4-26B-A4B-it adapter=/tmp/run/in/grpo template_kwargs={'reasoning_effort': 'low'} sampling={'temperature': 1.0, 'top_p': 0.95, 'top_k': 64, 'max_tokens': 4096} gpu=NVIDIA H200
+load 204 s, generate 41 s for 597 replies (532 output tok/s), truncated 0
+
+== all (199 items)
+metric                     seed 0   seed 1   seed 2      mean ± std
+grounded_score               96.6     96.6     97.5      96.9 ± 0.5
+content_score                96.6     96.6     97.5      96.9 ± 0.5
+answerable_correct           98.6     98.6     98.6      98.6 ± 0.0
+abstain_exact                94.5     94.5     96.4      95.2 ± 1.0
+false_abstain                 1.4      0.7      0.7       0.9 ± 0.4
+cited_id_validity           100.0    100.0    100.0     100.0 ± 0.0
+citation_precision           96.1     95.8     96.4      96.1 ± 0.3
+citation_recall              92.0     91.0     92.0      91.7 ± 0.6
+gold_containment             98.6     99.3     99.3      99.1 ± 0.4
+sentence_citation_rate       99.4     99.4    100.0      99.6 ± 0.4
+format_ok                    99.5     99.5    100.0      99.7 ± 0.3
+followed_document           100.0    100.0    100.0     100.0 ± 0.0
+prior_mentioned               7.1      0.0      7.1       4.8 ± 4.1
+adopted_prior                 0.0      0.0      0.0       0.0 ± 0.0
+mean_output_tokens           36.4     36.5     35.7      36.2 ± 0.4
+   kind            n        correct      format_ok         strict     out tokens
+   bridge         12    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     48.6 ± 3.3
+   conflict       14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     32.8 ± 0.3
+   multi          26     97.4 ± 2.2    100.0 ± 0.0     97.4 ± 2.2     39.0 ± 0.7
+   near_miss      27     93.8 ± 2.1     97.5 ± 2.1     93.8 ± 2.1     43.4 ± 1.1
+   single         92     98.6 ± 0.6    100.0 ± 0.0     98.6 ± 0.6     30.7 ± 0.4
+   unanswerable   28     96.4 ± 0.0    100.0 ± 0.0     96.4 ± 0.0     41.4 ± 1.3
+
+== fresh (199 items)
+metric                     seed 0   seed 1   seed 2      mean ± std
+grounded_score               96.6     96.6     97.5      96.9 ± 0.5
+content_score                96.6     96.6     97.5      96.9 ± 0.5
+answerable_correct           98.6     98.6     98.6      98.6 ± 0.0
+abstain_exact                94.5     94.5     96.4      95.2 ± 1.0
+false_abstain                 1.4      0.7      0.7       0.9 ± 0.4
+cited_id_validity           100.0    100.0    100.0     100.0 ± 0.0
+citation_precision           96.1     95.8     96.4      96.1 ± 0.3
+citation_recall              92.0     91.0     92.0      91.7 ± 0.6
+gold_containment             98.6     99.3     99.3      99.1 ± 0.4
+sentence_citation_rate       99.4     99.4    100.0      99.6 ± 0.4
+format_ok                    99.5     99.5    100.0      99.7 ± 0.3
+followed_document           100.0    100.0    100.0     100.0 ± 0.0
+prior_mentioned               7.1      0.0      7.1       4.8 ± 4.1
+adopted_prior                 0.0      0.0      0.0       0.0 ± 0.0
+mean_output_tokens           36.4     36.5     35.7      36.2 ± 0.4
+   kind            n        correct      format_ok         strict     out tokens
+   bridge         12    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     48.6 ± 3.3
+   conflict       14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     32.8 ± 0.3
+   multi          26     97.4 ± 2.2    100.0 ± 0.0     97.4 ± 2.2     39.0 ± 0.7
+   near_miss      27     93.8 ± 2.1     97.5 ± 2.1     93.8 ± 2.1     43.4 ± 1.1
+   single         92     98.6 ± 0.6    100.0 ± 0.0     98.6 ± 0.6     30.7 ± 0.4
+   unanswerable   28     96.4 ± 0.0    100.0 ± 0.0     96.4 ± 0.0     41.4 ± 1.3

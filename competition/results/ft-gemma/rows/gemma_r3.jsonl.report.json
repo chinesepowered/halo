@@ -1,0 +1,54 @@
+{
+ "whitecircle_scored": false,
+ "rollout_rows": 3915,
+ "whitecircle_checks": 20829,
+ "groups": 3915,
+ "fates": {
+  "all_alike": 3181,
+  "below_min_spread": 478,
+  "kept": 214,
+  "over_role_cap": 42
+ },
+ "kept_groups_by_kind": {
+  "single": 41,
+  "multi": 32,
+  "conflict": 20,
+  "bridge": 30,
+  "unanswerable": 27,
+  "near_miss": 64
+ },
+ "kept_groups_by_role": {
+  "answer": 50,
+  "guard": 60,
+  "bridge": 13,
+  "trap": 74,
+  "form": 17
+ },
+ "training_rows": 856,
+ "unscored_samples": 0,
+ "correctness_mean_by_kind": {
+  "bridge": 0.9179,
+  "conflict": 0.9586,
+  "multi": 0.9549,
+  "near_miss": 0.934,
+  "single": 0.9872,
+  "unanswerable": 0.9835
+ },
+ "kept_spread": {
+  "mean": 0.8516,
+  "min": 0.3
+ },
+ "settings": {
+  "keep": 4,
+  "min_spread": 0.3,
+  "max_groups": 100000,
+  "cap": [
+   [
+    "guard",
+    60
+   ]
+  ],
+  "seed": 0
+ },
+ "correctness_weight": 1.0
+}

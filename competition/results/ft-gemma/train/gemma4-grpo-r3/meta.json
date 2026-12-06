@@ -1,0 +1,25 @@
+{
+ "label": "gemma4-grpo-r3",
+ "tree": "trees/grounded-a0bcb2c39a183c7f.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-b2107f16-1772-2e31-cfca-aa5b5de3c4fb)",
+ "steps": [
+  {
+   "name": "merge",
+   "exit_code": 0,
+   "seconds": 60
+  },
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 569
+  },
+  {
+   "name": "fold",
+   "exit_code": 0,
+   "seconds": 3
+  }
+ ],
+ "adapter": "checkpoint-0",
+ "seconds": 634,
+ "failed": false
+}
