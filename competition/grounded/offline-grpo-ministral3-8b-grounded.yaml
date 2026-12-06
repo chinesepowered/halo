@@ -19,9 +19,9 @@ model_name_or_path: /tmp/run/merged
 use_liger_kernel: false               # Liger has no applier for this class; on, the run only warns
 
 # --- Dataset ---
-# The rows hfjobs_grpo.py uploads, written here in the job; its --data trains on other rows through a copy of this file.
+# The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
 dataset:
-- /tmp/run/data/grpo.jsonl
+- chinesepowered-nelson/halo-grounded-cite-or-abstain:ministral_grpo
 test_size: 0.03                       # a few held-out groups for the eval loss
 
 # --- LoRA ---
