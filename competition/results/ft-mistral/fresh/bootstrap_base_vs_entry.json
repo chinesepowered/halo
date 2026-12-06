@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 76.98863636363636,
+   "ours": 88.48905723905723,
+   "difference": 11.500420875420872,
+   "difference_ci": [
+    6.739753063028945,
+    16.55101989237277
+   ],
+   "base_ci": [
+    70.432078460039,
+    83.29465421054518
+   ],
+   "ours_ci": [
+    82.46929668199019,
+    93.87822197264659
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 78.28914141414141,
+   "ours": 90.00420875420876,
+   "difference": 11.71506734006735,
+   "difference_ci": [
+    7.234033437829115,
+    16.485097353278597
+   ],
+   "base_ci": [
+    71.85061179954798,
+    84.52384968832337
+   ],
+   "ours_ci": [
+    84.64735118884771,
+    94.83331475571408
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8316328397675427,
+   "ours": 0.919253203760246,
+   "difference": 0.08762036399270334,
+   "difference_ci": [
+    0.04814653467574377,
+    0.1302306298309706
+   ],
+   "base_ci": [
+    0.7792440948807617,
+    0.8812244468599191
+   ],
+   "ours_ci": [
+    0.8786180280871076,
+    0.954534163286445
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 44.73534338358459,
+   "ours": 40.820770519262986,
+   "difference": -3.914572864321606,
+   "difference_ci": [
+    -5.846783255086075,
+    -2.157340537353228
+   ],
+   "base_ci": [
+    42.37672966280679,
+    47.180612864077666
+   ],
+   "ours_ci": [
+    38.876294780353376,
+    42.76058563068776
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftmistral/base",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftmistral/tuned"
+}

@@ -1,0 +1,29 @@
+{
+ "label": "fresh1204-ftmistral",
+ "tree": "trees/grounded-6be6a06bb4442c0e.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-3573858f-351d-0c65-d6b8-0f4115198c24)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 128
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 144
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 277,
+ "failed": false
+}

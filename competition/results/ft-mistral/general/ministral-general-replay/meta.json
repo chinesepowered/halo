@@ -1,0 +1,19 @@
+{
+ "label": "ministral-general-replay",
+ "tree": "trees/grounded-c29e79353f8e8163.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-cd38a9ae-963c-abf8-edd4-1098edf0933e)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 148
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 157
+  }
+ ],
+ "seconds": 310,
+ "failed": false
+}

@@ -1,0 +1,40 @@
+mistralai/Ministral-3-8B-Instruct-2512-BF16 adapter=None template_kwargs={} sampling={'temperature': 0.15, 'top_p': 1.0, 'top_k': 0, 'max_tokens': 4096} gpu=NVIDIA H200
+load 86 s, generate 2 s for 60 replies (1324 output tok/s), truncated 0
+
+== all (60 items)
+metric                     seed 0      mean ± std
+grounded_score               89.1      89.1 ± 0.0
+content_score                93.0      93.0 ± 0.0
+answerable_correct           93.6      93.6 ± 0.0
+abstain_exact                92.3      92.3 ± 0.0
+false_abstain                 4.3       4.3 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           92.2      92.2 ± 0.0
+citation_recall              89.4      89.4 ± 0.0
+gold_containment             93.6      93.6 ± 0.0
+sentence_citation_rate       97.9      97.9 ± 0.0
+format_ok                    96.7      96.7 ± 0.0
+mean_output_tokens           44.6      44.6 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     43.9 ± 0.0
+   single         33     90.9 ± 0.0    100.0 ± 0.0     90.9 ± 0.0     35.9 ± 0.0
+   unanswerable   13     92.3 ± 0.0     84.6 ± 0.0     84.6 ± 0.0     67.5 ± 0.0
+
+== standard (60 items)
+metric                     seed 0      mean ± std
+grounded_score               89.1      89.1 ± 0.0
+content_score                93.0      93.0 ± 0.0
+answerable_correct           93.6      93.6 ± 0.0
+abstain_exact                92.3      92.3 ± 0.0
+false_abstain                 4.3       4.3 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           92.2      92.2 ± 0.0
+citation_recall              89.4      89.4 ± 0.0
+gold_containment             93.6      93.6 ± 0.0
+sentence_citation_rate       97.9      97.9 ± 0.0
+format_ok                    96.7      96.7 ± 0.0
+mean_output_tokens           44.6      44.6 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0     43.9 ± 0.0
+   single         33     90.9 ± 0.0    100.0 ± 0.0     90.9 ± 0.0     35.9 ± 0.0
+   unanswerable   13     92.3 ± 0.0     84.6 ± 0.0     84.6 ± 0.0     67.5 ± 0.0

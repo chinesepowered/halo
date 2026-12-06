@@ -1,0 +1,120 @@
+{"line": 12, "id": "tulu-oasst1_6063", "kind": "replay chat"}
+{"line": 83, "id": "train-r1-0472-q4", "kind": "unanswerable"}
+{"line": 99, "id": "hard_train-0414-q3", "kind": "bridge"}
+{"line": 115, "id": "hermes-a7f5d8ff-9892-494b-9d20-22488725d250", "kind": "replay tool_use"}
+{"line": 157, "id": "hard_train-0413-q6", "kind": "near_miss"}
+{"line": 173, "id": "tulu-personahub_v41mam575mu32wgm9hc5q9t4", "kind": "replay constrained_writing"}
+{"line": 180, "id": "tulu-ai2-adapt-dev/flan_v2_converted_66911", "kind": "replay reasoning"}
+{"line": 270, "id": "hard_train-0091-q4", "kind": "conflict"}
+{"line": 333, "id": "gsm8k-train-6744", "kind": "replay gsm8k_train"}
+{"line": 347, "id": "hermes-9d957d9d-e506-4aa7-b5d1-6e328458eb68", "kind": "replay tool_use"}
+{"line": 355, "id": "gsm8k-train-3307", "kind": "replay gsm8k_train"}
+{"line": 360, "id": "train-r2-0274-q3", "kind": "multi"}
+{"line": 385, "id": "hard_train-0000-q4", "kind": "conflict"}
+{"line": 404, "id": "tulu-oasst1_2340", "kind": "replay chat"}
+{"line": 410, "id": "hard_train-0003-q6", "kind": "near_miss"}
+{"line": 449, "id": "train-r1-0171-q1", "kind": "single"}
+{"line": 463, "id": "gsm8k-train-3854", "kind": "replay gsm8k_train"}
+{"line": 476, "id": "hermes-f1e3dd27-0f8b-4e69-9c7d-74759cc980c5", "kind": "replay tool_use"}
+{"line": 481, "id": "tulu-ai2-adapt-dev/flan_v2_converted_9370", "kind": "replay reasoning"}
+{"line": 575, "id": "train-r1-0420-q4", "kind": "unanswerable"}
+{"line": 643, "id": "tulu-personahub_48l5dj2i79x3nszp5w8bmyta", "kind": "replay constrained_writing"}
+{"line": 644, "id": "tulu-personas_math_easy_wisvithoeu2b1v1nuh968xn4", "kind": "replay math_word_problems"}
+{"line": 647, "id": "gsm8k-train-3537", "kind": "replay gsm8k_train"}
+{"line": 676, "id": "train-r1-0320-q3", "kind": "multi"}
+{"line": 699, "id": "hard_train-0176-q4", "kind": "conflict"}
+{"line": 707, "id": "hermes-b02aa8ba-4bdf-45e4-8f35-324d216dc8ec", "kind": "replay tool_use"}
+{"line": 737, "id": "tulu-personas_math_easy_yjlra0e1zqmql95ttlvdc0fd", "kind": "replay math_word_problems"}
+{"line": 742, "id": "hard_train-0208-q3", "kind": "bridge"}
+{"line": 771, "id": "hermes-5a0db2ad-1cb7-4dfe-ae50-d12d309b7b96", "kind": "replay tool_use"}
+{"line": 829, "id": "tulu-personahub_uyuucc0kozirr3q0hqpevtak", "kind": "replay constrained_writing"}
+{"line": 885, "id": "hard_train-0173-q4", "kind": "conflict"}
+{"line": 901, "id": "tulu-personahub_7a5vw78yqatwmnyrjdobb5ne", "kind": "replay constrained_writing"}
+{"line": 902, "id": "tulu-personahub_ysmzxc4vdmdmagbhsxfm8pun", "kind": "replay constrained_writing"}
+{"line": 903, "id": "hard_train-0307-q3", "kind": "bridge"}
+{"line": 918, "id": "tulu-ai2-adapt-dev/flan_v2_converted_87399", "kind": "replay reasoning"}
+{"line": 922, "id": "train-r1-0034-q4", "kind": "unanswerable"}
+{"line": 923, "id": "train-r2-0139-q3", "kind": "multi"}
+{"line": 924, "id": "tulu-ai2-adapt-dev/flan_v2_converted_1595", "kind": "replay reasoning"}
+{"line": 971, "id": "hard_train-0071-q4", "kind": "conflict"}
+{"line": 1147, "id": "train-r1-0163-q2", "kind": "single"}
+{"line": 1174, "id": "hard_train-0324-q3", "kind": "bridge"}
+{"line": 1177, "id": "tulu-ai2-adapt-dev/flan_v2_converted_82511", "kind": "replay reasoning"}
+{"line": 1206, "id": "train-r2-0281-q4", "kind": "unanswerable"}
+{"line": 1212, "id": "tulu-personahub_v39ke24xxx6341sbzdmweyzb", "kind": "replay constrained_writing"}
+{"line": 1240, "id": "tulu-ai2-adapt-dev/flan_v2_converted_17183", "kind": "replay reasoning"}
+{"line": 1244, "id": "tulu-personas_math_easy_ujns6wlv04xkqbshqw4hwz5a", "kind": "replay math_word_problems"}
+{"line": 1253, "id": "train-r2-0136-q1", "kind": "single"}
+{"line": 1254, "id": "tulu-personahub_afizwrooom9zif47ies5ichv", "kind": "replay constrained_writing"}
+{"line": 1296, "id": "hermes-0951fd9c-22ee-49a9-a611-7991704284cd", "kind": "replay tool_use"}
+{"line": 1307, "id": "hard_train-0167-q3", "kind": "bridge"}
+{"line": 1343, "id": "hard_train-0358-q6", "kind": "near_miss"}
+{"line": 1383, "id": "tulu-ai2-adapt-dev/flan_v2_converted_61654", "kind": "replay reasoning"}
+{"line": 1386, "id": "hard_train-0069-q3", "kind": "conflict"}
+{"line": 1403, "id": "gsm8k-train-4619", "kind": "replay gsm8k_train"}
+{"line": 1475, "id": "train-r1-0331-q1", "kind": "single"}
+{"line": 1484, "id": "hard_train-0262-q3", "kind": "bridge"}
+{"line": 1593, "id": "hard_train-0194-q5", "kind": "near_miss"}
+{"line": 1622, "id": "train-r1-0074-q4", "kind": "unanswerable"}
+{"line": 1690, "id": "train-r2-0384-q4", "kind": "unanswerable"}
+{"line": 1720, "id": "hard_train-0213-q3", "kind": "bridge"}
+{"line": 1728, "id": "tulu-personas_math_easy_6vykzk2f72m2m9o3dhohttis", "kind": "replay math_word_problems"}
+{"line": 1739, "id": "hard_train-0077-q3", "kind": "bridge"}
+{"line": 1742, "id": "tulu-personas_math_easy_l73kz27f42wee80pisanujap", "kind": "replay math_word_problems"}
+{"line": 1808, "id": "hard_train-0178-q3", "kind": "bridge"}
+{"line": 1841, "id": "tulu-personas_math_easy_buuvydgc8tzt460n838winqq", "kind": "replay math_word_problems"}
+{"line": 1849, "id": "hermes-5a212566-ef77-4ede-957a-a6cdb836a1f8", "kind": "replay tool_use"}
+{"line": 1900, "id": "train-r2-0263-q3", "kind": "multi"}
+{"line": 1907, "id": "train-r2-0264-q1", "kind": "single"}
+{"line": 1952, "id": "tulu-oasst1_3673", "kind": "replay chat"}
+{"line": 1955, "id": "hard_train-0330-q6", "kind": "near_miss"}
+{"line": 1970, "id": "train-r2-0377-q3", "kind": "multi"}
+{"line": 1993, "id": "tulu-personas_math_easy_7ogqgcdqxbh1ghla8ksjwlwi", "kind": "replay math_word_problems"}
+{"line": 2004, "id": "gsm8k-train-5753", "kind": "replay gsm8k_train"}
+{"line": 2038, "id": "hard_train-0304-q4", "kind": "conflict"}
+{"line": 2044, "id": "train-r2-0540-q3", "kind": "multi"}
+{"line": 2084, "id": "tulu-personas_math_easy_2ntzaj0zugje8tclm3185ypv", "kind": "replay math_word_problems"}
+{"line": 2132, "id": "tulu-ai2-adapt-dev/flan_v2_converted_21834", "kind": "replay reasoning"}
+{"line": 2134, "id": "tulu-personahub_tnb6ir1e6hhu3mk7eorex3qk", "kind": "replay constrained_writing"}
+{"line": 2175, "id": "gsm8k-train-6253", "kind": "replay gsm8k_train"}
+{"line": 2221, "id": "train-r2-0503-q1", "kind": "single"}
+{"line": 2248, "id": "tulu-oasst1_896", "kind": "replay chat"}
+{"line": 2280, "id": "gsm8k-train-6404", "kind": "replay gsm8k_train"}
+{"line": 2383, "id": "train-r2-0511-q1", "kind": "single"}
+{"line": 2390, "id": "tulu-personas_math_easy_nz9ixblvmp2iadce8s2uxrn8", "kind": "replay math_word_problems"}
+{"line": 2398, "id": "train-r1-0220-q4", "kind": "unanswerable"}
+{"line": 2444, "id": "gsm8k-train-1557", "kind": "replay gsm8k_train"}
+{"line": 2479, "id": "hard_train-0209-q4", "kind": "conflict"}
+{"line": 2499, "id": "train-r2-0091-q3", "kind": "multi"}
+{"line": 2528, "id": "hermes-f5bdb572-8bc0-4fca-b54f-65d4ec50455b", "kind": "replay tool_use"}
+{"line": 2569, "id": "hermes-92852b5b-0141-4b99-a199-09ea4629ce8c", "kind": "replay tool_use"}
+{"line": 2582, "id": "hard_train-0134-q6", "kind": "near_miss"}
+{"line": 2599, "id": "train-r1-0220-q2", "kind": "single"}
+{"line": 2621, "id": "hermes-f595b8d5-531a-4699-85bc-02620d4e1de8", "kind": "replay tool_use"}
+{"line": 2626, "id": "hard_train-0074-q4", "kind": "conflict"}
+{"line": 2659, "id": "tulu-personahub_mrwj7mtgngyar5w3ofyr26ry", "kind": "replay constrained_writing"}
+{"line": 2675, "id": "tulu-personas_math_easy_qj2ypzm3gitw21mvu658ei31", "kind": "replay math_word_problems"}
+{"line": 2685, "id": "tulu-oasst1_1426", "kind": "replay chat"}
+{"line": 2687, "id": "train-r1-0187-q3", "kind": "multi"}
+{"line": 2751, "id": "tulu-oasst1_1176", "kind": "replay chat"}
+{"line": 2758, "id": "hard_train-0242-q5", "kind": "near_miss"}
+{"line": 2765, "id": "tulu-personahub_bk6q29wqey1uyf5tu5f0tbdv", "kind": "replay constrained_writing"}
+{"line": 2854, "id": "tulu-ai2-adapt-dev/flan_v2_converted_21922", "kind": "replay reasoning"}
+{"line": 2870, "id": "tulu-oasst1_5752", "kind": "replay chat"}
+{"line": 2916, "id": "hard_train-0084-q5", "kind": "near_miss"}
+{"line": 2947, "id": "train-r1-0477-q4", "kind": "unanswerable"}
+{"line": 2955, "id": "tulu-oasst1_6649", "kind": "replay chat"}
+{"line": 2997, "id": "tulu-oasst1_5345", "kind": "replay chat"}
+{"line": 3017, "id": "hard_train-0056-q3", "kind": "bridge"}
+{"line": 3048, "id": "hard_train-0316-q5", "kind": "near_miss"}
+{"line": 3055, "id": "hard_train-0332-q5", "kind": "near_miss"}
+{"line": 3090, "id": "hard_train-0300-q2", "kind": "single"}
+{"line": 3101, "id": "train-r2-0272-q4", "kind": "unanswerable"}
+{"line": 3103, "id": "tulu-ai2-adapt-dev/flan_v2_converted_69408", "kind": "replay reasoning"}
+{"line": 3108, "id": "train-r2-0351-q3", "kind": "multi"}
+{"line": 3133, "id": "tulu-oasst1_4189", "kind": "replay chat"}
+{"line": 3145, "id": "train-r2-0527-q1", "kind": "single"}
+{"line": 3156, "id": "train-r2-0494-q4", "kind": "unanswerable"}
+{"line": 3220, "id": "hard_train-0399-q4", "kind": "conflict"}
+{"line": 3233, "id": "gsm8k-train-2712", "kind": "replay gsm8k_train"}
+{"line": 3245, "id": "train-r2-0109-q3", "kind": "multi"}

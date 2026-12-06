@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 91.04856996562067,
+   "ours": 91.24972569673031,
+   "difference": 0.2011557311096368,
+   "difference_ci": [
+    -1.8219916428967964,
+    2.2265966944350755
+   ],
+   "base_ci": [
+    88.19059995046017,
+    93.67105848486081
+   ],
+   "ours_ci": [
+    88.61201487643169,
+    93.72158705940544
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 92.53163631043816,
+   "ours": 94.17014117474946,
+   "difference": 1.638504864311301,
+   "difference_ci": [
+    0.1363695404945671,
+    3.2086638928537417
+   ],
+   "base_ci": [
+    89.95904134966882,
+    94.91426824466555
+   ],
+   "ours_ci": [
+    91.97097490992324,
+    96.1512358511648
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9079741568775601,
+   "ours": 0.9271045900183698,
+   "difference": 0.019130433140809644,
+   "difference_ci": [
+    0.007052158929807028,
+    0.031671695420640696
+   ],
+   "base_ci": [
+    0.8873700982301743,
+    0.927992538992562
+   ],
+   "ours_ci": [
+    0.9084927940274948,
+    0.9447555515030965
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 43.666092943201384,
+   "ours": 42.703384968445214,
+   "difference": -0.9627079747561709,
+   "difference_ci": [
+    -1.6918725492183053,
+    -0.27448916408668655
+   ],
+   "base_ci": [
+    42.44779372766056,
+    44.907519789658586
+   ],
+   "ours_ci": [
+    41.62892669412461,
+    43.771798817713446
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/ministral_eval_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/ministral-tuned-rft/tuned/adapter",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/ministral-tuned-r2/tuned/adapter"
+}

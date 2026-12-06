@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 72.79643040011705,
+   "ours": 78.37210152878356,
+   "difference": 5.575671128666514,
+   "difference_ci": [
+    1.975802269611154,
+    9.21917553710152
+   ],
+   "base_ci": [
+    68.29741955625866,
+    77.15620215790624
+   ],
+   "ours_ci": [
+    74.70993308110995,
+    81.94041880802817
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 81.16816619120766,
+   "ours": 82.51225221271305,
+   "difference": 1.3440860215053902,
+   "difference_ci": [
+    -1.4775459061854512,
+    4.211091320549001
+   ],
+   "base_ci": [
+    77.4206112487609,
+    84.78024731776476
+   ],
+   "ours_ci": [
+    79.03995905246458,
+    85.85590889318334
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8527844193591524,
+   "ours": 0.8409695442849755,
+   "difference": -0.01181487507417689,
+   "difference_ci": [
+    -0.02905745755157067,
+    0.005584799077780273
+   ],
+   "base_ci": [
+    0.8241022637705866,
+    0.8803967335272037
+   ],
+   "ours_ci": [
+    0.8140861676982748,
+    0.8672881815221332
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 44.86689615605278,
+   "ours": 46.54618473895582,
+   "difference": 1.679288582903041,
+   "difference_ci": [
+    0.8459307173959404,
+    2.5551866608712364
+   ],
+   "base_ci": [
+    43.54018767089238,
+    46.212928903813044
+   ],
+   "ours_ci": [
+    45.126413368377655,
+    47.97427018131594
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/partner-base/partner-base-ministral3-8b/default/Ministral-3-8B-Instruct-2512-BF16",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/ministral-fixed/base/Ministral-3-8B-Instruct-2512-BF16"
+}

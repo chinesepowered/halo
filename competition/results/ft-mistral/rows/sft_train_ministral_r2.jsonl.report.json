@@ -1,0 +1,39 @@
+{
+ "items": 3021,
+ "rollout_rows": 3016,
+ "excluded": 0,
+ "rows": 2566,
+ "by_kind": {
+  "single": 1345,
+  "multi": 198,
+  "unanswerable": 365,
+  "conflict": 241,
+  "near_miss": 324,
+  "bridge": 93
+ },
+ "no_qualifying_reply": {
+  "multi": 193,
+  "single": 64,
+  "unanswerable": 8,
+  "bridge": 115,
+  "near_miss": 30,
+  "conflict": 40
+ },
+ "qualifying_replies_per_item": {
+  "0": 450,
+  "1": 146,
+  "2": 136,
+  "3": 155,
+  "4": 302,
+  "5": 403,
+  "6": 492,
+  "7": 538,
+  "8": 394
+ },
+ "whitecircle": null,
+ "mean_characters": {
+  "every_reply": 183.0,
+  "chosen": 157.0
+ },
+ "with_reasoning": 0
+}

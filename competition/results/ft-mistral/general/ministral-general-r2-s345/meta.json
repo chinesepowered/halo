@@ -1,0 +1,19 @@
+{
+ "label": "ministral-general-r2-s345",
+ "tree": "trees/grounded-f681661f8c11e036.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-154ea42c-a017-1a29-80fb-93a49c8a3d21)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 147
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 178
+  }
+ ],
+ "seconds": 326,
+ "failed": false
+}

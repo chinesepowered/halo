@@ -1,0 +1,19 @@
+{
+ "label": "partner-base-ministral3-8b",
+ "tree": "trees/grounded-18bb74dd60ee779b.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-c1dd144b-9ed3-5c4b-c329-5eaf1980420d)",
+ "steps": [
+  {
+   "name": "default",
+   "exit_code": 0,
+   "seconds": 115
+  },
+  {
+   "name": "default.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 116,
+ "failed": false
+}

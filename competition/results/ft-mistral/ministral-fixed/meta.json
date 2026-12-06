@@ -1,0 +1,29 @@
+{
+ "label": "ministral-fixed",
+ "tree": "trees/grounded-9a63a8799847ebeb.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-b69dff71-2fd9-5d61-ba13-2bff60c16458)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 120
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 129
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 254,
+ "failed": false
+}

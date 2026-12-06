@@ -1,0 +1,13 @@
+{
+ "train_items": 35724,
+ "heldout_items": 199,
+ "train_documents": 1030,
+ "heldout_documents": 39,
+ "shared_doc_ids": [],
+ "shared_urls": [],
+ "near_duplicates": [],
+ "same_story_pairs": [],
+ "max_tfidf_cosine": 0.471,
+ "repeated_questions": [],
+ "similar_questions": []
+}

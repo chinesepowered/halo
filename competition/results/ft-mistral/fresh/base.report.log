@@ -1,0 +1,70 @@
+mistralai/Ministral-3-8B-Instruct-2512-BF16 adapter=None template_kwargs={} sampling={'temperature': 0.15, 'top_p': 1.0, 'top_k': 0, 'max_tokens': 4096} gpu=NVIDIA H200
+load 84 s, generate 11 s for 600 replies (2427 output tok/s), truncated 0
+latency: {"requests": 20, "mean_seconds": 0.25, "median_seconds": 0.23, "mean_output_tokens": 45.75, "output_tokens_per_second": 181.26}
+
+== all (199 items)
+metric                     seed 0   seed 1   seed 2      mean ± std
+grounded_score               77.0     77.0     77.0      77.0 ± 0.0
+content_score                77.7     78.2     78.9      78.3 ± 0.6
+answerable_correct           82.6     81.9     83.3      82.6 ± 0.7
+abstain_exact                72.7     74.5     74.5      73.9 ± 1.0
+false_abstain                12.5     11.8     11.1      11.8 ± 0.7
+cited_id_validity           100.0    100.0    100.0     100.0 ± 0.0
+citation_precision           84.4     82.8     82.4      83.2 ± 1.1
+citation_recall              80.9     79.5     77.8      79.4 ± 1.6
+gold_containment             84.7     83.3     85.4      84.5 ± 1.1
+sentence_citation_rate       89.4     91.0     89.4      89.9 ± 0.9
+format_ok                    89.9     91.0     87.9      89.6 ± 1.5
+followed_document            78.6     71.4     78.6      76.2 ± 4.1
+prior_mentioned               7.1      0.0      7.1       4.8 ± 4.1
+adopted_prior                 0.0      0.0      0.0       0.0 ± 0.0
+mean_output_tokens           44.6     44.3     45.3      44.7 ± 0.5
+   kind            n        correct      format_ok         strict     out tokens
+   bridge         12     33.3 ± 0.0    77.8 ± 12.7     33.3 ± 0.0     56.6 ± 4.3
+   conflict       14     73.8 ± 4.1     92.9 ± 7.1     69.0 ± 4.1     41.5 ± 0.9
+   multi          26     82.1 ± 5.9     89.7 ± 2.2     78.2 ± 2.2     44.3 ± 0.5
+   near_miss      27     71.6 ± 2.1     81.5 ± 3.7     69.1 ± 2.1     61.6 ± 3.1
+   single         92     90.6 ± 0.6     97.1 ± 1.7     90.2 ± 0.0     35.6 ± 0.5
+   unanswerable   28     76.2 ± 2.1     76.2 ± 2.1     76.2 ± 2.1     55.5 ± 1.1
+
+== standard (110 items)
+metric                     seed 0   seed 1   seed 2      mean ± std
+grounded_score               82.0     82.6     85.0      83.2 ± 1.6
+content_score                82.6     83.2     86.2      84.0 ± 1.9
+answerable_correct           90.2     91.5     93.9      91.9 ± 1.9
+abstain_exact                75.0     75.0     78.6      76.2 ± 2.1
+false_abstain                 4.9      3.7      2.4       3.7 ± 1.2
+cited_id_validity           100.0    100.0    100.0     100.0 ± 0.0
+citation_precision           91.7     92.5     91.6      91.9 ± 0.5
+citation_recall              84.1     84.1     85.4      84.6 ± 0.7
+gold_containment             92.7     92.7     95.1      93.5 ± 1.4
+sentence_citation_rate       90.1     90.3     91.0      90.5 ± 0.5
+format_ok                    90.9     90.9     91.8      91.2 ± 0.5
+mean_output_tokens           41.0     41.3     40.9      41.1 ± 0.2
+   kind            n        correct      format_ok         strict     out tokens
+   multi          26     82.1 ± 5.9     89.7 ± 2.2     78.2 ± 2.2     44.3 ± 0.5
+   single         56     96.4 ± 0.0     99.4 ± 1.0     95.8 ± 1.0     32.3 ± 0.6
+   unanswerable   28     76.2 ± 2.1     76.2 ± 2.1     76.2 ± 2.1     55.5 ± 1.1
+
+== hard (89 items)
+metric                     seed 0   seed 1   seed 2      mean ± std
+grounded_score               70.7     69.9     67.2      69.2 ± 1.8
+content_score                71.5     71.7     69.9      71.0 ± 1.0
+answerable_correct           72.6     69.4     69.4      70.4 ± 1.9
+abstain_exact                70.4     74.1     70.4      71.6 ± 2.1
+false_abstain                22.6     22.6     22.6      22.6 ± 0.0
+cited_id_validity           100.0    100.0    100.0     100.0 ± 0.0
+citation_precision           74.2     69.5     69.1      70.9 ± 2.9
+citation_recall              76.6     73.4     67.7      72.6 ± 4.5
+gold_containment             74.2     71.0     72.6      72.6 ± 1.6
+sentence_citation_rate       88.4     92.2     87.1      89.2 ± 2.6
+format_ok                    88.8     91.0     83.1      87.6 ± 4.1
+followed_document            78.6     71.4     78.6      76.2 ± 4.1
+prior_mentioned               7.1      0.0      7.1       4.8 ± 4.1
+adopted_prior                 0.0      0.0      0.0       0.0 ± 0.0
+mean_output_tokens           49.1     47.9     50.8      49.3 ± 1.4
+   kind            n        correct      format_ok         strict     out tokens
+   bridge         12     33.3 ± 0.0    77.8 ± 12.7     33.3 ± 0.0     56.6 ± 4.3
+   conflict       14     73.8 ± 4.1     92.9 ± 7.1     69.0 ± 4.1     41.5 ± 0.9
+   near_miss      27     71.6 ± 2.1     81.5 ± 3.7     69.1 ± 2.1     61.6 ± 3.1
+   single         36     81.5 ± 1.6     93.5 ± 4.2     81.5 ± 1.6     40.6 ± 0.7

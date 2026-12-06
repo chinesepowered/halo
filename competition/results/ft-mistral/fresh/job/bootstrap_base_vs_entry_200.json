@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 76.70846394984325,
+   "ours": 88.51619644723093,
+   "difference": 11.807732497387676,
+   "difference_ci": [
+    6.9844659556168045,
+    16.91995719019232
+   ],
+   "base_ci": [
+    70.10310943667798,
+    83.0598281229707
+   ],
+   "ours_ci": [
+    82.50000000000001,
+    93.90216260394031
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 78.00417972831765,
+   "ours": 90.03134796238244,
+   "difference": 12.027168234064789,
+   "difference_ci": [
+    7.5,
+    16.851786460656644
+   ],
+   "base_ci": [
+    71.47824118461702,
+    84.31970455124936
+   ],
+   "ours_ci": [
+    84.69499830030232,
+    94.83944647853505
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8264353736285326,
+   "ours": 0.9198151385651386,
+   "difference": 0.09337976493660605,
+   "difference_ci": [
+    0.05198070333640672,
+    0.13751580622285536
+   ],
+   "base_ci": [
+    0.7713652116816089,
+    0.8786057581016586
+   ],
+   "ours_ci": [
+    0.8801739429296328,
+    0.954723039729088
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 44.85,
+   "ours": 40.78666666666667,
+   "difference": -4.063333333333333,
+   "difference_ci": [
+    -6.028911703653835,
+    -2.3083932422717437
+   ],
+   "base_ci": [
+    42.47207743343129,
+    47.326254236103836
+   ],
+   "ours_ci": [
+    38.86057317323481,
+    42.71921619258779
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftmistral/base/Ministral-3-8B-Instruct-2512-BF16",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftmistral/tuned/adapter"
+}

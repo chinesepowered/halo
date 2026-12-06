@@ -1,0 +1,42 @@
+{
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+ "config": "competition/grounded/sft-ministral3-8b-grounded-lora.yaml",
+ "template_kwargs": {},
+ "prompts": 1450,
+ "rows": 1415,
+ "kept_by_stratum": {
+  "chat": 297,
+  "reasoning": 250,
+  "math_word_problems": 200,
+  "constrained_writing": 295,
+  "gsm8k_train": 150,
+  "tool_use": 223
+ },
+ "dropped": {
+  "constrained_writing: cut_at_max_tokens": 5,
+  "tool_use: not_one_call": 24,
+  "chat: cut_at_max_tokens": 3,
+  "tool_use: renders_differently": 3
+ },
+ "with_reasoning": 0,
+ "with_tool_calls": 223,
+ "sampling": {
+  "temperature": 0.15,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 4096,
+  "seed": 0
+ },
+ "prompt_tokens": {
+  "median": 79.0,
+  "max": 1280
+ },
+ "output_tokens": {
+  "mean": 600.7103448275863,
+  "max": 4096
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 73.2,
+ "generate_seconds": 74.4
+}
