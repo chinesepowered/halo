@@ -1,0 +1,45 @@
+data/bundles_eval.jsonl
+data/bundles_hard_eval.jsonl
+data/bundles_hard_pilot.jsonl
+data/bundles_hard_train.jsonl
+data/bundles_pilot.jsonl
+data/bundles_train.jsonl
+data/eval_items_v2.jsonl
+data/items_eval.jsonl
+data/items_eval_final.jsonl
+data/items_eval_final_variants.before-fix.jsonl
+data/items_eval_final_variants.jsonl
+data/items_hard_eval.jsonl
+data/items_hard_pilot.jsonl
+data/items_hard_train.jsonl
+data/items_pilot.jsonl
+data/items_pilot_final.jsonl
+data/items_pilot_trial-A.jsonl
+data/items_pilot_trial-B.jsonl
+data/items_pilot_trial-C.jsonl
+data/items_rl.jsonl
+data/items_rl_v2.before-variants.jsonl
+data/items_rl_v2.jsonl
+data/items_rl_v2_clean.jsonl
+data/items_similar_to_heldout.jsonl
+data/items_train.jsonl
+data/old/items_eval.jsonl
+data/old/items_eval_final.jsonl
+data/old/items_eval_final_variants.jsonl
+data/pool_sft_v2.jsonl
+data/pool_sft_v2_head200.jsonl
+converted to items by as_items.py: orig_crawl_docs_eval.items.jsonl
+converted to items by as_items.py: orig_crawl_docs_train.items.jsonl
+converted to items by as_items.py: orig_documents_eval.items.jsonl
+converted to items by as_items.py: orig_documents_pilot.items.jsonl
+converted to items by as_items.py: orig_documents_train.items.jsonl
+converted to items by as_items.py: pub_gemma4_sft.items.jsonl
+converted to items by as_items.py: pub_glimmer_grpo.items.jsonl
+converted to items by as_items.py: pub_glimmer_sft.items.jsonl
+converted to items by as_items.py: pub_gptoss_sft.items.jsonl
+converted to items by as_items.py: pub_inkling_sft.items.jsonl
+converted to items by as_items.py: pub_ministral_sft.items.jsonl
+converted to items by as_items.py: pub_nemotron_sft.items.jsonl
+converted to items by as_items.py: pub_qwen_sft.items.jsonl
+# sources of the converted files: data/documents_{train,eval,pilot}.jsonl, data/crawl/docs_{train,eval}.jsonl, and the
+# published rows glimmer_sft, glimmer_grpo, qwen3.5-4b_sft, nemotron_sft, ministral_sft, gpt-oss_sft, gemma4_sft, inkling_sft

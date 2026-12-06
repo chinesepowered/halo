@@ -1,0 +1,40 @@
+thinkingmachines/Inkling-2-Mini adapter=/tmp/run/in/adapter template_kwargs={'reasoning_effort': 'low'} sampling={'temperature': 1.0, 'top_p': 1.0, 'top_k': 0, 'max_tokens': 4096} gpu=NVIDIA H200
+load 104 s, generate 9 s for 60 replies (1132 output tok/s), truncated 0
+
+== all (60 items)
+metric                     seed 0      mean ± std
+grounded_score               96.2      96.2 ± 0.0
+content_score                96.2      96.2 ± 0.0
+answerable_correct          100.0     100.0 ± 0.0
+abstain_exact                92.3      92.3 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           97.2      97.2 ± 0.0
+citation_recall              92.6      92.6 ± 0.0
+gold_containment            100.0     100.0 ± 0.0
+sentence_citation_rate      100.0     100.0 ± 0.0
+format_ok                   100.0     100.0 ± 0.0
+mean_output_tokens          164.9     164.9 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    199.9 ± 0.0
+   single         33    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    137.1 ± 0.0
+   unanswerable   13     92.3 ± 0.0    100.0 ± 0.0     92.3 ± 0.0    197.7 ± 0.0
+
+== standard (60 items)
+metric                     seed 0      mean ± std
+grounded_score               96.2      96.2 ± 0.0
+content_score                96.2      96.2 ± 0.0
+answerable_correct          100.0     100.0 ± 0.0
+abstain_exact                92.3      92.3 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           97.2      97.2 ± 0.0
+citation_recall              92.6      92.6 ± 0.0
+gold_containment            100.0     100.0 ± 0.0
+sentence_citation_rate      100.0     100.0 ± 0.0
+format_ok                   100.0     100.0 ± 0.0
+mean_output_tokens          164.9     164.9 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    199.9 ± 0.0
+   single         33    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    137.1 ± 0.0
+   unanswerable   13     92.3 ± 0.0    100.0 ± 0.0     92.3 ± 0.0    197.7 ± 0.0

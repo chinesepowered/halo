@@ -1,0 +1,22 @@
+{
+ "grounded": 2723,
+ "replay_available": 1349,
+ "replay_wanted": 1167,
+ "replay_used": 1167,
+ "rows": 3890,
+ "replay_share": 0.3,
+ "seed": 0,
+ "tool_rows": 137,
+ "columns": [
+  "messages",
+  "reasoning_effort",
+  "tools"
+ ],
+ "message_keys": [
+  "role",
+  "content",
+  "reasoning_content",
+  "tool_calls"
+ ],
+ "sha256": "9af95e534688301ae7ae87b969eb8628d2e0abd5df56066cd443af754f0a64d7"
+}

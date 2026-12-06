@@ -1,0 +1,30 @@
+{
+ "label": "grpo-inkling2-r3p2",
+ "tree": "trees/grounded-107e41b052cf182b.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-3e776154-08a8-e27b-8e56-88a368e17ba4)",
+ "steps": [
+  {
+   "name": "merge",
+   "exit_code": 0,
+   "seconds": 46
+  },
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 2413
+  },
+  {
+   "name": "fold",
+   "exit_code": 0,
+   "seconds": 3
+  },
+  {
+   "name": "engine",
+   "exit_code": 0,
+   "seconds": 4
+  }
+ ],
+ "adapter": "checkpoint-0",
+ "seconds": 2470,
+ "failed": false
+}

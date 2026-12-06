@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 86.41835016835017,
+   "ours": 89.70749158249158,
+   "difference": 3.2891414141414117,
+   "difference_ci": [
+    0.1643534460960899,
+    6.531653353349135
+   ],
+   "base_ci": [
+    81.18218339554298,
+    91.22258129569406
+   ],
+   "ours_ci": [
+    85.31296773260466,
+    93.72799743618405
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.7878787878788,
+   "ours": 92.42424242424242,
+   "difference": 3.636363636363626,
+   "difference_ci": [
+    1.0416666666666572,
+    6.535947712418306
+   ],
+   "base_ci": [
+    83.62573099415205,
+    93.50321720025109
+   ],
+   "ours_ci": [
+    88.0503144654088,
+    96.2962962962963
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9714506172839507,
+   "ours": 0.9745370370370371,
+   "difference": 0.0030864197530864335,
+   "difference_ci": [
+    -0.007180650037792891,
+    0.012394005847953162
+   ],
+   "base_ci": [
+    0.9571212083826819,
+    0.9847023635833091
+   ],
+   "ours_ci": [
+    0.9585185185185185,
+    0.9885847268841916
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 203.97989949748742,
+   "ours": 187.463986599665,
+   "difference": -16.51591289782243,
+   "difference_ci": [
+    -26.441459827174114,
+    -7.390054725859256
+   ],
+   "base_ci": [
+    181.8620285087719,
+    230.56283220224833
+   ],
+   "ours_ci": [
+    169.27342635817988,
+    208.1685506098991
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftinkling/base",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftinkling/tuned"
+}

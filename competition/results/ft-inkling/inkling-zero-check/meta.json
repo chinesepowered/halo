@@ -1,0 +1,29 @@
+{
+ "label": "inkling-zero-check",
+ "tree": "trees/grounded-4cea3a116921b4ef.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-bcebe6ce-8f92-4fcc-a466-ed1752ee1368)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 149
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "zero",
+   "exit_code": 0,
+   "seconds": 131
+  },
+  {
+   "name": "zero.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 282,
+ "failed": false
+}

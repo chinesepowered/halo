@@ -1,0 +1,19 @@
+{
+ "label": "inkling2-general",
+ "tree": "trees/grounded-e215431467b26e97.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-49b77df0-72e6-d058-a963-e9cbc7614b51)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 258
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 241
+  }
+ ],
+ "seconds": 501,
+ "failed": false
+}

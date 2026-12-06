@@ -1,0 +1,50 @@
+{
+ "split": "hard_eval",
+ "bundles": 39,
+ "generated": 219,
+ "kept_after_checks": 180,
+ "written": 176,
+ "written_unanswerable": 53,
+ "outcomes": {
+  "kept": 180,
+  "verifier_found_answer": 17,
+  "duplicate_question_in_split": 11,
+  "verifier_passages_differ": 4,
+  "gold_count": 2,
+  "gold_answer_length": 1,
+  "verifier_answer_differs": 1,
+  "gold_answer_not_in_reply": 1,
+  "reply_format": 1,
+  "gold_answer_not_in_gold_passages": 1
+ },
+ "outcome_rates": {
+  "kept": 0.8219,
+  "verifier_found_answer": 0.0776,
+  "duplicate_question_in_split": 0.0502,
+  "verifier_passages_differ": 0.0183,
+  "gold_count": 0.0091,
+  "gold_answer_length": 0.0046,
+  "verifier_answer_differs": 0.0046,
+  "gold_answer_not_in_reply": 0.0046,
+  "reply_format": 0.0046,
+  "gold_answer_not_in_gold_passages": 0.0046
+ },
+ "outcomes_by_kind": {
+  "bridge:gold_answer_not_in_gold_passages": 1,
+  "bridge:kept": 22,
+  "bridge:verifier_passages_differ": 2,
+  "conflict:duplicate_question_in_split": 2,
+  "conflict:gold_answer_length": 1,
+  "conflict:gold_answer_not_in_reply": 1,
+  "conflict:kept": 32,
+  "conflict:reply_format": 1,
+  "conflict:verifier_answer_differs": 1,
+  "near_miss:duplicate_question_in_split": 4,
+  "near_miss:kept": 57,
+  "near_miss:verifier_found_answer": 17,
+  "single:duplicate_question_in_split": 5,
+  "single:gold_count": 2,
+  "single:kept": 69,
+  "single:verifier_passages_differ": 2
+ }
+}

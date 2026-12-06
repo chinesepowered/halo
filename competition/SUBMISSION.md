@@ -5,41 +5,55 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-inkling
+- Model: thinkingmachines/Inkling-2-Mini
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: modal, baseten, nebius, firecrawl
+- Team lead: @chinesepowered
+- Branch of the public fork that holds the final code: ft-inkling
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We trained one LoRA adapter on Inkling-2-Mini with Halo, only on the model's own replies. At low thinking effort, which the eval pins, the tuned model answers only from 1 to 5 web documents from November and December 2026, cites a passage after every sentence, and replies exactly "The documents do not answer this question." when they do not hold the answer. Rounds 1 and 2 are self-distillation with Halo's SFT trainer. Round 3 adds two passes of Halo's offline GRPO, rewarded by the eval's scoring rules: each samples the model 8 times on 899 RL-pool items, keeps groups whose rewards span at least 0.3, trains a rank-32 adapter on the merged model and folds it in with `concat_lora.py`. Pass 1 (174 groups) came out 1.6 points above round 2, interval -0.4 to +3.7, so pass 2 ran on 171 groups from two draws of pass 1's model.
+
+The eval runs in vLLM's nightly image, which loads the looped model, and `engine_adapter.py` renames the adapter's keys for its LoRA loader.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The tuned model scores 95.4 on the 581-item grounded eval against 85.3 for the base at low effort; a paired bundle bootstrap puts the difference at +10.1, 95% interval +8.0 to +12.5. All are means over seeds 0, 1 and 2 on one H200, rounded against the tuned model.
+
+| Point | Base | Tuned |
+|---|---:|---:|
+| Grounded / content score | 85.3 / 88.2 | 95.4 / 96.6 |
+| Near-miss / unanswerable items correct and well formed, % | 69.8 / 80.1 | 92.8 / 93.5 |
+| Output tokens per reply / latency in seconds | 194.2 / 0.96 | 186.0 / 1.52 |
+| Base at default effort: grounded / output tokens | 88.0 / 288.1 | 95.4 / 186.0 |
+| Round 2, SFT only, before GRPO: grounded | 89.9 | 95.4 |
+| Fresh items (199): grounded, base / round 2 in one job | 86.5 / 93.0 | 94.6 |
+| General check: math / knowledge, % | 96.3 / 87.4 | 96.2 / 88.6 |
+| General check: instruction following / tool use, % | 90.6 / 94.5 | 92.5 / 93.8 |
+
+The entry leads the base at default effort by +7.5 (+5.5 to +9.4) at 102.2 fewer output tokens, and round 2 by +5.6 (+3.5 to +7.7). No general-check task drops by over 2 paired standard errors. On fresh items it is level with round 2 in one job, +1.7 (-0.4 to +3.9); the base's fresh replies come from an earlier job, in which round 2 scored 89.7.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/grounded/run_eval.sh --model thinkingmachines/Inkling-2-Mini --latency-probe 20 --adapter chinesepowered-nelson/inkling-2-mini-cite-or-abstain
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run it from the branch's root on one GPU, with no token, inside `vllm/vllm-openai:nightly-3d7020db2ea8e435eee38150c48bb758d9e34749`; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base, and `--template-kwargs reasoning_effort=null` sets the default effort. Training is `finetune.command` in `halo:hopper-1.3.0`.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing beyond Halo and the third-party models, data and services the writeup lists with licenses: Inkling-2-Mini, vLLM's nightly image, GLM-5.3 on Baseten, gpt-4.1-mini, DeepSeek-V4-Pro on Nebius as a judge, Firecrawl, the Tulu 3 SFT mixture, Hermes function calling v1, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-inkling.html.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Most of the lead is the reply form: in some wording the base already declines in 432 of 441 replies to abstention items and the entry in 434. The eval items decided that pass 2 ran; on the fresh items, which no training decision saw, the entry is level with round 2. Each pass trained once, at seed 42. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @chinesepowered, 2026-12-02

@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 85.26442835198596,
+   "ours": 87.08214468583132,
+   "difference": 1.8177163338453681,
+   "difference_ci": [
+    -0.22628953283192163,
+    3.959254378882044
+   ],
+   "base_ci": [
+    82.38166481130433,
+    87.93772152808091
+   ],
+   "ours_ci": [
+    84.4263351642384,
+    89.64729244869368
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.16107087996488,
+   "ours": 90.42681588764538,
+   "difference": 2.2657450076804935,
+   "difference_ci": [
+    0.5033840741603575,
+    4.074811556720068
+   ],
+   "base_ci": [
+    85.40033861333737,
+    90.73151912074637
+   ],
+   "ours_ci": [
+    87.86583086018261,
+    92.79635190161727
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9630696364567332,
+   "ours": 0.9633896569380441,
+   "difference": 0.0003200204813109675,
+   "difference_ci": [
+    -0.0057060446450965,
+    0.006111238532109943
+   ],
+   "base_ci": [
+    0.9517103909465022,
+    0.9736635441955224
+   ],
+   "ours_ci": [
+    0.95221698950679,
+    0.9738489328294656
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 194.27366609294322,
+   "ours": 186.3746414228342,
+   "difference": -7.899024670109014,
+   "difference_ci": [
+    -12.026363218810513,
+    -3.96954545815494
+   ],
+   "base_ci": [
+    183.62297744802146,
+    205.9084476567558
+   ],
+   "ours_ci": [
+    176.8219697319482,
+    196.61367101311154
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/inkling/inkling-base/low/Inkling-2-Mini",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/inkling/inkling2-tuned/tuned/adapter"
+}

@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 86.41835016835017,
+   "ours": 94.6885521885522,
+   "difference": 8.27020202020202,
+   "difference_ci": [
+    4.686407431580731,
+    12.141935375957921
+   ],
+   "base_ci": [
+    81.18218339554298,
+    91.22258129569406
+   ],
+   "ours_ci": [
+    91.14025320541465,
+    97.74588994953544
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.7878787878788,
+   "ours": 95.22306397306397,
+   "difference": 6.435185185185176,
+   "difference_ci": [
+    3.161899854696469,
+    10.123004815961458
+   ],
+   "base_ci": [
+    83.62573099415205,
+    93.50321720025109
+   ],
+   "ours_ci": [
+    91.73952539458264,
+    98.27591962504938
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9714506172839507,
+   "ours": 0.9739197530864198,
+   "difference": 0.0024691358024691024,
+   "difference_ci": [
+    -0.0053209745535619125,
+    0.010645227788084756
+   ],
+   "base_ci": [
+    0.9571212083826819,
+    0.9847023635833091
+   ],
+   "ours_ci": [
+    0.9585230043708305,
+    0.9876155223515263
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 203.97989949748742,
+   "ours": 190.19765494137354,
+   "difference": -13.78224455611388,
+   "difference_ci": [
+    -23.861910714285695,
+    -4.506893078608311
+   ],
+   "base_ci": [
+    181.8620285087719,
+    230.56283220224833
+   ],
+   "ours_ci": [
+    171.51568689668275,
+    213.06882483022662
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/inkling-grpo/runs/fresh-base199/Inkling-2-Mini",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/inkling-grpo/runs/fresh-inkling2-r2r3/r3/r3"
+}

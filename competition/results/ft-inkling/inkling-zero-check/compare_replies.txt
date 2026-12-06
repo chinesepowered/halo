@@ -1,0 +1,16 @@
+34 of 60 replies identical
+differs: ('eval-r1-0001-q3', 0)
+  a: '<|content_thinking|>The user asks: "What percent of the adults recommended a single dose of RSV vaccine had already received one as of October 31, 2026?"\n\nNeed identify which adults are recommended a single dose of RSV vaccine. From D1.P8: CDC recommends a single dose of RSV vaccine for all adults 7'
+  b: '<|content_thinking|>The user asks: "What percent of the adults recommended a single dose of RSV vaccine had already received one as of October 31, 2026?"\n\nNeed identify which adults are recommended a single dose of RSV vaccine. From D1.P8: CDC recommends a single dose of RSV vaccine for all adults 7'
+differs: ('eval-r1-0003-q1', 0)
+  a: '<|content_thinking|>The user asks: Until what time does the Wind Advisory remain in effect on Tuesday, December 1? Need answer from docs. D1.P3 says: A Wind Advisory will start at 4 a.m. on Tuesday, December 1, and remain in effect until 3 p.m. So answer: until 3 p.m. P3. Need cite.<|end_message|><|'
+  b: '<|content_thinking|>The user asks: Until what time does the Wind Advisory remain in effect on Tuesday, December 1? Need answer from documents. Search D1.P3: "A Wind Advisory will start at 4 a.m. on Tuesday, December 1, and remain in effect until 3 p.m." So answer: 3 p.m. Cite D1.P3. Need concise one'
+differs: ('eval-r1-0003-q2', 0)
+  a: '<|content_thinking|>The user asks: Which film\'s Los Angeles premiere did Warner Bros. postpone because of the storm? Need answer from documents. Need cite. Let\'s inspect D1.P6: "Warner Bros. has postponed the planned Los Angeles premiere of Dune 3 at the TCL Chinese Theater in Hollywood and reschedu'
+  b: '<|content_thinking|>The user asks: Which film\'s Los Angeles premiere did Warner Bros. postpone because of the storm? Need answer from documents. Need cite. Let\'s inspect D1.P6: "Warner Bros. has postponed the planned Los Angeles premiere of Dune 3 at the TCL Chinese Theater in Hollywood and reschedu'
+differs: ('eval-r1-0003-q4', 0)
+  a: '<|content_thinking|>The user asks how many people Stoner Rec Center emergency shelter can hold during the storm. I need to check documents. D1 mentions Stoner Rec Center opens as shelter but no capacity. No other docs provided besides D1? Only D1 in prompt. So answer: documents do not answer. Need o'
+  b: '<|content_thinking|>The user asks how many people Stoner Rec Center emergency shelter can hold during the storm. I need to check documents. D1 mentions Stoner Rec Center opens as shelter but no capacity. D2? Not provided in user message? Only D1 and D2? The prompt shows Document D1 then D2? Actually'
+differs: ('eval-r1-0004-q1', 0)
+  a: '<|content_thinking|>The user asks a simple date question. Need answer using documents. Need cite. Document D1 states announced on November 12, 2026 in D1.P1 and table D1.P2, sources D1.P12. Answer concise with citation. Ensure citing passage. Final: November 12, 2026 [D1.P1] [D1.P2].<|end_message|><'
+  b: '<|content_thinking|>The user asks a simple date question. Need answer using documents. D1.P1 says announced on November 12, 2026. D1.P2 also lists UCIe 4.0 (Nov 12, 2026). Answer briefly with citation.<|end_message|><|message_model|><|content_text|>The UCIe Consortium announced the UCIe 4.0 specific'

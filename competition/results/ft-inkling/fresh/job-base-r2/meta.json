@@ -1,0 +1,29 @@
+{
+ "label": "fresh1204-ftinkling",
+ "tree": "trees/grounded-6be6a06bb4442c0e.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-3094f653-84cb-eb69-cf20-f6594ccb46ce)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 221
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 190
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 415,
+ "failed": false
+}

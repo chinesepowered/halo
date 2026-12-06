@@ -1,0 +1,29 @@
+{
+ "label": "fresh-inkling2-r2r3",
+ "tree": "trees/grounded-107e41b052cf182b.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-4f7bb680-b491-13bb-bf64-b2a6e38c42e9)",
+ "steps": [
+  {
+   "name": "r2",
+   "exit_code": 0,
+   "seconds": 256
+  },
+  {
+   "name": "r2.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "r3",
+   "exit_code": 0,
+   "seconds": 178
+  },
+  {
+   "name": "r3.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 439,
+ "failed": false
+}

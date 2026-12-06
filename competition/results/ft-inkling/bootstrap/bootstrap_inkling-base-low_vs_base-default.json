@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 85.26442835198596,
+   "ours": 87.94528564113818,
+   "difference": 2.680857289152229,
+   "difference_ci": [
+    0.5263740042087783,
+    4.917036445818405
+   ],
+   "base_ci": [
+    82.38166481130433,
+    87.93772152808091
+   ],
+   "ours_ci": [
+    85.61396277564104,
+    90.23897757496562
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.16107087996488,
+   "ours": 91.25886913905346,
+   "difference": 3.0977982590885773,
+   "difference_ci": [
+    1.2207616502053302,
+    5.019836187688463
+   ],
+   "base_ci": [
+    85.40033861333737,
+    90.73151912074637
+   ],
+   "ours_ci": [
+    88.94477212381884,
+    93.44320669967897
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9630696364567332,
+   "ours": 0.9567332309267793,
+   "difference": -0.006336405529953848,
+   "difference_ci": [
+    -0.013443066740928208,
+    0.0005708089088115455
+   ],
+   "base_ci": [
+    0.9517103909465022,
+    0.9736635441955224
+   ],
+   "ours_ci": [
+    0.9445614350851932,
+    0.9683819764464926
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 194.27366609294322,
+   "ours": 288.18875502008035,
+   "difference": 93.91508892713713,
+   "difference_ci": [
+    81.85072448864372,
+    106.96576601161806
+   ],
+   "base_ci": [
+    183.62297744802146,
+    205.9084476567558
+   ],
+   "ours_ci": [
+    267.21060490356024,
+    310.79153234367334
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/inkling/inkling-base/low/Inkling-2-Mini",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/inkling/inkling-base/default/Inkling-2-Mini"
+}

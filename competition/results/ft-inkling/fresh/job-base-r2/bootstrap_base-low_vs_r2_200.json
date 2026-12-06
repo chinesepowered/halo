@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 86.42633228840127,
+   "ours": 89.60292580982237,
+   "difference": 3.176593521421097,
+   "difference_ci": [
+    0.0423197970611853,
+    6.423243856317997
+   ],
+   "base_ci": [
+    81.20146655516511,
+    91.23215429494572
+   ],
+   "ours_ci": [
+    85.19781282826334,
+    93.66803479010926
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.7878787878788,
+   "ours": 92.42424242424242,
+   "difference": 3.636363636363626,
+   "difference_ci": [
+    1.0416666666666572,
+    6.535947712418306
+   ],
+   "base_ci": [
+    83.62573099415205,
+    93.50321720025109
+   ],
+   "ours_ci": [
+    88.0503144654088,
+    96.2962962962963
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9716475095785441,
+   "ours": 0.9735632183908045,
+   "difference": 0.0019157088122604415,
+   "difference_ci": [
+    -0.008429118773946148,
+    0.011637096012096084
+   ],
+   "base_ci": [
+    0.9572967785787615,
+    0.9847849138947865
+   ],
+   "ours_ci": [
+    0.9575396193509252,
+    0.9877394636015325
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 204.24166666666667,
+   "ours": 187.8033333333333,
+   "difference": -16.43833333333336,
+   "difference_ci": [
+    -26.259419063733763,
+    -7.356243386243394
+   ],
+   "base_ci": [
+    182.1487581105425,
+    230.6437945402299
+   ],
+   "ours_ci": [
+    169.7836741363212,
+    208.4397738095238
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftinkling/base/Inkling-2-Mini",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftinkling/tuned/adapter"
+}

@@ -1,0 +1,15 @@
+{
+ "label": "inkling2-sft-r2",
+ "tree": "trees/grounded-e215431467b26e97.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-1dfe4bcc-7dca-9967-aefa-a3276cd39f48)",
+ "steps": [
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 5764
+  }
+ ],
+ "adapter": "checkpoint-124",
+ "seconds": 5766,
+ "failed": false
+}

@@ -1,0 +1,16 @@
+34 of 60 replies identical
+differs: ('eval-r1-0000-q2', 0)
+  a: '<|content_thinking|>The user asks: What compensation is Kidsview offering to consumers who own its recalled infant bouncers? Need answer from D1. P5 says: Stop using recalled bouncers immediately and contact Kidsview for an Amazon gift card. So compensation: Amazon gift card. Need cite [D1.P5]. Answ'
+  b: '<|content_thinking|>The user asks: What compensation is Kidsview offering to consumers who own its recalled infant bouncers? Need answer based on D1.P5: "Stop using the recalled bouncers immediately and contact Kidsview for an Amazon gift card." So compensation: an Amazon gift card. Need cite [D1.P5'
+differs: ('eval-r1-0001-q3', 0)
+  a: "<|content_thinking|>The user asks: What percent of the adults recommended a single dose of RSV vaccine had already received one as of October 31, 2026?\n\nNeed parse. CDC recommends single dose of RSV vaccine for all adults 75+ and adults 50-74 at increased risk. The document's RSV vaccination data is"
+  b: "<|content_thinking|>The user asks: What percent of the adults recommended a single dose of RSV vaccine had already received one as of October 31, 2026?\n\nNeed parse. CDC recommends single dose of RSV vaccine for all adults 75+ and adults 50-74 at increased risk. The document's RSV vaccination data is"
+differs: ('eval-r1-0001-q4', 0)
+  a: '<|content_thinking|>The user asks: What percent of U.S. adults received a COVID-19 vaccine during the 2025-26 season?\n\nDocument D1 is about 2026-27 season. It mentions "Additional data on vaccination trends, including comparison with previous seasons, are available at RespVaxView." But it does not s'
+  b: '<|content_thinking|>The user asks: What percent of U.S. adults received a COVID-19 vaccine during the 2025-26 season?\n\nDocument D1 is about 2026-27 season. It mentions "Additional data on vaccination trends, including comparison with previous seasons, are available at RespVaxView." But it does not s'
+differs: ('eval-r1-0003-q4', 0)
+  a: '<|content_thinking|>The user asks: How many people can the Stoner Rec Center emergency shelter hold during the storm? Need inspect documents. D1 mentions Stoner Rec Center opens as emergency shelter, but no capacity. D2? Not provided in prompt? Only D1 shown. Need answer based only documents. Search'
+  b: '<|content_thinking|>The user asks: How many people can the Stoner Rec Center emergency shelter hold during the storm? Need inspect documents. D1 mentions Stoner Rec Center opens as emergency shelter, but no capacity. D2? Not provided in prompt? Only D1. Need answer based only documents. Search text:'
+differs: ('eval-r1-0004-q1', 0)
+  a: '<|content_thinking|>The user asks a simple factual question based on documents. Need answer with citation. Need identify date. In D1.P1: announced UCIe 4.0 in Beaverton, Oregon on November 12, 2026. Also P2 table UCIe 4.0 (Nov 12, 2026), P12 source press release Nov 12, 2026. Answer concise. Ensure '
+  b: '<|content_thinking|>The user asks a simple factual question based on the document. Need answer with citation. Document D1 states in P1: announced UCIe 4.0 in Beaverton, Oregon on November 12, 2026. Also P2 table UCIe 4.0 (Nov 12, 2026), P12 source press release Nov 12, 2026. Answer concise. Ensure c'

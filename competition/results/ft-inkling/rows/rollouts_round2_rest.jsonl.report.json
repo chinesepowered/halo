@@ -1,0 +1,36 @@
+{
+ "model": "thinkingmachines/Inkling-2-Mini",
+ "profile": "thinkingmachines/Inkling-2-Mini",
+ "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/tmp/run/in/adapter",
+ "template_kwargs": {
+  "reasoning_effort": "low"
+ },
+ "answer_only": false,
+ "items": 2081,
+ "rows": 2081,
+ "samples": 8324,
+ "kept_samples": 8324,
+ "distinct_completions": 8321,
+ "dropped": {},
+ "with_reasoning": 8320,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 1500,
+  "seed": 1
+ },
+ "prompt_tokens": {
+  "median": 2853,
+  "max": 7442
+ },
+ "output_tokens": {
+  "mean": 140.67335415665545,
+  "max": 1353
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 154.5,
+ "generate_seconds": 404.4,
+ "output_tokens_per_second": 2895.2
+}
