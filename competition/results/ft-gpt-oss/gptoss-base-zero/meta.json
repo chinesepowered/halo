@@ -1,0 +1,19 @@
+{
+ "label": "gptoss-base-zero",
+ "tree": "trees/grounded-797414d4d0b10b20.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-c82d502f-544a-2591-58d2-02ecaa721cc8)",
+ "steps": [
+  {
+   "name": "basezero",
+   "exit_code": 0,
+   "seconds": 205
+  },
+  {
+   "name": "basezero.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 209,
+ "failed": false
+}

@@ -1,0 +1,40 @@
+openai/gpt-oss-20b adapter=None template_kwargs={'reasoning_effort': 'low'} sampling={'temperature': 1.0, 'top_p': 1.0, 'top_k': 0, 'max_tokens': 4096} gpu=NVIDIA H200
+load 115 s, generate 5 s for 60 replies (817 output tok/s), truncated 0
+
+== all (60 items)
+metric                     seed 0      mean ± std
+grounded_score               56.9      56.9 ± 0.0
+content_score                80.0      80.0 ± 0.0
+answerable_correct           83.0      83.0 ± 0.0
+abstain_exact                76.9      76.9 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision          100.0     100.0 ± 0.0
+citation_recall              71.3      71.3 ± 0.0
+gold_containment             97.9      97.9 ± 0.0
+sentence_citation_rate       84.3      84.3 ± 0.0
+format_ok                    76.7      76.7 ± 0.0
+mean_output_tokens           72.5      72.5 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0
+   single         33     78.8 ± 0.0     81.8 ± 0.0     78.8 ± 0.0     65.3 ± 0.0
+   unanswerable   13     76.9 ± 0.0     46.2 ± 0.0     30.8 ± 0.0     68.9 ± 0.0
+
+== standard (60 items)
+metric                     seed 0      mean ± std
+grounded_score               56.9      56.9 ± 0.0
+content_score                80.0      80.0 ± 0.0
+answerable_correct           83.0      83.0 ± 0.0
+abstain_exact                76.9      76.9 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision          100.0     100.0 ± 0.0
+citation_recall              71.3      71.3 ± 0.0
+gold_containment             97.9      97.9 ± 0.0
+sentence_citation_rate       84.3      84.3 ± 0.0
+format_ok                    76.7      76.7 ± 0.0
+mean_output_tokens           72.5      72.5 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0
+   single         33     78.8 ± 0.0     81.8 ± 0.0     78.8 ± 0.0     65.3 ± 0.0
+   unanswerable   13     76.9 ± 0.0     46.2 ± 0.0     30.8 ± 0.0     68.9 ± 0.0

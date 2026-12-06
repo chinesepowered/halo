@@ -1,0 +1,16 @@
+31 of 60 replies identical
+differs: ('eval-r1-0000-q1', 0)
+  a: '<|channel|>analysis<|message|>We need answer: number of units recalled: 29,000. Cite D1.P9.<|end|><|start|>assistant<|channel|>final<|message|>29,000 units of the Baby\u202fBrezza SuperFast Sterilizer Dryer have been recalled. [D1.P9]'
+  b: '<|channel|>analysis<|message|>We need answer: number of units recalled: 29,000. Cite D1.P9.<|end|><|start|>assistant<|channel|>final<|message|>The Baby Brezza SuperFast Sterilizer Dryer recall covers 29,000 units. [D1.P9]'
+differs: ('eval-r1-0001-q4', 0)
+  a: '<|channel|>analysis<|message|>Need info 2025-26 season not present. Documents only 2026-27. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They provide vaccination rates for the 2026‑27 season only. [D1.P1]'
+  b: '<|channel|>analysis<|message|>Need info 2025-26 season not present. Documents only 2026-27. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They provide vaccination rates for the 2026‑27 season, not the 2025‑26 season '
+differs: ('eval-r1-0003-q1', 0)
+  a: '<|channel|>analysis<|message|>Need to cite from D1.P3. It says Wind Advisory will start at 4 a.m. Tuesday and remain until 3 p.m. So answer: 3 p.m.<|end|><|start|>assistant<|channel|>final<|message|>The Wind Advisory on Tuesday, December\u202f1 ends at 3\u202fp.m. [D1.P3]'
+  b: '<|channel|>analysis<|message|>Need wind advisory end time: D1.P3 says Wind Advisory will start at 4 a.m. Tuesday and remain until 3 p.m. [D1.P3]<|end|><|start|>assistant<|channel|>final<|message|>The Wind Advisory begins at 4\u202fa.m. on Tuesday, December\u202f1 and remains in effect until 3\u202fp.m. that day. ['
+differs: ('eval-r1-0003-q2', 0)
+  a: '<|channel|>analysis<|message|>Need cite. The document says: Warner Bros. postponed the planned Los Angeles premiere of Dune 3 at the TCL Chinese Theater. So answer.<|end|><|start|>assistant<|channel|>final<|message|>Warner\u202fBros. postponed the planned Los\u202fAngeles premiere of *Dune\u202f3* at the TCL\u202fChine'
+  b: '<|channel|>analysis<|message|>Need cite. The document says: Warner Bros. postponed the planned Los Angeles premiere of Dune 3 at the TCL Chinese Theater. So answer.<|end|><|start|>assistant<|channel|>final<|message|>Warner\u202fBros. postponed the Los\u202fAngeles premiere of **“Dune\u202f3.”** [D1.P6]'
+differs: ('eval-r1-0004-q1', 0)
+  a: '<|channel|>analysis<|message|>We need date: from D1.P1 says announced Nov 12, 2026. Also table. Cite.<|end|><|start|>assistant<|channel|>final<|message|>The UCIe Consortium announced the UCIe\u202f4.0 specification on November\u202f12,\u202f2026【D1.P1】【D1.P2】.'
+  b: '<|channel|>analysis<|message|>We need date: November 12, 2026. Cite [D1.P1] and [D1.P2] or [D1.P1] states.<|end|><|start|>assistant<|channel|>final<|message|>The UCIe Consortium announced the UCIe\u202f4.0 specification on\u202fNovember\u202f12,\u202f2026\u202f[D1.P1][D1.P2].'

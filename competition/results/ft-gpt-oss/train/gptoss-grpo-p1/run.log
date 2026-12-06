@@ -1,0 +1,1035 @@
+12/04/2026 12:14:31 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1035] 2026-12-04 12:14:31,292 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:14:31,293 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:14:31 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+12/04/2026 12:14:31 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/run/data/grpo.jsonl] Main (rank 0)...
+12/04/2026 12:14:31 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/run/data/grpo.jsonl
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 210 examples [00:00, 10477.65 examples/s]
+12/04/2026 12:14:32 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/run/data/grpo.jsonl] Main (rank 0) completed
+12/04/2026 12:14:32 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0)...
+filtering empty prompt (train):   0%|          | 0/203 [00:00<?, ? examples/s]filtering empty prompt (train): 100%|██████████| 203/203 [00:00<00:00, 10520.48 examples/s]
+12/04/2026 12:14:32 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0) completed
+12/04/2026 12:14:32 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0)...
+filtering empty prompt (test):   0%|          | 0/7 [00:00<?, ? examples/s]filtering empty prompt (test): 100%|██████████| 7/7 [00:00<00:00, 1602.71 examples/s]
+12/04/2026 12:14:32 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0) completed
+12/04/2026 12:14:32 - INFO - halo.data.sources.corpus - Normalizing dataset schemas before concatenation...
+12/04/2026 12:14:32 - INFO - halo.data.sources.corpus - Concatenating 1 training datasets
+12/04/2026 12:14:32 - INFO - halo.data.sources.corpus - Concatenating 1 test datasets
+12/04/2026 12:14:32 - INFO - halo.data.sources.loading - Training data after schema normalization: 203
+12/04/2026 12:14:32 - INFO - halo.data.sources.loading - Columns in training dataset: ['prompt', 'completions', 'rewards', 'reasoning_effort']
+12/04/2026 12:14:32 - INFO - halo.data.sources.loading - Test data after schema normalization: 7
+12/04/2026 12:14:32 - INFO - halo.data.sources.loading - Columns in test dataset: ['prompt', 'completions', 'rewards', 'reasoning_effort']
+[INFO|configuration_utils.py:1035] 2026-12-04 12:14:32,583 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:14:32,584 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:14:32 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+12/04/2026 12:14:32 - INFO - halo.model_loading.liger.dispatch - Liger disabled by parallelism: geglu, swiglu
+12/04/2026 12:14:32 - INFO - halo.model_loading.liger.dispatch - Applying Liger Kernel for gpt_oss: {'rope': True, 'cross_entropy': True, 'fused_linear_cross_entropy': False, 'rms_norm': True, 'swiglu': False}
+12/04/2026 12:14:32 - INFO - halo.model_loading.liger.applier - Liger Kernel applied to gpt_oss: apply_liger_kernel_to_gpt_oss(rope), RMSNorm(GptOssRMSNorm), CrossEntropy
+12/04/2026 12:14:32 - INFO - halo.model_loading.liger.dispatch - ✓ Liger Kernel applied for gpt_oss
+[INFO|configuration_utils.py:1035] 2026-12-04 12:14:32,688 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:14:32,689 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:14:34 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 12:14:34 - WARNING - halo.distributed.expert_parallel.config - Distributed not initialized - using single process mode
+12/04/2026 12:14:34 - INFO - halo.distributed.expert_parallel.config - EP Config (node-local): ep_size=1, ep_group_size=1, world_size=1
+12/04/2026 12:14:34 - INFO - halo.distributed.expert_parallel.config -   NVLink domains=1, GPUs/domain=1
+12/04/2026 12:14:34 - INFO - halo.distributed.expert_parallel.config -   Gradient sync: 1 ranks
+12/04/2026 12:14:34 - INFO - halo.distributed.expert_parallel.config - EP and DP work orthogonally - experts can receive tokens from any batch
+[INFO|auto.py:282] 2026-12-04 12:14:34,132 >> 
+[WARNING|logging.py:340] 2026-12-04 12:14:34,133 >> MXFP4 quantization requires the `kernels` package: Please install a compatible version (0.18.2 <= version < 0.19.0), e.g. `pip install kernels==0.18.2`We will default to dequantizing the model to bf16.
+[INFO|modeling_utils.py:761] 2026-12-04 12:14:34,134 >> loading weights file /tmp/run/merged/model.safetensors.index.json
+[INFO|configuration_utils.py:1154] 2026-12-04 12:14:34,136 >> Generate config GenerationConfig {
+  "eos_token_id": 200002,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 199999,
+  "use_cache": true
+}
+
+[INFO|configuration_utils.py:1108] 2026-12-04 12:14:37,079 >> loading configuration file /tmp/run/merged/generation_config.json
+[INFO|configuration_utils.py:1154] 2026-12-04 12:14:37,079 >> Generate config GenerationConfig {
+  "bos_token_id": 199998,
+  "do_sample": true,
+  "eos_token_id": [
+    200002,
+    199999,
+    200012
+  ],
+  "pad_token_id": 199999
+}
+
+12/04/2026 12:14:37 - INFO - halo.model_loading.buffer_repair - Fixed 1 rotary embedding inv_freq buffer(s) to float32
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patching model for EP with DeepEP (ep_size=1)
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config - EP Config finalized: ep_size=1 distribution, ep_group_size=1, 32 experts
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config -   - Global rank 0, EP rank 0: 32 experts (indices 0-31)
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config - Expert and Data Parallelism work orthogonally:
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config -   - 1 ranks total, 1 EP groups
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config -   - Each EP group has 1 ranks, 1-way expert distribution
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.config -   - All 1 ranks participate in gradient sync (DP)
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.0.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.1.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.2.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.3.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.4.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.5.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.6.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.7.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.8.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.9.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.10.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.11.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.12.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.13.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.14.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.15.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.16.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.17.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.18.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.19.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.20.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.21.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.22.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.23.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 12:14:37 - INFO - halo.distributed.expert_parallel.parallelize - Patched 24 MoE layers for EP with DeepEP
+12/04/2026 12:14:37 - INFO - halo.model_loading.parallel.loader - Model loaded with Grouped GEMM EP layers (no EP distribution)
+12/04/2026 12:14:37 - INFO - halo.models.attention.gpt_oss_sinks - Kept pretrained attention sinks live and frozen in 24 GptOss layers
+12/04/2026 12:14:37 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 12:14:37 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 12:14:37 - INFO - halo.entrypoints.model_setup - Tokenizer: TokenizersBackend(name_or_path='/tmp/run/merged', vocab_size=199998, model_max_length=8192, padding_side='right', truncation_side='right', special_tokens={'bos_token': '<|startoftext|>', 'eos_token': '<|return|>', 'pad_token': '<|endoftext|>'}, added_tokens_decoder={
+	199998: AddedToken("<|startoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	199999: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200000: AddedToken("<|reserved_200000|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200001: AddedToken("<|reserved_200001|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200002: AddedToken("<|return|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200003: AddedToken("<|constrain|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200004: AddedToken("<|reserved_200004|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200005: AddedToken("<|channel|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200006: AddedToken("<|start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200007: AddedToken("<|end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200008: AddedToken("<|message|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200009: AddedToken("<|reserved_200009|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200010: AddedToken("<|reserved_200010|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200011: AddedToken("<|reserved_200011|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200012: AddedToken("<|call|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200013: AddedToken("<|reserved_200013|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200014: AddedToken("<|reserved_200014|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200015: AddedToken("<|reserved_200015|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200016: AddedToken("<|reserved_200016|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200017: AddedToken("<|reserved_200017|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200018: AddedToken("<|endofprompt|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+})
+12/04/2026 12:14:37 - INFO - halo.entrypoints.model_setup - Model config: GptOssConfig {
+  "_halo_liger_applied_config": {
+    "cross_entropy": true,
+    "fused_linear_cross_entropy": false,
+    "rms_norm": true,
+    "rope": true,
+    "swiglu": false
+  },
+  "_halo_sinks_reset": false,
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "dtype": "bfloat16",
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:14:38 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0)...
+Applying chat templates (num_proc=18):   0%|          | 0/203 [00:00<?, ? examples/s]Applying chat templates (num_proc=18):   6%|▌         | 12/203 [00:01<00:29,  6.37 examples/s]Applying chat templates (num_proc=18):  24%|██▎       | 48/203 [00:02<00:05, 28.49 examples/s]Applying chat templates (num_proc=18):  46%|████▌     | 93/203 [00:02<00:01, 63.69 examples/s]Applying chat templates (num_proc=18):  62%|██████▏   | 126/203 [00:02<00:00, 84.44 examples/s]Applying chat templates (num_proc=18):  78%|███████▊  | 159/203 [00:02<00:00, 111.46 examples/s]Applying chat templates (num_proc=18): 100%|██████████| 203/203 [00:02<00:00, 155.14 examples/s]Applying chat templates (num_proc=18): 100%|██████████| 203/203 [00:02<00:00, 68.60 examples/s] 
+num_proc must be <= 7. Reducing num_proc to 7 for dataset of size 7.
+12/04/2026 12:14:41 - WARNING - datasets.arrow_dataset - num_proc must be <= 7. Reducing num_proc to 7 for dataset of size 7.
+Applying chat templates (num_proc=7):   0%|          | 0/7 [00:00<?, ? examples/s]Applying chat templates (num_proc=7):  14%|█▍        | 1/7 [00:01<00:08,  1.37s/ examples]Applying chat templates (num_proc=7):  71%|███████▏  | 5/7 [00:01<00:00,  4.35 examples/s]Applying chat templates (num_proc=7): 100%|██████████| 7/7 [00:01<00:00,  4.15 examples/s]
+12/04/2026 12:14:43 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0) completed
+12/04/2026 12:14:43 - INFO - halo.entrypoints.data_setup - Example(s) from train dataset:
+12/04/2026 12:14:43 - INFO - halo.entrypoints.data_setup - {'prompt': "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\nReasoning: low\n\n# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|><|start|>developer<|message|># Instructions\n\nYou answer questions using only the documents in the user's message. Each document is split into passages, and each passage starts with its id in square brackets, such as [D1.P3].\n\nRules:\n1. Use only what the documents state. Do not add facts from outside knowledge.\n2. Cite after every claim: end each sentence with the ids of the passages that support it, in square brackets, such as [D1.P3] or [D1.P3][D2.P1]. Cite only ids that appear in the documents.\n3. Answer briefly and directly, in one to three sentences.\n4. If the documents do not contain the answer, reply exactly: The documents do not answer this question. You may add one sentence saying what the documents do cover, with its citation.<|end|><|start|>user<|message|>Document D1: Charter Review Board approves Guilford County school, addresses district comparability challenges\nPublished: 2026-11-12\n\n[D1.P1] Lovira Academy had hoped to serve 100 students in grades 8-12 in its first year, according to the OCS snapshot, expanding to 206 students in grades 6-12 by year five.\nSchool founder Cindy Ramirez described an “urgent crisis of early warning disengagement” for students in four area counties. Lovira, she said, was “strategically positioned” as a regional commuter hub to offer students trauma-informed instruction within a small secondary school.\n“We create an environment where students stop running from school and start running toward their own potential,” Ramirez said.\nCSRB members commended Lovira’s purpose but expressed widespread concern about the budget and overall lack of readiness.\n“It’s a very lean first year. Your surplus is just over $9,000,” CSRB Vice Chair Bruce Friend said. “There’s just not any room for error whatsoever in this budget.”\n\n[D1.P2] “What you’re attempting will take a lot of resources,” Haire said. She noted that insufficient staff and funding make it difficult to meet students’ needs.\n“Try to do it in a way that ensures success rather than hoping for success,” CSRB member Todd Godbey told Ramirez. “I want you to do it right.”\nLovira has the right to file an appeal with the State Board of Education (SBE) within 10 days of the CSRB’s decision.\nPreparatory Leadership Academy (PLA) has one more chance to win over the CSRB.\nA repeat applicant, PLA appeared before the CSRB last October. Then, CSRB members expressed concerns over the budget, leadership, limited community support, and application inconsistencies.\nSchool leaders said they had diversified the board of advisers and strengthened community connections — and have a commitment for a “great location.”\n\n[D1.P3] PLA plans to open in Gastonia with 250 K-3 students, along with a combined “sibling class” for grades 4-5, according to the OCS snapshot. By its fifth year, PLA would serve 350 K-5 students.\nWhile CSRB members acknowledged updates, they remained concerned about the budget.\n“I don’t think it’s an accurate picture of what it’s going to cost to run this school,” Godbey said.\n“They clearly listened to us from last October (and) made some improvements across the board,” Friend said. “The one area that perhaps didn’t change significantly was the budget.”\nAnother 2026 applicant, Darden-Perry Academy, lost its appeal to the SBE last week. The CSRB denied the school’s application in September, with the appeals hearing taking place on Nov. 3. The SBE voted to uphold the CSRB’s denial on Nov. 5.\n\n[D1.P4] Catty Moore, the appeals committee chair, said Darden-Perry failed to provide evidence it could open on an accelerated schedule. She also cited concerns about the school’s financial viability and enrollment prospects, along with a lack of specificity in the education plan.\nAmendments\nFollowing approval of another delay, Granite Charter is slated for a 2029 opening, five years after its initial approval.\nThe school expects to serve as an anchor tenant for a residential community, Ashton Woods, in Pittsboro, school leaders said.\n“We are still resoundingly supported” by community stakeholders, board chair Holly Fraccaro said.\nWhile the local area includes some private schools, “public schools are not coming out of the ground at the rate that they need them to,” she said.\n\n[D1.P5] “I do think Chatham County needs a school like this,” CSRB Chair John Eldridge said, noting Granite Charter’s emphasis on skills and career readiness. He served on Granite’s original board but resigned to serve on the CSRB.\nTwo CSRB members were uncomfortable with the long runway to launch.\n“We would be approving an application that’s five years removed from all the original intent,” Haire said. “I won’t be supporting that.”\n“I echo the same concern,” Sanchez said.\nGranite Charter will enter the RTO process in 2028.\nFollowing termination of their EMO agreement, Bonnie Cone Classical Academy and Bonnie Cone Leadership Academy will now transition to independent operations.\nCharter One was an “amazing partner,” Brian Puckett, the board vice chair, told the CSRB. However, leaders want “a more local feel.”\nCSRB members questioned the $1.9 million settlement to exit the EMO contract, which will be paid out over eight years.\n\n[D1.P6] “There was a ton of negotiation, and that is the lowest that we were able to get them,” Puckett said.\n“The $1.9 (million) negotiated amount is for services already rendered,” the board’s attorney Katie Cornetto clarified. “It’s a reduction.”\nThree partners — Charter Success Partners, Great Hearts, and HeartHaven Education — are under contract to help with the transition, leaders said.\nDuring discussion, CSRB members addressed challenges in terminating EMO agreements.\n“We all know that the outs on these contracts are nearly impossible,” Sanchez said.\n“Both parties want this,” Friend said. “I don’t think we can play the role of marriage counselor and force them to stay together.”\nCSRB also approved a mission statement revision for Central Park School for Children.\nRenewal presentations\nPrior to school updates, CSRB members heard a presentation from Jenna Cook of OCS outlining state renewal guidelines, which shape OCS recommendations.\n\n[D1.P7] However, the CSRB makes final determinations for schools not meeting statutory criteria for a 10-year renewal, choosing among seven, five, and three-year terms — or nonrenewal, if warranted. Schools meeting 10-year renewal criteria — stipulating three years of clean audits, compliance, and academic comparability to the district in which the charter is located — are renewed automatically for that term.\nState guidelines define “comparability” as “a proficiency score that is no less than 5 points of the local school administrative unit’s Composite score based on EOG/EOC courses offered.”\nThese are the renewal guidelines OCS follows:\nHere are the 11 schools that shared renewal presentations:\nView their presentations and OCS data sheets here.\nWith the exception of Shining Rock, the schools are all continually low-performing (CLP).\n\nQuestion: How many students is Granite Charter expected to serve at its Pittsboro location?<|end|>", 'completions': ['<|start|>assistant<|channel|>analysis<|message|>We need info on Granite Charter expected to serve at Pittsboro location. In D1.P4: "The school expects to serve as an anchor tenant for a residential community, Ashton Woods, in Pittsboro, school leaders said." It doesn\'t say number. No number. So answer: The documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They note that Granite Charter will be an anchor tenant in Pittsboro’s Ashton Woods community but do not specify how many students it expects to serve. [D1.P4]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need to find Granite Charter expected to serve at Pittsboro location. In D1.P4: “The school expects to serve as an anchor tenant for a residential community, Ashton Woods, in Pittsboro, school leaders said.” No number given. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. The documents mention Granite Charter’s plan to open in Pittsboro and serve as an anchor tenant for Ashton Woods, but they do not specify a student enrollment figure [D1.P4].<|return|>', "<|start|>assistant<|channel|>analysis<|message|>We need answer: From D1.P4: Granite Charter expects to serve as anchor tenant for residential community, Ashton Woods, in Pittsboro. Does it state number? It doesn't give number. So documents don't answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They mention Granite Charter’s plans for Pittsboro but do not specify the student enrollment number [D1.P4].<|return|>", '<|start|>assistant<|channel|>analysis<|message|>Need cite D1.P4.<|end|><|start|>assistant<|channel|>final<|message|>Granite Charter expects to serve as an anchor tenant for the residential community of Ashton Woods in Pittsboro, but the documents do not specify how many students it will serve there. [D1.P4]<|return|>'], 'rewards': [1.0, 1.0, 1.0, 0.0], 'reasoning_effort': 'low'}
+12/04/2026 12:14:43 - INFO - halo.entrypoints.data_setup - Example(s) from test dataset:
+12/04/2026 12:14:43 - INFO - halo.entrypoints.data_setup - {'prompt': '<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\nReasoning: low\n\n# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|><|start|>developer<|message|># Instructions\n\nYou answer questions using only the documents in the user\'s message. Each document is split into passages, and each passage starts with its id in square brackets, such as [D1.P3].\n\nRules:\n1. Use only what the documents state. Do not add facts from outside knowledge.\n2. Cite after every claim: end each sentence with the ids of the passages that support it, in square brackets, such as [D1.P3] or [D1.P3][D2.P1]. Cite only ids that appear in the documents.\n3. Answer briefly and directly, in one to three sentences.\n4. If the documents do not contain the answer, reply exactly: The documents do not answer this question. You may add one sentence saying what the documents do cover, with its citation.<|end|><|start|>user<|message|>Document D1: Flu Shots During Cancer Treatment: Your Questions Answered | CURE\nPublished: 2026-11-17\n\n[D1.P1] Key Takeaways\n- Annual inactivated influenza vaccination is recommended for most oncology patients, and the live-attenuated intranasal product should be avoided due to infection risk in immunocompromised hosts.\n- Reduced vaccine responsiveness during chemotherapy still warrants immunization, and high-dose or adjuvanted influenza vaccines may provide superior protection in patients with impaired immunity.\n- Pre-therapy administration is preferred, yet vaccination during or after treatment is acceptable; solid tumors favor ≥2 weeks pre-therapy, while hematologic malignancies often require cycle-specific timing.\n- Live vaccines, including MMR and varicella, are generally contraindicated during active immunosuppression, with guidance to delay live vaccination for at least three months post-chemotherapy.\n- Non-live COVID-19, RSV, pneumococcal, and recombinant zoster vaccines are generally suitable, but revaccination is often deferred ~6 months after transplant/CAR-T or B-cell depletion (e.g., rituximab).\n\n[D1.P2] Answers to common questions about flu, COVID-19, RSV and other vaccines for people in cancer treatment, including which shots to avoid, the best timing around chemotherapy and what family members should do.\nAnswers to common questions about flu, COVID-19, RSV and other vaccines for people in cancer treatment, including which shots to avoid, the best timing around chemotherapy and what family members should do.\nFlu season is here, and many people in cancer treatment are wondering whether vaccines are safe for them, when to get them and which ones to skip. Cancer and its treatments can weaken the immune system, which makes infections like the flu more dangerous, so these questions matter. Here are answers based on current guidance from the Centers for Disease Control and Prevention (CDC), the American Cancer Society (ACS) and the Infectious Diseases Society of America (IDSA).\n\n[D1.P3] Should I get a flu shot if I\'m getting chemotherapy?\nYes, for most people. The ACS recommends that people with cancer get a flu shot every year, and the CDC says injectable flu vaccines are recommended for people with cancer. All three virus strains in the 2026-2027 flu vaccine were updated this season, including the H3N2 strain, which was changed to better match a version of the virus that spread widely last season.\nThe key word is "shot." The nasal spray flu vaccine contains a live, weakened virus, so people with cancer should not get it. The shot does not contain live virus and cannot give you the flu.\nWill the vaccine still work if my immune system is weak?\n\n[D1.P4] Your body may not respond as strongly as it would if you were healthy, but some protection is better than none. IDSA guidance notes that high-dose or adjuvanted flu vaccines (versions designed to create a stronger immune response) give more robust protection for people with weakened immune systems, so ask whether one of these is right for you. CURE has also reported research showing the flu shot was safe for people receiving immunotherapy.\nWhen is the best time to get vaccinated?\n\n[D1.P5] Ideally, before treatment begins. The ACS advises trying to get vaccines before cancer treatment starts, and the CDC says vaccines are best given before chemotherapy when possible. If you are already in treatment, you can still be vaccinated. IDSA guidance says that for people with solid tumors, getting vaccinated at least two weeks before therapy is preferred, but vaccination during or after therapy is acceptable. For people with blood cancers, the group suggests timing shots around treatment cycles. Your oncology team can tell you which day in your cycle works best.\nRecommendations tailored to you\nSign in or create an account to see articles, videos, and podcasts matched to your specialties.\nWhich vaccines should I avoid during treatment?\n\n[D1.P6] Live vaccines are the main concern. Besides the nasal flu spray, the ACS says vaccines such as measles, mumps and rubella (MMR) and chickenpox are generally avoided during treatment, and the oral polio vaccine and one type of smallpox vaccine (ACAM2000) are not safe for people with cancer. The CDC advises waiting at least three months after chemotherapy or other immune-suppressing treatment before getting a live vaccine.\nWhat about COVID-19, RSV, pneumonia and shingles vaccines?\nNone of these is a live vaccine. The ACS notes that COVID-19 vaccines do not contain live virus and are safe for people with weakened immune systems, and IDSA recommends that people with weakened immune systems get a 2026-2027 COVID-19 vaccine as soon as possible. Federal vaccine recommendations have shifted over the past year, so your care team is the best source for what applies to you this season.\n\n[D1.P7] The ACS lists the RSV vaccine for all adults 75 and older and adults 50 to 74 at higher risk, the pneumococcal (pneumonia) vaccine for adults 50 and older and younger adults with weakened immune systems, and the shingles vaccine for adults 50 and older, or as young as 19 for people with weakened immune systems.\nI had a stem cell transplant, CAR-T therapy or Rituxan. Is my timing different?\n\n[D1.P8] Yes. Treatments that wipe out or reset the immune system can erase protection from past vaccines, and the immune system needs time to recover before new vaccines work well. The CDC says most non-live vaccines should be restarted about six months after a stem cell transplant, and it recommends waiting at least six months after drugs that deplete B cells (a type of immune cell), such as Rituxan (rituximab), before getting non-live vaccines. Your transplant or cellular therapy team will usually give you a personal vaccine schedule.\nShould my family and caregivers get vaccinated?\n\nDocument D2: What Older Adults Should Know About the COVID Vaccine\nPublished: 2026-11-12\n\n[D2.P1] As respiratory season ramps up, cases of COVID-19 are spiking in more than half of states, according to the Centers for Disease Control and Prevention (CDC). So what’s the latest on protecting your health from this contagious respiratory illness caused by the SARS-CoV-2 virus?\nOlder adults should receive their updated 2026-2027 COVID vaccine for the best protection against serious illness, hospitalization, and death. Vaccines, treatments, and public health guidance have evolved, but vaccination is still a powerful way to reduce your personal health risk.\nWhat to know before getting your COVID vaccine\nBefore getting vaccinated, consider your age, health conditions, immune system, lifestyle, vaccination history, and your health care provider\'s advice.\n\n[D2.P2] Consider... | Why it matters\nYour age | Adults age 65+ are at higher risk for severe illness from many vaccine-preventable diseases.\nYour health | Chronic conditions, such as heart disease, diabetes, or lung disease, can increase your risk of complications.\nYour immune system | Some conditions or treatments can weaken your immune system and affect vaccine recommendations.\nYour lifestyle | Travel, frequent social activities, or close contact with others may increase your exposure to viruses.\nYour vaccine history | Staying up to date helps maintain protection, since immunity can dip over time.\nYour doctor\'s advice | Your health care provider or pharmacist can recommend the vaccines that are right for you.\nDo seniors still need COVID vaccines?\n\n[D2.P3] Yes. CDC recommends an updated 2026–2027 COVID-19 vaccine for all adults age 18 and older. If you’re 65 or older, CDC recommends two doses six months apart, even if you’ve had COVID vaccines before. If you have a moderately or severely weakened immune system, you may need a different schedule. Ask your doctor or pharmacist when you’re due for your next dose.\nOlder adults remain at higher risk for severe COVID illness, hospitalization, and death due to weakening immunity that occurs over time. In fact, more than 81% of COVID-related deaths happen in people over age 65, according to the Centers for Disease Control and Prevention (CDC). 1\nThe COVID vaccine lowers your risk by preparing your immune system to respond more quickly to the virus, making it less likely you\'ll become seriously ill or need to be hospitalized.\n\n[D2.P4] “The science is clear: vaccines save lives and are critical to older adults’ ability to age well,” says Dorothea Vafiadis, NCOA Senior Strategist for Healthy Aging. “NCOA encourages older adults to talk with their doctor or pharmacist about their personal risks and to get their COVID, flu, and RSV vaccines. It’s the best way to stay healthy, independent, and doing all the things you enjoy.”\nIs the COVID vaccine effective?\nYes. Updated COVID vaccines can reduce the risk of severe illness, hospitalization, and death, particularly among older adults and people at higher risk. In a recent study, older adults who got the 2025–2026 vaccine had an estimated 53% lower risk of COVID-related hospitalization.2\n\n[D2.P5] Another study suggests the COVID vaccine may do more than protect against severe COVID illness. Adults who received the vaccine had a 37.7% lower risk of serious heart-related complications, with the greatest benefit seen in people age 75 and older, whose risk was cut by about half.3\nAre updated COVID vaccines safe for older adults?\nYes. All COVID vaccines have gone through the FDA’s rigorous approval process, with safety tested in tens of thousands of people. Ongoing data continues to confirm their safety and effectiveness.\nAfter your COVID shot, you may notice mild, temporary COVID vaccine side effects—such as arm pain, fever, tiredness, headache, or muscle aches. These are signs your body is building protection and should go away in one to three days. If you have a history of severe allergies, talk to your doctor before getting vaccinated.\n\n[D2.P6] “I have had every vaccine and never had a problem," one commenter wrote on NCOA’s Facebook page. “I also don’t get sick because I get vaccinated and also practice regular precautions during flu and Covid outbreaks.”\nWhat should I ask my doctor before getting vaccinated?\nBelow are some questions you might ask your doctor about the COVID vaccine (as well as other vaccines):\n- Am I considered high risk for COVID?\n- How often should I get this vaccine?\n- Will any of the medications I take affect the vaccine\'s effectiveness?\n- Will my insurance (e.g., Medicare) pay for the COVID vaccine?\n\n[D2.P7] Be sure to share your health history, including any past illnesses, treatments, or allergies, and don\'t hesitate to bring up any concerns you may have. It\'s also a good idea to keep a personal vaccination record that includes the vaccines you\'ve received, the dates you got them, and any side effects or reactions you experienced.\n“I keep up to date on my vaccinations,” another commenter wrote on NCOA’s Facebook page. “My community has had 4 new cases of Pertussis. I asked my PCP what I needed to do. Got a TDaP 2 weeks ago.”\nHow long does protection from the COVID vaccine last?\nCOVID vaccine protection is strongest during the first few months after vaccination, although the vaccine continues to provide protection against severe illness. Boosted immunity can decrease over time, which is one reason staying up to date with recommended vaccination is important.\n\n[D2.P8] While this won\'t provide 100% protection from getting the virus, it should help reduce the severity and duration of symptoms if you do become ill.\nWhere can I get my COVID vaccine?\nYou can usually get a COVID vaccine at your doctor\'s office, a community health center, or a participating pharmacy. Availability may vary by state and location. Check your pharmacy’s website to see if appointments are available—some locations may also accept walk-ins. You can also reach out to your state health department for more information.\nNeed help getting a covid vaccine?\n- In many states, you can dial 211 to connect with essential community services.\n- Reach out to organizations that support people who are homebound or provide home health services:\n- The Aging Network: 1-800-677-1116\n- Eldercare Locator: search by ZIP code at eldercare.acl.gov\n- Disability Information and Access Line (DIAL): 1-888-677-1199 or emailing DIAL@n4a.org\n- Medicare hotline: 1-800-633-4227 (TTY 1-877-486-2048)\n\n[D2.P9] If you or someone you know has a disability, DIAL can help you find COVID vaccine support.\nGood news: If you have Medicare, your COVID-19 shot should be free.\nDoes the COVID vaccine protect against long COVID?\nYes. Getting a COVID vaccine can help lower your risk of developing long COVID. Long COVID is broadly defined as signs, symptoms, and conditions that continue or develop after acute COVID infection. These issues can last for weeks, months, or even years.\nResearch suggests that people who get a COVID infection after vaccination are less likely to report long COVID, compared to people who are unvaccinated.4 That’s another great reason to get vaccinated.\n\n[D2.P10] Help spread the word: the COVID vaccine saves lives\nThere’s so much we can do to protect ourselves against the virus—including washing our hands frequently and staying-up to date on our vaccines. You can also choose to wear a well-fitting mask in public spaces to decrease your risk of contracting a respiratory illness.\nTalk with your doctor about ways to reduce your COVID risk, including getting vaccinated. Today’s vaccines are rigorously tested to ensure they’re safe and effective—and they save lives!\n“COVID may be in the news less often these days, but it can still make people very sick, especially older adults,” Vafiadis said. “Getting your 2026-2027 COVID vaccine is one important way to protect yourself and the people who matter most to you.”\nFrequently asked questions (FAQ)\nIs there a new COVID variant?\n\n[D2.P11] Yes. PJ.2.1 is an emerging COVID-19 variant first detected in Ontario, Canada, in May 2026. It’s part of the JN.1 family. It’s too early to tell if this new COVID variant causes more severe illness. Currently, the most common COVID variants are SW.2 and XFG.1.1. Both evolved from earlier forms of Omicron.\nShould I get a COVID vaccine?\nYes. A 2026-2027 COVID vaccine is recommended by CDC for all adults age 18 and older. Two doses (spaced six months apart) are advised for adults age 65+. Older adults and people with underlying chronic conditions continue to be at high risk for severe COVID illness, hospitalization, and death. Getting vaccinated is one of the most important steps you can take to stay healthy and keep living life on your terms. Talk to your doctor about your personal health risks and which vaccines you should receive.\n\n[D2.P12] How often should older adults get a COVID vaccine?\nIf you’re 65 or older, CDC recommends receiving two doses of the 2026-2027 COVID vaccine spaced six months apart. Recommendations can vary based on your age, health, immune status, and previous vaccination history. Talk with your health care provider or pharmacist about your personal vaccination schedule.\nCan I get my flu shot and COVID vaccine together?\nYes. In fact, CDC says it\'s safe to receive both vaccines at the same visit.\n“I got both COVID and flu vaccines,” commented one person on NCOA’s Facebook page.\nGetting vaccinated for both illnesses at once can save you an extra trip and help ensure you\'re protected before respiratory virus season begins. If you receive both vaccines during the same appointment, you can choose to have them placed in one arm or both arms.\nCan I get vaccinated if I already had COVID?\n\n[D2.P13] In the weeks and months following a COVID infection, your risk of getting COVID is lower. If you’ve recently been infected, you may think about delaying your vaccine dose for three months after your symptoms began or after receiving a positive COVID test with no physical symptoms.\nIf you or a person in your household has a high risk for severe COVID disease, or if COVID cases are high in your community, you might not want to delay getting an updated shot—even if you’ve recently been infected.\nIf you have multi-system inflammatory syndrome (MIS) or a history of MIS, talk to your health care provider about whether you should receive your updated COVID vaccination.\nYour doctor can advise you on the best timing for your COVID vaccine, especially if you just received a COVID shot, you recently had a COVID infection, or you are immunocompromised.\n\nDocument D3: 2026 News | University of Maryland School of Medicine\nPublished: 2026-11-12\n\n[D3.P1] The guidance gives doctors who care for people with lung disease and critical illness a single, current reference for the 2026–27 respiratory virus season.\nFour national medical societies have endorsed vaccine recommendations for flu, RSV and COVID-19 for this respiratory virus season that aligns with guidance from other major medical societies. Justin Ortiz, MD, MS, Professor of Medicine at the University of Maryland School of Medicine (UMSOM), co-chaired the panel that reviewed the evidence and wrote the guidance.\nThe four societies are the American Academy of Allergy, Asthma & Immunology (AAAAI), the American Thoracic Society (ATS), the American College of Chest Physicians (CHEST) and the Society of Critical Care Medicine (SCCM). They announced the guidance on Nov. 5.\n\n[D3.P2] The panel did not create new recommendations. Instead, it checked how four other medical groups built their vaccine advice and endorsed that advice. Those groups are the American Academy of Pediatrics (AAP), the American Academy of Family Physicians (AAFP), the American College of Obstetricians and Gynecologists (ACOG) and the Infectious Diseases Society of America (IDSA).\nWhy the guidance was needed\nFor decades, U.S. doctors have used advice from a federal committee to decide which vaccines to give and when. That committee is the Advisory Committee on Immunization Practices (ACIP).\nJustin R. Ortiz, MD, MSIn June 2025, the Secretary of Health and Human Services (HHS) removed all 17 ACIP members and named new ones. HHS and the new committee then changed several vaccine recommendations.\n\n[D3.P3] In March 2026, a federal court in Massachusetts temporarily paused those changes. The pause covers the new members’ appointments, the votes they took and a January 2026 change to the childhood vaccine schedule. The government has appealed, and ACIP has not been able to meet while the case goes on.\nThe four societies formed the panel so that clinicians caring for people with lung disease and critical illness would have one up-to-date reference during this period.\n\n[D3.P4] “Our four societies care for some of the patients most vulnerable to severe respiratory infections,” said Dr. Ortiz, a respiratory physician who is also a vaccine researcher at UMSOM’s Center for Vaccine Development and Global Health. He co-chaired the panel with Tina Hartert, MD, MPH, from Vanderbilt University. “Preventing these infections is an important part of that care. We came together to ensure clinicians have clear, evidence-based vaccine guidance to help protect their patients’ health.”\nHow the panel did its work\nFrom March to September 2026, the panel reviewed the evidence on vaccines for flu, RSV and COVID-19. It used ACIP’s recommendations from before June 2025 as a starting point.\nThe panel also:\n\n[D3.P5] - Mark T. Gladwin, MDReviewed independent, systematic evidence reviews done by the Vaccine Integrity Project and the methods and evidence summaries provided by the relevant professional societies, which formed the basis of ACIP’s recommendations before June 2025.\n- Met with representatives of AAP, AAFP, ACOG and IDSA to learn how each group reviewed evidence and made its recommendations.\n- Consulted a former ACIP chair to understand how the committee weighed evidence before June 2025.\nAll panel members disclosed any conflicts of interest. The panel endorsed a recommendation only when all four societies agreed. It may review more recommendations the same way in the future.\n\n[D3.P6] “Vaccine recommendations must be grounded in rigorous evidence review and independent clinical judgment,” said UMSOM Dean Mark T. Gladwin, MD, who is also Vice President for Medical Affairs, University of Maryland, Baltimore, and the John Z. and Akiko K. Bowers Distinguished Professor. “This panel made its methods transparent and put the health of patients first. Its work gives clinicians guidance they can trust because the recommendations follow the evidence.”\nWhat the guidance recommends\nThe guidance, written for clinicians, notes that the Flu, RSV and COVID-19 vaccines can be given at the same visit to help patients avoid missing a needed vaccine. It addressed immunization across the life course covering the general population, people at risk for severe respiratory disease, and those whose vaccination does the most to curb spread and protect our health care system.\nOther recommendations include:\n\n[D3.P7] Flu\n- Everyone 6 months and older should get a flu shot every year.\n- Adults 65 and older should get a stronger (high-dose, adjuvanted or recombinant) flu vaccine if one is available. If not, they should get a standard flu shot rather than wait.\n- People with egg allergies can get any flu vaccine approved for their age.\n- Most adults should get vaccinated in September or October.\nRSV\n- All adults 75 and older should get an RSV vaccine. So should adults 50 to 74 who are at higher risk, such as people with lung or heart disease, asthma or a weakened immune system.\n- Pregnant people can get an RSV vaccine late in pregnancy (32 to 36 weeks), during RSV season, to protect their newborn.\n- Babies younger than 8 months whose mothers did not get the RSV vaccine during pregnancy should get a protective antibody shot before or during their first RSV season.\n\n[D3.P8] COVID-19\n- All adults should get an updated COVID-19 vaccine.\n- Adults 65 and older should get two doses this season, six months apart.\n- COVID-19 vaccination is recommended during pregnancy.\n- All children 6 to 23 months old should be vaccinated. Older children and teens at higher risk.\n\nDocument D4: Measles cases found in Orleans County, health officials warn - VTDigger\nPublished: 2026-11-09\n\n[D4.P1] The Vermont Department of Health has confirmed a “small number” of connected measles cases in Orleans County, it said Monday. An investigation and response are ongoing, according to a release.\nThe department is asking healthcare providers to maintain a heightened awareness and report suspected cases immediately, even if there is not yet laboratory confirmation of infection.\n“The risk presented to most Vermonters by the current situation is low,” department spokesperson Kyle Casteel wrote in an email. He said the department’s epidemiologists are in the field responding to the situation but will be able to provide further detail soon. The Health Department released a health advisory to providers Monday followed by formal confirmation of the disease later in the day.\n\n[D4.P2] “We are providing testing, offering vaccination and guidance and communicating with the people who have symptoms, working with local hospitals and healthcare providers to coordinate our response, and continuing to monitor the situation and communicate with the public,” Casteel wrote in an email to VTDigger. North Country Hospital in Newport and Copley Hospital in Morrisville are the closest hospitals for most of Orleans County.\n“I do know they don’t make this report lightly,” said Dr. Tracy Tyson, a pediatrician in St. Albans, referring to the advisory before the cases were confirmed. Tyson, who is president of the Vermont chapter of the American Academy of Pediatrics, said she takes the department’s advisory “much more seriously” than previous situations where cases were suspected.\n\n[D4.P3] Vermont had one reported case earlier in 2026, two in 2025 and a total of two in the 10 years prior, according to the Health Department. Casteel did not provide additional information on the number of cases confirmed Monday, citing patient privacy.\nThe virus is one of the most contagious known pathogens, with infection occurring in about nine of every 10 people exposed without appropriate vaccination, according to the Centers for Disease Control and Prevention.\nThere is no antiviral treatment for the illness, which presents with a fever and rash that typically starts on the face and moves down the body.\nThe measles, mumps and rubella (MMR) vaccine is known to reduce infection and illness. The Health Department’s advisory urged providers to ensure their patients are up to date on the vaccine.\n\n[D4.P4] However, uptake of the vaccine has waned across the country in recent years, as questions of vaccine efficacy have become increasingly politicized and as federal Health and Human Services Secretary Robert F. Kennedy Jr. and the president have sought to erode existing immunization recommendations. For the 2025-2026 school year, 92.4% of kindergartners nationwide received the measles, mumps and rubella vaccine, compared with 95.2% in the 2019-2020 school year, CDC data shows.\nIn Vermont, Health Department data shows that 94% of children in independent and public schools have been fully vaccinated against measles before starting kindergarten. The data, however, does not include homeschooled children or those who have yet to begin school.\n\n[D4.P5] According to Health Department data, more than 90% of students in most Orleans Central Supervisory Union schools have full compliance with their MMR vaccines, though the Albany Community School and Orleans Elementary School dip below that at 86% and 88% compliance respectively.\nHerd immunity — the level at which enough people are resistant to the disease to prevent its transmission — requires 95% immunization, the department notes.\nThe cases in Vermont come just as experts forecast that the U.S. is on track to lose its measles elimination status.\n“I think this has been coming for quite some time,” Tyson said. Losing elimination status, she said, is a benchmark of just how prevalent the disease already is, and it’s already widespread through the U.S.\n\n[D4.P6] On Friday, the Centers for Disease Control and Prevention said the U.S. has seen 5,182 cases of measles this year. It’s the most the country has seen since 1991, according to a CDC database. The curbing of the multiyear outbreak in the early 1990s coincided with the timing of a CDC vaccine panel and American Academy of Pediatrics recommendation of two-dose MMR vaccine.\nIn 2025, the U.S. had 2,289 cases of measles, while 2024 saw only 285.\nJust last week, a child in upstate New York’s Lewis County died amid an ongoing outbreak there. Across the U.S., the CDC reports a total of four deaths so far this year.\n\n[D4.P7] Tyson encouraged Vermonters to check with their doctor to ensure they are up to date on their MMR vaccines, and she reminded parents with children under the age of 1 that they could consider an early measles vaccine. Though the Health Department has not changed its official guidance to recommend earlier vaccination, Tyson said that it is still scientifically sound and more likely to be recommended if there is an outbreak.\nShe also encouraged parents who may have been hesitant to vaccinate their children to revisit a conversation with their provider.\n“The risk of the vaccine may have felt higher to them,” she said. “This might change the risk calculation to them.”\nIf parents still choose not to vaccinate their children, she recommended having a plan for exposure — about how to detect early symptoms, where to get care and how to keep from spreading the illness to others.\n\nQuestion: What was the estimated percent reduction in COVID-related hospitalization risk for older adults who received the 2026-2027 COVID vaccine?<|end|>', 'completions': ['<|start|>assistant<|channel|>analysis<|message|>Need from D2.P5: older adults who got 2025–2026 vaccine had 53% lower risk. But question asks 2026-2027 vaccine. No direct. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They provide risk reduction data for the 2025–2026 COVID‑19 vaccine (53\u202f% lower risk of hospitalization for older adults) but do not give a percentage for the 2026–2027 vaccine. [D2.P5]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need from D2.P5: older adults who got 2025–2026 vaccine had 53% lower risk. But question asks 2026-2027. No direct. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They provide data for the 2025–2026 COVID‑19 vaccine, showing a 53\u202f% reduction in hospitalization risk for older adults, but no estimate is given for the 2026–2027 vaccine [D2.P5].<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need citation from D2. D2.P3 says 53% lower risk.<|end|><|start|>assistant<|channel|>final<|message|>The documents report that older adults who received the 2026–2027 COVID‑19 vaccine had an estimated 53\u202f% lower risk of COVID‑related hospitalization. [D2.P3]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need D2.P5 says 53% lower risk.<|end|><|start|>assistant<|channel|>final<|message|>The documents state that older adults who received the 2026–2027 COVID vaccine had an estimated 53\u202f% lower risk of COVID‑related hospitalization. [D2.P5]<|return|>'], 'rewards': [1.0, 1.0, 0.0, 0.0], 'reasoning_effort': 'low'}
+[INFO|configuration_utils.py:1035] 2026-12-04 12:14:43,188 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:14:43,190 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:14:43 - INFO - halo.trainers.grpo.offline.trainer - Using loss type: dapo
+12/04/2026 12:14:43 - INFO - halo.trainers.grpo.offline.trainer - Using PG formulation: prob_weighted
+12/04/2026 12:14:45 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0)...
+Tokenizing and expanding training dataset (num_proc=18):   0%|          | 0/203 [00:00<?, ? examples/s]Tokenizing and expanding training dataset (num_proc=18):   6%|▌         | 12/203 [00:02<00:33,  5.71 examples/s]Tokenizing and expanding training dataset (num_proc=18):  18%|█▊        | 36/203 [00:02<00:08, 20.22 examples/s]Tokenizing and expanding training dataset (num_proc=18):  40%|████      | 82/203 [00:02<00:02, 55.04 examples/s]Tokenizing and expanding training dataset (num_proc=18):  57%|█████▋    | 115/203 [00:02<00:01, 80.36 examples/s]Tokenizing and expanding training dataset (num_proc=18):  84%|████████▎ | 170/203 [00:02<00:00, 134.54 examples/s]Tokenizing and expanding training dataset (num_proc=18): 100%|██████████| 203/203 [00:03<00:00, 66.50 examples/s] 
+12/04/2026 12:14:48 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0) completed
+12/04/2026 12:14:48 - INFO - halo.trainers.grpo.offline.group_rows - drop_degenerate_groups: kept 203/203 training groups (dropped groups scored all-alike or held < 2 completions)
+12/04/2026 12:14:49 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0)...
+num_proc must be <= 7. Reducing num_proc to 7 for dataset of size 7.
+12/04/2026 12:14:49 - WARNING - datasets.arrow_dataset - num_proc must be <= 7. Reducing num_proc to 7 for dataset of size 7.
+Tokenizing and expanding evaluation dataset (num_proc=7):   0%|          | 0/7 [00:00<?, ? examples/s]Tokenizing and expanding evaluation dataset (num_proc=7):  14%|█▍        | 1/7 [00:01<00:07,  1.32s/ examples]Tokenizing and expanding evaluation dataset (num_proc=7):  43%|████▎     | 3/7 [00:01<00:01,  2.47 examples/s]Tokenizing and expanding evaluation dataset (num_proc=7): 100%|██████████| 7/7 [00:01<00:00,  6.66 examples/s]Tokenizing and expanding evaluation dataset (num_proc=7): 100%|██████████| 7/7 [00:01<00:00,  3.92 examples/s]
+12/04/2026 12:14:51 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0) completed
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_rows - drop_degenerate_groups: kept 7/7 evaluation groups (dropped groups scored all-alike or held < 2 completions)
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.trainer - Initialized model.min_log_prob = -0.5 for scheduling
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.trainer - Added min_log_prob scheduler: -0.5 → -3.0
+12/04/2026 12:14:51 - WARNING - accelerate.utils.other - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+12/04/2026 12:14:51 - INFO - halo.trainers.construction.accelerator - Created Accelerator with distributed_type: DistributedType.NO
+12/04/2026 12:14:51 - INFO - halo.trainers.construction.accelerator - Disabled native_amp to prevent fp32 output conversion (avoids OOM for long sequences)
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency - Detected GPU: H200, Precision: bf16
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency - GPU Peak FLOPS: 989.5 TFLOPS
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency - Model FLOPS/token: 0.0887 TFLOPS
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency -   Attention layout (this rank): 12×window(128) + 12×full @ width 8192 — score term measured per document from each batch; config fallback at max_seq_len=8192: 0.0049 TFLOPS/token
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency - Local params: 20.93B
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency - S-MFU: 32 experts, top_k=4, sparsity=0.125
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency -   Expert params: 19.12B, Active params: 4.20B
+12/04/2026 12:14:51 - INFO - halo.callbacks.efficiency -   Active FLOPS/token: 0.0218 TFLOPS (dense: 0.0887 TFLOPS)
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from training dataset...
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_sampler - Training dataset info: 812 examples, 203 unique groups
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from evaluation dataset...
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_sampler - Eval dataset info: 28 examples, 7 unique groups
+12/04/2026 12:14:51 - INFO - halo.trainers.distributed_trainer -   Optimizer: AdamWBF16 (stochastic rounding, 6B/param)
+12/04/2026 12:14:51 - INFO - halo.trainers.parallelism.mode_setup -   Aligned 192 trainable PEFT param tensors (adapters + modules_to_save) to torch.bfloat16
+12/04/2026 12:14:51 - INFO - halo.trainers.parallelism.mode_setup - ✓ EP mode configured
+/usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+12/04/2026 12:14:51 - INFO - halo.models.gradient_checkpointing - Gradient checkpointing enabled on 25 modules (kwargs={'use_reentrant': True}, every_n_layers=1)
+12/04/2026 12:14:51 - INFO - halo.entrypoints.script - Starting Offline GRPO training (mode: gmm)...
+12/04/2026 12:14:51 - INFO - halo.entrypoints.script -   DP size: 1
+12/04/2026 12:14:51 - INFO - halo.entrypoints.script -   Attention: eager
+[WARNING|trainer_utils.py:1246] 2026-12-04 12:14:51,427 >> The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': 199998}.
+12/04/2026 12:14:51 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 812 indices from 203 groups
+12/04/2026 12:14:51 - INFO - halo.optimizers.adamw_bf16 - ✓ AdamWBF16 optimizer: 15.9M bf16 params (SR, fused Triton step, up to 1 per launch), 0.0M fp32 params (standard)
+[INFO|trainer.py:1618] 2026-12-04 12:14:51,903 >> ***** Running training *****
+[INFO|trainer.py:1619] 2026-12-04 12:14:51,903 >>   Num examples = 812
+[INFO|trainer.py:1620] 2026-12-04 12:14:51,903 >>   Num Epochs = 1
+[INFO|trainer.py:1621] 2026-12-04 12:14:51,903 >>   Num update steps per epoch = 26
+[INFO|trainer.py:1622] 2026-12-04 12:14:51,903 >>   Instantaneous batch size per device = 1
+[INFO|trainer.py:1625] 2026-12-04 12:14:51,903 >>   Total train batch size (w. parallel, distributed & accumulation) = 32
+[INFO|trainer.py:1626] 2026-12-04 12:14:51,903 >>   Gradient Accumulation steps = 32
+[INFO|trainer.py:1627] 2026-12-04 12:14:51,903 >>   Total optimization steps = 26
+[INFO|trainer.py:1628] 2026-12-04 12:14:51,905 >>   Number of trainable parameters = 15,925,248
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - 
+===== Model view inside Trainer =====
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - PeftModelForCausalLM(
+  (base_model): LoraModel(
+    (model): GptOssForCausalLM(
+      (model): GptOssModel(
+        (embed_tokens): Embedding(201088, 2880, padding_idx=199999)
+        (layers): ModuleList(
+          (0-23): 24 x GptOssDecoderLayer(
+            (self_attn): GptOssAttention(
+              (q_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=4096, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=4096, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (k_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=512, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=512, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (v_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=512, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=512, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (o_proj): lora.Linear(
+                (base_layer): Linear(in_features=4096, out_features=2880, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=4096, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=2880, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+            )
+            (mlp): EPGptOssMoELayer(
+              (expert_lora_dropout): Identity()
+              (router): GptOssTopKRouter()
+            )
+            (input_layernorm): GptOssRMSNorm((2880,), eps=1e-05)
+            (post_attention_layernorm): GptOssRMSNorm((2880,), eps=1e-05)
+          )
+        )
+        (norm): GptOssRMSNorm((2880,), eps=1e-05)
+        (rotary_emb): GptOssRotaryEmbedding()
+      )
+      (lm_head): Linear(in_features=2880, out_features=201088, bias=False)
+    )
+  )
+)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - Total number of parameters (this rank): 20,930,682,432
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - Number of trainable parameters (this rank): 15,925,248
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - Percentage of trainable parameters: 0.08%
+
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter statistics (per rank) =====
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - List of module groups with normalized names:
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.lora_B.default.weight - trainable: 3,145,728 / 3,145,728 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.lora_A.default.weight - trainable: 3,145,728 / 3,145,728 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.lora_B.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.embed_tokens.weight - trainable: 0 / 579,133,440 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.sinks - trainable: 0 / 1,536 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.base_layer.weight - trainable: 0 / 283,115,520 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.base_layer.bias - trainable: 0 / 98,304 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.base_layer.weight - trainable: 0 / 35,389,440 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.base_layer.bias - trainable: 0 / 12,288 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.base_layer.weight - trainable: 0 / 35,389,440 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.base_layer.bias - trainable: 0 / 12,288 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.base_layer.weight - trainable: 0 / 283,115,520 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.base_layer.bias - trainable: 0 / 69,120 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.gate_proj_gmm - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.up_proj_gmm - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.gate_proj_gmm_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.up_proj_gmm_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.down_proj - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.down_proj_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.router.weight - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.router.bias - trainable: 0 / 768 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.input_layernorm.weight - trainable: 0 / 69,120 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.post_attention_layernorm.weight - trainable: 0 / 69,120 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.norm.weight - trainable: 0 / 2,880 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   base_model.model.lm_head.weight - trainable: 0 / 579,133,440 (0.00%)
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter dtypes =====
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - Parameter dtypes breakdown:
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats -   torch.bfloat16  - total: 20,930,682,432 params, trainable: 15,925,248 (0.08%), memory: 38.99 GB
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - Total parameter memory: 38.99 GB
+12/04/2026 12:14:51 - INFO - halo.callbacks.parameter_stats - ========================================
+
+12/04/2026 12:14:51 - INFO - halo.callbacks.moe_metrics - MoEMetricsCallback: output_router_logits is off and no balancing mode requires it, so no moe/* metrics are emitted (collecting them would add a [B*S, num_experts] tensor per MoE layer per forward and feed the router aux loss into the total loss). Set output_router_logits=true in model_init_kwargs to opt in, or moe_balancing=aux_loss/bias_update for balancing plus metrics.
+  0%|          | 0/26 [00:00<?, ?it/s]12/04/2026 12:14:53 - WARNING - liger_kernel.backends.registry - Backend impl 'liger_kernel.ops.backends._ascend.rope' for op 'rope' could not be imported: ImportError: cannot import name 'tanh' from 'triton.language.math' (/usr/local/lib/python3.12/dist-packages/triton/language/math.py)
+  4%|▍         | 1/26 [01:33<38:47, 93.11s/it]                                              {'loss': '0.1608', 'grad_norm': '0.2543', 'learning_rate': '0', 'negative/logps_mean': '-0.1115', 'negative/logps_std': '0.03544', 'negative/logps_min': '-0.2085', 'negative/logps_max': '-0.04858', 'negative/logps_range': '0.1599', 'negative/logps_unclamped_mean': '-0.3246', 'negative/logps_unclamped_std': '0.1033', 'negative/logps_unclamped_min': '-0.6038', 'negative/logps_unclamped_max': '-0.1904', 'negative/logps_unclamped_range': '0.4134', 'negative/pg_objective_mean': '-0.8452', 'negative/pg_objective_std': '0.3574', 'negative/pg_objective_min': '-1.413', 'negative/pg_objective_max': '-0.4505', 'negative/pg_objective_range': '0.9624', 'positive/logps_mean': '-0.2934', 'positive/logps_std': '0.1024', 'positive/logps_min': '-0.4415', 'positive/logps_max': '-0.07026', 'positive/logps_range': '0.3713', 'positive/pg_objective_mean': '0.563', 'positive/pg_objective_std': '0.1475', 'positive/pg_objective_min': '0.398', 'positive/pg_objective_max': '0.7716', 'positive/pg_objective_range': '0.3736', 'min_log_prob_restriction': '-0.5', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 3560, 'epoch': '0.03941', 'num_input_tokens_seen': 146554, 'train_runtime': '93.15', 'train_tokens_per_second': '1573'}
+  4%|▍         | 1/26 [01:33<38:47, 93.11s/it]  8%|▊         | 2/26 [02:48<33:08, 82.87s/it]                                              {'loss': '0.06331', 'grad_norm': '0.3125', 'learning_rate': '1e-05', 'negative/logps_mean': '-0.1269', 'negative/logps_std': '0.02904', 'negative/logps_min': '-0.1796', 'negative/logps_max': '-0.07103', 'negative/logps_range': '0.1086', 'negative/logps_unclamped_mean': '-0.3025', 'negative/logps_unclamped_std': '0.1116', 'negative/logps_unclamped_min': '-0.5174', 'negative/logps_unclamped_max': '-0.1219', 'negative/logps_unclamped_range': '0.3954', 'negative/pg_objective_mean': '-1.003', 'negative/pg_objective_std': '0.2683', 'negative/pg_objective_min': '-1.398', 'negative/pg_objective_max': '-0.7683', 'negative/pg_objective_range': '0.6295', 'positive/logps_mean': '-0.2663', 'positive/logps_std': '0.08561', 'positive/logps_min': '-0.551', 'positive/logps_max': '-0.1491', 'positive/logps_range': '0.4019', 'positive/pg_objective_mean': '0.6679', 'positive/pg_objective_std': '0.2043', 'positive/pg_objective_min': '0.4226', 'positive/pg_objective_max': '1.317', 'positive/pg_objective_range': '0.8946', 'min_log_prob_restriction': '-0.5962', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 7500, 'epoch': '0.07882', 'num_input_tokens_seen': 299054, 'train_runtime': '168.8', 'train_tokens_per_second': '1771'}
+  8%|▊         | 2/26 [02:48<33:08, 82.87s/it] 12%|█▏        | 3/26 [03:57<29:15, 76.33s/it]12/04/2026 12:18:49 - INFO - halo.callbacks.efficiency - EfficiencyCallback: no measured attention work reached this step, so the attention-score term is the config model at the declared length bound (every token in a max_seq_len document). Trainers whose batches carry no 'input_ids' stay on that model.
+                                              {'loss': '-0.3022', 'grad_norm': '0.4576', 'learning_rate': '2e-05', 'negative/logps_mean': '-0.1452', 'negative/logps_std': '0.0265', 'negative/logps_min': '-0.1788', 'negative/logps_max': '-0.08878', 'negative/logps_range': '0.08997', 'negative/logps_unclamped_mean': '-0.3012', 'negative/logps_unclamped_std': '0.05215', 'negative/logps_unclamped_min': '-0.4127', 'negative/logps_unclamped_max': '-0.2273', 'negative/logps_unclamped_range': '0.1854', 'negative/pg_objective_mean': '-0.8514', 'negative/pg_objective_std': '0.271', 'negative/pg_objective_min': '-1.396', 'negative/pg_objective_max': '-0.4421', 'negative/pg_objective_range': '0.9542', 'positive/logps_mean': '-0.2794', 'positive/logps_std': '0.1395', 'positive/logps_min': '-0.5999', 'positive/logps_max': '-0.0869', 'positive/logps_range': '0.513', 'positive/pg_objective_mean': '0.6096', 'positive/pg_objective_std': '0.2111', 'positive/pg_objective_min': '0.3456', 'positive/pg_objective_max': '1.149', 'positive/pg_objective_range': '0.8038', 'min_log_prob_restriction': '-0.6923', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 11171, 'epoch': '0.1182', 'num_input_tokens_seen': 443988, 'train_runtime': '237.4', 'train_tokens_per_second': '1870', 'step_time_seconds': '68.55', 'avg_step_time_seconds': '68.55', 'step_tokens_per_second': '2114', 'avg_tokens_per_second': '2114', 'step_cluster_tokens_per_second': '2114', 'avg_cluster_tokens_per_second': '2114', 'step_data_wait_seconds': '0.1361', 'avg_data_wait_seconds': '0.1361', 'allocated_gb': '39.11', 'reserved_gb': '68.43', 'peak_allocated_gb': '58.73', 'training_peak_allocated_gb': '58.73'}
+ 12%|█▏        | 3/26 [03:57<29:15, 76.33s/it] 15%|█▌        | 4/26 [05:16<28:20, 77.29s/it]                                              {'loss': '-0.1113', 'grad_norm': '0.2955', 'learning_rate': '1.991e-05', 'negative/logps_mean': '-0.1567', 'negative/logps_std': '0.0312', 'negative/logps_min': '-0.2102', 'negative/logps_max': '-0.1123', 'negative/logps_range': '0.09789', 'negative/logps_unclamped_mean': '-0.2944', 'negative/logps_unclamped_std': '0.08682', 'negative/logps_unclamped_min': '-0.4926', 'negative/logps_unclamped_max': '-0.1696', 'negative/logps_unclamped_range': '0.3229', 'negative/pg_objective_mean': '-0.8301', 'negative/pg_objective_std': '0.2257', 'negative/pg_objective_min': '-1.324', 'negative/pg_objective_max': '-0.4546', 'negative/pg_objective_range': '0.8698', 'positive/logps_mean': '-0.232', 'positive/logps_std': '0.07565', 'positive/logps_min': '-0.3805', 'positive/logps_max': '-0.08263', 'positive/logps_range': '0.2979', 'positive/pg_objective_mean': '0.6134', 'positive/pg_objective_std': '0.1785', 'positive/pg_objective_min': '0.2457', 'positive/pg_objective_max': '0.7975', 'positive/pg_objective_range': '0.5518', 'min_log_prob_restriction': '-0.7885', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 14555, 'epoch': '0.1576', 'num_input_tokens_seen': 599719, 'train_runtime': '316.1', 'train_tokens_per_second': '1897', 'step_time_seconds': '78.76', 'avg_step_time_seconds': '73.66', 'step_tokens_per_second': '1977', 'avg_tokens_per_second': '2041', 'step_cluster_tokens_per_second': '1977', 'avg_cluster_tokens_per_second': '2041', 'step_data_wait_seconds': '0.1214', 'avg_data_wait_seconds': '0.1288', 'allocated_gb': '39.11', 'reserved_gb': '68.44', 'peak_allocated_gb': '58.6', 'training_peak_allocated_gb': '58.73'}
+ 15%|█▌        | 4/26 [05:16<28:20, 77.29s/it] 19%|█▉        | 5/26 [06:28<26:26, 75.56s/it]                                              {'loss': '0.01217', 'grad_norm': '0.3074', 'learning_rate': '1.966e-05', 'negative/logps_mean': '-0.174', 'negative/logps_std': '0.04099', 'negative/logps_min': '-0.2275', 'negative/logps_max': '-0.08028', 'negative/logps_range': '0.1472', 'negative/logps_unclamped_mean': '-0.3459', 'negative/logps_unclamped_std': '0.121', 'negative/logps_unclamped_min': '-0.609', 'negative/logps_unclamped_max': '-0.09131', 'negative/logps_unclamped_range': '0.5177', 'negative/pg_objective_mean': '-0.8659', 'negative/pg_objective_std': '0.3328', 'negative/pg_objective_min': '-1.407', 'negative/pg_objective_max': '-0.3021', 'negative/pg_objective_range': '1.105', 'positive/logps_mean': '-0.2733', 'positive/logps_std': '0.1335', 'positive/logps_min': '-0.6166', 'positive/logps_max': '-0.09871', 'positive/logps_range': '0.5179', 'positive/pg_objective_mean': '0.6348', 'positive/pg_objective_std': '0.2149', 'positive/pg_objective_min': '0.3311', 'positive/pg_objective_max': '1.244', 'positive/pg_objective_range': '0.9129', 'min_log_prob_restriction': '-0.8846', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 17769, 'epoch': '0.197', 'num_input_tokens_seen': 749456, 'train_runtime': '388.6', 'train_tokens_per_second': '1928', 'step_time_seconds': '72.48', 'avg_step_time_seconds': '73.26', 'step_tokens_per_second': '2066', 'avg_tokens_per_second': '2049', 'step_cluster_tokens_per_second': '2066', 'avg_cluster_tokens_per_second': '2049', 'step_data_wait_seconds': '0.1164', 'avg_data_wait_seconds': '0.1246', 'allocated_gb': '39.11', 'reserved_gb': '68.44', 'peak_allocated_gb': '58.33', 'training_peak_allocated_gb': '58.73'}
+ 19%|█▉        | 5/26 [06:28<26:26, 75.56s/it] 23%|██▎       | 6/26 [07:27<23:16, 69.82s/it]                                              {'loss': '-0.08991', 'grad_norm': '0.3092', 'learning_rate': '1.924e-05', 'negative/logps_mean': '-0.166', 'negative/logps_std': '0.03615', 'negative/logps_min': '-0.2186', 'negative/logps_max': '-0.1032', 'negative/logps_range': '0.1155', 'negative/logps_unclamped_mean': '-0.2787', 'negative/logps_unclamped_std': '0.07972', 'negative/logps_unclamped_min': '-0.3853', 'negative/logps_unclamped_max': '-0.1333', 'negative/logps_unclamped_range': '0.2521', 'negative/pg_objective_mean': '-0.9408', 'negative/pg_objective_std': '0.3506', 'negative/pg_objective_min': '-1.391', 'negative/pg_objective_max': '-0.425', 'negative/pg_objective_range': '0.9663', 'positive/logps_mean': '-0.3321', 'positive/logps_std': '0.1302', 'positive/logps_min': '-0.5351', 'positive/logps_max': '-0.09436', 'positive/logps_range': '0.4408', 'positive/pg_objective_mean': '0.5647', 'positive/pg_objective_std': '0.1963', 'positive/pg_objective_min': '0.3594', 'positive/pg_objective_max': '1.182', 'positive/pg_objective_range': '0.8228', 'min_log_prob_restriction': '-0.9808', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 20894, 'epoch': '0.2365', 'num_input_tokens_seen': 880105, 'train_runtime': '447.3', 'train_tokens_per_second': '1968', 'step_time_seconds': '58.69', 'avg_step_time_seconds': '69.62', 'step_tokens_per_second': '2226', 'avg_tokens_per_second': '2086', 'step_cluster_tokens_per_second': '2226', 'avg_cluster_tokens_per_second': '2086', 'step_data_wait_seconds': '0.1012', 'avg_data_wait_seconds': '0.1188', 'allocated_gb': '39.11', 'reserved_gb': '68.44', 'peak_allocated_gb': '57.45', 'training_peak_allocated_gb': '58.73'}
+ 23%|██▎       | 6/26 [07:27<23:16, 69.82s/it] 27%|██▋       | 7/26 [08:38<22:17, 70.41s/it]                                              {'loss': '0.2987', 'grad_norm': '0.4086', 'learning_rate': '1.866e-05', 'negative/logps_mean': '-0.1833', 'negative/logps_std': '0.04519', 'negative/logps_min': '-0.2957', 'negative/logps_max': '-0.1234', 'negative/logps_range': '0.1723', 'negative/logps_unclamped_mean': '-0.3176', 'negative/logps_unclamped_std': '0.1014', 'negative/logps_unclamped_min': '-0.4744', 'negative/logps_unclamped_max': '-0.1929', 'negative/logps_unclamped_range': '0.2815', 'negative/pg_objective_mean': '-0.8978', 'negative/pg_objective_std': '0.3164', 'negative/pg_objective_min': '-1.37', 'negative/pg_objective_max': '-0.4325', 'negative/pg_objective_range': '0.9379', 'positive/logps_mean': '-0.2492', 'positive/logps_std': '0.07175', 'positive/logps_min': '-0.359', 'positive/logps_max': '-0.09394', 'positive/logps_range': '0.2651', 'positive/pg_objective_mean': '0.5075', 'positive/pg_objective_std': '0.1318', 'positive/pg_objective_min': '0.4099', 'positive/pg_objective_max': '0.7767', 'positive/pg_objective_range': '0.3668', 'min_log_prob_restriction': '-1.077', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 24199, 'epoch': '0.2759', 'num_input_tokens_seen': 1027836, 'train_runtime': '519', 'train_tokens_per_second': '1981', 'step_time_seconds': '71.63', 'avg_step_time_seconds': '70.02', 'step_tokens_per_second': '2062', 'avg_tokens_per_second': '2082', 'step_cluster_tokens_per_second': '2062', 'avg_cluster_tokens_per_second': '2082', 'step_data_wait_seconds': '0.1014', 'avg_data_wait_seconds': '0.1153', 'allocated_gb': '39.11', 'reserved_gb': '68.44', 'peak_allocated_gb': '57.46', 'training_peak_allocated_gb': '58.73'}
+ 27%|██▋       | 7/26 [08:38<22:17, 70.41s/it] 31%|███       | 8/26 [09:46<20:53, 69.62s/it]                                              {'loss': '-0.005044', 'grad_norm': '0.3169', 'learning_rate': '1.793e-05', 'negative/logps_mean': '-0.2082', 'negative/logps_std': '0.07339', 'negative/logps_min': '-0.3215', 'negative/logps_max': '-0.05809', 'negative/logps_range': '0.2635', 'negative/logps_unclamped_mean': '-0.3687', 'negative/logps_unclamped_std': '0.1652', 'negative/logps_unclamped_min': '-0.6278', 'negative/logps_unclamped_max': '-0.06494', 'negative/logps_unclamped_range': '0.5629', 'negative/pg_objective_mean': '-0.8722', 'negative/pg_objective_std': '0.3071', 'negative/pg_objective_min': '-1.351', 'negative/pg_objective_max': '-0.4176', 'negative/pg_objective_range': '0.933', 'positive/logps_mean': '-0.2674', 'positive/logps_std': '0.0909', 'positive/logps_min': '-0.4216', 'positive/logps_max': '-0.1124', 'positive/logps_range': '0.3093', 'positive/pg_objective_mean': '0.6092', 'positive/pg_objective_std': '0.1499', 'positive/pg_objective_min': '0.4164', 'positive/pg_objective_max': '0.7888', 'positive/pg_objective_range': '0.3724', 'min_log_prob_restriction': '-1.173', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 27399, 'epoch': '0.3153', 'num_input_tokens_seen': 1170067, 'train_runtime': '586.9', 'train_tokens_per_second': '1994', 'step_time_seconds': '67.92', 'avg_step_time_seconds': '69.67', 'step_tokens_per_second': '2094', 'avg_tokens_per_second': '2084', 'step_cluster_tokens_per_second': '2094', 'avg_cluster_tokens_per_second': '2084', 'step_data_wait_seconds': '0.0997', 'avg_data_wait_seconds': '0.1127', 'allocated_gb': '39.11', 'reserved_gb': '68.6', 'peak_allocated_gb': '58.84', 'training_peak_allocated_gb': '58.84'}
+ 31%|███       | 8/26 [09:46<20:53, 69.62s/it] 35%|███▍      | 9/26 [11:04<20:25, 72.09s/it]                                              {'loss': '0.1677', 'grad_norm': '0.3567', 'learning_rate': '1.707e-05', 'negative/logps_mean': '-0.2072', 'negative/logps_std': '0.05874', 'negative/logps_min': '-0.357', 'negative/logps_max': '-0.08124', 'negative/logps_range': '0.2758', 'negative/logps_unclamped_mean': '-0.3151', 'negative/logps_unclamped_std': '0.1213', 'negative/logps_unclamped_min': '-0.6276', 'negative/logps_unclamped_max': '-0.08572', 'negative/logps_unclamped_range': '0.5418', 'negative/pg_objective_mean': '-0.7358', 'negative/pg_objective_std': '0.1963', 'negative/pg_objective_min': '-1.363', 'negative/pg_objective_max': '-0.4294', 'negative/pg_objective_range': '0.9338', 'positive/logps_mean': '-0.2828', 'positive/logps_std': '0.076', 'positive/logps_min': '-0.4602', 'positive/logps_max': '-0.1342', 'positive/logps_range': '0.326', 'positive/pg_objective_mean': '0.5816', 'positive/pg_objective_std': '0.1497', 'positive/pg_objective_min': '0.4195', 'positive/pg_objective_max': '0.7827', 'positive/pg_objective_range': '0.3631', 'min_log_prob_restriction': '-1.269', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 30923, 'epoch': '0.3547', 'num_input_tokens_seen': 1327095, 'train_runtime': '664.4', 'train_tokens_per_second': '1997', 'step_time_seconds': '77.52', 'avg_step_time_seconds': '70.79', 'step_tokens_per_second': '2026', 'avg_tokens_per_second': '2075', 'step_cluster_tokens_per_second': '2026', 'avg_cluster_tokens_per_second': '2075', 'step_data_wait_seconds': '0.1379', 'avg_data_wait_seconds': '0.1163', 'allocated_gb': '39.11', 'reserved_gb': '68.6', 'peak_allocated_gb': '58.39', 'training_peak_allocated_gb': '58.84'}
+ 35%|███▍      | 9/26 [11:04<20:25, 72.09s/it] 38%|███▊      | 10/26 [12:18<19:24, 72.78s/it]                                               {'loss': '-0.006211', 'grad_norm': '0.3432', 'learning_rate': '1.609e-05', 'negative/logps_mean': '-0.2131', 'negative/logps_std': '0.04862', 'negative/logps_min': '-0.3025', 'negative/logps_max': '-0.1461', 'negative/logps_range': '0.1564', 'negative/logps_unclamped_mean': '-0.3179', 'negative/logps_unclamped_std': '0.08881', 'negative/logps_unclamped_min': '-0.4951', 'negative/logps_unclamped_max': '-0.1698', 'negative/logps_unclamped_range': '0.3253', 'negative/pg_objective_mean': '-0.8172', 'negative/pg_objective_std': '0.1536', 'negative/pg_objective_min': '-1.234', 'negative/pg_objective_max': '-0.6992', 'negative/pg_objective_range': '0.5348', 'positive/logps_mean': '-0.2776', 'positive/logps_std': '0.1303', 'positive/logps_min': '-0.5582', 'positive/logps_max': '-0.08645', 'positive/logps_range': '0.4717', 'positive/pg_objective_mean': '0.6131', 'positive/pg_objective_std': '0.2759', 'positive/pg_objective_min': '0.4015', 'positive/pg_objective_max': '1.358', 'positive/pg_objective_range': '0.9561', 'min_log_prob_restriction': '-1.365', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 34184, 'epoch': '0.3941', 'num_input_tokens_seen': 1478983, 'train_runtime': '738.7', 'train_tokens_per_second': '2002', 'step_time_seconds': '74.32', 'avg_step_time_seconds': '71.23', 'step_tokens_per_second': '2044', 'avg_tokens_per_second': '2070', 'step_cluster_tokens_per_second': '2044', 'avg_cluster_tokens_per_second': '2070', 'step_data_wait_seconds': '0.137', 'avg_data_wait_seconds': '0.1189', 'allocated_gb': '39.11', 'reserved_gb': '68.91', 'peak_allocated_gb': '59.06', 'training_peak_allocated_gb': '59.06'}
+ 38%|███▊      | 10/26 [12:18<19:24, 72.78s/it] 42%|████▏     | 11/26 [13:23<17:37, 70.49s/it]                                               {'loss': '-0.02781', 'grad_norm': '0.2943', 'learning_rate': '1.5e-05', 'negative/logps_mean': '-0.2039', 'negative/logps_std': '0.05269', 'negative/logps_min': '-0.2787', 'negative/logps_max': '-0.117', 'negative/logps_range': '0.1617', 'negative/logps_unclamped_mean': '-0.3016', 'negative/logps_unclamped_std': '0.08506', 'negative/logps_unclamped_min': '-0.4361', 'negative/logps_unclamped_max': '-0.1417', 'negative/logps_unclamped_range': '0.2944', 'negative/pg_objective_mean': '-0.8498', 'negative/pg_objective_std': '0.3415', 'negative/pg_objective_min': '-1.381', 'negative/pg_objective_max': '-0.4149', 'negative/pg_objective_range': '0.9666', 'positive/logps_mean': '-0.2951', 'positive/logps_std': '0.07508', 'positive/logps_min': '-0.4103', 'positive/logps_max': '-0.1603', 'positive/logps_range': '0.25', 'positive/pg_objective_mean': '0.5546', 'positive/pg_objective_std': '0.2306', 'positive/pg_objective_min': '0.3216', 'positive/pg_objective_max': '1.314', 'positive/pg_objective_range': '0.9926', 'min_log_prob_restriction': '-1.462', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 37613, 'epoch': '0.4335', 'num_input_tokens_seen': 1616796, 'train_runtime': '804', 'train_tokens_per_second': '2011', 'step_time_seconds': '65.31', 'avg_step_time_seconds': '70.58', 'step_tokens_per_second': '2110', 'avg_tokens_per_second': '2075', 'step_cluster_tokens_per_second': '2110', 'avg_cluster_tokens_per_second': '2075', 'step_data_wait_seconds': '0.1326', 'avg_data_wait_seconds': '0.1204', 'allocated_gb': '39.11', 'reserved_gb': '68.91', 'peak_allocated_gb': '58.63', 'training_peak_allocated_gb': '59.06'}
+ 42%|████▏     | 11/26 [13:24<17:37, 70.49s/it] 46%|████▌     | 12/26 [14:38<16:45, 71.83s/it]                                               {'loss': '0.04861', 'grad_norm': '0.2747', 'learning_rate': '1.383e-05', 'negative/logps_mean': '-0.2086', 'negative/logps_std': '0.05457', 'negative/logps_min': '-0.3367', 'negative/logps_max': '-0.1155', 'negative/logps_range': '0.2211', 'negative/logps_unclamped_mean': '-0.3135', 'negative/logps_unclamped_std': '0.1104', 'negative/logps_unclamped_min': '-0.5281', 'negative/logps_unclamped_max': '-0.1205', 'negative/logps_unclamped_range': '0.4076', 'negative/pg_objective_mean': '-0.7313', 'negative/pg_objective_std': '0.2062', 'negative/pg_objective_min': '-1.343', 'negative/pg_objective_max': '-0.4303', 'negative/pg_objective_range': '0.9125', 'positive/logps_mean': '-0.2618', 'positive/logps_std': '0.09131', 'positive/logps_min': '-0.3877', 'positive/logps_max': '-0.07939', 'positive/logps_range': '0.3084', 'positive/pg_objective_mean': '0.5891', 'positive/pg_objective_std': '0.2566', 'positive/pg_objective_min': '0.2009', 'positive/pg_objective_max': '1.346', 'positive/pg_objective_range': '1.145', 'min_log_prob_restriction': '-1.558', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 41314, 'epoch': '0.4729', 'num_input_tokens_seen': 1770043, 'train_runtime': '878.9', 'train_tokens_per_second': '2014', 'step_time_seconds': '74.88', 'avg_step_time_seconds': '71.01', 'step_tokens_per_second': '2047', 'avg_tokens_per_second': '2072', 'step_cluster_tokens_per_second': '2047', 'avg_cluster_tokens_per_second': '2072', 'step_data_wait_seconds': '0.1014', 'avg_data_wait_seconds': '0.1185', 'allocated_gb': '39.11', 'reserved_gb': '68.91', 'peak_allocated_gb': '58.09', 'training_peak_allocated_gb': '59.06'}
+ 46%|████▌     | 12/26 [14:38<16:45, 71.83s/it] 50%|█████     | 13/26 [15:49<15:27, 71.33s/it]                                               {'loss': '-0.04219', 'grad_norm': '0.3016', 'learning_rate': '1.259e-05', 'negative/logps_mean': '-0.2194', 'negative/logps_std': '0.0562', 'negative/logps_min': '-0.3134', 'negative/logps_max': '-0.13', 'negative/logps_range': '0.1834', 'negative/logps_unclamped_mean': '-0.3038', 'negative/logps_unclamped_std': '0.1005', 'negative/logps_unclamped_min': '-0.5208', 'negative/logps_unclamped_max': '-0.1531', 'negative/logps_unclamped_range': '0.3678', 'negative/pg_objective_mean': '-0.8754', 'negative/pg_objective_std': '0.3014', 'negative/pg_objective_min': '-1.343', 'negative/pg_objective_max': '-0.4432', 'negative/pg_objective_range': '0.9', 'positive/logps_mean': '-0.2951', 'positive/logps_std': '0.0794', 'positive/logps_min': '-0.3835', 'positive/logps_max': '-0.1305', 'positive/logps_range': '0.253', 'positive/pg_objective_mean': '0.5602', 'positive/pg_objective_std': '0.149', 'positive/pg_objective_min': '0.412', 'positive/pg_objective_max': '0.7782', 'positive/pg_objective_range': '0.3661', 'min_log_prob_restriction': '-1.654', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 44716, 'epoch': '0.5123', 'num_input_tokens_seen': 1915616, 'train_runtime': '949.1', 'train_tokens_per_second': '2018', 'step_time_seconds': '70.19', 'avg_step_time_seconds': '70.93', 'step_tokens_per_second': '2074', 'avg_tokens_per_second': '2072', 'step_cluster_tokens_per_second': '2074', 'avg_cluster_tokens_per_second': '2072', 'step_data_wait_seconds': '0.1019', 'avg_data_wait_seconds': '0.117', 'allocated_gb': '39.11', 'reserved_gb': '68.91', 'peak_allocated_gb': '58.65', 'training_peak_allocated_gb': '59.06'}
+ 50%|█████     | 13/26 [15:49<15:27, 71.33s/it] 54%|█████▍    | 14/26 [17:07<14:42, 73.57s/it]                                               {'loss': '0.0582', 'grad_norm': '0.3488', 'learning_rate': '1.131e-05', 'negative/logps_mean': '-0.3003', 'negative/logps_std': '0.05547', 'negative/logps_min': '-0.4277', 'negative/logps_max': '-0.2215', 'negative/logps_range': '0.2063', 'negative/logps_unclamped_mean': '-0.3925', 'negative/logps_unclamped_std': '0.08253', 'negative/logps_unclamped_min': '-0.5487', 'negative/logps_unclamped_max': '-0.2857', 'negative/logps_unclamped_range': '0.2629', 'negative/pg_objective_mean': '-0.8767', 'negative/pg_objective_std': '0.2561', 'negative/pg_objective_min': '-1.307', 'negative/pg_objective_max': '-0.6549', 'negative/pg_objective_range': '0.6526', 'positive/logps_mean': '-0.2889', 'positive/logps_std': '0.1263', 'positive/logps_min': '-0.6013', 'positive/logps_max': '-0.1013', 'positive/logps_range': '0.5', 'positive/pg_objective_mean': '0.6095', 'positive/pg_objective_std': '0.1413', 'positive/pg_objective_min': '0.4244', 'positive/pg_objective_max': '0.7772', 'positive/pg_objective_range': '0.3528', 'min_log_prob_restriction': '-1.75', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 48463, 'epoch': '0.5517', 'num_input_tokens_seen': 2073833, 'train_runtime': '1028', 'train_tokens_per_second': '2018', 'step_time_seconds': '78.76', 'avg_step_time_seconds': '71.58', 'step_tokens_per_second': '2009', 'avg_tokens_per_second': '2066', 'step_cluster_tokens_per_second': '2009', 'avg_cluster_tokens_per_second': '2066', 'step_data_wait_seconds': '0.1175', 'avg_data_wait_seconds': '0.117', 'allocated_gb': '39.11', 'reserved_gb': '68.91', 'peak_allocated_gb': '58.45', 'training_peak_allocated_gb': '59.06'}
+ 54%|█████▍    | 14/26 [17:07<14:42, 73.57s/it] 58%|█████▊    | 15/26 [18:12<12:59, 70.84s/it]                                               {'loss': '0.07148', 'grad_norm': '0.3557', 'learning_rate': '1e-05', 'negative/logps_mean': '-0.2354', 'negative/logps_std': '0.07333', 'negative/logps_min': '-0.3529', 'negative/logps_max': '-0.0986', 'negative/logps_range': '0.2543', 'negative/logps_unclamped_mean': '-0.3051', 'negative/logps_unclamped_std': '0.1184', 'negative/logps_unclamped_min': '-0.5186', 'negative/logps_unclamped_max': '-0.1106', 'negative/logps_unclamped_range': '0.408', 'negative/pg_objective_mean': '-0.8744', 'negative/pg_objective_std': '0.2443', 'negative/pg_objective_min': '-1.381', 'negative/pg_objective_max': '-0.4002', 'negative/pg_objective_range': '0.981', 'positive/logps_mean': '-0.3386', 'positive/logps_std': '0.1168', 'positive/logps_min': '-0.5122', 'positive/logps_max': '-0.105', 'positive/logps_range': '0.4072', 'positive/pg_objective_mean': '0.6435', 'positive/pg_objective_std': '0.1312', 'positive/pg_objective_min': '0.4082', 'positive/pg_objective_max': '0.7735', 'positive/pg_objective_range': '0.3653', 'min_log_prob_restriction': '-1.846', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 52029, 'epoch': '0.5911', 'num_input_tokens_seen': 2211782, 'train_runtime': '1092', 'train_tokens_per_second': '2025', 'step_time_seconds': '64.5', 'avg_step_time_seconds': '71.04', 'step_tokens_per_second': '2139', 'avg_tokens_per_second': '2071', 'step_cluster_tokens_per_second': '2139', 'avg_cluster_tokens_per_second': '2071', 'step_data_wait_seconds': '0.1054', 'avg_data_wait_seconds': '0.1162', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '59.4', 'training_peak_allocated_gb': '59.4'}
+ 58%|█████▊    | 15/26 [18:12<12:59, 70.84s/it] 62%|██████▏   | 16/26 [19:29<12:08, 72.83s/it]                                               {'loss': '-0.04407', 'grad_norm': '0.2997', 'learning_rate': '8.695e-06', 'negative/logps_mean': '-0.2064', 'negative/logps_std': '0.05459', 'negative/logps_min': '-0.3443', 'negative/logps_max': '-0.1318', 'negative/logps_range': '0.2126', 'negative/logps_unclamped_mean': '-0.2612', 'negative/logps_unclamped_std': '0.08383', 'negative/logps_unclamped_min': '-0.4775', 'negative/logps_unclamped_max': '-0.1346', 'negative/logps_unclamped_range': '0.3429', 'negative/pg_objective_mean': '-0.8285', 'negative/pg_objective_std': '0.2543', 'negative/pg_objective_min': '-1.381', 'negative/pg_objective_max': '-0.4523', 'negative/pg_objective_range': '0.9287', 'positive/logps_mean': '-0.3163', 'positive/logps_std': '0.1033', 'positive/logps_min': '-0.5771', 'positive/logps_max': '-0.1487', 'positive/logps_range': '0.4284', 'positive/pg_objective_mean': '0.5254', 'positive/pg_objective_std': '0.1406', 'positive/pg_objective_min': '0.4059', 'positive/pg_objective_max': '0.7898', 'positive/pg_objective_range': '0.3839', 'min_log_prob_restriction': '-1.942', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 55445, 'epoch': '0.6305', 'num_input_tokens_seen': 2367913, 'train_runtime': '1170', 'train_tokens_per_second': '2024', 'step_time_seconds': '77.46', 'avg_step_time_seconds': '71.5', 'step_tokens_per_second': '2016', 'avg_tokens_per_second': '2067', 'step_cluster_tokens_per_second': '2016', 'avg_cluster_tokens_per_second': '2067', 'step_data_wait_seconds': '0.1047', 'avg_data_wait_seconds': '0.1153', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.06', 'training_peak_allocated_gb': '59.4'}
+ 62%|██████▏   | 16/26 [19:29<12:08, 72.83s/it] 65%|██████▌   | 17/26 [20:37<10:40, 71.15s/it]                                               {'loss': '0.07517', 'grad_norm': '0.3479', 'learning_rate': '7.412e-06', 'negative/logps_mean': '-0.2545', 'negative/logps_std': '0.04895', 'negative/logps_min': '-0.3587', 'negative/logps_max': '-0.1699', 'negative/logps_range': '0.1889', 'negative/logps_unclamped_mean': '-0.3212', 'negative/logps_unclamped_std': '0.08017', 'negative/logps_unclamped_min': '-0.491', 'negative/logps_unclamped_max': '-0.2156', 'negative/logps_unclamped_range': '0.2755', 'negative/pg_objective_mean': '-0.8936', 'negative/pg_objective_std': '0.2273', 'negative/pg_objective_min': '-1.298', 'negative/pg_objective_max': '-0.7269', 'negative/pg_objective_range': '0.5707', 'positive/logps_mean': '-0.3028', 'positive/logps_std': '0.1109', 'positive/logps_min': '-0.5437', 'positive/logps_max': '-0.121', 'positive/logps_range': '0.4227', 'positive/pg_objective_mean': '0.6001', 'positive/pg_objective_std': '0.1451', 'positive/pg_objective_min': '0.4046', 'positive/pg_objective_max': '0.7784', 'positive/pg_objective_range': '0.3737', 'min_log_prob_restriction': '-2.038', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 59101, 'epoch': '0.67', 'num_input_tokens_seen': 2506571, 'train_runtime': '1237', 'train_tokens_per_second': '2026', 'step_time_seconds': '67.23', 'avg_step_time_seconds': '71.21', 'step_tokens_per_second': '2062', 'avg_tokens_per_second': '2067', 'step_cluster_tokens_per_second': '2062', 'avg_cluster_tokens_per_second': '2067', 'step_data_wait_seconds': '0.1124', 'avg_data_wait_seconds': '0.1151', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.93', 'training_peak_allocated_gb': '59.4'}
+ 65%|██████▌   | 17/26 [20:37<10:40, 71.15s/it] 69%|██████▉   | 18/26 [21:57<09:51, 73.90s/it]                                               {'loss': '0.05303', 'grad_norm': '0.3043', 'learning_rate': '6.173e-06', 'negative/logps_mean': '-0.2778', 'negative/logps_std': '0.08115', 'negative/logps_min': '-0.403', 'negative/logps_max': '-0.1315', 'negative/logps_range': '0.2716', 'negative/logps_unclamped_mean': '-0.3343', 'negative/logps_unclamped_std': '0.09926', 'negative/logps_unclamped_min': '-0.4654', 'negative/logps_unclamped_max': '-0.1315', 'negative/logps_unclamped_range': '0.3339', 'negative/pg_objective_mean': '-0.8737', 'negative/pg_objective_std': '0.2877', 'negative/pg_objective_min': '-1.311', 'negative/pg_objective_max': '-0.4368', 'negative/pg_objective_range': '0.8745', 'positive/logps_mean': '-0.349', 'positive/logps_std': '0.17', 'positive/logps_min': '-0.8109', 'positive/logps_max': '-0.1065', 'positive/logps_range': '0.7044', 'positive/pg_objective_mean': '0.5518', 'positive/pg_objective_std': '0.1542', 'positive/pg_objective_min': '0.301', 'positive/pg_objective_max': '0.7744', 'positive/pg_objective_range': '0.4734', 'min_log_prob_restriction': '-2.135', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 63059, 'epoch': '0.7094', 'num_input_tokens_seen': 2666761, 'train_runtime': '1317', 'train_tokens_per_second': '2024', 'step_time_seconds': '80.3', 'avg_step_time_seconds': '71.78', 'step_tokens_per_second': '1995', 'avg_tokens_per_second': '2062', 'step_cluster_tokens_per_second': '1995', 'avg_cluster_tokens_per_second': '2062', 'step_data_wait_seconds': '0.1111', 'avg_data_wait_seconds': '0.1149', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '59.07', 'training_peak_allocated_gb': '59.4'}
+ 69%|██████▉   | 18/26 [21:57<09:51, 73.90s/it] 73%|███████▎  | 19/26 [23:03<08:21, 71.67s/it]                                               {'loss': '0.1405', 'grad_norm': '0.3692', 'learning_rate': '5e-06', 'negative/logps_mean': '-0.2565', 'negative/logps_std': '0.07996', 'negative/logps_min': '-0.4518', 'negative/logps_max': '-0.1403', 'negative/logps_range': '0.3114', 'negative/logps_unclamped_mean': '-0.3271', 'negative/logps_unclamped_std': '0.1279', 'negative/logps_unclamped_min': '-0.6626', 'negative/logps_unclamped_max': '-0.1679', 'negative/logps_unclamped_range': '0.4947', 'negative/pg_objective_mean': '-0.8148', 'negative/pg_objective_std': '0.2929', 'negative/pg_objective_min': '-1.334', 'negative/pg_objective_max': '-0.4072', 'negative/pg_objective_range': '0.9268', 'positive/logps_mean': '-0.2753', 'positive/logps_std': '0.1008', 'positive/logps_min': '-0.5882', 'positive/logps_max': '-0.1373', 'positive/logps_range': '0.451', 'positive/pg_objective_mean': '0.5468', 'positive/pg_objective_std': '0.1562', 'positive/pg_objective_min': '0.3728', 'positive/pg_objective_max': '0.779', 'positive/pg_objective_range': '0.4062', 'min_log_prob_restriction': '-2.231', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 66213, 'epoch': '0.7488', 'num_input_tokens_seen': 2806580, 'train_runtime': '1384', 'train_tokens_per_second': '2028', 'step_time_seconds': '66.49', 'avg_step_time_seconds': '71.47', 'step_tokens_per_second': '2103', 'avg_tokens_per_second': '2064', 'step_cluster_tokens_per_second': '2103', 'avg_cluster_tokens_per_second': '2064', 'step_data_wait_seconds': '0.1478', 'avg_data_wait_seconds': '0.1168', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.43', 'training_peak_allocated_gb': '59.4'}
+ 73%|███████▎  | 19/26 [23:03<08:21, 71.67s/it] 77%|███████▋  | 20/26 [24:10<07:00, 70.16s/it]                                               {'loss': '-0.1612', 'grad_norm': '0.301', 'learning_rate': '3.912e-06', 'negative/logps_mean': '-0.2362', 'negative/logps_std': '0.06632', 'negative/logps_min': '-0.3242', 'negative/logps_max': '-0.1276', 'negative/logps_range': '0.1967', 'negative/logps_unclamped_mean': '-0.2763', 'negative/logps_unclamped_std': '0.08139', 'negative/logps_unclamped_min': '-0.4147', 'negative/logps_unclamped_max': '-0.1548', 'negative/logps_unclamped_range': '0.2599', 'negative/pg_objective_mean': '-0.7078', 'negative/pg_objective_std': '0.3088', 'negative/pg_objective_min': '-1.297', 'negative/pg_objective_max': '-0.4089', 'negative/pg_objective_range': '0.8878', 'positive/logps_mean': '-0.2573', 'positive/logps_std': '0.08577', 'positive/logps_min': '-0.4479', 'positive/logps_max': '-0.1533', 'positive/logps_range': '0.2947', 'positive/pg_objective_mean': '0.612', 'positive/pg_objective_std': '0.2139', 'positive/pg_objective_min': '0.4086', 'positive/pg_objective_max': '1.314', 'positive/pg_objective_range': '0.9056', 'min_log_prob_restriction': '-2.327', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 69528, 'epoch': '0.7882', 'num_input_tokens_seen': 2945598, 'train_runtime': '1450', 'train_tokens_per_second': '2031', 'step_time_seconds': '66.62', 'avg_step_time_seconds': '71.2', 'step_tokens_per_second': '2087', 'avg_tokens_per_second': '2065', 'step_cluster_tokens_per_second': '2087', 'avg_cluster_tokens_per_second': '2065', 'step_data_wait_seconds': '0.1205', 'avg_data_wait_seconds': '0.117', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.42', 'training_peak_allocated_gb': '59.4'}
+ 77%|███████▋  | 20/26 [24:10<07:00, 70.16s/it]12/04/2026 12:39:02 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 28 indices from 7 groups
+[INFO|trainer.py:2957] 2026-12-04 12:39:02,376 >> 
+***** Running Evaluation *****
+[INFO|trainer.py:2959] 2026-12-04 12:39:02,377 >>   Num examples = 28
+[INFO|trainer.py:2962] 2026-12-04 12:39:02,377 >>   Batch size = 1
+
+  0%|          | 0/28 [00:00<?, ?it/s][A
+  7%|▋         | 2/28 [00:01<00:14,  1.80it/s][A
+ 11%|█         | 3/28 [00:02<00:19,  1.29it/s][A
+ 14%|█▍        | 4/28 [00:03<00:20,  1.15it/s][A
+ 18%|█▊        | 5/28 [00:04<00:20,  1.13it/s][A
+ 21%|██▏       | 6/28 [00:05<00:20,  1.09it/s][A
+ 25%|██▌       | 7/28 [00:06<00:19,  1.07it/s][A
+ 29%|██▊       | 8/28 [00:07<00:18,  1.05it/s][A
+ 32%|███▏      | 9/28 [00:08<00:18,  1.04it/s][A
+ 36%|███▌      | 10/28 [00:09<00:17,  1.04it/s][A
+ 39%|███▉      | 11/28 [00:10<00:16,  1.02it/s][A
+ 43%|████▎     | 12/28 [00:11<00:16,  1.00s/it][A
+ 46%|████▋     | 13/28 [00:11<00:14,  1.03it/s][A
+ 50%|█████     | 14/28 [00:12<00:12,  1.14it/s][A
+ 54%|█████▎    | 15/28 [00:13<00:10,  1.22it/s][A
+ 57%|█████▋    | 16/28 [00:13<00:09,  1.31it/s][A
+ 61%|██████    | 17/28 [00:14<00:07,  1.50it/s][A
+ 64%|██████▍   | 18/28 [00:14<00:05,  1.85it/s][A
+ 68%|██████▊   | 19/28 [00:14<00:04,  2.23it/s][A
+ 71%|███████▏  | 20/28 [00:15<00:03,  2.62it/s][A
+ 75%|███████▌  | 21/28 [00:15<00:02,  2.95it/s][A
+ 79%|███████▊  | 22/28 [00:15<00:01,  3.20it/s][A
+ 82%|████████▏ | 23/28 [00:15<00:01,  3.42it/s][A
+ 86%|████████▌ | 24/28 [00:16<00:01,  3.57it/s][A
+ 89%|████████▉ | 25/28 [00:16<00:01,  2.46it/s][A
+ 93%|█████████▎| 26/28 [00:17<00:01,  1.70it/s][A
+ 96%|█████████▋| 27/28 [00:18<00:00,  1.40it/s][A
+100%|██████████| 28/28 [00:19<00:00,  1.23it/s][A                                               
+                                               [A{'eval_loss': '0.002471', 'eval_model_preparation_time': '0.0092', 'eval_runtime': '21.26', 'eval_samples_per_second': '1.317', 'eval_steps_per_second': '1.317', 'eval_negative/logps_mean': '-0.236', 'eval_negative/logps_std': '0.085', 'eval_negative/logps_min': '-0.3526', 'eval_negative/logps_max': '-0.08771', 'eval_negative/logps_range': '0.2649', 'eval_negative/logps_unclamped_mean': '-0.2764', 'eval_negative/logps_unclamped_std': '0.1177', 'eval_negative/logps_unclamped_min': '-0.5267', 'eval_negative/logps_unclamped_max': '-0.08771', 'eval_negative/logps_unclamped_range': '0.439', 'eval_negative/pg_objective_mean': '-0.6101', 'eval_negative/pg_objective_std': '0.2507', 'eval_negative/pg_objective_min': '-1.383', 'eval_negative/pg_objective_max': '-0.408', 'eval_negative/pg_objective_range': '0.9751', 'eval_positive/logps_mean': '-0.2582', 'eval_positive/logps_std': '0.1134', 'eval_positive/logps_min': '-0.4401', 'eval_positive/logps_max': '-0.1299', 'eval_positive/logps_range': '0.3102', 'eval_positive/pg_objective_mean': '0.8077', 'eval_positive/pg_objective_std': '0.2871', 'eval_positive/pg_objective_min': '0.4519', 'eval_positive/pg_objective_max': '1.288', 'eval_positive/pg_objective_range': '0.8366', 'eval_min_log_prob_restriction': '-2.327', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 69528, 'epoch': '0.7882', 'num_input_tokens_seen': 2945598, 'step_time_seconds': '66.62', 'avg_step_time_seconds': '71.2', 'step_tokens_per_second': '2087', 'avg_tokens_per_second': '2065', 'step_cluster_tokens_per_second': '2087', 'avg_cluster_tokens_per_second': '2065', 'step_data_wait_seconds': '0.1205', 'avg_data_wait_seconds': '0.117', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.42', 'training_peak_allocated_gb': '59.4'}
+ 77%|███████▋  | 20/26 [24:31<07:00, 70.16s/it]
+100%|██████████| 28/28 [00:20<00:00,  1.23it/s][A
+                                               [A[INFO|tokenization_utils_base.py:3417] 2026-12-04 12:39:23,678 >> chat template saved in /tmp/run/out/train/checkpoint-20/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-04 12:39:23,679 >> tokenizer config file saved in /tmp/run/out/train/checkpoint-20/tokenizer_config.json
+[INFO|configuration_utils.py:1035] 2026-12-04 12:39:24,002 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:39:24,004 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:39:24 - INFO - halo.checkpoint.parallel.adapters - Saved PEFT adapters to /tmp/run/out/train/checkpoint-20
+12/04/2026 12:39:24 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /tmp/run/out/train/checkpoint-20
+ 81%|████████  | 21/26 [25:49<06:33, 78.77s/it]                                               {'loss': '0.01088', 'grad_norm': '0.352', 'learning_rate': '2.929e-06', 'negative/logps_mean': '-0.3144', 'negative/logps_std': '0.07493', 'negative/logps_min': '-0.4823', 'negative/logps_max': '-0.1882', 'negative/logps_range': '0.2941', 'negative/logps_unclamped_mean': '-0.3574', 'negative/logps_unclamped_std': '0.1009', 'negative/logps_unclamped_min': '-0.6293', 'negative/logps_unclamped_max': '-0.1956', 'negative/logps_unclamped_range': '0.4337', 'negative/pg_objective_mean': '-0.8178', 'negative/pg_objective_std': '0.235', 'negative/pg_objective_min': '-1.286', 'negative/pg_objective_max': '-0.5473', 'negative/pg_objective_range': '0.7386', 'positive/logps_mean': '-0.2498', 'positive/logps_std': '0.07979', 'positive/logps_min': '-0.4146', 'positive/logps_max': '-0.13', 'positive/logps_range': '0.2847', 'positive/pg_objective_mean': '0.6515', 'positive/pg_objective_std': '0.2272', 'positive/pg_objective_min': '0.4276', 'positive/pg_objective_max': '1.303', 'positive/pg_objective_range': '0.8753', 'min_log_prob_restriction': '-2.423', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 73150, 'epoch': '0.8276', 'num_input_tokens_seen': 3102598, 'train_runtime': '1549', 'train_tokens_per_second': '2003', 'step_time_seconds': '77.02', 'avg_step_time_seconds': '71.51', 'step_tokens_per_second': '2038', 'avg_tokens_per_second': '2063', 'step_cluster_tokens_per_second': '2038', 'avg_cluster_tokens_per_second': '2063', 'step_data_wait_seconds': '0.1002', 'avg_data_wait_seconds': '0.1161', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '57.97', 'training_peak_allocated_gb': '59.4'}
+ 81%|████████  | 21/26 [25:49<06:33, 78.77s/it] 85%|████████▍ | 22/26 [26:54<04:58, 74.73s/it]                                               {'loss': '-0.2008', 'grad_norm': '0.3191', 'learning_rate': '2.066e-06', 'negative/logps_mean': '-0.2525', 'negative/logps_std': '0.07049', 'negative/logps_min': '-0.3818', 'negative/logps_max': '-0.1576', 'negative/logps_range': '0.2242', 'negative/logps_unclamped_mean': '-0.2918', 'negative/logps_unclamped_std': '0.1111', 'negative/logps_unclamped_min': '-0.5359', 'negative/logps_unclamped_max': '-0.1853', 'negative/logps_unclamped_range': '0.3506', 'negative/pg_objective_mean': '-0.7728', 'negative/pg_objective_std': '0.34', 'negative/pg_objective_min': '-1.365', 'negative/pg_objective_max': '-0.4316', 'negative/pg_objective_range': '0.9334', 'positive/logps_mean': '-0.2374', 'positive/logps_std': '0.104', 'positive/logps_min': '-0.4482', 'positive/logps_max': '-0.08102', 'positive/logps_range': '0.3671', 'positive/pg_objective_mean': '0.5849', 'positive/pg_objective_std': '0.1973', 'positive/pg_objective_min': '0.4192', 'positive/pg_objective_max': '1.187', 'positive/pg_objective_range': '0.7678', 'min_log_prob_restriction': '-2.519', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 76558, 'epoch': '0.867', 'num_input_tokens_seen': 3239167, 'train_runtime': '1615', 'train_tokens_per_second': '2006', 'step_time_seconds': '65.31', 'avg_step_time_seconds': '71.2', 'step_tokens_per_second': '2091', 'avg_tokens_per_second': '2065', 'step_cluster_tokens_per_second': '2091', 'avg_cluster_tokens_per_second': '2065', 'step_data_wait_seconds': '0.1119', 'avg_data_wait_seconds': '0.1159', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.15', 'training_peak_allocated_gb': '59.4'}
+ 85%|████████▍ | 22/26 [26:54<04:58, 74.73s/it] 88%|████████▊ | 23/26 [28:02<03:38, 72.73s/it]                                               {'loss': '-0.03976', 'grad_norm': '0.3484', 'learning_rate': '1.34e-06', 'negative/logps_mean': '-0.2619', 'negative/logps_std': '0.06656', 'negative/logps_min': '-0.3541', 'negative/logps_max': '-0.1417', 'negative/logps_range': '0.2124', 'negative/logps_unclamped_mean': '-0.3002', 'negative/logps_unclamped_std': '0.08355', 'negative/logps_unclamped_min': '-0.4284', 'negative/logps_unclamped_max': '-0.1619', 'negative/logps_unclamped_range': '0.2665', 'negative/pg_objective_mean': '-0.8675', 'negative/pg_objective_std': '0.286', 'negative/pg_objective_min': '-1.371', 'negative/pg_objective_max': '-0.4189', 'negative/pg_objective_range': '0.9525', 'positive/logps_mean': '-0.2671', 'positive/logps_std': '0.0698', 'positive/logps_min': '-0.4474', 'positive/logps_max': '-0.1642', 'positive/logps_range': '0.2833', 'positive/pg_objective_mean': '0.6728', 'positive/pg_objective_std': '0.2078', 'positive/pg_objective_min': '0.4236', 'positive/pg_objective_max': '1.245', 'positive/pg_objective_range': '0.8215', 'min_log_prob_restriction': '-2.615', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 80497, 'epoch': '0.9064', 'num_input_tokens_seen': 3383418, 'train_runtime': '1683', 'train_tokens_per_second': '2011', 'step_time_seconds': '68.06', 'avg_step_time_seconds': '71.05', 'step_tokens_per_second': '2119', 'avg_tokens_per_second': '2067', 'step_cluster_tokens_per_second': '2119', 'avg_cluster_tokens_per_second': '2067', 'step_data_wait_seconds': '0.1076', 'avg_data_wait_seconds': '0.1155', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.68', 'training_peak_allocated_gb': '59.4'}
+ 88%|████████▊ | 23/26 [28:02<03:38, 72.73s/it] 92%|█████████▏| 24/26 [29:07<02:20, 70.41s/it]                                               {'loss': '-0.1231', 'grad_norm': '0.3471', 'learning_rate': '7.612e-07', 'negative/logps_mean': '-0.306', 'negative/logps_std': '0.09732', 'negative/logps_min': '-0.5071', 'negative/logps_max': '-0.1506', 'negative/logps_range': '0.3565', 'negative/logps_unclamped_mean': '-0.3648', 'negative/logps_unclamped_std': '0.1316', 'negative/logps_unclamped_min': '-0.6249', 'negative/logps_unclamped_max': '-0.1506', 'negative/logps_unclamped_range': '0.4743', 'negative/pg_objective_mean': '-0.9496', 'negative/pg_objective_std': '0.2819', 'negative/pg_objective_min': '-1.36', 'negative/pg_objective_max': '-0.6485', 'negative/pg_objective_range': '0.711', 'positive/logps_mean': '-0.3049', 'positive/logps_std': '0.1171', 'positive/logps_min': '-0.7225', 'positive/logps_max': '-0.1501', 'positive/logps_range': '0.5723', 'positive/pg_objective_mean': '0.6594', 'positive/pg_objective_std': '0.2044', 'positive/pg_objective_min': '0.3766', 'positive/pg_objective_max': '1.315', 'positive/pg_objective_range': '0.9385', 'min_log_prob_restriction': '-2.712', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 83827, 'epoch': '0.9458', 'num_input_tokens_seen': 3523155, 'train_runtime': '1748', 'train_tokens_per_second': '2016', 'step_time_seconds': '65.01', 'avg_step_time_seconds': '70.77', 'step_tokens_per_second': '2150', 'avg_tokens_per_second': '2071', 'step_cluster_tokens_per_second': '2150', 'avg_cluster_tokens_per_second': '2071', 'step_data_wait_seconds': '0.1063', 'avg_data_wait_seconds': '0.1151', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '57.78', 'training_peak_allocated_gb': '59.4'}
+ 92%|█████████▏| 24/26 [29:07<02:20, 70.41s/it] 96%|█████████▌| 25/26 [30:20<01:11, 71.10s/it]                                               {'loss': '-0.03849', 'grad_norm': '0.3001', 'learning_rate': '3.407e-07', 'negative/logps_mean': '-0.2691', 'negative/logps_std': '0.07527', 'negative/logps_min': '-0.3614', 'negative/logps_max': '-0.1435', 'negative/logps_range': '0.218', 'negative/logps_unclamped_mean': '-0.303', 'negative/logps_unclamped_std': '0.08848', 'negative/logps_unclamped_min': '-0.4422', 'negative/logps_unclamped_max': '-0.1585', 'negative/logps_unclamped_range': '0.2837', 'negative/pg_objective_mean': '-0.7304', 'negative/pg_objective_std': '0.2875', 'negative/pg_objective_min': '-1.327', 'negative/pg_objective_max': '-0.3234', 'negative/pg_objective_range': '1.003', 'positive/logps_mean': '-0.2472', 'positive/logps_std': '0.09855', 'positive/logps_min': '-0.51', 'positive/logps_max': '-0.1119', 'positive/logps_range': '0.3982', 'positive/pg_objective_mean': '0.5877', 'positive/pg_objective_std': '0.2131', 'positive/pg_objective_min': '0.4255', 'positive/pg_objective_max': '1.241', 'positive/pg_objective_range': '0.8153', 'min_log_prob_restriction': '-2.808', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 87021, 'epoch': '0.9852', 'num_input_tokens_seen': 3674622, 'train_runtime': '1820', 'train_tokens_per_second': '2019', 'step_time_seconds': '72.71', 'avg_step_time_seconds': '70.86', 'step_tokens_per_second': '2083', 'avg_tokens_per_second': '2071', 'step_cluster_tokens_per_second': '2083', 'avg_cluster_tokens_per_second': '2071', 'step_data_wait_seconds': '0.1202', 'avg_data_wait_seconds': '0.1153', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '58.44', 'training_peak_allocated_gb': '59.4'}
+ 96%|█████████▌| 25/26 [30:20<01:11, 71.10s/it]100%|██████████| 26/26 [30:45<00:00, 57.37s/it]                                               {'loss': '0.1408', 'grad_norm': '0.5893', 'learning_rate': '8.555e-08', 'negative/logps_mean': '-0.3159', 'negative/logps_std': '0.1032', 'negative/logps_min': '-0.4307', 'negative/logps_max': '-0.1695', 'negative/logps_range': '0.2612', 'negative/logps_unclamped_mean': '-0.3754', 'negative/logps_unclamped_std': '0.1351', 'negative/logps_unclamped_min': '-0.5403', 'negative/logps_unclamped_max': '-0.1742', 'negative/logps_unclamped_range': '0.3661', 'negative/pg_objective_mean': '-0.8263', 'negative/pg_objective_std': '0.18', 'negative/pg_objective_min': '-1.181', 'negative/pg_objective_max': '-0.6984', 'negative/pg_objective_range': '0.4826', 'positive/logps_mean': '-0.2279', 'positive/logps_std': '0.07793', 'positive/logps_min': '-0.3509', 'positive/logps_max': '-0.1265', 'positive/logps_range': '0.2244', 'positive/pg_objective_mean': '0.529', 'positive/pg_objective_std': '0.1362', 'positive/pg_objective_min': '0.4163', 'positive/pg_objective_max': '0.7615', 'positive/pg_objective_range': '0.3452', 'min_log_prob_restriction': '-2.904', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 88269, 'epoch': '1', 'num_input_tokens_seen': 3728005, 'train_runtime': '1846', 'train_tokens_per_second': '2020', 'step_time_seconds': '25.34', 'avg_step_time_seconds': '68.96', 'step_tokens_per_second': '2106', 'avg_tokens_per_second': '2072', 'step_cluster_tokens_per_second': '2106', 'avg_cluster_tokens_per_second': '2072', 'step_data_wait_seconds': '0.0594', 'avg_data_wait_seconds': '0.113', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '57.87', 'training_peak_allocated_gb': '59.4'}
+100%|██████████| 26/26 [30:45<00:00, 57.37s/it]12/04/2026 12:45:37 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 28 indices from 7 groups
+[INFO|trainer.py:2957] 2026-12-04 12:45:37,623 >> 
+***** Running Evaluation *****
+[INFO|trainer.py:2959] 2026-12-04 12:45:37,624 >>   Num examples = 28
+[INFO|trainer.py:2962] 2026-12-04 12:45:37,624 >>   Batch size = 1
+
+  0%|          | 0/28 [00:00<?, ?it/s][A
+  7%|▋         | 2/28 [00:01<00:14,  1.79it/s][A
+ 11%|█         | 3/28 [00:02<00:19,  1.29it/s][A
+ 14%|█▍        | 4/28 [00:03<00:20,  1.15it/s][A
+ 18%|█▊        | 5/28 [00:04<00:20,  1.13it/s][A
+ 21%|██▏       | 6/28 [00:05<00:20,  1.09it/s][A
+ 25%|██▌       | 7/28 [00:06<00:19,  1.07it/s][A
+ 29%|██▊       | 8/28 [00:07<00:18,  1.06it/s][A
+ 32%|███▏      | 9/28 [00:08<00:18,  1.04it/s][A
+ 36%|███▌      | 10/28 [00:09<00:17,  1.04it/s][A
+ 39%|███▉      | 11/28 [00:10<00:16,  1.02it/s][A
+ 43%|████▎     | 12/28 [00:11<00:16,  1.00s/it][A
+ 46%|████▋     | 13/28 [00:11<00:14,  1.03it/s][A
+ 50%|█████     | 14/28 [00:12<00:12,  1.14it/s][A
+ 54%|█████▎    | 15/28 [00:13<00:10,  1.23it/s][A
+ 57%|█████▋    | 16/28 [00:13<00:09,  1.31it/s][A
+ 61%|██████    | 17/28 [00:14<00:07,  1.50it/s][A
+ 64%|██████▍   | 18/28 [00:14<00:05,  1.85it/s][A
+ 68%|██████▊   | 19/28 [00:14<00:04,  2.24it/s][A
+ 71%|███████▏  | 20/28 [00:15<00:03,  2.63it/s][A
+ 75%|███████▌  | 21/28 [00:15<00:02,  2.95it/s][A
+ 79%|███████▊  | 22/28 [00:15<00:01,  3.20it/s][A
+ 82%|████████▏ | 23/28 [00:15<00:01,  3.42it/s][A
+ 86%|████████▌ | 24/28 [00:16<00:01,  3.58it/s][A
+ 89%|████████▉ | 25/28 [00:16<00:01,  2.46it/s][A
+ 93%|█████████▎| 26/28 [00:17<00:01,  1.70it/s][A
+ 96%|█████████▋| 27/28 [00:18<00:00,  1.40it/s][A
+100%|██████████| 28/28 [00:19<00:00,  1.23it/s][A                                               
+                                               [A{'eval_loss': '0.001574', 'eval_model_preparation_time': '0.0092', 'eval_runtime': '21.18', 'eval_samples_per_second': '1.322', 'eval_steps_per_second': '1.322', 'eval_negative/logps_mean': '-0.2529', 'eval_negative/logps_std': '0.09438', 'eval_negative/logps_min': '-0.3944', 'eval_negative/logps_max': '-0.08657', 'eval_negative/logps_range': '0.3078', 'eval_negative/logps_unclamped_mean': '-0.2796', 'eval_negative/logps_unclamped_std': '0.1169', 'eval_negative/logps_unclamped_min': '-0.5309', 'eval_negative/logps_unclamped_max': '-0.08657', 'eval_negative/logps_unclamped_range': '0.4443', 'eval_negative/pg_objective_mean': '-0.6083', 'eval_negative/pg_objective_std': '0.2502', 'eval_negative/pg_objective_min': '-1.38', 'eval_negative/pg_objective_max': '-0.405', 'eval_negative/pg_objective_range': '0.9751', 'eval_positive/logps_mean': '-0.258', 'eval_positive/logps_std': '0.1106', 'eval_positive/logps_min': '-0.433', 'eval_positive/logps_max': '-0.1303', 'eval_positive/logps_range': '0.3027', 'eval_positive/pg_objective_mean': '0.8074', 'eval_positive/pg_objective_std': '0.2875', 'eval_positive/pg_objective_min': '0.4507', 'eval_positive/pg_objective_max': '1.288', 'eval_positive/pg_objective_range': '0.8371', 'eval_min_log_prob_restriction': '-2.904', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 88269, 'epoch': '1', 'num_input_tokens_seen': 3728005, 'step_time_seconds': '25.34', 'avg_step_time_seconds': '68.96', 'step_tokens_per_second': '2106', 'avg_tokens_per_second': '2072', 'step_cluster_tokens_per_second': '2106', 'avg_cluster_tokens_per_second': '2072', 'step_data_wait_seconds': '0.0594', 'avg_data_wait_seconds': '0.113', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '57.87', 'training_peak_allocated_gb': '59.4'}
+100%|██████████| 26/26 [31:06<00:00, 57.37s/it]
+100%|██████████| 28/28 [00:20<00:00,  1.23it/s][A
+                                               [A[INFO|tokenization_utils_base.py:3417] 2026-12-04 12:45:58,849 >> chat template saved in /tmp/run/out/train/checkpoint-26/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-04 12:45:58,850 >> tokenizer config file saved in /tmp/run/out/train/checkpoint-26/tokenizer_config.json
+[INFO|configuration_utils.py:1035] 2026-12-04 12:45:59,159 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 12:45:59,160 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 12:45:59 - INFO - halo.checkpoint.parallel.adapters - Saved PEFT adapters to /tmp/run/out/train/checkpoint-26
+12/04/2026 12:45:59 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /tmp/run/out/train/checkpoint-26
+[INFO|trainer.py:2003] 2026-12-04 12:45:59,190 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+                                               {'train_runtime': '1867', 'train_samples_per_second': '0.435', 'train_steps_per_second': '0.014', 'train_loss': '0.004204', 'eval_min_log_prob_restriction': '-2.904', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 88269, 'epoch': '1', 'num_input_tokens_seen': 3728005, 'step_time_seconds': '25.34', 'avg_step_time_seconds': '68.96', 'step_tokens_per_second': '2106', 'avg_tokens_per_second': '2072', 'step_cluster_tokens_per_second': '2106', 'avg_cluster_tokens_per_second': '2072', 'step_data_wait_seconds': '0.0594', 'avg_data_wait_seconds': '0.113', 'allocated_gb': '39.11', 'reserved_gb': '69.42', 'peak_allocated_gb': '57.87', 'training_peak_allocated_gb': '59.4'}
+100%|██████████| 26/26 [31:07<00:00, 57.37s/it]100%|██████████| 26/26 [31:07<00:00, 71.82s/it]
+12/04/2026 12:45:59 - INFO - halo.trainers.distributed_trainer - ✓ Released 24 DeepEP layers, freed 0 buffers
+12/04/2026 12:45:59 - INFO - halo.entrypoints.script - Offline GRPO training completed successfully!

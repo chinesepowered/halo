@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 62.863113897596655,
+   "ours": 88.05642633228838,
+   "difference": 25.193312434691727,
+   "difference_ci": [
+    20.37006436192231,
+    30.186666912670457
+   ],
+   "base_ci": [
+    57.72057867210637,
+    68.01880492432426
+   ],
+   "ours_ci": [
+    82.76395087228626,
+    92.90647922813197
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 80.25078369905955,
+   "ours": 88.17136886102402,
+   "difference": 7.920585161964468,
+   "difference_ci": [
+    4.59935767032181,
+    11.08894353854034
+   ],
+   "base_ci": [
+    74.68704967985806,
+    85.47558528160978
+   ],
+   "ours_ci": [
+    82.85618944081354,
+    93.03296604151386
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.899938187218889,
+   "ours": 0.9099590065107307,
+   "difference": 0.010020819291841732,
+   "difference_ci": [
+    -0.017065975254409522,
+    0.03921169466539203
+   ],
+   "base_ci": [
+    0.8509598566982209,
+    0.9435135445871475
+   ],
+   "ours_ci": [
+    0.8638002638326312,
+    0.9502522295921144
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 76.24333333333334,
+   "ours": 75.06333333333333,
+   "difference": -1.1800000000000068,
+   "difference_ci": [
+    -3.0909239453356983,
+    0.8058409019730743
+   ],
+   "base_ci": [
+    72.40535273412739,
+    80.21451388888889
+   ],
+   "ours_ci": [
+    71.17847517013678,
+    79.11005727198814
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftgptoss/base/gpt-oss-20b",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftgptoss/tuned/adapter"
+}

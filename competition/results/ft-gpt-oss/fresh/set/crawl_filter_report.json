@@ -1,0 +1,8 @@
+{
+ "source": "crawl/docs_eval.jsonl",
+ "kept": 39,
+ "dropped": {
+  "doc_5e7776760638": "retells original eval doc_c2a42fa3e77b (TF-IDF cosine 0.506 >= 0.5)"
+ },
+ "audit": "overlap/precheck_docs.json"
+}

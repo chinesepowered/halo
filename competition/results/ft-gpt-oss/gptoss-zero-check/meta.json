@@ -1,0 +1,29 @@
+{
+ "label": "gptoss-zero-check",
+ "tree": "trees/grounded-797414d4d0b10b20.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-eb3ea749-82f2-5060-1407-b46c69bedc18)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 133
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "zero",
+   "exit_code": 0,
+   "seconds": 109
+  },
+  {
+   "name": "zero.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 244,
+ "failed": false
+}

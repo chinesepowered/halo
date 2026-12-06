@@ -1,0 +1,40 @@
+openai/gpt-oss-20b adapter=/tmp/run/in/adapter template_kwargs={'reasoning_effort': 'low'} sampling={'temperature': 1.0, 'top_p': 1.0, 'top_k': 0, 'max_tokens': 4096} gpu=NVIDIA H200
+load 94 s, generate 3 s for 60 replies (1398 output tok/s), truncated 0
+
+== all (60 items)
+metric                     seed 0      mean ± std
+grounded_score               49.2      49.2 ± 0.0
+content_score                80.0      80.0 ± 0.0
+answerable_correct           83.0      83.0 ± 0.0
+abstain_exact                76.9      76.9 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           98.8      98.8 ± 0.0
+citation_recall              71.3      71.3 ± 0.0
+gold_containment             97.9      97.9 ± 0.0
+sentence_citation_rate       82.7      82.7 ± 0.0
+format_ok                    71.7      71.7 ± 0.0
+mean_output_tokens           70.2      70.2 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0     86.6 ± 0.0
+   single         33     78.8 ± 0.0     81.8 ± 0.0     78.8 ± 0.0     64.8 ± 0.0
+   unanswerable   13     76.9 ± 0.0     23.1 ± 0.0     15.4 ± 0.0     66.2 ± 0.0
+
+== standard (60 items)
+metric                     seed 0      mean ± std
+grounded_score               49.2      49.2 ± 0.0
+content_score                80.0      80.0 ± 0.0
+answerable_correct           83.0      83.0 ± 0.0
+abstain_exact                76.9      76.9 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           98.8      98.8 ± 0.0
+citation_recall              71.3      71.3 ± 0.0
+gold_containment             97.9      97.9 ± 0.0
+sentence_citation_rate       82.7      82.7 ± 0.0
+format_ok                    71.7      71.7 ± 0.0
+mean_output_tokens           70.2      70.2 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14     92.9 ± 0.0     92.9 ± 0.0     92.9 ± 0.0     86.6 ± 0.0
+   single         33     78.8 ± 0.0     81.8 ± 0.0     78.8 ± 0.0     64.8 ± 0.0
+   unanswerable   13     76.9 ± 0.0     23.1 ± 0.0     15.4 ± 0.0     66.2 ± 0.0

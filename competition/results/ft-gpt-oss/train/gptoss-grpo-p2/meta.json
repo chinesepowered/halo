@@ -1,0 +1,25 @@
+{
+ "label": "gptoss-grpo-p2",
+ "tree": "trees/grounded-be0df80d39f491d9.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-d9b88a77-4e98-b7ca-f0c2-d5da52d34ed7)",
+ "steps": [
+  {
+   "name": "merge",
+   "exit_code": 0,
+   "seconds": 36
+  },
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 2165
+  },
+  {
+   "name": "fold",
+   "exit_code": 0,
+   "seconds": 4
+  }
+ ],
+ "adapter": "checkpoint-0",
+ "seconds": 2208,
+ "failed": false
+}

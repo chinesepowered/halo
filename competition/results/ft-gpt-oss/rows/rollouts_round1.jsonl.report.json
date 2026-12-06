@@ -1,0 +1,37 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "profile": "openai/gpt-oss-20b",
+ "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+ "adapter": null,
+ "template_kwargs": {
+  "reasoning_effort": "low"
+ },
+ "items": 3016,
+ "rows": 3016,
+ "samples": 18096,
+ "kept_samples": 18095,
+ "distinct_completions": 17959,
+ "dropped": {
+  "unparsed": 1
+ },
+ "with_reasoning": 17959,
+ "sampling": {
+  "temperature": 0.8,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 1500,
+  "seed": 0
+ },
+ "prompt_tokens": {
+  "median": 2688.5,
+  "max": 6191
+ },
+ "output_tokens": {
+  "mean": 75.12975243147658,
+  "max": 1361
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 141.4,
+ "generate_seconds": 406.8,
+ "output_tokens_per_second": 3342.3
+}

@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 2,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 87.59600614439324,
+   "ours": 89.71362738643846,
+   "difference": 2.1176212420452174,
+   "difference_ci": [
+    0.042715570855128636,
+    4.235067336471987
+   ],
+   "base_ci": [
+    84.71863775758042,
+    90.25516437200224
+   ],
+   "ours_ci": [
+    87.35089324754757,
+    91.91705470718753
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 88.85048643113159,
+   "ours": 91.60631994733376,
+   "difference": 2.7558335162021734,
+   "difference_ci": [
+    1.0391264281284038,
+    4.613780835965433
+   ],
+   "base_ci": [
+    86.08888325692921,
+    91.38764668798726
+   ],
+   "ours_ci": [
+    89.30782354155245,
+    93.63630644752425
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9292846504377735,
+   "ours": 0.9314519855830996,
+   "difference": 0.002167335145326077,
+   "difference_ci": [
+    -0.007587967162962636,
+    0.012256263092091348
+   ],
+   "base_ci": [
+    0.9105506231559107,
+    0.9466839673362297
+   ],
+   "ours_ci": [
+    0.9138875176811692,
+    0.9484734951599367
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 75.59093516924843,
+   "ours": 81.0671256454389,
+   "difference": 5.476190476190482,
+   "difference_ci": [
+    3.656845343171872,
+    7.411828586577795
+   ],
+   "base_ci": [
+    72.96169244156292,
+    78.37095191017582
+   ],
+   "ours_ci": [
+    78.23636499850164,
+    84.1299055626414
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/gptoss-grpo/runs/gptoss-grpo-p2-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/gptoss-grpo/runs/gptoss-grpo-p2-eval/cand/cand"
+}

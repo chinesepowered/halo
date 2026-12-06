@@ -1,0 +1,15 @@
+{
+ "label": "gptoss-r2s-sft",
+ "tree": "trees/grounded-1a5829d08d194de7.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-1de4cc15-fb83-e7e1-cb8c-614c4c10fd78)",
+ "steps": [
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 4018
+  }
+ ],
+ "adapter": "checkpoint-75",
+ "seconds": 4021,
+ "failed": false
+}

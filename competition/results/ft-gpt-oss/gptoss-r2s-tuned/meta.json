@@ -1,0 +1,19 @@
+{
+ "label": "gptoss-r2s-tuned",
+ "tree": "trees/grounded-1a5829d08d194de7.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-54abcce7-7ce7-7b73-caa4-72c5c952ee95)",
+ "steps": [
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 254
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 260,
+ "failed": false
+}

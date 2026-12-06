@@ -1,0 +1,19 @@
+{
+ "label": "partner-base-gpt-oss-20b",
+ "tree": "trees/grounded-18bb74dd60ee779b.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-0a924e22-8b52-a599-9804-b33056fca173)",
+ "steps": [
+  {
+   "name": "default",
+   "exit_code": 0,
+   "seconds": 206
+  },
+  {
+   "name": "default.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 207,
+ "failed": false
+}

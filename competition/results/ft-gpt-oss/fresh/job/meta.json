@@ -1,0 +1,29 @@
+{
+ "label": "fresh1204-ftgptoss",
+ "tree": "trees/grounded-6be6a06bb4442c0e.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-9f5065e3-c0f8-e54d-429d-39462968003e)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 172
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 158
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 333,
+ "failed": false
+}

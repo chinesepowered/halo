@@ -1,0 +1,1048 @@
+12/04/2026 13:02:38 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1035] 2026-12-04 13:02:38,940 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:02:38,941 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:02:39 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/run/data/grpo.jsonl] Main (rank 0)...
+12/04/2026 13:02:39 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/run/data/grpo.jsonl
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 254 examples [00:00, 10759.40 examples/s]
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/run/data/grpo.jsonl] Main (rank 0) completed
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0)...
+filtering empty prompt (train):   0%|          | 0/246 [00:00<?, ? examples/s]filtering empty prompt (train): 100%|██████████| 246/246 [00:00<00:00, 10981.14 examples/s]
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0) completed
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0)...
+filtering empty prompt (test):   0%|          | 0/8 [00:00<?, ? examples/s]filtering empty prompt (test): 100%|██████████| 8/8 [00:00<00:00, 1369.46 examples/s]
+12/04/2026 13:02:39 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0) completed
+12/04/2026 13:02:39 - INFO - halo.data.sources.corpus - Normalizing dataset schemas before concatenation...
+12/04/2026 13:02:39 - INFO - halo.data.sources.corpus - Concatenating 1 training datasets
+12/04/2026 13:02:39 - INFO - halo.data.sources.corpus - Concatenating 1 test datasets
+12/04/2026 13:02:39 - INFO - halo.data.sources.loading - Training data after schema normalization: 246
+12/04/2026 13:02:39 - INFO - halo.data.sources.loading - Columns in training dataset: ['prompt', 'completions', 'rewards', 'reasoning_effort']
+12/04/2026 13:02:39 - INFO - halo.data.sources.loading - Test data after schema normalization: 8
+12/04/2026 13:02:39 - INFO - halo.data.sources.loading - Columns in test dataset: ['prompt', 'completions', 'rewards', 'reasoning_effort']
+[INFO|configuration_utils.py:1035] 2026-12-04 13:02:39,758 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:02:39,759 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:02:39 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+12/04/2026 13:02:39 - INFO - halo.model_loading.liger.dispatch - Liger disabled by parallelism: geglu, swiglu
+12/04/2026 13:02:39 - INFO - halo.model_loading.liger.dispatch - Applying Liger Kernel for gpt_oss: {'rope': True, 'cross_entropy': True, 'fused_linear_cross_entropy': False, 'rms_norm': True, 'swiglu': False}
+12/04/2026 13:02:39 - INFO - halo.model_loading.liger.applier - Liger Kernel applied to gpt_oss: apply_liger_kernel_to_gpt_oss(rope), RMSNorm(GptOssRMSNorm), CrossEntropy
+12/04/2026 13:02:39 - INFO - halo.model_loading.liger.dispatch - ✓ Liger Kernel applied for gpt_oss
+[INFO|configuration_utils.py:1035] 2026-12-04 13:02:39,881 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:02:39,882 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:02:41 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 13:02:41 - WARNING - halo.distributed.expert_parallel.config - Distributed not initialized - using single process mode
+12/04/2026 13:02:41 - INFO - halo.distributed.expert_parallel.config - EP Config (node-local): ep_size=1, ep_group_size=1, world_size=1
+12/04/2026 13:02:41 - INFO - halo.distributed.expert_parallel.config -   NVLink domains=1, GPUs/domain=1
+12/04/2026 13:02:41 - INFO - halo.distributed.expert_parallel.config -   Gradient sync: 1 ranks
+12/04/2026 13:02:41 - INFO - halo.distributed.expert_parallel.config - EP and DP work orthogonally - experts can receive tokens from any batch
+[INFO|auto.py:282] 2026-12-04 13:02:41,174 >> 
+[WARNING|logging.py:340] 2026-12-04 13:02:41,174 >> MXFP4 quantization requires the `kernels` package: Please install a compatible version (0.18.2 <= version < 0.19.0), e.g. `pip install kernels==0.18.2`We will default to dequantizing the model to bf16.
+[INFO|modeling_utils.py:761] 2026-12-04 13:02:41,175 >> loading weights file /tmp/run/merged/model.safetensors.index.json
+[INFO|configuration_utils.py:1154] 2026-12-04 13:02:41,177 >> Generate config GenerationConfig {
+  "eos_token_id": 200002,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 199999,
+  "use_cache": true
+}
+
+[INFO|configuration_utils.py:1108] 2026-12-04 13:02:44,981 >> loading configuration file /tmp/run/merged/generation_config.json
+[INFO|configuration_utils.py:1154] 2026-12-04 13:02:44,982 >> Generate config GenerationConfig {
+  "bos_token_id": 199998,
+  "do_sample": true,
+  "eos_token_id": [
+    200002,
+    199999,
+    200012
+  ],
+  "pad_token_id": 199999
+}
+
+12/04/2026 13:02:45 - INFO - halo.model_loading.buffer_repair - Fixed 1 rotary embedding inv_freq buffer(s) to float32
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patching model for EP with DeepEP (ep_size=1)
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config - EP Config finalized: ep_size=1 distribution, ep_group_size=1, 32 experts
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config -   - Global rank 0, EP rank 0: 32 experts (indices 0-31)
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config - Expert and Data Parallelism work orthogonally:
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config -   - 1 ranks total, 1 EP groups
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config -   - Each EP group has 1 ranks, 1-way expert distribution
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.config -   - All 1 ranks participate in gradient sync (DP)
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.0.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.1.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.2.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.3.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.4.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.5.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.6.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.7.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.8.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.9.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.10.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.11.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.12.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.13.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.14.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.15.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.16.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.17.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.18.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.19.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.20.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.21.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.22.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.layers.23.mlp (GptOssMLP) -> EPGptOssMoELayer
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPGptOssMoELayer: 32/32 experts per EP rank, wire_width=2880, top_k=4, grouped_mm=True, glu_combine=gptoss, fp32_router=False, fp32_experts=False
+12/04/2026 13:02:45 - INFO - halo.distributed.expert_parallel.parallelize - Patched 24 MoE layers for EP with DeepEP
+12/04/2026 13:02:45 - INFO - halo.model_loading.parallel.loader - Model loaded with Grouped GEMM EP layers (no EP distribution)
+12/04/2026 13:02:45 - INFO - halo.models.attention.gpt_oss_sinks - Kept pretrained attention sinks live and frozen in 24 GptOss layers
+12/04/2026 13:02:45 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 13:02:45 - INFO - halo.model_loading.tokenizer_setup - Loading chat template from file: competition/grounded/templates/gpt-oss-grounded.jinja
+12/04/2026 13:02:45 - INFO - halo.entrypoints.model_setup - Tokenizer: TokenizersBackend(name_or_path='/tmp/run/merged', vocab_size=199998, model_max_length=8192, padding_side='right', truncation_side='right', special_tokens={'bos_token': '<|startoftext|>', 'eos_token': '<|return|>', 'pad_token': '<|endoftext|>'}, added_tokens_decoder={
+	199998: AddedToken("<|startoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	199999: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200000: AddedToken("<|reserved_200000|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200001: AddedToken("<|reserved_200001|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200002: AddedToken("<|return|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200003: AddedToken("<|constrain|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200004: AddedToken("<|reserved_200004|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200005: AddedToken("<|channel|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200006: AddedToken("<|start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200007: AddedToken("<|end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200008: AddedToken("<|message|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200009: AddedToken("<|reserved_200009|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200010: AddedToken("<|reserved_200010|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200011: AddedToken("<|reserved_200011|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200012: AddedToken("<|call|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200013: AddedToken("<|reserved_200013|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200014: AddedToken("<|reserved_200014|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200015: AddedToken("<|reserved_200015|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200016: AddedToken("<|reserved_200016|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200017: AddedToken("<|reserved_200017|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200018: AddedToken("<|endofprompt|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+})
+12/04/2026 13:02:45 - INFO - halo.entrypoints.model_setup - Model config: GptOssConfig {
+  "_halo_liger_applied_config": {
+    "cross_entropy": true,
+    "fused_linear_cross_entropy": false,
+    "rms_norm": true,
+    "rope": true,
+    "swiglu": false
+  },
+  "_halo_sinks_reset": false,
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "dtype": "bfloat16",
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:02:46 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0)...
+Applying chat templates (num_proc=18):   0%|          | 0/246 [00:00<?, ? examples/s]Applying chat templates (num_proc=18):   6%|▌         | 14/246 [00:02<00:33,  6.84 examples/s]Applying chat templates (num_proc=18):  23%|██▎       | 56/246 [00:02<00:05, 32.75 examples/s]Applying chat templates (num_proc=18):  34%|███▍      | 84/246 [00:02<00:03, 50.86 examples/s]Applying chat templates (num_proc=18):  46%|████▌     | 112/246 [00:02<00:01, 71.76 examples/s]Applying chat templates (num_proc=18):  63%|██████▎   | 154/246 [00:02<00:00, 104.10 examples/s]Applying chat templates (num_proc=18):  79%|███████▉  | 194/246 [00:02<00:00, 139.22 examples/s]Applying chat templates (num_proc=18):  95%|█████████▍| 233/246 [00:02<00:00, 174.03 examples/s]Applying chat templates (num_proc=18): 100%|██████████| 246/246 [00:03<00:00, 76.31 examples/s] 
+num_proc must be <= 8. Reducing num_proc to 8 for dataset of size 8.
+12/04/2026 13:02:50 - WARNING - datasets.arrow_dataset - num_proc must be <= 8. Reducing num_proc to 8 for dataset of size 8.
+Applying chat templates (num_proc=8):   0%|          | 0/8 [00:00<?, ? examples/s]Applying chat templates (num_proc=8):  12%|█▎        | 1/8 [00:01<00:09,  1.34s/ examples]Applying chat templates (num_proc=8):  50%|█████     | 4/8 [00:01<00:01,  3.49 examples/s]Applying chat templates (num_proc=8):  88%|████████▊ | 7/8 [00:01<00:00,  6.32 examples/s]Applying chat templates (num_proc=8): 100%|██████████| 8/8 [00:01<00:00,  4.51 examples/s]
+12/04/2026 13:02:51 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0) completed
+12/04/2026 13:02:51 - INFO - halo.entrypoints.data_setup - Example(s) from train dataset:
+12/04/2026 13:02:51 - INFO - halo.entrypoints.data_setup - {'prompt': "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\nReasoning: low\n\n# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|><|start|>developer<|message|># Instructions\n\nYou answer questions using only the documents in the user's message. Each document is split into passages, and each passage starts with its id in square brackets, such as [D1.P3].\n\nRules:\n1. Use only what the documents state. Do not add facts from outside knowledge.\n2. Cite after every claim: end each sentence with the ids of the passages that support it, in square brackets, such as [D1.P3] or [D1.P3][D2.P1]. Cite only ids that appear in the documents.\n3. Answer briefly and directly, in one to three sentences.\n4. If the documents do not contain the answer, reply exactly: The documents do not answer this question. You may add one sentence saying what the documents do cover, with its citation.<|end|><|start|>user<|message|>Document D1: What to Expect When You Submit a Claim to SCE’s Wildfire Recovery Compensation Program\nPublished: 2026-11-13\n\n[D1.P1] What to Expect When You Submit a Claim to SCE’s Wildfire Recovery Compensation Program\nWith the Nov. 30 deadline approaching, SCE explains what community members impacted by the Eaton Fire can expect from submission through offer and payment.\nROSEMEAD, Calif., Nov. 13, 2026 — More than 18,200 community members have already turned to Southern California Edison’s Wildfire Recovery Compensation Program - link opens in new window to seek direct compensation for their impacts from the Eaton Fire. With just over two weeks remaining before the Nov. 30 claim submission deadline, the record pace of claims submissions continues. Those still considering their recovery options are encouraged to take the first step by submitting a claim to keep this option available.\n\n[D1.P2] “Thousands of community members have already turned to the program as they recover and move forward,” said Pedro J. Pizarro, president and CEO of Edison International, SCE’s parent company. “There is still time to submit a claim by November 30 and receive an offer with no obligation to accept.”\nIt takes about two hours on average to submit a claim, with streamlined documentation requirements that are significantly less burdensome than litigation. Submitting a claim, receiving an offer and evaluating that offer do not waive a claimant’s rights, including the option to pursue litigation.\n\n[D1.P3] For anyone who has been told that waiting for the bellwether trial on March 8, 2027, will provide compensation within months of the Wildfire Recovery Compensation Program deadline, that is false. Only eight households have been selected by the court to participate in the initial trial. Traditional litigation can take years, with some claims from wildfires in 2017 and 2018 still pending today. Through the SCE program, community members can receive offers and payments in a fraction of that time.\nNov. 30 is the deadline to submit a claim - link opens in new window, not to complete the entire process. Claims submitted by the deadline will continue to be evaluated and processed afterward, provided claimants respond in a timely manner to requests for additional information needed to keep their claim active.\n\n[D1.P4] - Claim Evaluation: Once submitted, a claim is reviewed for supporting information and documentation. If additional information is needed, the claimant or their attorney will be contacted.\n- Offer: Once a claim is substantially complete, it is evaluated to provide a fair offer designed to be in line with settlement values for similar claims in previous wildfire lawsuits. An offer is provided in about 36 days on average, well within the program’s 90-day commitment. Community members who believe a Fast Pay offer does not adequately reflect their losses may request a Detailed Review, a step taken by 3% of claimants to date.\n- Offer Acceptance: Claimants who choose to accept their offer can complete the settlement agreement requirements and move toward payment.\n\n[D1.P5] More than 80% of offers have been accepted to date, while only about 2% have been declined.\n- Payment: Payments are made within 30 days after settlement conditions are satisfied, with many payments occurring within two to three weeks.\n- Nearly 6,000 claims submitted, consisting of over 18,200 individuals, trusts and legal entities, with 42% submitted by attorneys or authorized representatives.\n- More than 3,400 offers extended to nearly 8,400 claimants, totaling more than $1.1 billion. More than 80% of offers have been accepted, with more pending. Only about 2% of offers have been declined.\n- More than 4,800 claimants paid, totaling over $660 million, with many more in process.\nCommunity members are invited to attend the final virtual community meeting - link opens in new window on Thurs., Nov. 19, at 6 p.m. to learn more about the program and get answers to their questions ahead of the Nov. 30 deadline.\n\n[D1.P6] - To submit a claim and access detailed guidance in English and Spanish, visit the Wildfire Recovery Compensation Program web page - link opens in new window.\n- One-on-one assistance is available in multiple languages by phone or in person, from start to finish. Call 888-912-8528 to get started.\nAn Edison International (NYSE: EIX) company, Southern California Edison is one of the nation’s largest electric utilities, serving a population of approximately 15 million via 5 million customer accounts in a 50,000-square-mile service area within Central, Coastal and Southern California.\n\nQuestion: What was the average payment amount per claimant under SCE's Wildfire Recovery Compensation Program?<|end|>", 'completions': ['<|start|>assistant<|channel|>analysis<|message|>Need average payment: total paid $660M by 4,800 claimants. Average = 660M/4800=137,500. But documents: "More than 4,800 claimants paid, totaling over $660 million" [D1.P5]. Use that.<|end|><|start|>assistant<|channel|>final<|message|>The average payment per claimant is roughly $137,500 (over $660\u202fmillion paid to more than 4,800 claimants) [D1.P5].<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need average payment per claimant: total payments / claimants paid. From D1.P5: more than 4,800 claimants paid, totaling over $660 million. Average ~ $660M / 4800 = $137,500. But "over 660 million" and "more than 4,800" so approximate. Use citation.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not provide a precise average payment amount per claimant. They state that more than 4,800 claimants have been paid, totaling over $660\u202fmillion, which would suggest a rough average of roughly $137,000 per claimant [D1.P5].<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need average payment amount per claimant: total payments $660M over 4,800 claimants paid. So average = 660,000,000/4,800 = 137,500. But docs not give that calculation. Not stated. So answer: documents do not answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. The documents provide total payments and number of claimants paid, but do not give an average payment amount per claimant. [D1.P5]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need average payment amount per claimant. Documents give total payments $660M and 4,800 claimants paid. Average = 660M/4800 = 137,500. Not directly in doc. So no answer.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They provide total payments and number of paid claimants, but not the average payment amount per claimant. [D1.P5]<|return|>'], 'rewards': [0.0, 0.0, 1.0, 1.0], 'reasoning_effort': 'low'}
+12/04/2026 13:02:51 - INFO - halo.entrypoints.data_setup - Example(s) from test dataset:
+12/04/2026 13:02:51 - INFO - halo.entrypoints.data_setup - {'prompt': '<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: 2026-12-10\n\nReasoning: low\n\n# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|><|start|>developer<|message|># Instructions\n\nYou answer questions using only the documents in the user\'s message. Each document is split into passages, and each passage starts with its id in square brackets, such as [D1.P3].\n\nRules:\n1. Use only what the documents state. Do not add facts from outside knowledge.\n2. Cite after every claim: end each sentence with the ids of the passages that support it, in square brackets, such as [D1.P3] or [D1.P3][D2.P1]. Cite only ids that appear in the documents.\n3. Answer briefly and directly, in one to three sentences.\n4. If the documents do not contain the answer, reply exactly: The documents do not answer this question. You may add one sentence saying what the documents do cover, with its citation.<|end|><|start|>user<|message|>Document D1: Precautionary Boil Water Advisory Lifted\nPublished: 2026-11-12\n\n[D1.P1] Precautionary Boil Water Advisory Lifted | November 10, 2026 at 12:20PM\nThe City of Statesville has lifted the precautionary boil water advisory issued on November 9, 2026, following a water main break near the US-21 Third Creek crossing.\nWater quality testing has been completed, and all results were satisfactory. The North Carolina Department of Environmental Quality (DEQ) has concurred with lifting the advisory.\nResidents in the previously affected areas may now resume normal water use. Boiling water before consumption is no longer necessary.\nThe City of Statesville appreciates residents\' patience and understanding during the advisory.\nPrecautionary Boil Water Advisory Issued Following Water Main Break | November 9, 2026 at 2PM\n\n[D1.P2] Due to periods of low or no water pressure, there is an increased potential for bacteria to enter the water distribution system. As a precaution, residents in the affected areas are advised to boil water before consumption once water service is restored.\nThe following areas are under the boil water advisory:\nResidents in the affected areas should bring water to a vigorous boil for one minute before using it for drinking, making ice, brushing teeth, washing dishes, or preparing food. Bottled water may also be used.\nWater customers are also strongly encouraged to conserve water whenever possible.\nThe boil water advisory will remain in effect until further notice. The City of Statesville will provide an update when the advisory has been lifted.\nThe City appreciates residents\' patience and understanding as crews continue working to fully restore water service.\n\n[D1.P3] Residents are encouraged to monitor www.statesvillenc.net and the City\'s Facebook page for the latest updates.\nFrequently Asked Questions\nCan I shower or take a bath?\nYes. Showering and bathing are generally safe during a precautionary boil water advisory. However, avoid swallowing the water. Extra care should be taken when bathing infants and young children. Sponge baths are recommended for young children to reduce the risk of swallowing water.\nYes. You can continue washing clothes as usual during a boil water advisory.\nCan I wash dishes or use my dishwasher?\nDishwashers may be used if they have a sanitizing cycle or reach at least 150°F during the final rinse.\nIf washing dishes by hand, wash and rinse them as usual, then sanitize them using an appropriate unscented household bleach solution following CDC guidance. Allow dishes to air dry completely.\nCan I use water from my refrigerator or ice maker?\n\n[D1.P4] No. Do not use water or ice from refrigerator dispensers connected to the water system while the advisory is in effect. Use bottled or properly boiled water instead. Discard ice made during the advisory.\nDoes my water filter make the water safe to drink?\nNot necessarily. Most household water filters are not designed to remove all potentially harmful bacteria. Water should still be boiled for one minute before consumption, even if it has passed through a filter.\nCan my pets drink tap water?\nPets should be given bottled water or boiled water that has cooled until the advisory is lifted.\nWater service interruptions can stir up sediment in the water lines, causing temporary discoloration. If you notice discolored water, run cold water from your bathtub faucet for approximately five minutes, or until the water runs clear.\n\n[D1.P5] If the discoloration continues or you experience other water service issues, contact the City\'s Water/Sewer Maintenance Division at 704-878-3417 during regular business hours or Statesville Police Department Dispatch at 704-878-3406 after hours.\nRemember: Even if your water appears clear, residents in affected areas should continue following the boil water advisory until it has been lifted.\nHonoring a Legacy: Celebrating Retirement at the City of... As the City of Statesville continues to evolve, we take a moment to pause and celebrate the remarkable journeys of our retiring employee...\nFront & Center: Keeping You Informed of City of Statesvi... 12/02/2026: Welcome to "Front & Center". Your go-to source for the latest updates and news from the City of Statesville.\nPublic Notice: Community Appearance Commission Called Me... The City of Statesville Community Appearance Commission will hold a called meeting on Tuesday, December 8, 2026, at 12:30 p.m. in the Co...\nWhere\'s Mayor Doug? | November 2026 November 2026 | A familiar face has been popping up around Statesville! From ribbon cuttings and community celebrations to conversations...\n\nDocument D2: E. coli contamination leaves San Martin residents under boil water advisory\nPublished: 2026-11-12\n\n[D2.P1] E. coli contamination leaves San Martin residents under boil water advisory\nSome San Martin residents are without safe drinking water after E. coli contamination was detected in the water supply, prompting a boil water advisory.\nHundreds of residents in west San Martin are without safe drinking water after E. coli contamination was detected in the water supply, prompting a boil water advisory for customers in a portion of the community.\nThe affected area is west of Highway 101, along and between Monterey Road and Santa Teresa Boulevard. The area is identified as Zone 1 for California American Water customers.\nFor residents, the advisory has disrupted a basic necessity.\n“Boom. Your water is contaminated,” resident Troylynn said.\nGregory Hendrick, who lives near an American Water well, said he and several neighbors believe they became ill after consuming contaminated water.\n\n[D2.P2] “Last week I was super sick - vomiting, diarrhea. My neighbor right here, they have a small child, they\'ve all been sick as well - same symptoms. The neighbors across the street has a wife that\'s nine months pregnant right now - due this week. And she was in the hospital last week,” Hendrick said.\nUnder the advisory, residents are being asked to use only bottled or boiled water for drinking, cooking, preparing ice or food, and brushing their teeth. The water company says tap water remains safe for bathing, washing and other common household uses.\nThe water system is undergoing a chlorination process, but the American Water website does not provide a timeline for when that work will be completed.\nThe company took over as the water retailer sometime last year, though they serve several other Bay Area communities.\n\n[D2.P3] Officials require two negative tests taken 48 hours apart before the advisory can be lifted.\nAs a result, residents will likely remain without safe drinking water for the rest of the week.\nHendrick said residents are seeking answers about the contamination and its long-term implications.\n“This is a mostly a small community with families and small children here. It\'s not cool. This is just can\'t last. And then even if we get water back, then what? Like, how do we know?” Hendrick said.\nCustomers who need water can pick up cases at the Animal Services Center from 2 p.m. to 8 p.m. daily until the issue is resolved.\n\nDocument D3: Governor Newsom announces completion of major Sacramento Valley flood project ahead of El Niño | Governor of California\nPublished: 2026-11-17\n\n[D3.P1] Tisdale Weir in Sutter County strengthens flood protection and improves fish passage along the Sacramento River.\nWhat you need to know: California has completed the Tisdale Weir Rehabilitation and Fish Passage Project, a major upgrade to a critical flood-control structure that helps protect Sacramento Valley communities ahead of potential El Niño storms. Under Governor Newsom’s leadership, the state is strengthening flood defenses, positioning emergency supplies, and preparing for flooding before severe weather strikes.\nSACRAMENTO – Governor Gavin Newsom today announced the completion of the Tisdale Weir Rehabilitation and Fish Passage Project, strengthening a critical structure that moves high water away from communities and reduces pressure on downstream levees ahead of potential El Niño storms.\nThe Department of Water Resources’ Tisdale Weir project extends the life of the state-owned weir, which diverts high flows from the Sacramento River into the bypass system.\n\n[D3.P2] When the river rises, families need to know the infrastructure protecting their homes will do its job. While Donald Trump undermines disaster preparedness, California is strengthening the flood defenses that help keep water out of homes, businesses open, and communities safe.\nCalifornia’s work comes as the Trump administration has canceled or stalled investments that help communities prepare for flooding and other disasters, prompting legal challenges and court orders to restore disaster-prevention funding.\n“This project is a win-win for people and nature,” said California Secretary for Natural Resources Wade Crowfoot. “It protects downriver communities against flooding by enabling water to overtop into the bypass when the Sacramento River is high. It also provides fish that come into the bypass safe passage back to the Sacramento River, which advances our Healthy Rivers and Landscapes program. The project will make a difference this winter as storms intensify across our state.”\n\n[D3.P3] Strengthening a critical line of defense\nOriginally constructed in 1932 by the U.S. Army Corps of Engineers, Tisdale Weir is a state-owned component of the Sacramento River Flood Control Project and one of five major weirs on the river.\n“California’s flood protection system depends on infrastructure that has served our communities for generations, and we must continue investing to keep it reliable,” said DWR Director Tom Gibson.“The Tisdale Weir project is a great example of how we’re modernizing that infrastructure to meet today’s challenges, reducing flood risk for Sacramento Valley communities while improving conditions for fish in the Sacramento River.”\n\n[D3.P4] When storms cause the Sacramento River to rise, the weir is one of the first structures to help relieve pressure on the flood-control system. During high-water events, it can divert up to half the river’s flow through the Tisdale Bypass into the Sutter Bypass, helping protect downstream communities. That function is especially important when successive storms keep river levels elevated for extended periods, putting additional stress on levees. The rehabilitation helps ensure the historic structure can continue performing its essential flood-protection role.\n\n[D3.P5] The project also includes significant improvements to fish passage, particularly for Chinook salmon and green sturgeon. Historically, fish migrating through the Tisdale Bypass could become stranded behind the weir when Sacramento River levels dropped. The new fish passage includes a gated opening in the weir, a connecting channel to the Sacramento River, and a redesigned basin that helps guide fish back to the river as floodwaters recede. These improvements reduce the risk of fish stranding while preserving the weir’s critical flood-control function.\nPreparing California before storms arrive\nGovernor Newsom has taken a series of early and decisive actions to prepare California for El Niño impacts, bringing together state agencies and local partners to strengthen flood defenses, equip emergency responders, and protect critical infrastructure.\n\n[D3.P6] In September, the Governor proclaimed a state of emergency to bolster statewide El Niño preparedness, directing agencies to protect vulnerable communities, prepare roads and infrastructure, stage emergency supplies, and help address flood, landslide, and coastal risks.\nThe Governor also signed an executive order targeting threats to Highway 1 and coastal communities, establishing a Highway 1 Task Force to assess risks and develop a plan to address them ahead of El Niño impacts.\nIn a separate executive order, the Governor streamlined storm preparedness projects, including repairs to levees, clearing debris from waterways, and protecting vulnerable infrastructure.\nThe Department of Water Resources (DWR) is working with local communities and the Governor’s Office of Emergency Services (Cal OES) to prepare for potential flooding.\n\n[D3.P7] - Staging life-saving supplies: DWR has stockpiled flood-fighting materials at 68 locations statewide. These materials include 4.4 million sandbags, over 52,000 feet of “Muscle Wall” — portable flood barriers that crews can quickly deploy to divert water — and 400,000 tons of rock for emergency levee repairs.\n- Inspecting and maintaining infrastructure: Crews are also moving swiftly to inspect and prepare California’s flood-control infrastructure. Each fall, the state inspects all 1,600 miles of levees under the State Plan of Flood Control and maintains other weirs, bypasses, and flood control structures across the state. The system includes major flood-control infrastructure in the Sacramento and San Joaquin valleys, extending north to the Oregon border.\n- Coordinating with local partners: DWR is working with counties, cities, and other government agencies across California through more than a dozen regional preparedness workshops statewide, with technical assistance, engineering guidance, and emergency response to local partners responsible for levees.\n\n[D3.P8] Through the Dam Safety Planning Unit, Cal OES reviews and approves dam emergency action plans and supports coordination to protect downstream communities during a dam emergency.\n- Preparing dams for potential heavy rain: DWR has notified dam owners statewide to prepare for potential El Niño-related storms. Its Division of Safety of Dams inspects all high- and extremely high-hazard dams annually and evaluates older dams for seismic and flood risks.\n- Keeping the State Water Project ready: The system supplies water to 27 million Californians and has performed annual maintenance and inspections to prepare for winter operations.\nTrump’s retreat from flood protection\nSince taking office in 2025, the Trump administration has cut or sought to cut investments that help communities prepare for floods and other disasters:\n\nDocument D4: Spartanburg Water Updates\nPublished: 2026-11-18\n\n[D4.P1] Over the weekend Spartanburg Water completed restoration of water service to customers. The boil water advisory was lifted Sunday morning and water on campus is safe to drink.\nUpdated 11/19 @ 2:00 pm:\nSpartanburg Water has now completed repairs on its 42-inch distribution line and is currently working to refill distribution lines and storage tanks, including the tank serving our campus, which is now empty.\nAs water pressure is restored on campus you may notice cloudiness or discoloration in the water. This will clear as the system returns to normal pressure levels. Please continue to boil water as directed by Spartanburg Water.\nUpdates are available on the Spartanburg Water Facebook page and website. Water distribution sites may be found on the Spartanburg County Office of Emergency Management Facebook page.\nUpdated 11/19 @ 11:00 am:\n\n[D4.P2] Due to the Spartanburg water emergency, the USC Upstate Jazz Combo concert has been RESCHEDULED for Tuesday, December 1, at 7:30pm.\nStep into the intersection of past and present as the Jazz Ensemble explores the connections between acoustic jazz and the rhythmic pulse of hip-hop. Featuring fresh interpretations of jazz classics and groove-driven selections, this concert traces the musical lineage from bebop improvisation to boom-bap and contemporary hip-hop.\nOn Wednesday, Nov. 18, 2026, Spartanburg Water issued a systemwide boil water advisory due to significant loss of water pressure throughout the distribution system. USC Upstate moved all classes virtual for the remainder of the day Wednesday (Nov. 18), and through Thursday and Friday (Nov. 19-20).\nAs Spartanburg Water works to repair the damage caused to their main water distribution line, the following adjustments will also be made:\n\n[D4.P3] - Students who are able to go home and participate in their virtual classes are encouraged to do so.\n- Nonessential workers can work remotely Thursday and Friday\nFrom Spartanburg Water, “Spartanburg Water crews are continuing to work on the repairs to our main water distribution line and redundant water distribution line. We are making good progress in our repair process, and will provide an update at 9 p.m. this evening, or earlier if we have more information.”\nAs the University receives more information, stay tuned for updates via their website, social media platforms, text messages and emails.\nUpdate on the November 18 men’s basketball game:\n\n[D4.P4] Tonight’s USC Upstate home men’s basketball contest against Samford will not be played inside the G.B. Hodge Center due to the water system outage. The game has been moved to Timmons Arena on the campus of Furman University and will begin no earlier than 8:30 p.m.\nDue to limited staffing, the game will be played as a closed door event with no spectators. The contest will not be streamed on ESPN+, however it will be available through our radio partner, Fox Sports 98.3 FM in Spartanburg and on the Fox Sports Spartanburg app.\nTicket holders for tonight’s game have been sent a direct message with instructions on how to exchange/use tonight’s game ticket for a future game.\n\nDocument D5: Boil Water Advisory Lifted for Roswell Water Utility Customers\nPublished: 2026-11-16\n\n[D5.P1] The City of Roswell is pleased to announce that the boil water advisory for Roswell Water Utility customers has been officially lifted.\nLaboratory testing results have come back negative for bacterial contamination, confirming that the water meets required drinking water safety standards.\nRoswell Water Utility customers may now resume normal water use, including drinking, cooking, and brushing teeth, without the need to boil water.\nThis notice applies to Roswell Water Utility customers. Residents who are unsure whether their water is provided by Roswell Water Utility or Fulton County can use the City\'s My Neighborhood Services address lookup tool to identify their water service provider.\nRecommended Precautions Before Resuming Normal Water Use\nAlthough the advisory has been lifted, residents are encouraged to take the following precautionary steps:\n\n[D5.P2] - Flush household faucets. Run all cold water faucets for a minimum of two minutes to clear stale water from household pipes before using the water for drinking or food preparation.\n- Sanitize water-connected appliances. Follow your owner\'s manual to flush and sanitize appliances connected to your water lines, such as refrigerator water dispensers, ice makers, and coffee machines.\n- Discard old ice. Throw away any ice made during the advisory period and run your ice maker through a few cycles before keeping new ice.\n- Replace water filters. Check and replace disposable filters in pitchers, refrigerators, or under-sink systems if they were exposed to potentially contaminated water during the outage or advisory.\nWe appreciate your patience, understanding, and cooperation throughout this process.\nThe water is safe for consumption, and no further boiling is necessary.\n\n[D5.P3] Please Share This Important Notice\nPlease share this information with others who drink this water, especially those who may not have received this notice directly, such as people in apartments, nursing homes, schools, and businesses.\nYou can do this by posting this notice in a public place or distributing copies by hand or mail.\nSelect LanguageAbkhazAcehneseAcholiAfarAfrikaansAlbanianAlurAmharicArabicArmenianAssameseAvarAwadhiAymaraAzerbaijaniBalineseBaluchiBambaraBaouléBashkirBasqueBatak KaroBatak SimalungunBatak TobaBelarusianBembaBengaliBetawiBhojpuriBikolBosnianBretonBulgarianBuryatCantoneseCatalanCebuanoChamorroChechenChichewaChinese (Simplified)Chinese (Traditional)ChuukeseChuvashCorsicanCrimean Tatar (Cyrillic)Crimean Tatar (Latin)CroatianCzechDanishDariDhivehiDinkaDogriDombeDutchDyulaDzongkhaEsperantoEstonianEweFaroeseFijianFilipinoFinnishFonFrenchFrench (Canada)FrisianFriulianFulaniGaGalicianGeorgianGermanGreekGuaraniGujaratiHaitian CreoleHakha ChinHausaHawaiianHebrewHiligaynonHindiHmongHungarianHunsrikIbanIcelandicIgboIlocanoIndonesianInuktut (Latin)Inuktut (Syllabics)IrishItalianJamaican PatoisJapaneseJavaneseJingpoKalaallisutKannadaKanuriKapampanganKazakhKhasiKhmerKigaKikongoKinyarwandaKitubaKokborokKomiKonkaniKoreanKrioKurdish (Kurmanji)Kurdish (Sorani)KyrgyzLaoLatgalianLatinLatvianLigurianLimburgishLingalaLithuanianLombardLugandaLuoLuxembourgishMacedonianMadureseMaithiliMakassarMalagasyMalayMalay (Jawi)MalayalamMalteseMamManxMaoriMarathiMarshalleseMarwadiMauritian CreoleMeadow MariMeiteilon (Manipuri)MinangMizoMongolianMyanmar (Burmese)Nahuatl (Eastern Huasteca)NdauNdebele (South)Nepalbhasa (Newari)NepaliNKoNorwegianNuerOccitanOdia (Oriya)OromoOssetianPangasinanPapiamentoPashtoPersianPolishPortuguese (Brazil)Portuguese (Portugal)Punjabi (Gurmukhi)Punjabi (Shahmukhi)QuechuaQʼeqchiʼRomaniRomanianRundiRussianSami (North)SamoanSangoSanskritSantali (Latin)Santali (Ol Chiki)Scots GaelicSepediSerbianSesothoSeychellois CreoleShanShonaSicilianSilesianSindhiSinhalaSlovakSlovenianSomaliSpanishSundaneseSusuSwahiliSwatiSwedishTahitianTajikTamazightTamazight (Tifinagh)TamilTatarTeluguTetumThaiTibetanTigrinyaTivTok PisinTonganTshilubaTsongaTswanaTuluTumbukaTurkishTurkmenTuvanTwiUdmurtUkrainianUrduUyghurUzbekVendaVenetianVietnameseWarayWelshWolofXhosaYakutYiddishYorubaYucatec MayaZapotecZulu\n\nQuestion: Exactly how many residents of west San Martin are without safe drinking water under the boil water advisory?<|end|>', 'completions': ['<|start|>assistant<|channel|>analysis<|message|>Need count from D2.P1: "Hundreds of residents in west San Martin are without safe drinking water". Not exact number. So answer: documents do not give exact number.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They only state that “hundreds of residents” in west San\u202fMartin are without safe drinking water [D2.P1].<|return|>', '<|start|>assistant<|channel|>analysis<|message|>We need exact number. docs: D2.P1 says "Hundreds of residents in west San Martin are without safe drinking water". Not exact. So answer: documents do not give exact number.<|end|><|start|>assistant<|channel|>final<|message|>The documents do not answer this question. They state that hundreds of residents are affected but do not provide a specific count. [D2.P1]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need count from D2.P1: "Hundreds of residents in west San Martin are without safe drinking water". So answer: Hundreds. No exact number.<|end|><|start|>assistant<|channel|>final<|message|>The documents state that “Hundreds of residents in west San\u202fMartin are without safe drinking water” under the boil water advisory. [D2.P1]<|return|>', '<|start|>assistant<|channel|>analysis<|message|>Need number from document: D2.P1 says "Hundreds of residents in west San Martin are without safe drinking water". So answer: hundreds.<|end|><|start|>assistant<|channel|>final<|message|>Hundreds of residents in west San\u202fMartin are without safe drinking water under the boil‑water advisory. [D2.P1]<|return|>'], 'rewards': [1.0, 1.0, 0.0, 0.0], 'reasoning_effort': 'low'}
+[INFO|configuration_utils.py:1035] 2026-12-04 13:02:51,828 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:02:51,831 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:02:51 - INFO - halo.trainers.grpo.offline.trainer - Using loss type: dapo
+12/04/2026 13:02:51 - INFO - halo.trainers.grpo.offline.trainer - Using PG formulation: prob_weighted
+12/04/2026 13:02:53 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0)...
+Tokenizing and expanding training dataset (num_proc=18):   0%|          | 0/246 [00:00<?, ? examples/s]Tokenizing and expanding training dataset (num_proc=18):   6%|▌         | 14/246 [00:01<00:32,  7.23 examples/s]Tokenizing and expanding training dataset (num_proc=18):  17%|█▋        | 42/246 [00:02<00:08, 24.67 examples/s]Tokenizing and expanding training dataset (num_proc=18):  28%|██▊       | 70/246 [00:02<00:03, 45.57 examples/s]Tokenizing and expanding training dataset (num_proc=18):  63%|██████▎   | 154/246 [00:02<00:00, 126.24 examples/s]Tokenizing and expanding training dataset (num_proc=18):  84%|████████▍ | 207/246 [00:02<00:00, 158.79 examples/s]Tokenizing and expanding training dataset (num_proc=18): 100%|██████████| 246/246 [00:02<00:00, 84.61 examples/s] 
+12/04/2026 13:02:56 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0) completed
+12/04/2026 13:02:56 - INFO - halo.trainers.grpo.offline.group_rows - drop_degenerate_groups: kept 246/246 training groups (dropped groups scored all-alike or held < 2 completions)
+12/04/2026 13:02:57 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0)...
+num_proc must be <= 8. Reducing num_proc to 8 for dataset of size 8.
+12/04/2026 13:02:57 - WARNING - datasets.arrow_dataset - num_proc must be <= 8. Reducing num_proc to 8 for dataset of size 8.
+Tokenizing and expanding evaluation dataset (num_proc=8):   0%|          | 0/8 [00:00<?, ? examples/s]Tokenizing and expanding evaluation dataset (num_proc=8):  12%|█▎        | 1/8 [00:01<00:10,  1.52s/ examples]Tokenizing and expanding evaluation dataset (num_proc=8):  62%|██████▎   | 5/8 [00:01<00:00,  3.79 examples/s]Tokenizing and expanding evaluation dataset (num_proc=8): 100%|██████████| 8/8 [00:01<00:00,  4.24 examples/s]
+12/04/2026 13:02:59 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0) completed
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.group_rows - drop_degenerate_groups: kept 8/8 evaluation groups (dropped groups scored all-alike or held < 2 completions)
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.trainer - Initialized model.min_log_prob = -0.5 for scheduling
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.trainer - Added min_log_prob scheduler: -0.5 → -3.0
+12/04/2026 13:02:59 - WARNING - accelerate.utils.other - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+12/04/2026 13:02:59 - INFO - halo.trainers.construction.accelerator - Created Accelerator with distributed_type: DistributedType.NO
+12/04/2026 13:02:59 - INFO - halo.trainers.construction.accelerator - Disabled native_amp to prevent fp32 output conversion (avoids OOM for long sequences)
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency - Detected GPU: H200, Precision: bf16
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency - GPU Peak FLOPS: 989.5 TFLOPS
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency - Model FLOPS/token: 0.0887 TFLOPS
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency -   Attention layout (this rank): 12×window(128) + 12×full @ width 8192 — score term measured per document from each batch; config fallback at max_seq_len=8192: 0.0049 TFLOPS/token
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency - Local params: 20.93B
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency - S-MFU: 32 experts, top_k=4, sparsity=0.125
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency -   Expert params: 19.12B, Active params: 4.20B
+12/04/2026 13:02:59 - INFO - halo.callbacks.efficiency -   Active FLOPS/token: 0.0218 TFLOPS (dense: 0.0887 TFLOPS)
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from training dataset...
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.group_sampler - Training dataset info: 984 examples, 246 unique groups
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from evaluation dataset...
+12/04/2026 13:02:59 - INFO - halo.trainers.grpo.offline.group_sampler - Eval dataset info: 32 examples, 8 unique groups
+12/04/2026 13:02:59 - INFO - halo.trainers.distributed_trainer -   Optimizer: AdamWBF16 (stochastic rounding, 6B/param)
+12/04/2026 13:02:59 - INFO - halo.trainers.parallelism.mode_setup -   Aligned 192 trainable PEFT param tensors (adapters + modules_to_save) to torch.bfloat16
+12/04/2026 13:02:59 - INFO - halo.trainers.parallelism.mode_setup - ✓ EP mode configured
+/usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+12/04/2026 13:02:59 - INFO - halo.models.gradient_checkpointing - Gradient checkpointing enabled on 25 modules (kwargs={'use_reentrant': True}, every_n_layers=1)
+12/04/2026 13:02:59 - INFO - halo.entrypoints.script - Starting Offline GRPO training (mode: gmm)...
+12/04/2026 13:02:59 - INFO - halo.entrypoints.script -   DP size: 1
+12/04/2026 13:02:59 - INFO - halo.entrypoints.script -   Attention: eager
+[WARNING|trainer_utils.py:1246] 2026-12-04 13:02:59,998 >> The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': 199998}.
+12/04/2026 13:03:00 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 984 indices from 246 groups
+12/04/2026 13:03:00 - INFO - halo.optimizers.adamw_bf16 - ✓ AdamWBF16 optimizer: 15.9M bf16 params (SR, fused Triton step, up to 1 per launch), 0.0M fp32 params (standard)
+[INFO|trainer.py:1618] 2026-12-04 13:03:00,544 >> ***** Running training *****
+[INFO|trainer.py:1619] 2026-12-04 13:03:00,544 >>   Num examples = 984
+[INFO|trainer.py:1620] 2026-12-04 13:03:00,544 >>   Num Epochs = 1
+[INFO|trainer.py:1621] 2026-12-04 13:03:00,544 >>   Num update steps per epoch = 31
+[INFO|trainer.py:1622] 2026-12-04 13:03:00,544 >>   Instantaneous batch size per device = 1
+[INFO|trainer.py:1625] 2026-12-04 13:03:00,544 >>   Total train batch size (w. parallel, distributed & accumulation) = 32
+[INFO|trainer.py:1626] 2026-12-04 13:03:00,544 >>   Gradient Accumulation steps = 32
+[INFO|trainer.py:1627] 2026-12-04 13:03:00,544 >>   Total optimization steps = 31
+[INFO|trainer.py:1628] 2026-12-04 13:03:00,546 >>   Number of trainable parameters = 15,925,248
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - 
+===== Model view inside Trainer =====
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - PeftModelForCausalLM(
+  (base_model): LoraModel(
+    (model): GptOssForCausalLM(
+      (model): GptOssModel(
+        (embed_tokens): Embedding(201088, 2880, padding_idx=199999)
+        (layers): ModuleList(
+          (0-23): 24 x GptOssDecoderLayer(
+            (self_attn): GptOssAttention(
+              (q_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=4096, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=4096, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (k_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=512, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=512, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (v_proj): lora.Linear(
+                (base_layer): Linear(in_features=2880, out_features=512, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2880, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=512, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (o_proj): lora.Linear(
+                (base_layer): Linear(in_features=4096, out_features=2880, bias=True)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=4096, out_features=32, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=32, out_features=2880, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+            )
+            (mlp): EPGptOssMoELayer(
+              (expert_lora_dropout): Identity()
+              (router): GptOssTopKRouter()
+            )
+            (input_layernorm): GptOssRMSNorm((2880,), eps=1e-05)
+            (post_attention_layernorm): GptOssRMSNorm((2880,), eps=1e-05)
+          )
+        )
+        (norm): GptOssRMSNorm((2880,), eps=1e-05)
+        (rotary_emb): GptOssRotaryEmbedding()
+      )
+      (lm_head): Linear(in_features=2880, out_features=201088, bias=False)
+    )
+  )
+)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - Total number of parameters (this rank): 20,930,682,432
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - Number of trainable parameters (this rank): 15,925,248
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - Percentage of trainable parameters: 0.08%
+
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter statistics (per rank) =====
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - List of module groups with normalized names:
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.lora_B.default.weight - trainable: 3,145,728 / 3,145,728 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.lora_A.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.lora_A.default.weight - trainable: 3,145,728 / 3,145,728 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.lora_B.default.weight - trainable: 2,211,840 / 2,211,840 (100.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.embed_tokens.weight - trainable: 0 / 579,133,440 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.sinks - trainable: 0 / 1,536 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.base_layer.weight - trainable: 0 / 283,115,520 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.q_proj.base_layer.bias - trainable: 0 / 98,304 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.base_layer.weight - trainable: 0 / 35,389,440 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.k_proj.base_layer.bias - trainable: 0 / 12,288 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.base_layer.weight - trainable: 0 / 35,389,440 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.v_proj.base_layer.bias - trainable: 0 / 12,288 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.base_layer.weight - trainable: 0 / 283,115,520 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.self_attn.o_proj.base_layer.bias - trainable: 0 / 69,120 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.gate_proj_gmm - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.up_proj_gmm - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.gate_proj_gmm_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.up_proj_gmm_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.down_proj - trainable: 0 / 6,370,099,200 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.down_proj_bias - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.router.weight - trainable: 0 / 2,211,840 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.mlp.router.bias - trainable: 0 / 768 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.input_layernorm.weight - trainable: 0 / 69,120 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.layers.X.post_attention_layernorm.weight - trainable: 0 / 69,120 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.norm.weight - trainable: 0 / 2,880 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   base_model.model.lm_head.weight - trainable: 0 / 579,133,440 (0.00%)
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter dtypes =====
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - Parameter dtypes breakdown:
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats -   torch.bfloat16  - total: 20,930,682,432 params, trainable: 15,925,248 (0.08%), memory: 38.99 GB
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - Total parameter memory: 38.99 GB
+12/04/2026 13:03:00 - INFO - halo.callbacks.parameter_stats - ========================================
+
+12/04/2026 13:03:00 - INFO - halo.callbacks.moe_metrics - MoEMetricsCallback: output_router_logits is off and no balancing mode requires it, so no moe/* metrics are emitted (collecting them would add a [B*S, num_experts] tensor per MoE layer per forward and feed the router aux loss into the total loss). Set output_router_logits=true in model_init_kwargs to opt in, or moe_balancing=aux_loss/bias_update for balancing plus metrics.
+  0%|          | 0/31 [00:00<?, ?it/s]12/04/2026 13:03:02 - WARNING - liger_kernel.backends.registry - Backend impl 'liger_kernel.ops.backends._ascend.rope' for op 'rope' could not be imported: ImportError: cannot import name 'tanh' from 'triton.language.math' (/usr/local/lib/python3.12/dist-packages/triton/language/math.py)
+  3%|▎         | 1/31 [01:28<44:16, 88.56s/it]                                              {'loss': '-0.03285', 'grad_norm': '0.2825', 'learning_rate': '0', 'negative/logps_mean': '-0.1107', 'negative/logps_std': '0.03293', 'negative/logps_min': '-0.1729', 'negative/logps_max': '-0.06281', 'negative/logps_range': '0.1101', 'negative/logps_unclamped_mean': '-0.2799', 'negative/logps_unclamped_std': '0.0953', 'negative/logps_unclamped_min': '-0.5304', 'negative/logps_unclamped_max': '-0.1116', 'negative/logps_unclamped_range': '0.4188', 'negative/pg_objective_mean': '-0.8416', 'negative/pg_objective_std': '0.2446', 'negative/pg_objective_min': '-1.421', 'negative/pg_objective_max': '-0.46', 'negative/pg_objective_range': '0.9611', 'positive/logps_mean': '-0.2744', 'positive/logps_std': '0.1119', 'positive/logps_min': '-0.5043', 'positive/logps_max': '-0.09808', 'positive/logps_range': '0.4062', 'positive/pg_objective_mean': '0.6851', 'positive/pg_objective_std': '0.1366', 'positive/pg_objective_min': '0.4133', 'positive/pg_objective_max': '0.8076', 'positive/pg_objective_range': '0.3943', 'min_log_prob_restriction': '-0.5', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 3301, 'epoch': '0.03252', 'num_input_tokens_seen': 155502, 'train_runtime': '88.6', 'train_tokens_per_second': '1755'}
+  3%|▎         | 1/31 [01:28<44:16, 88.56s/it]  6%|▋         | 2/31 [02:37<37:12, 76.99s/it]                                              {'loss': '0.05403', 'grad_norm': '0.3029', 'learning_rate': '1e-05', 'negative/logps_mean': '-0.1138', 'negative/logps_std': '0.0313', 'negative/logps_min': '-0.1672', 'negative/logps_max': '-0.05767', 'negative/logps_range': '0.1096', 'negative/logps_unclamped_mean': '-0.2784', 'negative/logps_unclamped_std': '0.08884', 'negative/logps_unclamped_min': '-0.3991', 'negative/logps_unclamped_max': '-0.1234', 'negative/logps_unclamped_range': '0.2757', 'negative/pg_objective_mean': '-0.9516', 'negative/pg_objective_std': '0.2601', 'negative/pg_objective_min': '-1.417', 'negative/pg_objective_max': '-0.7498', 'negative/pg_objective_range': '0.6674', 'positive/logps_mean': '-0.268', 'positive/logps_std': '0.1005', 'positive/logps_min': '-0.4773', 'positive/logps_max': '-0.1224', 'positive/logps_range': '0.3549', 'positive/pg_objective_mean': '0.596', 'positive/pg_objective_std': '0.1588', 'positive/pg_objective_min': '0.4049', 'positive/pg_objective_max': '0.784', 'positive/pg_objective_range': '0.3791', 'min_log_prob_restriction': '-0.5806', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 6266, 'epoch': '0.06504', 'num_input_tokens_seen': 298216, 'train_runtime': '157.5', 'train_tokens_per_second': '1894'}
+  6%|▋         | 2/31 [02:37<37:12, 76.99s/it] 10%|▉         | 3/31 [03:45<33:55, 72.70s/it]12/04/2026 13:06:45 - INFO - halo.callbacks.efficiency - EfficiencyCallback: no measured attention work reached this step, so the attention-score term is the config model at the declared length bound (every token in a max_seq_len document). Trainers whose batches carry no 'input_ids' stay on that model.
+                                              {'loss': '-0.06549', 'grad_norm': '0.2943', 'learning_rate': '2e-05', 'negative/logps_mean': '-0.1381', 'negative/logps_std': '0.02092', 'negative/logps_min': '-0.1647', 'negative/logps_max': '-0.09886', 'negative/logps_range': '0.06587', 'negative/logps_unclamped_mean': '-0.2989', 'negative/logps_unclamped_std': '0.08908', 'negative/logps_unclamped_min': '-0.4682', 'negative/logps_unclamped_max': '-0.1495', 'negative/logps_unclamped_range': '0.3186', 'negative/pg_objective_mean': '-0.8618', 'negative/pg_objective_std': '0.2542', 'negative/pg_objective_min': '-1.358', 'negative/pg_objective_max': '-0.451', 'negative/pg_objective_range': '0.9066', 'positive/logps_mean': '-0.2579', 'positive/logps_std': '0.1234', 'positive/logps_min': '-0.5206', 'positive/logps_max': '-0.02508', 'positive/logps_range': '0.4955', 'positive/pg_objective_mean': '0.5377', 'positive/pg_objective_std': '0.1423', 'positive/pg_objective_min': '0.3804', 'positive/pg_objective_max': '0.7828', 'positive/pg_objective_range': '0.4024', 'min_log_prob_restriction': '-0.6613', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 9452, 'epoch': '0.09756', 'num_input_tokens_seen': 441009, 'train_runtime': '225.1', 'train_tokens_per_second': '1959', 'step_time_seconds': '67.61', 'avg_step_time_seconds': '67.61', 'step_tokens_per_second': '2112', 'avg_tokens_per_second': '2112', 'step_cluster_tokens_per_second': '2112', 'avg_cluster_tokens_per_second': '2112', 'step_data_wait_seconds': '0.1149', 'avg_data_wait_seconds': '0.1149', 'allocated_gb': '39.11', 'reserved_gb': '69.02', 'peak_allocated_gb': '59.02', 'training_peak_allocated_gb': '59.02'}
+ 10%|▉         | 3/31 [03:45<33:55, 72.70s/it] 13%|█▎        | 4/31 [04:45<30:35, 67.97s/it]                                              {'loss': '0.08485', 'grad_norm': '0.3292', 'learning_rate': '1.994e-05', 'negative/logps_mean': '-0.1575', 'negative/logps_std': '0.0312', 'negative/logps_min': '-0.2229', 'negative/logps_max': '-0.1202', 'negative/logps_range': '0.1027', 'negative/logps_unclamped_mean': '-0.3275', 'negative/logps_unclamped_std': '0.08057', 'negative/logps_unclamped_min': '-0.4761', 'negative/logps_unclamped_max': '-0.2001', 'negative/logps_unclamped_range': '0.276', 'negative/pg_objective_mean': '-0.9105', 'negative/pg_objective_std': '0.3333', 'negative/pg_objective_min': '-1.344', 'negative/pg_objective_max': '-0.4525', 'negative/pg_objective_range': '0.8912', 'positive/logps_mean': '-0.244', 'positive/logps_std': '0.09233', 'positive/logps_min': '-0.5097', 'positive/logps_max': '-0.09882', 'positive/logps_range': '0.4109', 'positive/pg_objective_mean': '0.5811', 'positive/pg_objective_std': '0.1684', 'positive/pg_objective_min': '0.3765', 'positive/pg_objective_max': '0.8362', 'positive/pg_objective_range': '0.4597', 'min_log_prob_restriction': '-0.7419', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 12363, 'epoch': '0.1301', 'num_input_tokens_seen': 571435, 'train_runtime': '285.8', 'train_tokens_per_second': '1999', 'step_time_seconds': '60.71', 'avg_step_time_seconds': '64.16', 'step_tokens_per_second': '2148', 'avg_tokens_per_second': '2129', 'step_cluster_tokens_per_second': '2148', 'avg_cluster_tokens_per_second': '2129', 'step_data_wait_seconds': '0.1444', 'avg_data_wait_seconds': '0.1296', 'allocated_gb': '39.11', 'reserved_gb': '69.02', 'peak_allocated_gb': '58.95', 'training_peak_allocated_gb': '59.02'}
+ 13%|█▎        | 4/31 [04:45<30:35, 67.97s/it] 16%|█▌        | 5/31 [06:00<30:28, 70.33s/it]                                              {'loss': '-0.1871', 'grad_norm': '0.4049', 'learning_rate': '1.977e-05', 'negative/logps_mean': '-0.1444', 'negative/logps_std': '0.0362', 'negative/logps_min': '-0.2101', 'negative/logps_max': '-0.09474', 'negative/logps_range': '0.1154', 'negative/logps_unclamped_mean': '-0.3042', 'negative/logps_unclamped_std': '0.09049', 'negative/logps_unclamped_min': '-0.4892', 'negative/logps_unclamped_max': '-0.1705', 'negative/logps_unclamped_range': '0.3187', 'negative/pg_objective_mean': '-1.079', 'negative/pg_objective_std': '0.3339', 'negative/pg_objective_min': '-1.389', 'negative/pg_objective_max': '-0.4395', 'negative/pg_objective_range': '0.9496', 'positive/logps_mean': '-0.2611', 'positive/logps_std': '0.0935', 'positive/logps_min': '-0.4444', 'positive/logps_max': '-0.1053', 'positive/logps_range': '0.3391', 'positive/pg_objective_mean': '0.5886', 'positive/pg_objective_std': '0.2034', 'positive/pg_objective_min': '0.3696', 'positive/pg_objective_max': '1.218', 'positive/pg_objective_range': '0.8485', 'min_log_prob_restriction': '-0.8226', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 15867, 'epoch': '0.1626', 'num_input_tokens_seen': 723339, 'train_runtime': '360.3', 'train_tokens_per_second': '2008', 'step_time_seconds': '74.53', 'avg_step_time_seconds': '67.61', 'step_tokens_per_second': '2038', 'avg_tokens_per_second': '2096', 'step_cluster_tokens_per_second': '2038', 'avg_cluster_tokens_per_second': '2096', 'step_data_wait_seconds': '0.137', 'avg_data_wait_seconds': '0.1321', 'allocated_gb': '39.11', 'reserved_gb': '69.21', 'peak_allocated_gb': '59.15', 'training_peak_allocated_gb': '59.15'}
+ 16%|█▌        | 5/31 [06:00<30:28, 70.33s/it] 19%|█▉        | 6/31 [07:12<29:35, 71.01s/it]                                              {'loss': '-0.06669', 'grad_norm': '0.3545', 'learning_rate': '1.948e-05', 'negative/logps_mean': '-0.1801', 'negative/logps_std': '0.04292', 'negative/logps_min': '-0.2532', 'negative/logps_max': '-0.1105', 'negative/logps_range': '0.1427', 'negative/logps_unclamped_mean': '-0.3379', 'negative/logps_unclamped_std': '0.1152', 'negative/logps_unclamped_min': '-0.5075', 'negative/logps_unclamped_max': '-0.178', 'negative/logps_unclamped_range': '0.3295', 'negative/pg_objective_mean': '-0.7856', 'negative/pg_objective_std': '0.3222', 'negative/pg_objective_min': '-1.331', 'negative/pg_objective_max': '-0.4247', 'negative/pg_objective_range': '0.9066', 'positive/logps_mean': '-0.2849', 'positive/logps_std': '0.1029', 'positive/logps_min': '-0.4789', 'positive/logps_max': '-0.1035', 'positive/logps_range': '0.3755', 'positive/pg_objective_mean': '0.5792', 'positive/pg_objective_std': '0.1505', 'positive/pg_objective_min': '0.4149', 'positive/pg_objective_max': '0.8037', 'positive/pg_objective_range': '0.3888', 'min_log_prob_restriction': '-0.9032', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 19055, 'epoch': '0.1951', 'num_input_tokens_seen': 874353, 'train_runtime': '432.7', 'train_tokens_per_second': '2021', 'step_time_seconds': '72.34', 'avg_step_time_seconds': '68.8', 'step_tokens_per_second': '2088', 'avg_tokens_per_second': '2094', 'step_cluster_tokens_per_second': '2088', 'avg_cluster_tokens_per_second': '2094', 'step_data_wait_seconds': '0.1222', 'avg_data_wait_seconds': '0.1296', 'allocated_gb': '39.11', 'reserved_gb': '69.21', 'peak_allocated_gb': '58.49', 'training_peak_allocated_gb': '59.15'}
+ 19%|█▉        | 6/31 [07:12<29:35, 71.01s/it] 23%|██▎       | 7/31 [08:22<28:13, 70.56s/it]                                              {'loss': '0.1723', 'grad_norm': '0.3394', 'learning_rate': '1.908e-05', 'negative/logps_mean': '-0.1717', 'negative/logps_std': '0.04623', 'negative/logps_min': '-0.2698', 'negative/logps_max': '-0.1046', 'negative/logps_range': '0.1652', 'negative/logps_unclamped_mean': '-0.2996', 'negative/logps_unclamped_std': '0.1132', 'negative/logps_unclamped_min': '-0.5021', 'negative/logps_unclamped_max': '-0.1318', 'negative/logps_unclamped_range': '0.3703', 'negative/pg_objective_mean': '-0.924', 'negative/pg_objective_std': '0.2481', 'negative/pg_objective_min': '-1.375', 'negative/pg_objective_max': '-0.7268', 'negative/pg_objective_range': '0.6478', 'positive/logps_mean': '-0.2499', 'positive/logps_std': '0.09791', 'positive/logps_min': '-0.4313', 'positive/logps_max': '-0.1044', 'positive/logps_range': '0.3269', 'positive/pg_objective_mean': '0.5494', 'positive/pg_objective_std': '0.1427', 'positive/pg_objective_min': '0.4206', 'positive/pg_objective_max': '0.7796', 'positive/pg_objective_range': '0.359', 'min_log_prob_restriction': '-0.9839', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 22442, 'epoch': '0.2276', 'num_input_tokens_seen': 1021935, 'train_runtime': '502.3', 'train_tokens_per_second': '2035', 'step_time_seconds': '69.62', 'avg_step_time_seconds': '68.96', 'step_tokens_per_second': '2120', 'avg_tokens_per_second': '2099', 'step_cluster_tokens_per_second': '2120', 'avg_cluster_tokens_per_second': '2099', 'step_data_wait_seconds': '0.1644', 'avg_data_wait_seconds': '0.1366', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '58.92', 'training_peak_allocated_gb': '59.15'}
+ 23%|██▎       | 7/31 [08:22<28:13, 70.56s/it] 26%|██▌       | 8/31 [09:30<26:43, 69.73s/it]                                              {'loss': '-0.1749', 'grad_norm': '0.3366', 'learning_rate': '1.857e-05', 'negative/logps_mean': '-0.2105', 'negative/logps_std': '0.0502', 'negative/logps_min': '-0.2801', 'negative/logps_max': '-0.1175', 'negative/logps_range': '0.1626', 'negative/logps_unclamped_mean': '-0.4127', 'negative/logps_unclamped_std': '0.08852', 'negative/logps_unclamped_min': '-0.5935', 'negative/logps_unclamped_max': '-0.3143', 'negative/logps_unclamped_range': '0.2792', 'negative/pg_objective_mean': '-0.9831', 'negative/pg_objective_std': '0.268', 'negative/pg_objective_min': '-1.379', 'negative/pg_objective_max': '-0.7071', 'negative/pg_objective_range': '0.6718', 'positive/logps_mean': '-0.2609', 'positive/logps_std': '0.09726', 'positive/logps_min': '-0.4898', 'positive/logps_max': '-0.1306', 'positive/logps_range': '0.3592', 'positive/pg_objective_mean': '0.6287', 'positive/pg_objective_std': '0.2145', 'positive/pg_objective_min': '0.3908', 'positive/pg_objective_max': '1.38', 'positive/pg_objective_range': '0.9888', 'min_log_prob_restriction': '-1.065', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 25993, 'epoch': '0.2602', 'num_input_tokens_seen': 1164250, 'train_runtime': '570.2', 'train_tokens_per_second': '2042', 'step_time_seconds': '67.96', 'avg_step_time_seconds': '68.79', 'step_tokens_per_second': '2094', 'avg_tokens_per_second': '2098', 'step_cluster_tokens_per_second': '2094', 'avg_cluster_tokens_per_second': '2098', 'step_data_wait_seconds': '0.1535', 'avg_data_wait_seconds': '0.1394', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '57.72', 'training_peak_allocated_gb': '59.15'}
+ 26%|██▌       | 8/31 [09:30<26:43, 69.73s/it] 29%|██▉       | 9/31 [10:41<25:44, 70.21s/it]                                              {'loss': '0.00179', 'grad_norm': '0.3221', 'learning_rate': '1.796e-05', 'negative/logps_mean': '-0.2085', 'negative/logps_std': '0.04173', 'negative/logps_min': '-0.2716', 'negative/logps_max': '-0.1435', 'negative/logps_range': '0.1281', 'negative/logps_unclamped_mean': '-0.341', 'negative/logps_unclamped_std': '0.08523', 'negative/logps_unclamped_min': '-0.4698', 'negative/logps_unclamped_max': '-0.1824', 'negative/logps_unclamped_range': '0.2874', 'negative/pg_objective_mean': '-0.7423', 'negative/pg_objective_std': '0.02178', 'negative/pg_objective_min': '-0.7767', 'negative/pg_objective_max': '-0.7086', 'negative/pg_objective_range': '0.06809', 'positive/logps_mean': '-0.2528', 'positive/logps_std': '0.1123', 'positive/logps_min': '-0.4831', 'positive/logps_max': '-0.09434', 'positive/logps_range': '0.3888', 'positive/pg_objective_mean': '0.5439', 'positive/pg_objective_std': '0.1448', 'positive/pg_objective_min': '0.3892', 'positive/pg_objective_max': '0.772', 'positive/pg_objective_range': '0.3828', 'min_log_prob_restriction': '-1.145', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 29092, 'epoch': '0.2927', 'num_input_tokens_seen': 1309748, 'train_runtime': '641.5', 'train_tokens_per_second': '2042', 'step_time_seconds': '71.26', 'avg_step_time_seconds': '69.15', 'step_tokens_per_second': '2042', 'avg_tokens_per_second': '2090', 'step_cluster_tokens_per_second': '2042', 'avg_cluster_tokens_per_second': '2090', 'step_data_wait_seconds': '0.1231', 'avg_data_wait_seconds': '0.1371', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '58.95', 'training_peak_allocated_gb': '59.15'}
+ 29%|██▉       | 9/31 [10:41<25:44, 70.21s/it] 32%|███▏      | 10/31 [11:52<24:42, 70.57s/it]                                               {'loss': '-0.02827', 'grad_norm': '0.3386', 'learning_rate': '1.726e-05', 'negative/logps_mean': '-0.1942', 'negative/logps_std': '0.0632', 'negative/logps_min': '-0.3016', 'negative/logps_max': '-0.09315', 'negative/logps_range': '0.2084', 'negative/logps_unclamped_mean': '-0.3134', 'negative/logps_unclamped_std': '0.1318', 'negative/logps_unclamped_min': '-0.5363', 'negative/logps_unclamped_max': '-0.1003', 'negative/logps_unclamped_range': '0.436', 'negative/pg_objective_mean': '-0.7723', 'negative/pg_objective_std': '0.1838', 'negative/pg_objective_min': '-1.373', 'negative/pg_objective_max': '-0.4157', 'negative/pg_objective_range': '0.957', 'positive/logps_mean': '-0.3239', 'positive/logps_std': '0.1173', 'positive/logps_min': '-0.5806', 'positive/logps_max': '-0.1348', 'positive/logps_range': '0.4458', 'positive/pg_objective_mean': '0.6604', 'positive/pg_objective_std': '0.2121', 'positive/pg_objective_min': '0.3936', 'positive/pg_objective_max': '1.278', 'positive/pg_objective_range': '0.8842', 'min_log_prob_restriction': '-1.226', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 32906, 'epoch': '0.3252', 'num_input_tokens_seen': 1456187, 'train_runtime': '712.9', 'train_tokens_per_second': '2043', 'step_time_seconds': '71.39', 'avg_step_time_seconds': '69.43', 'step_tokens_per_second': '2051', 'avg_tokens_per_second': '2085', 'step_cluster_tokens_per_second': '2051', 'avg_cluster_tokens_per_second': '2085', 'step_data_wait_seconds': '0.1479', 'avg_data_wait_seconds': '0.1384', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '58.9', 'training_peak_allocated_gb': '59.15'}
+ 32%|███▏      | 10/31 [11:52<24:42, 70.57s/it] 35%|███▌      | 11/31 [12:43<21:28, 64.42s/it]                                               {'loss': '-0.1711', 'grad_norm': '0.3227', 'learning_rate': '1.647e-05', 'negative/logps_mean': '-0.184', 'negative/logps_std': '0.03638', 'negative/logps_min': '-0.2453', 'negative/logps_max': '-0.1267', 'negative/logps_range': '0.1186', 'negative/logps_unclamped_mean': '-0.2476', 'negative/logps_unclamped_std': '0.05977', 'negative/logps_unclamped_min': '-0.3702', 'negative/logps_unclamped_max': '-0.1546', 'negative/logps_unclamped_range': '0.2156', 'negative/pg_objective_mean': '-0.7628', 'negative/pg_objective_std': '0.214', 'negative/pg_objective_min': '-1.306', 'negative/pg_objective_max': '-0.4381', 'negative/pg_objective_range': '0.8675', 'positive/logps_mean': '-0.2632', 'positive/logps_std': '0.06589', 'positive/logps_min': '-0.3759', 'positive/logps_max': '-0.1316', 'positive/logps_range': '0.2443', 'positive/pg_objective_mean': '0.6369', 'positive/pg_objective_std': '0.201', 'positive/pg_objective_min': '0.4196', 'positive/pg_objective_max': '1.224', 'positive/pg_objective_range': '0.804', 'min_log_prob_restriction': '-1.306', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 36091, 'epoch': '0.3577', 'num_input_tokens_seen': 1572135, 'train_runtime': '763.4', 'train_tokens_per_second': '2060', 'step_time_seconds': '50.47', 'avg_step_time_seconds': '67.32', 'step_tokens_per_second': '2298', 'avg_tokens_per_second': '2103', 'step_cluster_tokens_per_second': '2298', 'avg_cluster_tokens_per_second': '2103', 'step_data_wait_seconds': '0.1471', 'avg_data_wait_seconds': '0.1394', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '58.37', 'training_peak_allocated_gb': '59.15'}
+ 35%|███▌      | 11/31 [12:43<21:28, 64.42s/it] 39%|███▊      | 12/31 [13:43<20:01, 63.22s/it]                                               {'loss': '0.0897', 'grad_norm': '0.3098', 'learning_rate': '1.561e-05', 'negative/logps_mean': '-0.1959', 'negative/logps_std': '0.04735', 'negative/logps_min': '-0.3409', 'negative/logps_max': '-0.1366', 'negative/logps_range': '0.2043', 'negative/logps_unclamped_mean': '-0.2857', 'negative/logps_unclamped_std': '0.08077', 'negative/logps_unclamped_min': '-0.5459', 'negative/logps_unclamped_max': '-0.1907', 'negative/logps_unclamped_range': '0.3552', 'negative/pg_objective_mean': '-0.9395', 'negative/pg_objective_std': '0.2589', 'negative/pg_objective_min': '-1.362', 'negative/pg_objective_max': '-0.7328', 'negative/pg_objective_range': '0.6292', 'positive/logps_mean': '-0.2794', 'positive/logps_std': '0.1059', 'positive/logps_min': '-0.4893', 'positive/logps_max': '-0.08331', 'positive/logps_range': '0.4059', 'positive/pg_objective_mean': '0.5776', 'positive/pg_objective_std': '0.1445', 'positive/pg_objective_min': '0.4162', 'positive/pg_objective_max': '0.7788', 'positive/pg_objective_range': '0.3626', 'min_log_prob_restriction': '-1.387', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 39358, 'epoch': '0.3902', 'num_input_tokens_seen': 1703722, 'train_runtime': '823.8', 'train_tokens_per_second': '2068', 'step_time_seconds': '60.48', 'avg_step_time_seconds': '66.64', 'step_tokens_per_second': '2176', 'avg_tokens_per_second': '2109', 'step_cluster_tokens_per_second': '2176', 'avg_cluster_tokens_per_second': '2109', 'step_data_wait_seconds': '0.1439', 'avg_data_wait_seconds': '0.1398', 'allocated_gb': '39.11', 'reserved_gb': '69.22', 'peak_allocated_gb': '58.02', 'training_peak_allocated_gb': '59.15'}
+ 39%|███▊      | 12/31 [13:43<20:01, 63.22s/it] 42%|████▏     | 13/31 [14:52<19:25, 64.74s/it]                                               {'loss': '-0.01159', 'grad_norm': '0.3131', 'learning_rate': '1.468e-05', 'negative/logps_mean': '-0.1973', 'negative/logps_std': '0.06416', 'negative/logps_min': '-0.2996', 'negative/logps_max': '-0.09316', 'negative/logps_range': '0.2065', 'negative/logps_unclamped_mean': '-0.2947', 'negative/logps_unclamped_std': '0.1014', 'negative/logps_unclamped_min': '-0.48', 'negative/logps_unclamped_max': '-0.132', 'negative/logps_unclamped_range': '0.348', 'negative/pg_objective_mean': '-0.9138', 'negative/pg_objective_std': '0.2668', 'negative/pg_objective_min': '-1.39', 'negative/pg_objective_max': '-0.636', 'negative/pg_objective_range': '0.7544', 'positive/logps_mean': '-0.238', 'positive/logps_std': '0.112', 'positive/logps_min': '-0.453', 'positive/logps_max': '-0.06989', 'positive/logps_range': '0.3831', 'positive/pg_objective_mean': '0.5788', 'positive/pg_objective_std': '0.1505', 'positive/pg_objective_min': '0.4095', 'positive/pg_objective_max': '0.8097', 'positive/pg_objective_range': '0.4002', 'min_log_prob_restriction': '-1.468', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 42544, 'epoch': '0.4228', 'num_input_tokens_seen': 1848661, 'train_runtime': '892.1', 'train_tokens_per_second': '2072', 'step_time_seconds': '68.24', 'avg_step_time_seconds': '66.78', 'step_tokens_per_second': '2124', 'avg_tokens_per_second': '2111', 'step_cluster_tokens_per_second': '2124', 'avg_cluster_tokens_per_second': '2111', 'step_data_wait_seconds': '0.1051', 'avg_data_wait_seconds': '0.1367', 'allocated_gb': '39.11', 'reserved_gb': '69.71', 'peak_allocated_gb': '59.49', 'training_peak_allocated_gb': '59.49'}
+ 42%|████▏     | 13/31 [14:52<19:25, 64.74s/it] 45%|████▌     | 14/31 [16:05<19:04, 67.32s/it]                                               {'loss': '0.005716', 'grad_norm': '0.3957', 'learning_rate': '1.37e-05', 'negative/logps_mean': '-0.1927', 'negative/logps_std': '0.0729', 'negative/logps_min': '-0.2912', 'negative/logps_max': '-0.05906', 'negative/logps_range': '0.2322', 'negative/logps_unclamped_mean': '-0.2806', 'negative/logps_unclamped_std': '0.1112', 'negative/logps_unclamped_min': '-0.4524', 'negative/logps_unclamped_max': '-0.06105', 'negative/logps_unclamped_range': '0.3913', 'negative/pg_objective_mean': '-0.9592', 'negative/pg_objective_std': '0.3105', 'negative/pg_objective_min': '-1.417', 'negative/pg_objective_max': '-0.4209', 'negative/pg_objective_range': '0.9964', 'positive/logps_mean': '-0.2717', 'positive/logps_std': '0.1138', 'positive/logps_min': '-0.5786', 'positive/logps_max': '-0.08257', 'positive/logps_range': '0.4961', 'positive/pg_objective_mean': '0.5682', 'positive/pg_objective_std': '0.1495', 'positive/pg_objective_min': '0.3941', 'positive/pg_objective_max': '0.7843', 'positive/pg_objective_range': '0.3902', 'min_log_prob_restriction': '-1.548', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 46034, 'epoch': '0.4553', 'num_input_tokens_seen': 1997620, 'train_runtime': '965.3', 'train_tokens_per_second': '2069', 'step_time_seconds': '73.27', 'avg_step_time_seconds': '67.32', 'step_tokens_per_second': '2033', 'avg_tokens_per_second': '2104', 'step_cluster_tokens_per_second': '2033', 'avg_cluster_tokens_per_second': '2104', 'step_data_wait_seconds': '0.1345', 'avg_data_wait_seconds': '0.1365', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '59.53', 'training_peak_allocated_gb': '59.53'}
+ 45%|████▌     | 14/31 [16:05<19:04, 67.32s/it] 48%|████▊     | 15/31 [17:05<17:23, 65.22s/it]                                               {'loss': '0.01064', 'grad_norm': '0.2831', 'learning_rate': '1.268e-05', 'negative/logps_mean': '-0.2395', 'negative/logps_std': '0.08907', 'negative/logps_min': '-0.436', 'negative/logps_max': '-0.1046', 'negative/logps_range': '0.3314', 'negative/logps_unclamped_mean': '-0.3475', 'negative/logps_unclamped_std': '0.158', 'negative/logps_unclamped_min': '-0.6564', 'negative/logps_unclamped_max': '-0.1288', 'negative/logps_unclamped_range': '0.5276', 'negative/pg_objective_mean': '-0.7803', 'negative/pg_objective_std': '0.1915', 'negative/pg_objective_min': '-1.328', 'negative/pg_objective_max': '-0.4314', 'negative/pg_objective_range': '0.8963', 'positive/logps_mean': '-0.2649', 'positive/logps_std': '0.1181', 'positive/logps_min': '-0.5016', 'positive/logps_max': '-0.08542', 'positive/logps_range': '0.4162', 'positive/pg_objective_mean': '0.5808', 'positive/pg_objective_std': '0.1449', 'positive/pg_objective_min': '0.4167', 'positive/pg_objective_max': '0.7727', 'positive/pg_objective_range': '0.3561', 'min_log_prob_restriction': '-1.629', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 49372, 'epoch': '0.4878', 'num_input_tokens_seen': 2127509, 'train_runtime': '1026', 'train_tokens_per_second': '2074', 'step_time_seconds': '60.34', 'avg_step_time_seconds': '66.79', 'step_tokens_per_second': '2152', 'avg_tokens_per_second': '2107', 'step_cluster_tokens_per_second': '2152', 'avg_cluster_tokens_per_second': '2107', 'step_data_wait_seconds': '0.1229', 'avg_data_wait_seconds': '0.1354', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.56', 'training_peak_allocated_gb': '59.53'}
+ 48%|████▊     | 15/31 [17:05<17:23, 65.22s/it] 52%|█████▏    | 16/31 [18:17<16:48, 67.20s/it]                                               {'loss': '-0.02519', 'grad_norm': '0.334', 'learning_rate': '1.162e-05', 'negative/logps_mean': '-0.2406', 'negative/logps_std': '0.0692', 'negative/logps_min': '-0.3734', 'negative/logps_max': '-0.1177', 'negative/logps_range': '0.2558', 'negative/logps_unclamped_mean': '-0.3481', 'negative/logps_unclamped_std': '0.1136', 'negative/logps_unclamped_min': '-0.5075', 'negative/logps_unclamped_max': '-0.1833', 'negative/logps_unclamped_range': '0.3243', 'negative/pg_objective_mean': '-0.9906', 'negative/pg_objective_std': '0.2728', 'negative/pg_objective_min': '-1.385', 'negative/pg_objective_max': '-0.6777', 'negative/pg_objective_range': '0.7072', 'positive/logps_mean': '-0.2688', 'positive/logps_std': '0.08771', 'positive/logps_min': '-0.4294', 'positive/logps_max': '-0.08074', 'positive/logps_range': '0.3487', 'positive/pg_objective_mean': '0.6324', 'positive/pg_objective_std': '0.2209', 'positive/pg_objective_min': '0.4122', 'positive/pg_objective_max': '1.296', 'positive/pg_objective_range': '0.8839', 'min_log_prob_restriction': '-1.71', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 52560, 'epoch': '0.5203', 'num_input_tokens_seen': 2275174, 'train_runtime': '1098', 'train_tokens_per_second': '2073', 'step_time_seconds': '71.81', 'avg_step_time_seconds': '67.14', 'step_tokens_per_second': '2056', 'avg_tokens_per_second': '2103', 'step_cluster_tokens_per_second': '2056', 'avg_cluster_tokens_per_second': '2103', 'step_data_wait_seconds': '0.125', 'avg_data_wait_seconds': '0.1347', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '59.09', 'training_peak_allocated_gb': '59.53'}
+ 52%|█████▏    | 16/31 [18:17<16:48, 67.20s/it] 55%|█████▍    | 17/31 [19:21<15:28, 66.33s/it]                                               {'loss': '0.1943', 'grad_norm': '0.3883', 'learning_rate': '1.054e-05', 'negative/logps_mean': '-0.2106', 'negative/logps_std': '0.0723', 'negative/logps_min': '-0.3755', 'negative/logps_max': '-0.1284', 'negative/logps_range': '0.247', 'negative/logps_unclamped_mean': '-0.2726', 'negative/logps_unclamped_std': '0.1262', 'negative/logps_unclamped_min': '-0.639', 'negative/logps_unclamped_max': '-0.1331', 'negative/logps_unclamped_range': '0.5059', 'negative/pg_objective_mean': '-0.8915', 'negative/pg_objective_std': '0.2604', 'negative/pg_objective_min': '-1.369', 'negative/pg_objective_max': '-0.569', 'negative/pg_objective_range': '0.7997', 'positive/logps_mean': '-0.2838', 'positive/logps_std': '0.1069', 'positive/logps_min': '-0.4771', 'positive/logps_max': '-0.101', 'positive/logps_range': '0.3761', 'positive/pg_objective_mean': '0.5643', 'positive/pg_objective_std': '0.15', 'positive/pg_objective_min': '0.412', 'positive/pg_objective_max': '0.7882', 'positive/pg_objective_range': '0.3762', 'min_log_prob_restriction': '-1.79', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 55671, 'epoch': '0.5528', 'num_input_tokens_seen': 2414630, 'train_runtime': '1162', 'train_tokens_per_second': '2078', 'step_time_seconds': '64.32', 'avg_step_time_seconds': '66.96', 'step_tokens_per_second': '2168', 'avg_tokens_per_second': '2107', 'step_cluster_tokens_per_second': '2168', 'avg_cluster_tokens_per_second': '2107', 'step_data_wait_seconds': '0.1951', 'avg_data_wait_seconds': '0.1387', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '59.3', 'training_peak_allocated_gb': '59.53'}
+ 55%|█████▍    | 17/31 [19:21<15:28, 66.33s/it] 58%|█████▊    | 18/31 [20:27<14:21, 66.28s/it]                                               {'loss': '0.007502', 'grad_norm': '0.327', 'learning_rate': '9.459e-06', 'negative/logps_mean': '-0.2001', 'negative/logps_std': '0.07989', 'negative/logps_min': '-0.3322', 'negative/logps_max': '-0.1199', 'negative/logps_range': '0.2123', 'negative/logps_unclamped_mean': '-0.2524', 'negative/logps_unclamped_std': '0.1181', 'negative/logps_unclamped_min': '-0.5001', 'negative/logps_unclamped_max': '-0.1374', 'negative/logps_unclamped_range': '0.3627', 'negative/pg_objective_mean': '-0.9729', 'negative/pg_objective_std': '0.2786', 'negative/pg_objective_min': '-1.383', 'negative/pg_objective_max': '-0.6132', 'negative/pg_objective_range': '0.7702', 'positive/logps_mean': '-0.267', 'positive/logps_std': '0.07926', 'positive/logps_min': '-0.4801', 'positive/logps_max': '-0.1568', 'positive/logps_range': '0.3233', 'positive/pg_objective_mean': '0.5921', 'positive/pg_objective_std': '0.1617', 'positive/pg_objective_min': '0.4082', 'positive/pg_objective_max': '0.7851', 'positive/pg_objective_range': '0.3769', 'min_log_prob_restriction': '-1.871', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 58986, 'epoch': '0.5854', 'num_input_tokens_seen': 2555814, 'train_runtime': '1228', 'train_tokens_per_second': '2081', 'step_time_seconds': '66.16', 'avg_step_time_seconds': '66.91', 'step_tokens_per_second': '2134', 'avg_tokens_per_second': '2109', 'step_cluster_tokens_per_second': '2134', 'avg_cluster_tokens_per_second': '2109', 'step_data_wait_seconds': '0.181', 'avg_data_wait_seconds': '0.1414', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.46', 'training_peak_allocated_gb': '59.53'}
+ 58%|█████▊    | 18/31 [20:27<14:21, 66.28s/it] 61%|██████▏   | 19/31 [21:26<12:48, 64.05s/it]                                               {'loss': '0.08763', 'grad_norm': '0.3824', 'learning_rate': '8.382e-06', 'negative/logps_mean': '-0.2606', 'negative/logps_std': '0.09919', 'negative/logps_min': '-0.5524', 'negative/logps_max': '-0.1199', 'negative/logps_range': '0.4325', 'negative/logps_unclamped_mean': '-0.316', 'negative/logps_unclamped_std': '0.1331', 'negative/logps_unclamped_min': '-0.7155', 'negative/logps_unclamped_max': '-0.129', 'negative/logps_unclamped_range': '0.5864', 'negative/pg_objective_mean': '-0.8032', 'negative/pg_objective_std': '0.2261', 'negative/pg_objective_min': '-1.328', 'negative/pg_objective_max': '-0.4262', 'negative/pg_objective_range': '0.9014', 'positive/logps_mean': '-0.2565', 'positive/logps_std': '0.09665', 'positive/logps_min': '-0.5029', 'positive/logps_max': '-0.1024', 'positive/logps_range': '0.4005', 'positive/pg_objective_mean': '0.5667', 'positive/pg_objective_std': '0.1401', 'positive/pg_objective_min': '0.4285', 'positive/pg_objective_max': '0.7789', 'positive/pg_objective_range': '0.3504', 'min_log_prob_restriction': '-1.952', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 61960, 'epoch': '0.6179', 'num_input_tokens_seen': 2684968, 'train_runtime': '1287', 'train_tokens_per_second': '2086', 'step_time_seconds': '58.86', 'avg_step_time_seconds': '66.43', 'step_tokens_per_second': '2194', 'avg_tokens_per_second': '2113', 'step_cluster_tokens_per_second': '2194', 'avg_cluster_tokens_per_second': '2113', 'step_data_wait_seconds': '0.1449', 'avg_data_wait_seconds': '0.1416', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.3', 'training_peak_allocated_gb': '59.53'}
+ 61%|██████▏   | 19/31 [21:26<12:48, 64.05s/it] 65%|██████▍   | 20/31 [22:36<12:03, 65.77s/it]                                               {'loss': '0.1821', 'grad_norm': '0.4587', 'learning_rate': '7.325e-06', 'negative/logps_mean': '-0.2704', 'negative/logps_std': '0.09916', 'negative/logps_min': '-0.4791', 'negative/logps_max': '-0.08573', 'negative/logps_range': '0.3933', 'negative/logps_unclamped_mean': '-0.3551', 'negative/logps_unclamped_std': '0.1488', 'negative/logps_unclamped_min': '-0.7029', 'negative/logps_unclamped_max': '-0.08573', 'negative/logps_unclamped_range': '0.6172', 'negative/pg_objective_mean': '-0.8695', 'negative/pg_objective_std': '0.3222', 'negative/pg_objective_min': '-1.356', 'negative/pg_objective_max': '-0.4258', 'negative/pg_objective_range': '0.9306', 'positive/logps_mean': '-0.2217', 'positive/logps_std': '0.1044', 'positive/logps_min': '-0.4024', 'positive/logps_max': '-0.02257', 'positive/logps_range': '0.3798', 'positive/pg_objective_mean': '0.5907', 'positive/pg_objective_std': '0.1438', 'positive/pg_objective_min': '0.4243', 'positive/pg_objective_max': '0.8066', 'positive/pg_objective_range': '0.3823', 'min_log_prob_restriction': '-2.032', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 65073, 'epoch': '0.6504', 'num_input_tokens_seen': 2829750, 'train_runtime': '1357', 'train_tokens_per_second': '2086', 'step_time_seconds': '69.75', 'avg_step_time_seconds': '66.62', 'step_tokens_per_second': '2076', 'avg_tokens_per_second': '2111', 'step_cluster_tokens_per_second': '2076', 'avg_cluster_tokens_per_second': '2111', 'step_data_wait_seconds': '0.1359', 'avg_data_wait_seconds': '0.1413', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.29', 'training_peak_allocated_gb': '59.53'}
+ 65%|██████▍   | 20/31 [22:36<12:03, 65.77s/it]12/04/2026 13:25:37 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 32 indices from 8 groups
+[INFO|trainer.py:2957] 2026-12-04 13:25:37,166 >> 
+***** Running Evaluation *****
+[INFO|trainer.py:2959] 2026-12-04 13:25:37,167 >>   Num examples = 32
+[INFO|trainer.py:2962] 2026-12-04 13:25:37,167 >>   Batch size = 1
+
+  0%|          | 0/32 [00:00<?, ?it/s][A
+  6%|▋         | 2/32 [00:00<00:11,  2.51it/s][A
+  9%|▉         | 3/32 [00:01<00:16,  1.77it/s][A
+ 12%|█▎        | 4/32 [00:02<00:18,  1.51it/s][A
+ 16%|█▌        | 5/32 [00:03<00:19,  1.38it/s][A
+ 19%|█▉        | 6/32 [00:04<00:19,  1.31it/s][A
+ 22%|██▏       | 7/32 [00:04<00:19,  1.27it/s][A
+ 25%|██▌       | 8/32 [00:05<00:19,  1.26it/s][A
+ 28%|██▊       | 9/32 [00:06<00:17,  1.30it/s][A
+ 31%|███▏      | 10/32 [00:06<00:15,  1.44it/s][A
+ 34%|███▍      | 11/32 [00:07<00:13,  1.56it/s][A
+ 38%|███▊      | 12/32 [00:08<00:12,  1.65it/s][A
+ 41%|████      | 13/32 [00:08<00:12,  1.49it/s][A
+ 44%|████▍     | 14/32 [00:09<00:13,  1.30it/s][A
+ 47%|████▋     | 15/32 [00:10<00:14,  1.20it/s][A
+ 50%|█████     | 16/32 [00:11<00:14,  1.13it/s][A
+ 53%|█████▎    | 17/32 [00:12<00:12,  1.16it/s][A
+ 56%|█████▋    | 18/32 [00:13<00:11,  1.19it/s][A
+ 59%|█████▉    | 19/32 [00:14<00:10,  1.22it/s][A
+ 62%|██████▎   | 20/32 [00:15<00:09,  1.23it/s][A
+ 66%|██████▌   | 21/32 [00:15<00:09,  1.16it/s][A
+ 69%|██████▉   | 22/32 [00:16<00:08,  1.13it/s][A
+ 72%|███████▏  | 23/32 [00:18<00:08,  1.04it/s][A
+ 75%|███████▌  | 24/32 [00:19<00:07,  1.04it/s][A
+ 78%|███████▊  | 25/32 [00:19<00:06,  1.06it/s][A
+ 81%|████████▏ | 26/32 [00:20<00:05,  1.04it/s][A
+ 84%|████████▍ | 27/32 [00:21<00:04,  1.03it/s][A
+ 88%|████████▊ | 28/32 [00:22<00:03,  1.02it/s][A
+ 91%|█████████ | 29/32 [00:23<00:02,  1.07it/s][A
+ 94%|█████████▍| 30/32 [00:24<00:01,  1.17it/s][A
+ 97%|█████████▋| 31/32 [00:25<00:00,  1.24it/s][A
+100%|██████████| 32/32 [00:25<00:00,  1.28it/s][A                                               
+                                               [A{'eval_loss': '0.001787', 'eval_model_preparation_time': '0.0095', 'eval_runtime': '26.89', 'eval_samples_per_second': '1.19', 'eval_steps_per_second': '1.19', 'eval_negative/logps_mean': '-0.2613', 'eval_negative/logps_std': '0.05549', 'eval_negative/logps_min': '-0.3381', 'eval_negative/logps_max': '-0.1387', 'eval_negative/logps_range': '0.1994', 'eval_negative/logps_unclamped_mean': '-0.3413', 'eval_negative/logps_unclamped_std': '0.1026', 'eval_negative/logps_unclamped_min': '-0.4979', 'eval_negative/logps_unclamped_max': '-0.1387', 'eval_negative/logps_unclamped_range': '0.3591', 'eval_negative/pg_objective_mean': '-0.8598', 'eval_negative/pg_objective_std': '0.219', 'eval_negative/pg_objective_min': '-1.274', 'eval_negative/pg_objective_max': '-0.7121', 'eval_negative/pg_objective_range': '0.5618', 'eval_positive/logps_mean': '-0.3314', 'eval_positive/logps_std': '0.1251', 'eval_positive/logps_min': '-0.7186', 'eval_positive/logps_max': '-0.1502', 'eval_positive/logps_range': '0.5684', 'eval_positive/pg_objective_mean': '0.5853', 'eval_positive/pg_objective_std': '0.1612', 'eval_positive/pg_objective_min': '0.4082', 'eval_positive/pg_objective_max': '0.8716', 'eval_positive/pg_objective_range': '0.4635', 'eval_min_log_prob_restriction': '-2.032', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 65073, 'epoch': '0.6504', 'num_input_tokens_seen': 2829750, 'step_time_seconds': '69.75', 'avg_step_time_seconds': '66.62', 'step_tokens_per_second': '2076', 'avg_tokens_per_second': '2111', 'step_cluster_tokens_per_second': '2076', 'avg_cluster_tokens_per_second': '2111', 'step_data_wait_seconds': '0.1359', 'avg_data_wait_seconds': '0.1413', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.29', 'training_peak_allocated_gb': '59.53'}
+ 65%|██████▍   | 20/31 [23:03<12:03, 65.77s/it]
+100%|██████████| 32/32 [00:26<00:00,  1.28it/s][A
+                                               [A[INFO|tokenization_utils_base.py:3417] 2026-12-04 13:26:04,107 >> chat template saved in /tmp/run/out/train/checkpoint-20/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-04 13:26:04,108 >> tokenizer config file saved in /tmp/run/out/train/checkpoint-20/tokenizer_config.json
+[INFO|configuration_utils.py:1035] 2026-12-04 13:26:04,437 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:26:04,439 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:26:04 - INFO - halo.checkpoint.parallel.adapters - Saved PEFT adapters to /tmp/run/out/train/checkpoint-20
+12/04/2026 13:26:04 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /tmp/run/out/train/checkpoint-20
+ 68%|██████▊   | 21/31 [24:04<12:04, 72.43s/it]                                               {'loss': '-0.03825', 'grad_norm': '0.2927', 'learning_rate': '6.299e-06', 'negative/logps_mean': '-0.259', 'negative/logps_std': '0.06141', 'negative/logps_min': '-0.3675', 'negative/logps_max': '-0.1375', 'negative/logps_range': '0.23', 'negative/logps_unclamped_mean': '-0.3063', 'negative/logps_unclamped_std': '0.09021', 'negative/logps_unclamped_min': '-0.4989', 'negative/logps_unclamped_max': '-0.1472', 'negative/logps_unclamped_range': '0.3517', 'negative/pg_objective_mean': '-0.7589', 'negative/pg_objective_std': '0.1881', 'negative/pg_objective_min': '-1.273', 'negative/pg_objective_max': '-0.4225', 'negative/pg_objective_range': '0.8503', 'positive/logps_mean': '-0.3194', 'positive/logps_std': '0.1162', 'positive/logps_min': '-0.5144', 'positive/logps_max': '-0.02173', 'positive/logps_range': '0.4927', 'positive/pg_objective_mean': '0.5274', 'positive/pg_objective_std': '0.1363', 'positive/pg_objective_min': '0.397', 'positive/pg_objective_max': '0.7452', 'positive/pg_objective_range': '0.3482', 'min_log_prob_restriction': '-2.113', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 68226, 'epoch': '0.6829', 'num_input_tokens_seen': 2961690, 'train_runtime': '1445', 'train_tokens_per_second': '2050', 'step_time_seconds': '60.49', 'avg_step_time_seconds': '66.3', 'step_tokens_per_second': '2181', 'avg_tokens_per_second': '2115', 'step_cluster_tokens_per_second': '2181', 'avg_cluster_tokens_per_second': '2115', 'step_data_wait_seconds': '0.1011', 'avg_data_wait_seconds': '0.1392', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '57.33', 'training_peak_allocated_gb': '59.53'}
+ 68%|██████▊   | 21/31 [24:04<12:04, 72.43s/it] 71%|███████   | 22/31 [25:01<10:10, 67.88s/it]                                               {'loss': '0.05801', 'grad_norm': '0.4426', 'learning_rate': '5.316e-06', 'negative/logps_mean': '-0.2522', 'negative/logps_std': '0.05257', 'negative/logps_min': '-0.3177', 'negative/logps_max': '-0.159', 'negative/logps_range': '0.1587', 'negative/logps_unclamped_mean': '-0.3118', 'negative/logps_unclamped_std': '0.07386', 'negative/logps_unclamped_min': '-0.4285', 'negative/logps_unclamped_max': '-0.1781', 'negative/logps_unclamped_range': '0.2504', 'negative/pg_objective_mean': '-0.9348', 'negative/pg_objective_std': '0.274', 'negative/pg_objective_min': '-1.358', 'negative/pg_objective_max': '-0.5455', 'negative/pg_objective_range': '0.8123', 'positive/logps_mean': '-0.2861', 'positive/logps_std': '0.09201', 'positive/logps_min': '-0.4534', 'positive/logps_max': '-0.133', 'positive/logps_range': '0.3204', 'positive/pg_objective_mean': '0.6222', 'positive/pg_objective_std': '0.1447', 'positive/pg_objective_min': '0.412', 'positive/pg_objective_max': '0.8131', 'positive/pg_objective_range': '0.401', 'min_log_prob_restriction': '-2.194', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 71169, 'epoch': '0.7154', 'num_input_tokens_seen': 3088141, 'train_runtime': '1502', 'train_tokens_per_second': '2056', 'step_time_seconds': '57.28', 'avg_step_time_seconds': '65.84', 'step_tokens_per_second': '2207', 'avg_tokens_per_second': '2119', 'step_cluster_tokens_per_second': '2207', 'avg_cluster_tokens_per_second': '2119', 'step_data_wait_seconds': '0.1447', 'avg_data_wait_seconds': '0.1394', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '57.73', 'training_peak_allocated_gb': '59.53'}
+ 71%|███████   | 22/31 [25:01<10:10, 67.88s/it] 74%|███████▍  | 23/31 [25:58<08:35, 64.49s/it]                                               {'loss': '-0.2608', 'grad_norm': '0.3886', 'learning_rate': '4.388e-06', 'negative/logps_mean': '-0.2446', 'negative/logps_std': '0.06814', 'negative/logps_min': '-0.3649', 'negative/logps_max': '-0.1271', 'negative/logps_range': '0.2378', 'negative/logps_unclamped_mean': '-0.2936', 'negative/logps_unclamped_std': '0.1195', 'negative/logps_unclamped_min': '-0.5743', 'negative/logps_unclamped_max': '-0.1271', 'negative/logps_unclamped_range': '0.4472', 'negative/pg_objective_mean': '-0.7941', 'negative/pg_objective_std': '0.1988', 'negative/pg_objective_min': '-1.353', 'negative/pg_objective_max': '-0.5536', 'negative/pg_objective_range': '0.7995', 'positive/logps_mean': '-0.2801', 'positive/logps_std': '0.1056', 'positive/logps_min': '-0.5435', 'positive/logps_max': '-0.1285', 'positive/logps_range': '0.4151', 'positive/pg_objective_mean': '0.6486', 'positive/pg_objective_std': '0.1476', 'positive/pg_objective_min': '0.4061', 'positive/pg_objective_max': '0.7929', 'positive/pg_objective_range': '0.3868', 'min_log_prob_restriction': '-2.274', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 74320, 'epoch': '0.748', 'num_input_tokens_seen': 3213574, 'train_runtime': '1558', 'train_tokens_per_second': '2062', 'step_time_seconds': '56.58', 'avg_step_time_seconds': '65.4', 'step_tokens_per_second': '2217', 'avg_tokens_per_second': '2123', 'step_cluster_tokens_per_second': '2217', 'avg_cluster_tokens_per_second': '2123', 'step_data_wait_seconds': '0.1164', 'avg_data_wait_seconds': '0.1383', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.08', 'training_peak_allocated_gb': '59.53'}
+ 74%|███████▍  | 23/31 [25:58<08:35, 64.49s/it] 77%|███████▋  | 24/31 [27:05<07:36, 65.19s/it]                                               {'loss': '-0.0943', 'grad_norm': '0.2955', 'learning_rate': '3.526e-06', 'negative/logps_mean': '-0.2758', 'negative/logps_std': '0.07517', 'negative/logps_min': '-0.4239', 'negative/logps_max': '-0.1475', 'negative/logps_range': '0.2764', 'negative/logps_unclamped_mean': '-0.3415', 'negative/logps_unclamped_std': '0.09802', 'negative/logps_unclamped_min': '-0.5723', 'negative/logps_unclamped_max': '-0.2116', 'negative/logps_unclamped_range': '0.3607', 'negative/pg_objective_mean': '-0.7578', 'negative/pg_objective_std': '0.1962', 'negative/pg_objective_min': '-1.315', 'negative/pg_objective_max': '-0.4459', 'negative/pg_objective_range': '0.8694', 'positive/logps_mean': '-0.252', 'positive/logps_std': '0.1047', 'positive/logps_min': '-0.4645', 'positive/logps_max': '-0.09204', 'positive/logps_range': '0.3725', 'positive/pg_objective_mean': '0.573', 'positive/pg_objective_std': '0.1447', 'positive/pg_objective_min': '0.3966', 'positive/pg_objective_max': '0.7852', 'positive/pg_objective_range': '0.3886', 'min_log_prob_restriction': '-2.355', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 77806, 'epoch': '0.7805', 'num_input_tokens_seen': 3355211, 'train_runtime': '1625', 'train_tokens_per_second': '2064', 'step_time_seconds': '66.82', 'avg_step_time_seconds': '65.47', 'step_tokens_per_second': '2120', 'avg_tokens_per_second': '2122', 'step_cluster_tokens_per_second': '2120', 'avg_cluster_tokens_per_second': '2122', 'step_data_wait_seconds': '0.117', 'avg_data_wait_seconds': '0.1374', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.53', 'training_peak_allocated_gb': '59.53'}
+ 77%|███████▋  | 24/31 [27:05<07:36, 65.19s/it] 81%|████████  | 25/31 [28:08<06:28, 64.76s/it]                                               {'loss': '0.2459', 'grad_norm': '0.4544', 'learning_rate': '2.74e-06', 'negative/logps_mean': '-0.2577', 'negative/logps_std': '0.07452', 'negative/logps_min': '-0.4076', 'negative/logps_max': '-0.1385', 'negative/logps_range': '0.269', 'negative/logps_unclamped_mean': '-0.3066', 'negative/logps_unclamped_std': '0.1108', 'negative/logps_unclamped_min': '-0.4864', 'negative/logps_unclamped_max': '-0.1385', 'negative/logps_unclamped_range': '0.3479', 'negative/pg_objective_mean': '-0.9436', 'negative/pg_objective_std': '0.243', 'negative/pg_objective_min': '-1.327', 'negative/pg_objective_max': '-0.7108', 'negative/pg_objective_range': '0.6164', 'positive/logps_mean': '-0.2861', 'positive/logps_std': '0.1117', 'positive/logps_min': '-0.4326', 'positive/logps_max': '-0.06896', 'positive/logps_range': '0.3637', 'positive/pg_objective_mean': '0.5676', 'positive/pg_objective_std': '0.1403', 'positive/pg_objective_min': '0.4161', 'positive/pg_objective_max': '0.7614', 'positive/pg_objective_range': '0.3453', 'min_log_prob_restriction': '-2.435', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 80791, 'epoch': '0.813', 'num_input_tokens_seen': 3492229, 'train_runtime': '1689', 'train_tokens_per_second': '2068', 'step_time_seconds': '63.75', 'avg_step_time_seconds': '65.39', 'step_tokens_per_second': '2149', 'avg_tokens_per_second': '2124', 'step_cluster_tokens_per_second': '2149', 'avg_cluster_tokens_per_second': '2124', 'step_data_wait_seconds': '0.126', 'avg_data_wait_seconds': '0.1369', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.76', 'training_peak_allocated_gb': '59.53'}
+ 81%|████████  | 25/31 [28:08<06:28, 64.76s/it] 84%|████████▍ | 26/31 [29:23<05:38, 67.73s/it]                                               {'loss': '0.04966', 'grad_norm': '0.3076', 'learning_rate': '2.039e-06', 'negative/logps_mean': '-0.2192', 'negative/logps_std': '0.08858', 'negative/logps_min': '-0.3464', 'negative/logps_max': '-0.06583', 'negative/logps_range': '0.2806', 'negative/logps_unclamped_mean': '-0.2529', 'negative/logps_unclamped_std': '0.1074', 'negative/logps_unclamped_min': '-0.3944', 'negative/logps_unclamped_max': '-0.06583', 'negative/logps_unclamped_range': '0.3286', 'negative/pg_objective_mean': '-0.8893', 'negative/pg_objective_std': '0.2802', 'negative/pg_objective_min': '-1.426', 'negative/pg_objective_max': '-0.4066', 'negative/pg_objective_range': '1.019', 'positive/logps_mean': '-0.3152', 'positive/logps_std': '0.1125', 'positive/logps_min': '-0.5473', 'positive/logps_max': '-0.1471', 'positive/logps_range': '0.4002', 'positive/pg_objective_mean': '0.5828', 'positive/pg_objective_std': '0.1523', 'positive/pg_objective_min': '0.3843', 'positive/pg_objective_max': '0.7907', 'positive/pg_objective_range': '0.4064', 'min_log_prob_restriction': '-2.516', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 84211, 'epoch': '0.8455', 'num_input_tokens_seen': 3644514, 'train_runtime': '1764', 'train_tokens_per_second': '2066', 'step_time_seconds': '74.67', 'avg_step_time_seconds': '65.78', 'step_tokens_per_second': '2039', 'avg_tokens_per_second': '2120', 'step_cluster_tokens_per_second': '2039', 'avg_cluster_tokens_per_second': '2120', 'step_data_wait_seconds': '0.1544', 'avg_data_wait_seconds': '0.1376', 'allocated_gb': '39.11', 'reserved_gb': '69.8', 'peak_allocated_gb': '58.26', 'training_peak_allocated_gb': '59.53'}
+ 84%|████████▍ | 26/31 [29:23<05:38, 67.73s/it] 87%|████████▋ | 27/31 [30:29<04:28, 67.18s/it]                                               {'loss': '0.2186', 'grad_norm': '0.4438', 'learning_rate': '1.431e-06', 'negative/logps_mean': '-0.3026', 'negative/logps_std': '0.08593', 'negative/logps_min': '-0.5654', 'negative/logps_max': '-0.1954', 'negative/logps_range': '0.37', 'negative/logps_unclamped_mean': '-0.3494', 'negative/logps_unclamped_std': '0.1263', 'negative/logps_unclamped_min': '-0.7357', 'negative/logps_unclamped_max': '-0.2191', 'negative/logps_unclamped_range': '0.5166', 'negative/pg_objective_mean': '-0.8079', 'negative/pg_objective_std': '0.2309', 'negative/pg_objective_min': '-1.29', 'negative/pg_objective_max': '-0.4397', 'negative/pg_objective_range': '0.8498', 'positive/logps_mean': '-0.2699', 'positive/logps_std': '0.1286', 'positive/logps_min': '-0.5645', 'positive/logps_max': '-0.08218', 'positive/logps_range': '0.4823', 'positive/pg_objective_mean': '0.5536', 'positive/pg_objective_std': '0.232', 'positive/pg_objective_min': '0.3768', 'positive/pg_objective_max': '1.262', 'positive/pg_objective_range': '0.8856', 'min_log_prob_restriction': '-2.597', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 87585, 'epoch': '0.878', 'num_input_tokens_seen': 3784863, 'train_runtime': '1830', 'train_tokens_per_second': '2069', 'step_time_seconds': '65.89', 'avg_step_time_seconds': '65.78', 'step_tokens_per_second': '2130', 'avg_tokens_per_second': '2120', 'step_cluster_tokens_per_second': '2130', 'avg_cluster_tokens_per_second': '2120', 'step_data_wait_seconds': '0.1142', 'avg_data_wait_seconds': '0.1367', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.47', 'training_peak_allocated_gb': '59.53'}
+ 87%|████████▋ | 27/31 [30:29<04:28, 67.18s/it] 90%|█████████ | 28/31 [31:42<03:27, 69.05s/it]                                               {'loss': '-0.2615', 'grad_norm': '0.3796', 'learning_rate': '9.242e-07', 'negative/logps_mean': '-0.286', 'negative/logps_std': '0.08781', 'negative/logps_min': '-0.3989', 'negative/logps_max': '-0.138', 'negative/logps_range': '0.2609', 'negative/logps_unclamped_mean': '-0.3205', 'negative/logps_unclamped_std': '0.09925', 'negative/logps_unclamped_min': '-0.4788', 'negative/logps_unclamped_max': '-0.15', 'negative/logps_unclamped_range': '0.3288', 'negative/pg_objective_mean': '-0.7423', 'negative/pg_objective_std': '0.337', 'negative/pg_objective_min': '-1.245', 'negative/pg_objective_max': '-0.09414', 'negative/pg_objective_range': '1.151', 'positive/logps_mean': '-0.2513', 'positive/logps_std': '0.0949', 'positive/logps_min': '-0.4982', 'positive/logps_max': '-0.12', 'positive/logps_range': '0.3782', 'positive/pg_objective_mean': '0.6166', 'positive/pg_objective_std': '0.164', 'positive/pg_objective_min': '0.3862', 'positive/pg_objective_max': '0.808', 'positive/pg_objective_range': '0.4218', 'min_log_prob_restriction': '-2.677', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 90606, 'epoch': '0.9106', 'num_input_tokens_seen': 3934813, 'train_runtime': '1903', 'train_tokens_per_second': '2068', 'step_time_seconds': '73.4', 'avg_step_time_seconds': '66.08', 'step_tokens_per_second': '2043', 'avg_tokens_per_second': '2117', 'step_cluster_tokens_per_second': '2043', 'avg_cluster_tokens_per_second': '2117', 'step_data_wait_seconds': '0.1409', 'avg_data_wait_seconds': '0.1368', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.41', 'training_peak_allocated_gb': '59.53'}
+ 90%|█████████ | 28/31 [31:42<03:27, 69.05s/it] 94%|█████████▎| 29/31 [32:52<02:18, 69.14s/it]                                               {'loss': '0.05994', 'grad_norm': '0.4412', 'learning_rate': '5.235e-07', 'negative/logps_mean': '-0.2538', 'negative/logps_std': '0.0692', 'negative/logps_min': '-0.4191', 'negative/logps_max': '-0.1485', 'negative/logps_range': '0.2707', 'negative/logps_unclamped_mean': '-0.275', 'negative/logps_unclamped_std': '0.07915', 'negative/logps_unclamped_min': '-0.4234', 'negative/logps_unclamped_max': '-0.1485', 'negative/logps_unclamped_range': '0.2749', 'negative/pg_objective_mean': '-0.8903', 'negative/pg_objective_std': '0.2833', 'negative/pg_objective_min': '-1.356', 'negative/pg_objective_max': '-0.4516', 'negative/pg_objective_range': '0.9044', 'positive/logps_mean': '-0.282', 'positive/logps_std': '0.1501', 'positive/logps_min': '-0.7199', 'positive/logps_max': '-0.02268', 'positive/logps_range': '0.6973', 'positive/pg_objective_mean': '0.571', 'positive/pg_objective_std': '0.1503', 'positive/pg_objective_min': '0.3632', 'positive/pg_objective_max': '0.7887', 'positive/pg_objective_range': '0.4254', 'min_log_prob_restriction': '-2.758', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 93577, 'epoch': '0.9431', 'num_input_tokens_seen': 4078301, 'train_runtime': '1972', 'train_tokens_per_second': '2068', 'step_time_seconds': '69.35', 'avg_step_time_seconds': '66.2', 'step_tokens_per_second': '2069', 'avg_tokens_per_second': '2115', 'step_cluster_tokens_per_second': '2069', 'avg_cluster_tokens_per_second': '2115', 'step_data_wait_seconds': '0.124', 'avg_data_wait_seconds': '0.1363', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.25', 'training_peak_allocated_gb': '59.53'}
+ 94%|█████████▎| 29/31 [32:52<02:18, 69.14s/it] 97%|█████████▋| 30/31 [33:57<01:07, 67.98s/it]                                               {'loss': '-0.02868', 'grad_norm': '0.4117', 'learning_rate': '2.338e-07', 'negative/logps_mean': '-0.3028', 'negative/logps_std': '0.08273', 'negative/logps_min': '-0.3945', 'negative/logps_max': '-0.1325', 'negative/logps_range': '0.262', 'negative/logps_unclamped_mean': '-0.3595', 'negative/logps_unclamped_std': '0.106', 'negative/logps_unclamped_min': '-0.4873', 'negative/logps_unclamped_max': '-0.1436', 'negative/logps_unclamped_range': '0.3438', 'negative/pg_objective_mean': '-0.9742', 'negative/pg_objective_std': '0.2815', 'negative/pg_objective_min': '-1.353', 'negative/pg_objective_max': '-0.6874', 'negative/pg_objective_range': '0.6657', 'positive/logps_mean': '-0.2313', 'positive/logps_std': '0.1054', 'positive/logps_min': '-0.4997', 'positive/logps_max': '-0.08651', 'positive/logps_range': '0.4131', 'positive/pg_objective_mean': '0.5933', 'positive/pg_objective_std': '0.1597', 'positive/pg_objective_min': '0.3963', 'positive/pg_objective_max': '0.7997', 'positive/pg_objective_range': '0.4035', 'min_log_prob_restriction': '-2.839', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 96316, 'epoch': '0.9756', 'num_input_tokens_seen': 4215525, 'train_runtime': '2038', 'train_tokens_per_second': '2069', 'step_time_seconds': '65.27', 'avg_step_time_seconds': '66.17', 'step_tokens_per_second': '2102', 'avg_tokens_per_second': '2114', 'step_cluster_tokens_per_second': '2102', 'avg_cluster_tokens_per_second': '2114', 'step_data_wait_seconds': '0.1233', 'avg_data_wait_seconds': '0.1359', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.92', 'training_peak_allocated_gb': '59.53'}
+ 97%|█████████▋| 30/31 [33:57<01:07, 67.98s/it]100%|██████████| 31/31 [34:48<00:00, 62.77s/it]                                               {'loss': '-0.243', 'grad_norm': '0.4345', 'learning_rate': '5.862e-08', 'negative/logps_mean': '-0.3187', 'negative/logps_std': '0.08026', 'negative/logps_min': '-0.4974', 'negative/logps_max': '-0.2346', 'negative/logps_range': '0.2628', 'negative/logps_unclamped_mean': '-0.3506', 'negative/logps_unclamped_std': '0.09471', 'negative/logps_unclamped_min': '-0.5564', 'negative/logps_unclamped_max': '-0.2346', 'negative/logps_unclamped_range': '0.3218', 'negative/pg_objective_mean': '-0.8633', 'negative/pg_objective_std': '0.2197', 'negative/pg_objective_min': '-1.312', 'negative/pg_objective_max': '-0.716', 'negative/pg_objective_range': '0.5965', 'positive/logps_mean': '-0.2622', 'positive/logps_std': '0.1041', 'positive/logps_min': '-0.5464', 'positive/logps_max': '-0.138', 'positive/logps_range': '0.4084', 'positive/pg_objective_mean': '0.6361', 'positive/pg_objective_std': '0.1536', 'positive/pg_objective_min': '0.423', 'positive/pg_objective_max': '0.781', 'positive/pg_objective_range': '0.358', 'min_log_prob_restriction': '-2.919', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 98557, 'epoch': '1', 'num_input_tokens_seen': 4322849, 'train_runtime': '2088', 'train_tokens_per_second': '2070', 'step_time_seconds': '50.63', 'avg_step_time_seconds': '65.63', 'step_tokens_per_second': '2120', 'avg_tokens_per_second': '2115', 'step_cluster_tokens_per_second': '2120', 'avg_cluster_tokens_per_second': '2115', 'step_data_wait_seconds': '0.1058', 'avg_data_wait_seconds': '0.1348', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.7', 'training_peak_allocated_gb': '59.53'}
+100%|██████████| 31/31 [34:48<00:00, 62.77s/it]12/04/2026 13:37:48 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 32 indices from 8 groups
+[INFO|trainer.py:2957] 2026-12-04 13:37:48,778 >> 
+***** Running Evaluation *****
+[INFO|trainer.py:2959] 2026-12-04 13:37:48,782 >>   Num examples = 32
+[INFO|trainer.py:2962] 2026-12-04 13:37:48,782 >>   Batch size = 1
+
+  0%|          | 0/32 [00:00<?, ?it/s][A
+  6%|▋         | 2/32 [00:00<00:11,  2.51it/s][A
+  9%|▉         | 3/32 [00:01<00:16,  1.77it/s][A
+ 12%|█▎        | 4/32 [00:02<00:18,  1.51it/s][A
+ 16%|█▌        | 5/32 [00:03<00:19,  1.38it/s][A
+ 19%|█▉        | 6/32 [00:04<00:19,  1.31it/s][A
+ 22%|██▏       | 7/32 [00:04<00:19,  1.27it/s][A
+ 25%|██▌       | 8/32 [00:05<00:19,  1.26it/s][A
+ 28%|██▊       | 9/32 [00:06<00:17,  1.30it/s][A
+ 31%|███▏      | 10/32 [00:06<00:15,  1.44it/s][A
+ 34%|███▍      | 11/32 [00:07<00:13,  1.56it/s][A
+ 38%|███▊      | 12/32 [00:08<00:12,  1.65it/s][A
+ 41%|████      | 13/32 [00:08<00:12,  1.49it/s][A
+ 44%|████▍     | 14/32 [00:09<00:13,  1.30it/s][A
+ 47%|████▋     | 15/32 [00:10<00:14,  1.20it/s][A
+ 50%|█████     | 16/32 [00:11<00:14,  1.13it/s][A
+ 53%|█████▎    | 17/32 [00:12<00:12,  1.16it/s][A
+ 56%|█████▋    | 18/32 [00:13<00:11,  1.19it/s][A
+ 59%|█████▉    | 19/32 [00:14<00:10,  1.22it/s][A
+ 62%|██████▎   | 20/32 [00:14<00:09,  1.23it/s][A
+ 66%|██████▌   | 21/32 [00:15<00:09,  1.16it/s][A
+ 69%|██████▉   | 22/32 [00:16<00:08,  1.13it/s][A
+ 72%|███████▏  | 23/32 [00:18<00:08,  1.04it/s][A
+ 75%|███████▌  | 24/32 [00:19<00:07,  1.04it/s][A
+ 78%|███████▊  | 25/32 [00:19<00:06,  1.06it/s][A
+ 81%|████████▏ | 26/32 [00:20<00:05,  1.04it/s][A
+ 84%|████████▍ | 27/32 [00:21<00:04,  1.03it/s][A
+ 88%|████████▊ | 28/32 [00:22<00:03,  1.02it/s][A
+ 91%|█████████ | 29/32 [00:23<00:02,  1.07it/s][A
+ 94%|█████████▍| 30/32 [00:24<00:01,  1.17it/s][A
+ 97%|█████████▋| 31/32 [00:25<00:00,  1.24it/s][A
+100%|██████████| 32/32 [00:25<00:00,  1.29it/s][A                                               
+                                               [A{'eval_loss': '0.0005454', 'eval_model_preparation_time': '0.0095', 'eval_runtime': '26.89', 'eval_samples_per_second': '1.19', 'eval_steps_per_second': '1.19', 'eval_negative/logps_mean': '-0.2967', 'eval_negative/logps_std': '0.06788', 'eval_negative/logps_min': '-0.3975', 'eval_negative/logps_max': '-0.133', 'eval_negative/logps_range': '0.2645', 'eval_negative/logps_unclamped_mean': '-0.3414', 'eval_negative/logps_unclamped_std': '0.09592', 'eval_negative/logps_unclamped_min': '-0.4718', 'eval_negative/logps_unclamped_max': '-0.133', 'eval_negative/logps_unclamped_range': '0.3388', 'eval_negative/pg_objective_mean': '-0.8561', 'eval_negative/pg_objective_std': '0.2162', 'eval_negative/pg_objective_min': '-1.268', 'eval_negative/pg_objective_max': '-0.7076', 'eval_negative/pg_objective_range': '0.5605', 'eval_positive/logps_mean': '-0.3324', 'eval_positive/logps_std': '0.1223', 'eval_positive/logps_min': '-0.7071', 'eval_positive/logps_max': '-0.1505', 'eval_positive/logps_range': '0.5567', 'eval_positive/pg_objective_mean': '0.5849', 'eval_positive/pg_objective_std': '0.1614', 'eval_positive/pg_objective_min': '0.4078', 'eval_positive/pg_objective_max': '0.8699', 'eval_positive/pg_objective_range': '0.4621', 'eval_min_log_prob_restriction': '-2.919', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 98557, 'epoch': '1', 'num_input_tokens_seen': 4322849, 'step_time_seconds': '50.63', 'avg_step_time_seconds': '65.63', 'step_tokens_per_second': '2120', 'avg_tokens_per_second': '2115', 'step_cluster_tokens_per_second': '2120', 'avg_cluster_tokens_per_second': '2115', 'step_data_wait_seconds': '0.1058', 'avg_data_wait_seconds': '0.1348', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.7', 'training_peak_allocated_gb': '59.53'}
+100%|██████████| 31/31 [35:15<00:00, 62.77s/it]
+100%|██████████| 32/32 [00:26<00:00,  1.29it/s][A
+                                               [A[INFO|tokenization_utils_base.py:3417] 2026-12-04 13:38:15,719 >> chat template saved in /tmp/run/out/train/checkpoint-31/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-04 13:38:15,720 >> tokenizer config file saved in /tmp/run/out/train/checkpoint-31/tokenizer_config.json
+[INFO|configuration_utils.py:1035] 2026-12-04 13:38:16,043 >> loading configuration file /tmp/run/merged/config.json
+[INFO|configuration_utils.py:1109] 2026-12-04 13:38:16,045 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+12/04/2026 13:38:16 - INFO - halo.checkpoint.parallel.adapters - Saved PEFT adapters to /tmp/run/out/train/checkpoint-31
+12/04/2026 13:38:16 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /tmp/run/out/train/checkpoint-31
+[INFO|trainer.py:2003] 2026-12-04 13:38:16,108 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+                                               {'train_runtime': '2116', 'train_samples_per_second': '0.465', 'train_steps_per_second': '0.015', 'train_loss': '-0.00539', 'eval_min_log_prob_restriction': '-2.919', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 98557, 'epoch': '1', 'num_input_tokens_seen': 4322849, 'step_time_seconds': '50.63', 'avg_step_time_seconds': '65.63', 'step_tokens_per_second': '2120', 'avg_tokens_per_second': '2115', 'step_cluster_tokens_per_second': '2120', 'avg_cluster_tokens_per_second': '2115', 'step_data_wait_seconds': '0.1058', 'avg_data_wait_seconds': '0.1348', 'allocated_gb': '39.11', 'reserved_gb': '69.81', 'peak_allocated_gb': '58.7', 'training_peak_allocated_gb': '59.53'}
+100%|██████████| 31/31 [35:15<00:00, 62.77s/it]100%|██████████| 31/31 [35:15<00:00, 68.24s/it]
+12/04/2026 13:38:16 - INFO - halo.trainers.distributed_trainer - ✓ Released 24 DeepEP layers, freed 0 buffers
+12/04/2026 13:38:16 - INFO - halo.entrypoints.script - Offline GRPO training completed successfully!

@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 58.95325872284397,
+   "ours": 87.55943237510057,
+   "difference": 28.6061736522566,
+   "difference_ci": [
+    25.48409105212882,
+    31.692039639374126
+   ],
+   "base_ci": [
+    55.81855429793366,
+    62.02098945893025
+   ],
+   "ours_ci": [
+    84.71639483868437,
+    90.20215601224766
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 80.32331212054714,
+   "ours": 88.69870528856704,
+   "difference": 8.375393168019897,
+   "difference_ci": [
+    6.0904057502288005,
+    10.710479284036484
+   ],
+   "base_ci": [
+    76.77363274457774,
+    83.75163177612922
+   ],
+   "ours_ci": [
+    85.9134463587119,
+    91.26243670257755
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9247677777592266,
+   "ours": 0.9317613626144355,
+   "difference": 0.006993584855208956,
+   "difference_ci": [
+    -0.005810902580659843,
+    0.020385333166319894
+   ],
+   "base_ci": [
+    0.9039613661975574,
+    0.9439132628792706
+   ],
+   "ours_ci": [
+    0.9119091691791769,
+    0.9496560484885374
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 76.37636259323006,
+   "ours": 74.94492254733218,
+   "difference": -1.4314400458978724,
+   "difference_ci": [
+    -2.5561257345246773,
+    -0.3128509917810558
+   ],
+   "base_ci": [
+    73.83022769510076,
+    79.13275656192701
+   ],
+   "ours_ci": [
+    72.41896502369922,
+    77.6421952541986
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/partner-base/partner-base-gpt-oss-20b/default/gpt-oss-20b",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/gptoss-r2s-tuned/tuned/adapter"
+}
