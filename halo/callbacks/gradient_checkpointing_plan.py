@@ -322,7 +322,9 @@ class GradientCheckpointingPlanCallback(TrainerCallback):
         )
         world = step_memory_across_ranks(reading)
         budget = plan_budget_bytes(world, self.total_device_bytes, self.context.ep_group_size)
-        every_n, predicted = resolve_policy(world, self.context.num_layers, budget, self.floor_index)
+        every_n, predicted = resolve_policy(
+            world, self.context.num_layers, budget, self.floor_index, fine_grained=True
+        )
         self.plan = GradientCheckpointingPlan(every_n_layers=every_n, fingerprint=self.context.fingerprint)
         agree_plan(self.plan)
         apply_checkpointing_policy(model, every_n)

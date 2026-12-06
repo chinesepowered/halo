@@ -118,9 +118,11 @@ def reject_unplannable_run(ctx: PlanContext) -> None:
 
 
 def checkpointed_layer_count(num_layers: int, every_n_layers: int) -> int:
-    """Under transformers' ``index % k == 0`` rule; 0 for off."""
+    """Under transformers' ``index % k == 0`` rule; 0 for off; negative ``-m`` for exact ``m`` checkpointed layers."""
     if every_n_layers == CHECKPOINTING_OFF:
         return 0
+    if every_n_layers < 0:
+        return min(-every_n_layers, num_layers)
     return -(-num_layers // every_n_layers)
 
 
@@ -155,11 +157,19 @@ def plan_budget_bytes(step: StepMemory, total_device_bytes: int, ep_group_size: 
     return device_share * step.peak // max(step.reserved_peak, step.peak)
 
 
-def resolve_policy(step: StepMemory, num_layers: int, budget_bytes: int, floor_index: int = 0) -> tuple[int, int]:
+def resolve_policy(
+    step: StepMemory, num_layers: int, budget_bytes: int, floor_index: int = 0, *, fine_grained: bool = False
+) -> tuple[int, int]:
     """The least-recompute policy from ``floor_index`` on whose predicted peak fits, with that prediction."""
     for k in candidate_policies(num_layers)[floor_index:]:
         predicted = predict_peak(step, num_layers, k)
         if predicted <= budget_bytes or k == 1:
+            if fine_grained and floor_index == 0 and k != CHECKPOINTING_OFF:
+                coarse_count = checkpointed_layer_count(num_layers, k)
+                for m in range(1, coarse_count):
+                    pred_m = predict_peak(step, num_layers, -m)
+                    if pred_m <= budget_bytes:
+                        return -m, pred_m
             return k, predicted
     raise AssertionError("unreachable: full checkpointing is always a candidate")
 
@@ -180,6 +190,8 @@ def recompute_floor_index(
     if record is None or record.finished or fingerprint_mismatches(record.fingerprint, fingerprint):
         return 0
     policies = candidate_policies(num_layers)
+    if record.every_n_layers < 0:
+        return len(policies) - 1
     if record.every_n_layers not in policies:
         raise ValueError(
             f"The checkpointing plan record names every_n_layers={record.every_n_layers}, not one of the policies "
@@ -204,6 +216,12 @@ def apply_checkpointing_policy(model: torch.nn.Module, every_n_layers: int) -> i
         raise RuntimeError(
             f"{type(model).__name__} has no text decoder GradientCheckpointingLayer to set a policy on."
         )
-    for index, layer in enumerate(layers):
-        layer.gradient_checkpointing = every_n_layers != CHECKPOINTING_OFF and index % every_n_layers == 0
+    if every_n_layers < 0:
+        target = min(-every_n_layers, len(layers))
+        n = len(layers)
+        for index, layer in enumerate(layers):
+            layer.gradient_checkpointing = ((index + 1) * target) // n > (index * target) // n
+    else:
+        for index, layer in enumerate(layers):
+            layer.gradient_checkpointing = every_n_layers != CHECKPOINTING_OFF and index % every_n_layers == 0
     return sum(layer.gradient_checkpointing for layer in layers)

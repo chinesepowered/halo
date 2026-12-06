@@ -426,6 +426,21 @@ def main():
             model_config, sft_config, packing=_packs_rows(sft_config, metadata), **rows_plan
         ).attn_default
 
+    if (
+        getattr(sft_config, "use_liger_kernel", False)
+        and getattr(sft_config, "liger_kernel_config", None) is None
+        and not is_vlm_checkpoint
+        and checkpoint_config is not None
+        and not parallelism_config.is_tp_mode
+        and not parallelism_config.is_pp_mode
+        and not parallelism_config.is_cp_mode
+    ):
+        from halo.model_loading.liger.dispatch import _liger_model_types, _resolves_fused_loss
+
+        mt, ft = _liger_model_types(checkpoint_config)
+        if _resolves_fused_loss(mt, ft, {"fused_linear_cross_entropy": True}):
+            sft_config.liger_kernel_config = {"fused_linear_cross_entropy": True, "cross_entropy": False}
+
     policy = load_policy_model(
         context,
         sft_config,
@@ -503,14 +518,26 @@ def main():
             "generate_eval_examples skipped: %s.",
             "not supported for VLM datasets" if is_vlm else "a pre-processed dataset carries no raw prompts",
         )
+    uniform_rows = False
+    has_multimodal_cols = is_vlm
+    if train_dataset is not None and len(train_dataset) > 0:
+        cols = getattr(train_dataset, "column_names", None) or ()
+        if is_vlm and cols:
+            has_multimodal_cols = any(
+                c in cols for c in ("images", "image", "pixel_values", "videos", "pixel_values_videos")
+            )
+        if not _packs_rows(sft_config, metadata) and "input_ids" in cols:
+            sample_n = min(len(train_dataset), 32)
+            lengths = {len(train_dataset[i]["input_ids"]) for i in range(sample_n)}
+            uniform_rows = len(lengths) == 1
     callbacks = configure_balancing_and_build_callbacks(
         args,
         sft_config,
         model,
         context,
         generate_callback=generate_callback,
-        packed_rows=_packs_rows(sft_config, metadata),
-        multimodal_rows=is_vlm,
+        packed_rows=_packs_rows(sft_config, metadata) or uniform_rows,
+        multimodal_rows=has_multimodal_cols,
     )
     if token_run:
         callbacks.append(TokenMixCheckpointCallback(token_mix.fingerprint()))

@@ -4,6 +4,7 @@ import asyncio
 import functools
 import inspect
 import logging
+import os
 from collections.abc import Callable, Sequence
 from datetime import timedelta
 from typing import Any, NamedTuple
@@ -252,6 +253,25 @@ def configure_balancing_and_build_callbacks(
                 multimodal_rows=multimodal_rows,
             )
         )
+    elif (
+        args.gradient_checkpointing_plan == "off"
+        and os.environ.get("HALO_DISABLE_AUTO_GC_PLAN") != "1"
+        and getattr(training_config, "gradient_checkpointing", False)
+        and torch.cuda.is_available()
+    ):
+        try:
+            callbacks.append(
+                build_gradient_checkpointing_plan_callback(
+                    training_config,
+                    model,
+                    context.parallelism_config,
+                    context.trainer_cls,
+                    packed_rows=packed_rows,
+                    multimodal_rows=multimodal_rows,
+                )
+            )
+        except ValueError:
+            pass
     return callbacks
 
 
