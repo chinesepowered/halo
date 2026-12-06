@@ -1,0 +1,47 @@
+{
+ "split": "eval",
+ "bundles": 51,
+ "generated": 207,
+ "kept_after_checks": 180,
+ "written": 180,
+ "written_unanswerable": 40,
+ "outcomes": {
+  "kept": 180,
+  "gold_count": 11,
+  "gold_answer_length": 4,
+  "gold_answer_not_in_gold_passages": 3,
+  "verifier_found_answer": 3,
+  "verifier_answer_differs": 3,
+  "verifier_passages_differ": 1,
+  "malformed": 1,
+  "verifier_found_no_answer": 1
+ },
+ "outcome_rates": {
+  "kept": 0.8696,
+  "gold_count": 0.0531,
+  "gold_answer_length": 0.0193,
+  "gold_answer_not_in_gold_passages": 0.0145,
+  "verifier_found_answer": 0.0145,
+  "verifier_answer_differs": 0.0145,
+  "verifier_passages_differ": 0.0048,
+  "malformed": 0.0048,
+  "verifier_found_no_answer": 0.0048
+ },
+ "outcomes_by_kind": {
+  "multi:gold_answer_length": 2,
+  "multi:gold_answer_not_in_gold_passages": 1,
+  "multi:gold_count": 4,
+  "multi:kept": 44,
+  "multi:verifier_answer_differs": 1,
+  "single:gold_answer_length": 2,
+  "single:gold_answer_not_in_gold_passages": 2,
+  "single:gold_count": 7,
+  "single:kept": 96,
+  "single:malformed": 1,
+  "single:verifier_answer_differs": 2,
+  "single:verifier_found_no_answer": 1,
+  "single:verifier_passages_differ": 1,
+  "unanswerable:kept": 40,
+  "unanswerable:verifier_found_answer": 3
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "label": "qwen4b-tuned-replay",
+ "tree": "trees/grounded-75a96b28710a24cf.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-e3c9d1b3-66b1-b477-2aba-f473ed311819)",
+ "steps": [
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 204
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 207,
+ "failed": false
+}

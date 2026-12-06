@@ -1,0 +1,64 @@
+{
+ "pass": "eval",
+ "search_window": [
+  "2026-12-03",
+  "2026-12-04"
+ ],
+ "accept_from": "2026-12-03",
+ "queries": 47,
+ "search_results": 992,
+ "url_drops_last_run": {
+  "blocked_domain": 176,
+  "index_url": 11,
+  "file_url": 5
+ },
+ "scraped": 100,
+ "outcomes": {
+  "too_short": 21,
+  "keep": 40,
+  "stale_content": 8,
+  "no_date": 13,
+  "not_english": 4,
+  "index_like": 2,
+  "date_out_of_window": 5,
+  "too_long": 3,
+  "too_few_passages": 1,
+  "http_406": 2,
+  "http_403": 1
+ },
+ "documents": 40,
+ "documents_by_category": {
+  "product_release_notes": 5,
+  "government_regulatory": 4,
+  "standards_bodies": 5,
+  "science_tech_news": 4,
+  "sports_events": 10,
+  "local_government": 3,
+  "culture_education": 4,
+  "energy_environment": 4,
+  "health_guidance": 1
+ },
+ "date_sources": {
+  "search": 8,
+  "metadata": 31,
+  "body_text": 1
+ },
+ "scrape_credits": 117,
+ "runs": [
+  {
+   "finished": "2026-12-04T07:48:17+00:00",
+   "credits_reported": 232,
+   "remaining_before": 13804,
+   "remaining_after": 13572,
+   "credits_by_balance": 232
+  },
+  {
+   "finished": "2026-12-04T07:57:59+00:00",
+   "credits_reported": 117,
+   "remaining_before": 13572,
+   "remaining_after": 13455,
+   "credits_by_balance": 117
+  }
+ ],
+ "credits_total": 349
+}

@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 46.760710553814,
+   "ours": 96.54127481713688,
+   "difference": 49.78056426332288,
+   "difference_ci": [
+    45.893712234791714,
+    53.270083429622204
+   ],
+   "base_ci": [
+    44.20303895815526,
+    49.29416623114007
+   ],
+   "ours_ci": [
+    93.36256360598466,
+    99.00500118684464
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 50.313479623824456,
+   "ours": 96.54127481713688,
+   "difference": 46.227795193312424,
+   "difference_ci": [
+    42.29251341487035,
+    49.73100415149511
+   ],
+   "base_ci": [
+    47.863247863247864,
+    53.02931223705872
+   ],
+   "ours_ci": [
+    93.36256360598466,
+    99.00500118684464
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9443855564951708,
+   "ours": 0.9770114942528735,
+   "difference": 0.03262593775770273,
+   "difference_ci": [
+    0.006449309267294718,
+    0.060163521181379104
+   ],
+   "base_ci": [
+    0.9171765591477831,
+    0.967529578547474
+   ],
+   "ours_ci": [
+    0.9545454545454546,
+    0.9934221276229791
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 48.21333333333333,
+   "ours": 34.80166666666667,
+   "difference": -13.411666666666662,
+   "difference_ci": [
+    -15.334960158556811,
+    -11.465978275732404
+   ],
+   "base_ci": [
+    45.890491703916965,
+    50.50005980861244
+   ],
+   "ours_ci": [
+    33.54623958222032,
+    36.047310561212406
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/fthf/base/Qwen3.5-4B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/fthf/tuned/adapter"
+}

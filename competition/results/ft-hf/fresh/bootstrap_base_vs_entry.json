@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 46.957070707070706,
+   "ours": 96.64983164983164,
+   "difference": 49.692760942760934,
+   "difference_ci": [
+    45.77663428385053,
+    53.1906500954889
+   ],
+   "base_ci": [
+    44.368046741990405,
+    49.506052981929784
+   ],
+   "ours_ci": [
+    93.46100052538812,
+    99.10514541387026
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 50.52819865319865,
+   "ours": 96.64983164983164,
+   "difference": 46.12163299663299,
+   "difference_ci": [
+    42.16871593549447,
+    49.649342141087416
+   ],
+   "base_ci": [
+    48.07651755919275,
+    53.23711698858625
+   ],
+   "ours_ci": [
+    93.46100052538812,
+    99.10514541387026
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9442634685696665,
+   "ours": 0.9768518518518517,
+   "difference": 0.032588383282185274,
+   "difference_ci": [
+    0.00619807703590863,
+    0.06017102418353143
+   ],
+   "base_ci": [
+    0.9169908093685868,
+    0.9674410178124555
+   ],
+   "ours_ci": [
+    0.9543185967657798,
+    0.9933774834437085
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 48.15912897822445,
+   "ours": 34.820770519262986,
+   "difference": -13.338358458961466,
+   "difference_ci": [
+    -15.27318526373669,
+    -11.373060084541065
+   ],
+   "base_ci": [
+    45.83580795262267,
+    50.46577625570776
+   ],
+   "ours_ci": [
+    33.561675231192694,
+    36.07833814102563
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/fthf/base",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/fthf/tuned"
+}

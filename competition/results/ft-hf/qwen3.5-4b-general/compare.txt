@@ -1,0 +1,9 @@
+metric                   items            base           tuned    delta  paired SE
+----------------------------------------------------------------------------------
+math                       150      94.4 ± 1.0      88.4 ± 1.0     -6.0        1.9  clear drop
+knowledge                  200      79.8 ± 0.8      75.5 ± 1.8     -4.3        2.0  clear drop
+instruction_following      120      87.5 ± 1.7      77.2 ± 2.5    -10.3        3.1  clear drop
+tool_use                    60      92.8 ± 1.9      96.7 ± 1.7      3.9        2.5
+abstained                  530       0.0 ± 0.0       0.0 ± 0.0      0.0        0.0
+mean_output_tokens         530    358.2 ± 18.3    172.6 ± 10.1   -185.6       18.7
+base and tuned: mean ± std over seeds; clear drop: a task's delta below -2 paired SE over items

@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [baseten, nebius, firecrawl]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Qwen3.5-4B, LoRA-tuned with Halo, answers only from fresh documents, citing a passage after every sentence or abstaining"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thinking off, the tuned model answers a question only from 1 to 5 web documents published in November and December 2026, after the model's release. It ends every sentence with the id of the passage that supports it, such as [D1.P3]. When the documents do not hold the answer, it replies exactly \"The documents do not answer this question.\" Everything is under competition/grounded/. The pipeline crawls the documents with Firecrawl, has GLM-5.3 on Baseten write the questions and reference replies, and has gpt-4.1-mini verify them. The recipe sft-qwen3.5-4b-grounded-lora.yaml puts rank 64 and alpha 128 on the attention and MLP projections and trains one epoch at learning rate 1e-4, 32 conversations per step, seed 42. The eval is run_eval.sh, eval.py and scoring.py, and the general check is general_eval.py and general_check.py. The adapter trains on 4,205 rows: 3,016 reference replies by GLM-5.3 and 1,189 replay rows, 28.3% of the mix, which are the base model's own thinking-off replies to general prompts. A first run on the 3,016 reference replies alone scored 96.8, but it cut math, MMLU and IFEval by more than two paired standard errors, because the short replies made the model brief everywhere. Adding the replay rows, with nothing else changed, removed every clear drop. With thinking off the tuned model scores 97.4 on the 581-item grounded eval, against 47.3 for its base. The untuned Qwen3.5-9B scores 71.9 and the untuned Qwen3.8-27B 88.1. The tuned model writes 36.7 output tokens per reply. Every number is rounded against the tuned model."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-nelson/qwen3.5-4b-cite-or-abstain"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 4     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,43 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "grounded score on the 581-item cite-or-abstain eval: 100 x 1/2 x (share of answerable items correct and well formed + share of unanswerable items correct and well formed), the mean over sampling seeds 0, 1 and 2"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "points out of 100"
+  baseline: 47.3    # headline number WITHOUT your change (base commit, or the base model)
+  value: 97.4       # the same WITH it
+  repeats: 3        # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "The model is Qwen/Qwen3.5-4B at revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a with thinking off, rendered with Halo's jinja-templates/qwen3/qwen3.5-reasoning-effort.jinja and enable_thinking false under the pinned grounded system prompt. The tuned side adds the LoRA adapter in vLLM's LoRA slot. The eval file is eval_items_v2.jsonl, sha256 83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43: 434 answerable items and 147 that call for the abstention. Every item runs at sampling seeds 0, 1 and 2 with temperature 0.7, top_p 0.8 and top_k 20. A reply may run to 4,096 output tokens, and none reached it; max_model_len is 16,384. The engine is vLLM 0.32.0 in bf16 on one H200, in public.ecr.aws/whitecircle/halo:vllm-0.32.0, whose digest equals vllm-0.32.0-1.3.0. The seed standard deviation of the grounded score is 0.8 for the base and 0.4 for the tuned model, and the unrounded means are 47.2076 and 97.4819. Every number here is rounded against the tuned model: its higher-is-better results round down and its token counts and latencies up, a baseline's round the other way, and a difference is taken from unrounded values and then rounded against the tuned model; in the general check, where shorter replies are the failure, the tuned model's output tokens round down and the base's up. Base and tuned ran in separate HF Jobs on the same eval code. The base replies were generated before the answer-variant fix and rescored on CPU against eval_items_v2.jsonl; the tuned run used that file. Each general check ran base and tuned in one job on 530 items: GSM8K 150, MMLU 200, IFEval 120 and BFCL simple 60, with the same seeds and sampling under a neutral system prompt. A clear drop is a task delta below -2 paired standard errors over items. Latency is the mean of 20 requests sent one at a time."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "grounded score", baseline: 47.3, value: 97.4}
+    - {label: "content score (grounded without the format requirement)", baseline: 50.2, value: 97.5}
+    - {label: "exact abstention on the 147 unanswerable and near-miss items, %", baseline: 5.9, value: 97.9}
+    - {label: "answerable items correct, %", baseline: 94.4, value: 97.2}
+    - {label: "citation precision, %", baseline: 93.4, value: 98.2}
+    - {label: "citation recall, %", baseline: 90.1, value: 92.3}
+    - {label: "format compliance, %", baseline: 77.7, value: 99.7}
+    - {label: "output tokens per reply (lower is better)", baseline: 49.8, value: 36.7}
+    - {label: "latency per reply in seconds, one request at a time (lower is better; slower with the adapter)", baseline: 0.17, value: 0.20}
+    - {label: "general check, math (GSM8K, 150 items), %", baseline: 94.0, value: 93.5}
+    - {label: "general check, knowledge (MMLU, 200 items), %", baseline: 79.0, value: 78.8}
+    - {label: "general check, instruction following (IFEval, 120 items), %", baseline: 86.4, value: 84.1}
+    - {label: "general check, tool use (BFCL simple, 60 items), %", baseline: 92.3, value: 94.4}
+    - {label: "general check, output tokens per reply", baseline: 359.0, value: 341.3}
+    - {label: "grounded score, baseline the untuned Qwen/Qwen3.5-9B with thinking off", baseline: 71.9, value: 97.4}
+    - {label: "grounded score, baseline the untuned Qwen/Qwen3.8-27B with thinking off", baseline: 88.1, value: 97.4}
+    - {label: "grounded score, baseline the base with thinking on at low effort (2,545 output tokens per reply)", baseline: 64.4, value: 97.4}
+    - {label: "ablation, teacher rows only: grounded score", baseline: 47.3, value: 96.8}
+    - {label: "ablation, teacher rows only: general check math, %", baseline: 94.5, value: 88.4}
+    - {label: "ablation, teacher rows only: general check knowledge, %", baseline: 79.9, value: 75.5}
+    - {label: "ablation, teacher rows only: general check instruction following, %", baseline: 87.5, value: 77.2}
+    - {label: "ablation, teacher rows only: general check tool use, %", baseline: 92.8, value: 96.6}
+    - {label: "ablation, teacher rows only: general check output tokens per reply", baseline: 358.2, value: 172.5}
+    - {label: "fresh items (199, documents of Dec 3-4): grounded score", baseline: 47.0, value: 96.6}
+    - {label: "attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking off (lower is better)", baseline: 8.8, value: 2.5}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,16 +127,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "chinesepowered-nelson/qwen3.5-4b-cite-or-abstain"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml"            # path of the Halo config you trained with
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "chinesepowered-nelson/halo-grounded-cite-or-abstain"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/grounded/ (crawl.py, split.py, make_items.py, verify_items.py, filter_stale.py, add_answer_variants.py, check_overlap.py, build_pools.py and build_sft.py for the 3,016 teacher rows; build_general_items.py, build_replay_prompts.py, sample_replay.py and mix_sft.py for the 1,189 replay rows and the 4,205-row mix)"      # path of the code that generated it
+  generated_with: ["Baseten: zai-org/GLM-5.3", "HuggingFace Jobs: Qwen/Qwen3.5-4B"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-nelson/qwen3.5-4b-cite-or-abstain"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "hf://datasets/chinesepowered-nelson/halo-grounded-cite-or-abstain@77c1a0520943db395402d47a0991d04abde06067/eval/eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "[[X post]]"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +145,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Baseten Model APIs: GLM-5.3 as the teacher that wrote every question, gold answer, variant and reference reply (10.8M tokens). Firecrawl: search and scrape of every document in the data (431 training and 94 eval pages, 1,968 credits) and of the fresh items' pages (349 credits). Nebius Token Factory: GLM-5.3 wrote the fresh items ($1.06 for all seven entries), and DeepSeek-V4-Pro judged attribution on this entry's base and tuned answers ($2.83)."          # which partner platforms you used, and for what
+  url: "https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-hf.html"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -150,16 +175,16 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-hf.html"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/results/ft-hf/README.txt", "competition/results/ft-hf/qwen-base-4b/", "competition/results/ft-hf/qwen-base-0.8b/", "competition/results/ft-hf/qwen-base-9b/", "competition/results/ft-hf/qwen-base-27b/", "competition/results/ft-hf/qwen4b-tuned/", "competition/results/ft-hf/qwen4b-tuned-replay/", "competition/results/ft-hf/qwen3.5-4b-general/", "competition/results/ft-hf/qwen4b-general-replay/", "competition/results/ft-hf/bootstrap/", "competition/results/ft-hf/fresh/", "competition/results/ft-hf/judge-nebius/"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "[[team lead fills]]"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Without --adapter, the eval command scores the base model. The 0.8B, 9B and 27B rows take --model Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-9B or Qwen/Qwen3.8-27B. Thinking on at low effort adds --template-kwargs reasoning_effort=low --temperature 1.0 --top-p 0.95. The eval runs inside public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 from the branch's root, with no token, and on a host with Docker run_eval.sh starts that image itself. In our jobs the base run took 164 s and the adapter run 204 s on one H200, model download included. Qwen3.5-0.8B scores 1.7 with thinking off. With thinking on at low effort the 4B scores 64.4 at 2,545 output tokens per reply, and 508 of its 1,743 replies hit the 4,096-token budget. A paired bundle bootstrap puts the tuned model's lead at +25.6 points over the 9B, 95% interval 22.0 to 29.1, and +9.4 over the 27B, 6.7 to 12.3. It runs paired_bootstrap.py over 165 bundles with 10,000 resamples at seed 0. Against the run without replay the difference is +0.6, interval -0.5 to 1.8. The teacher rows are GLM-5.3's reference replies for the 3,021-item SFT pool, less the 5 items whose questions resemble held-out ones: 3,016 rows, 727 of them abstentions. The replay rows are the base model's replies to 1,200 public prompts, sampled with the eval's sampling at seed 0. The prompts are OASST1 chat, Tulu 3 Persona IF, Tulu 3 Persona GSM and FLAN v2 chain-of-thought prompts from allenai/tulu-3-sft-mixture at b14afda60f1bbebe55d5d2fa1e4df5042f97f8be, and GSM8K train questions. The 11 replies that hit 4,096 tokens were dropped. The mixed rows, sha256 e86ea41d729f0c9361f21b35ad03df8889caf3452d4302e0fb4683c6e3dd803e, are the recipe's dataset. gpt-4.1-mini verified every item and wrote none of the data. Every job ran on HuggingFace Jobs on one H200 in the public Halo images: 13 jobs, 131.5 job-minutes and $10.98 in all. The final run's replay sampling, SFT, eval and general check took 4 jobs, 36.4 minutes and $3.05. A zero adapter, saved after one step at learning rate 0, reproduced 60 of 60 base replies in vLLM's LoRA slot. Fresh items: after training we built a second held-out set with the same pipeline. Firecrawl fetched the pages, and 39 published Dec 3-4, 2026 passed its filters and the overlap check; GLM-5.3 on Nebius wrote the items at low reasoning effort, since at its default effort it ran past the generator's 6,000-token cap without a reply; gpt-4.1-mini kept 87% of the standard and 82% of the hard items. check_overlap.py finds no shared, near-duplicate or same-story document and no repeated or similar question against every training and eval file and the published training rows. The jobs scored 200 items; we then dropped one conflict item that asks for a fact a training item teaches (the 2026 Formula 1 champion), and every fresh number here scores the other 199 items' saved replies, in 86 bundles. A paired bundle bootstrap (10,000 draws, seed 0) puts the tuned model 49.6 points above the base on the fresh items, 95% interval 45.7 to 53.1: the lead holds. A judge runs the fresh items by adding --items hf://datasets/chinesepowered-nelson/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl to the eval command."           # free form: anything else the judges should know
+limitations: "Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right. The plus-minus is the spread over three sampling seeds of one adapter, trained once at seed 42. The 9B and 27B we compare with are untuned. The replay rows and our general check share one neutral system prompt and the eval's sampling. We did not test general skills under other system prompts or none, and instruction following still sits 2.3 points below the base, at a paired standard error of 2.0. Against the run without replay, citation recall is 92.3 against 94.1, and conflict items score 94.1% against 98.4%. In vLLM's LoRA slot a reply takes 0.20 s against 0.17 s for the base, and we did not measure a merged model or concurrent load. Gold answers are matched as normalized spans, and an abstention must be the exact sentence, so a correct paraphrase or a decline in other words counts as wrong. The documents are English web pages in ten topic areas from November and early December 2026."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "Qwen/Qwen3.5-4B"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

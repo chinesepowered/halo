@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 71.85282715236633,
+   "ours": 97.48189598420014,
+   "difference": 25.629068831833806,
+   "difference_ci": [
+    22.024916999438073,
+    29.165973609347528
+   ],
+   "base_ci": [
+    68.48362495135626,
+    75.268332639722
+   ],
+   "ours_ci": [
+    96.1801767981514,
+    98.57340222947667
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 91.79284617072635,
+   "ours": 97.59710335747202,
+   "difference": 5.804257186745673,
+   "difference_ci": [
+    3.335791243655325,
+    8.364055415449679
+   ],
+   "base_ci": [
+    89.36349685483907,
+    94.02803042286196
+   ],
+   "ours_ci": [
+    96.29849289433031,
+    98.66943987619237
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9483906243233841,
+   "ours": 0.982078853046595,
+   "difference": 0.03368822872321098,
+   "difference_ci": [
+    0.01905657229000494,
+    0.04868788914255623
+   ],
+   "base_ci": [
+    0.9339806562199338,
+    0.9621843211281095
+   ],
+   "ours_ci": [
+    0.9732023858494447,
+    0.9900611620795107
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 44.374641422834195,
+   "ours": 36.64429145152037,
+   "difference": -7.730349971313828,
+   "difference_ci": [
+    -8.880617308335243,
+    -6.5778845452057295
+   ],
+   "base_ci": [
+    42.91359287159434,
+    45.81678813063815
+   ],
+   "ours_ci": [
+    35.79112935842309,
+    37.52830400797565
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf-qwen/qwen-base-9b/off/Qwen3.5-9B",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/qwen4b-tuned-replay/tuned/adapter"
+}
