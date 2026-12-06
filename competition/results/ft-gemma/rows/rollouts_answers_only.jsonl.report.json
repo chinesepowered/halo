@@ -1,0 +1,38 @@
+{
+ "model": "google/gemma-4-26B-A4B-it",
+ "profile": "google/gemma-4-26B-A4B-it",
+ "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+ "adapter": null,
+ "template_kwargs": {
+  "reasoning_effort": "low"
+ },
+ "answer_only": true,
+ "items": 3016,
+ "rows": 3015,
+ "samples": 12064,
+ "kept_samples": 12042,
+ "distinct_completions": 8302,
+ "dropped": {
+  "cut_at_max_tokens": 22
+ },
+ "with_reasoning": 0,
+ "sampling": {
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "top_k": 64,
+  "max_tokens": 3000,
+  "seed": 0
+ },
+ "prompt_tokens": {
+  "median": 2818.0,
+  "max": 6915
+ },
+ "output_tokens": {
+  "mean": 465.7120358090186,
+  "max": 3000
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 169.6,
+ "generate_seconds": 850.4,
+ "output_tokens_per_second": 6607.0
+}

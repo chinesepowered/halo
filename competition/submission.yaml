@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [modal, baseten, nebius, firecrawl]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 26B-A4B, LoRA-tuned with Halo on its own answers, cites or abstains on fresh documents with a twelfth of the base model's output tokens, 0.8 points below the base (95% interval -2.9 to +1.2)"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "We trained one LoRA adapter on google/gemma-4-26B-A4B-it with Halo's SFT trainer. The tuned model answers a question only from 1 to 5 web documents published in November and December 2026, seven months after the model's weights were published. It ends every sentence with the id of the passage that supports it, such as [D1.P3]. When the documents do not hold the answer, it replies exactly \"The documents do not answer this question.\" Everything is under competition/grounded/. The pipeline crawls the documents with Firecrawl, has GLM-5.3 on Baseten write the questions and reference replies, and has gpt-4.1-mini verify them. The eval runs Gemma 4 with thinking on at low effort, its default, and the base model already does the task well that way: it scores 96.1 on the 581-item grounded eval at 476.6 output tokens per reply, most of them reasoning. With thinking off it writes 41.9 tokens and scores 65.3, because it stops abstaining. The tuned model keeps the default and answers grounded questions without its thought channel: it scores 95.2 at 37.6 output tokens, a twelfth of the base model's, and a paired bundle bootstrap puts the difference at -0.8 points, 95% interval -2.9 to +1.2, so the eval cannot separate the two. It loses on near-miss traps, 95.2% to 88.4% correct and well formed, and gains on unanswerable and bridge items. The general check, also with thinking on, shows no clear drop in math, knowledge, instruction following or tool use, and the model still reasons on 1,557 of its 1,590 general replies. The recipe sft-gemma4-26b-a4b-grounded-lora.yaml puts rank 64 and alpha 128 on the attention projections of the 30 text decoder layers and trains one epoch at learning rate 1e-4, 32 conversations per step, seed 42, with --tools_field=tools. The adapter trains on 3,847 rows. 2,693 are the base model's own answers to the training questions, each the median-length one of 4 thinking-on samples that the eval's scorer marked correct, well formed and precisely cited, with the reasoning cut. The other 1,154, 30.0% of the mix, are replay rows: the base model's own replies to general and tool-call prompts, with their reasoning. These rows needed a template fix. Gemma closes its thought channel with no newline before <channel|>, where Halo's Gemma template wrote one, so none of the base model's 1,743 eval replies rendered back under it, and every sampled reply with reasoning was dropped. templates/gemma4-grounded.jinja renders a turn as Gemma writes it, and every prompt as before. Two variants that keep the reasoning in their rows score 96.3 at 445.0 tokens (the median pick) and 95.9 at 400.0 (the shortest). A first answer-only run without replay rows scored 94.2 and lost instruction following, 87.0 to 66.9, a clear drop. Every number is rounded against the trained models."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "bash competition/grounded/run_eval.sh --model google/gemma-4-26B-A4B-it --latency-probe 20 --adapter chinesepowered-nelson/gemma4-26b-a4b-cite-or-abstain"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 6     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,71 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "mean output tokens per reply on the 581-item cite-or-abstain eval, reasoning included, with thinking on at low effort as the eval runs Gemma 4 by default; the mean over sampling seeds 0, 1 and 2 (lower is better). The grounded score, the first point, shows the replies stay right."        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "output tokens per reply"
+  baseline: 476.6    # headline number WITHOUT your change (base commit, or the base model)
+  value: 37.6       # the same WITH it
+  repeats: 3        # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "The model is google/gemma-4-26B-A4B-it at revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52, whose weights were committed on 2026-04-02, with thinking on at low effort, the eval's default for it. The template competition/grounded/templates/gemma4-grounded.jinja opens the system turn with <|think|>, states \"Reasoning effort: low.\" and what it asks for after the pinned grounded system prompt, and ends the generation prompt on the model turn's opening. It is Halo's Gemma 4 template with one change, a turn's thought channel closed with no newline before <channel|>, and it renders every eval and general-check prompt byte for byte as Halo's template does. The tuned side adds the LoRA adapter in vLLM's LoRA slot. The thinking-off baseline renders with enable_thinking false instead, which drops the level and closes an empty thought channel in the generation prompt. The eval file is eval_items_v2.jsonl, sha256 83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43: 434 answerable items and 147 that call for the abstention. Every item runs at sampling seeds 0, 1 and 2 with temperature 1.0, top_p 0.95 and top_k 64, the sampling of the release's generation_config.json. A reply may run to 4,096 output tokens; the thinking-on base reached that limit on 2 of its 1,743 replies and the tuned model on none. max_model_len is 16,384. The engine is vLLM 0.32.0 in bf16 on one H200, text only, in public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0. The seed standard deviation of the grounded score is 0.7 for the base and 0.2 for the entry, and the unrounded means are 96.0939 and 95.2966. Every number here is rounded against the trained models: their higher-is-better results round down and their token counts and latencies up, a baseline's round the other way, and a difference is taken from unrounded values and then rounded against the trained model; in the general check, where shorter replies would show a model that stopped reasoning, output tokens round away from the other side. The base, the thinking-off base and the entry were scored in one Modal job on one H200. The two variants that keep the reasoning were scored in their own Modal jobs, each beside its own base run, and the first answer-only run on HuggingFace Jobs, against a base run there, all in the same image and eval code. Every grounded number here rescores the runs' saved replies on CPU with the branch's eval_report.py, paired_bootstrap.py and scoring.py. That scorer counts an abstention as well formed only when its optional second sentence cites a passage the documents hold, as the prompt asks. The jobs' own reports predate that rule, and under the jobs' scorer the same rescoring reproduces each of them. Each general check ran base and tuned in one job on 530 items: GSM8K 150, MMLU 200, IFEval 120 and BFCL simple 60, with thinking on at low effort and the same seeds and sampling under a neutral system prompt. A clear drop is a task delta below -2 paired standard errors over items. Latency is the mean of 20 requests sent one at a time."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "grounded score, thinking on at low effort as the eval runs Gemma 4 by default (paired bundle bootstrap -0.8, 95% interval -2.9 to +1.2: no measured drop)", baseline: 96.1, value: 95.2}
+    - {label: "output tokens per reply, thinking on at low effort (lower is better)", baseline: 476.6, value: 37.6}
+    - {label: "latency per reply in seconds, one request at a time (lower is better)", baseline: 2.04, value: 0.28}
+    - {label: "content score (grounded without the format requirement)", baseline: 96.4, value: 95.5}
+    - {label: "exact abstention on the 147 unanswerable and near-miss items, %", baseline: 94.4, value: 93.1}
+    - {label: "near-miss items (75) correct and well formed, %", baseline: 95.2, value: 88.4}
+    - {label: "unanswerable items (72) correct and well formed, %", baseline: 92.6, value: 97.2}
+    - {label: "single items (278) correct and well formed, %", baseline: 99.0, value: 98.9}
+    - {label: "multi items (81) correct and well formed, %", baseline: 98.4, value: 94.6}
+    - {label: "bridge items (35) correct and well formed, %", baseline: 93.4, value: 97.1}
+    - {label: "conflict items (40) correct and well formed, %", baseline: 98.4, value: 97.5}
+    - {label: "citation precision, %", baseline: 96.0, value: 97.8}
+    - {label: "citation recall, %", baseline: 91.9, value: 93.1}
+    - {label: "format compliance, %", baseline: 99.7, value: 99.4}
+    - {label: "grounded score, baseline the base with thinking off (enable_thinking false; bootstrap +30.0, 95% interval +26.2 to +33.8)", baseline: 65.3, value: 95.2}
+    - {label: "output tokens per reply, baseline the base with thinking off (lower is better)", baseline: 41.9, value: 37.6}
+    - {label: "latency per reply in seconds, baseline the base with thinking off (lower is better; slower with the adapter)", baseline: 0.25, value: 0.28}
+    - {label: "exact abstention, baseline the base with thinking off, %", baseline: 33.8, value: 93.1}
+    - {label: "near-miss items correct and well formed, baseline the base with thinking off, %", baseline: 19.6, value: 88.4}
+    - {label: "general check, math (GSM8K, 150 items), thinking on, %", baseline: 92.3, value: 91.7}
+    - {label: "general check, knowledge (MMLU, 200 items), thinking on, %", baseline: 86.4, value: 84.8}
+    - {label: "general check, instruction following (IFEval, 120 items), thinking on, %", baseline: 86.7, value: 85.2}
+    - {label: "general check, tool use (BFCL simple, 60 items), thinking on, %", baseline: 93.9, value: 95.0}
+    - {label: "general check, output tokens per reply, thinking on", baseline: 1109.6, value: 1072.0}
+    - {label: "ablation, median pick with its reasoning kept (the same picks and replay rows, reasoning in the rows): grounded score", baseline: 96.1, value: 96.3}
+    - {label: "ablation, median pick: output tokens per reply (lower is better)", baseline: 472.7, value: 445.0}
+    - {label: "ablation, median pick: near-miss items correct and well formed, %", baseline: 93.4, value: 95.1}
+    - {label: "ablation, median pick: latency per reply in seconds (lower is better; slower with the adapter)", baseline: 2.04, value: 2.63}
+    - {label: "ablation, median pick: general check math, %", baseline: 92.3, value: 91.7}
+    - {label: "ablation, median pick: general check knowledge, %", baseline: 86.4, value: 85.8}
+    - {label: "ablation, median pick: general check instruction following, %", baseline: 86.7, value: 87.5}
+    - {label: "ablation, median pick: general check tool use, %", baseline: 93.9, value: 94.4}
+    - {label: "ablation, median pick: general check output tokens per reply", baseline: 1109.6, value: 1092.5}
+    - {label: "ablation, shortest pick with its reasoning kept (each item's shortest qualifying reply, the same replay rows): grounded score", baseline: 96.1, value: 95.9}
+    - {label: "ablation, shortest pick: output tokens per reply (lower is better)", baseline: 472.7, value: 400.0}
+    - {label: "ablation, shortest pick: near-miss items correct and well formed, %", baseline: 93.4, value: 95.1}
+    - {label: "ablation, shortest pick: latency per reply in seconds (lower is better; slower with the adapter)", baseline: 2.04, value: 2.31}
+    - {label: "ablation, shortest pick: general check math, %", baseline: 92.3, value: 91.7}
+    - {label: "ablation, shortest pick: general check knowledge, %", baseline: 86.0, value: 85.8}
+    - {label: "ablation, shortest pick: general check instruction following, %", baseline: 85.9, value: 86.9}
+    - {label: "ablation, shortest pick: general check tool use, %", baseline: 93.9, value: 95.0}
+    - {label: "ablation, shortest pick: general check output tokens per reply", baseline: 1123.6, value: 1072.7}
+    - {label: "ablation, the first answer-only run (2,707 answer-only rows from an earlier sampling, no replay rows): grounded score, baseline the first base run", baseline: 96.2, value: 94.2}
+    - {label: "ablation, first answer-only run: output tokens per reply (lower is better)", baseline: 476.1, value: 37.7}
+    - {label: "ablation, first answer-only run: near-miss items correct and well formed, %", baseline: 94.3, value: 85.7}
+    - {label: "ablation, first answer-only run: general check math, %", baseline: 92.0, value: 94.0}
+    - {label: "ablation, first answer-only run: general check knowledge, %", baseline: 85.7, value: 83.6}
+    - {label: "ablation, first answer-only run: general check instruction following, % (clear drop)", baseline: 87.0, value: 66.9}
+    - {label: "ablation, first answer-only run: general check tool use, %", baseline: 93.9, value: 94.4}
+    - {label: "ablation, first answer-only run: general check output tokens per reply", baseline: 1108.4, value: 490.4}
+    - {label: "fresh items (199, documents of Dec 3-4): grounded score, thinking on at low effort", baseline: 96.6, value: 96.5}
+    - {label: "fresh items: output tokens per reply, thinking on at low effort (lower is better)", baseline: 474.5, value: 37.0}
+    - {label: "attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better)", baseline: 1.0, value: 1.3}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,16 +155,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "chinesepowered-nelson/gemma4-26b-a4b-cite-or-abstain"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml"            # path of the Halo config you trained with
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml --tools_field=tools"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "chinesepowered-nelson/halo-grounded-cite-or-abstain"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/grounded/ (crawl.py, split.py, make_items.py, verify_items.py, filter_stale.py, add_answer_variants.py, check_overlap.py and build_pools.py for the items; sample_grpo.py and build_rft.py --answer-only for the 2,693 self-distilled rows; build_general_items.py, build_replay_prompts.py, sample_replay.py and mix_sft.py for the 1,154 replay rows and the 3,847-row mix; templates/gemma4-grounded.jinja renders every row)"      # path of the code that generated it
+  generated_with: ["Baseten: zai-org/GLM-5.3", "Modal: google/gemma-4-26B-A4B-it"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash competition/grounded/run_eval.sh --model google/gemma-4-26B-A4B-it --latency-probe 20 --adapter chinesepowered-nelson/gemma4-26b-a4b-cite-or-abstain"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "hf://datasets/chinesepowered-nelson/halo-grounded-cite-or-abstain@77c1a0520943db395402d47a0991d04abde06067/eval/eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "[[X post]]"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +173,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: the entry's sampling and replay sampling, its trainings, evals and general checks (11 runs on one H200), and an offline GRPO attempt that did not ship (about $13.30). Baseten Model APIs: GLM-5.3 as the teacher that wrote every question, gold answer, variant and reference reply (10.8M tokens). Firecrawl: search and scrape of every document in the data (431 training and 94 eval pages, 1,968 credits) and of the fresh items' pages (349 credits). Nebius Token Factory: GLM-5.3 wrote the fresh items ($1.06 for all seven entries), and DeepSeek-V4-Pro judged attribution on this entry's base and tuned answers ($2.07)."          # which partner platforms you used, and for what
+  url: "https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-gemma.html"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -150,16 +203,16 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-gemma.html"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/results/ft-gemma/README.txt", "competition/results/ft-gemma/gemma4-eval-answers/", "competition/results/ft-gemma/gemma4-eval-reasoned/", "competition/results/ft-gemma/gemma4-eval-shortest/", "competition/results/ft-gemma/gemma4-tuned/", "competition/results/ft-gemma/partner-base-gemma4/", "competition/results/ft-gemma/gemma4-zero-check/", "competition/results/ft-gemma/general/", "competition/results/ft-gemma/bootstrap/", "competition/results/ft-gemma/rows/", "competition/results/ft-gemma/fresh/", "competition/results/ft-gemma/judge-nebius/", "competition/results/ft-gemma/grpo-attempt/"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "[[team lead fills]]"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Without --adapter, the eval command scores the base model, and --template-kwargs enable_thinking=false turns its thinking off. The eval runs inside public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 from the branch's root, with no token, and on a host with Docker run_eval.sh starts that image itself. In our job the base run took 471 s, the thinking-off run 186 s and the adapter run 304 s on one H200, model loading included. A paired bundle bootstrap puts the entry -0.8 points from the base with thinking on, 95% interval -2.9 to +1.2, and +30.0 from the base with thinking off, interval +26.2 to +33.8. It puts the entry's output tokens -439.0 per reply from the thinking-on base's, interval -465.6 to -414.1. It runs paired_bootstrap.py over 165 bundles with 10,000 resamples at seed 0. The entry job's base scores +0.0 points from an earlier base run on HuggingFace Jobs under Halo's own template, interval -0.8 to +0.8. At the default flags the entry opens none of its 1,743 grounded replies with the thought channel; its replies run 37.6 tokens on average and 129 at most. On the general check it still reasons on 1,557 of its 1,590 replies, against 1,579 for the base. Latency falls from 2.04 s to 0.28 s per reply, although in vLLM's LoRA slot the adapter decodes 122 tokens per second in the probe against 168 for the base. The template fix: Gemma 4 writes its reasoning as <|channel>thought, a newline, the reasoning, then <channel|> and the answer, with no newline before <channel|>. Halo's Gemma template, like the release's own, writes a newline there, so grpo_rollouts.check_replies parses none of the base model's 1,743 thinking-on eval replies under it and 1,741 under the fixed copy; the other 2 ran to the 4,096-token cap. Every prompt renders and tokenizes identically under both: the 581 eval prompts with thinking on and off, the 3,021 SFT-pool prompts, the 530 general-check prompts and the 1,450 replay prompts. For the self-distilled rows the base model sampled 4 replies for each of the 3,016 SFT-pool items with thinking on at low effort, temperature 0.8, top_p 0.95, top_k 64, seed 0 and up to 3,000 tokens. The pool holds 3,021 items, less the 5 whose questions resemble held-out ones. Of the 12,064 samples, 12,031 rendered back with their reasoning; 23 ran to the cap, 1 did not parse and 9 made rows over 8,192 tokens. 10,224 of the 12,031 qualified under the eval's scorer as it stood when the rows were built. A qualifying reply is correct and well formed with no invalid id, and on an answerable item it cites every required passage, only gold passages, and gives no prior belief. Each item's pick is its median-length qualifying reply, reasoning included: 2,693 rows, 713 of them abstentions, and the entry's rows keep the answer alone, 137.9 characters on average. Under the current scorer 10,214 samples qualify, and 1 of the 2,693 picks, an abstention whose second sentence cites nothing, does not. The replay rows are the base model's replies to 1,450 public prompts, sampled with thinking on at low effort and the eval's sampling at seed 0 under the general check's neutral system prompt, and kept with their reasoning. The prompts are OASST1 chat, Tulu 3 Persona IF, Tulu 3 Persona GSM and FLAN v2 chain-of-thought prompts from allenai/tulu-3-sft-mixture at b14afda60f1bbebe55d5d2fa1e4df5042f97f8be, GSM8K train questions, and 250 single-call tool prompts with their tools from NousResearch/hermes-function-calling-v1 at dae3e1d28cfbcf4b915c04ea1e072030529b4bda. 1,384 replies were kept, 233 of them tool calls; a call's turn ends on <|tool_response>, where the template closes it, and mix_sft.py draws replay rows up to 30% of a mix. The entry's 3,847 mixed rows, sha256 74ab5e200653eaaf..., are the recipe's dataset (config gemma4_sft). The two variants that keep the reasoning train on the same picks with their reasoning (median) or on each item's shortest qualifying reply (shortest), each with the same 1,154 replay rows, recipe and flags. The bootstrap puts the median variant +0.3 points from its base, interval -1.1 to +1.8, at -27.7 tokens, and the shortest -0.2, interval -1.6 to +1.2, at -72.7 tokens. The first answer-only run took its 2,707 rows from an earlier sampling of 4 replies per item, read with the eval's reply parser before the template fix, had no replay rows, and trained with the same recipe on HuggingFace Jobs; the bootstrap puts it -2.0 points from the first base run, interval -4.0 to -0.1, and its instruction following fell 20.0 points, paired SE 3.6. gpt-4.1-mini verified every item and wrote none of the data. The entry's sampling, its replay sampling, the three trainings, three evals and three general checks ran on Modal, each on one H200 in the public Halo images: 11 runs and 236.7 minutes. The earlier work ran on HuggingFace Jobs: the first base eval, the first thinking-off eval, the zero-adapter check, two samplings whose replies the stock template did not render back and the first answer-only run, 11 jobs, 109.8 job-minutes and $9.16, one of them a launch that failed at once. A zero adapter, saved after one step at learning rate 0, reproduced 60 of 60 base replies in vLLM's LoRA slot. Fresh items: after training we built a second held-out set with the same pipeline. Firecrawl fetched the pages, and 39 published Dec 3-4, 2026 passed its filters and the overlap check; GLM-5.3 on Nebius wrote the items at low reasoning effort, since at its default effort it ran past the generator's 6,000-token cap without a reply; gpt-4.1-mini kept 87% of the standard and 82% of the hard items. check_overlap.py finds no shared, near-duplicate or same-story document and no repeated or similar question against every training and eval file and the published training rows. The jobs scored 200 items; we then dropped one conflict item that asks for a fact a training item teaches (the 2026 Formula 1 champion), and every fresh number here scores the other 199 items' saved replies, in 86 bundles. A paired bundle bootstrap (10,000 draws, seed 0) puts the entry +0.0 points from the base with thinking on, 95% interval -2.2 to +2.1, and its output tokens -437.6 per reply, interval -483.5 to -394.3: the fresh items confirm no measured difference at far fewer tokens. A judge runs the fresh items by adding --items hf://datasets/chinesepowered-nelson/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl to the eval command. An offline GRPO attempt on top of the entry did not ship: run 1 is +0.5 (-0.3 to +1.4) against the entry rerun in the same job and doubles wrongful abstentions (11 to 22 of 1,302), and run 2 is -2.3 (-4.0 to -0.9); its files are in results/grpo-attempt/."           # free form: anything else the judges should know
+limitations: "The entry loses on near-miss traps: it gets 88.4% of them right against 95.2% for the base, because without its reasoning it abstains on fewer questions whose documents hold a related fact for another year, entity or part. The grounded difference from the base, -0.8 points, has a 95% interval from -2.9 to +1.2, so the eval does not rule out a loss of up to about 3 points. The rows hold only what the base already does with thinking on, and its samples on multi and bridge items qualify less often than on single items. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right. The plus-minus is the spread over three sampling seeds of one adapter, trained once at seed 42. The replay rows and our general check share one neutral system prompt and the eval's sampling with thinking on at low effort; we did not test general skills with thinking off, at other efforts or under other system prompts. Latency is one request at a time on one H200 in vLLM's LoRA slot; we did not measure a merged model or concurrent load. Gold answers are matched as normalized spans, and an abstention must be the exact sentence, so a correct paraphrase or a decline in other words counts as wrong. The documents are English web pages in ten topic areas from November and early December 2026."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "google/gemma-4-26B-A4B-it"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

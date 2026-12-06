@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 96.13232389730085,
+   "ours": 96.09392143954356,
+   "difference": -0.0384024577572859,
+   "difference_ci": [
+    -0.8522265947549006,
+    0.7479256811790392
+   ],
+   "base_ci": [
+    94.41758065480174,
+    97.63203704051918
+   ],
+   "ours_ci": [
+    94.35220834382527,
+    97.59261552075198
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 96.39748372467267,
+   "ours": 96.39748372467267,
+   "difference": 0.0,
+   "difference_ci": [
+    -0.7492076850795609,
+    0.7246522379629668
+   ],
+   "base_ci": [
+    94.76724262441627,
+    97.79174835592863
+   ],
+   "ours_ci": [
+    94.67386400965081,
+    97.83025898762655
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9583957114594827,
+   "ours": 0.959710382203491,
+   "difference": 0.0013146707440083727,
+   "difference_ci": [
+    -0.0015305219615080355,
+    0.004114045669844091
+   ],
+   "base_ci": [
+    0.9444826867560842,
+    0.9715375147619909
+   ],
+   "ours_ci": [
+    0.9454702957823088,
+    0.9730469148203219
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 476.14343086632243,
+   "ours": 476.6087205966724,
+   "difference": 0.4652897303499799,
+   "difference_ci": [
+    -10.056081055542268,
+    10.616469811798403
+   ],
+   "base_ci": [
+    452.0489052267355,
+    501.30162279404516
+   ],
+   "ours_ci": [
+    451.2848469923824,
+    503.74666902237925
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/partner-base-gemma4/default/gemma-4-26B-A4B-it",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/gemma-fix/gemma4-eval-answers/base/gemma-4-26B-A4B-it"
+}

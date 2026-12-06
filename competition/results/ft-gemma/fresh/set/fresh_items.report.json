@@ -1,0 +1,70 @@
+{
+ "verified": {
+  "standard": 180,
+  "hard": 176
+ },
+ "dropped": {
+  "eval-r1-0024-q1": "similar_question_to_original",
+  "eval-r2-0040-q2": "similar_question_to_original",
+  "hard_eval-0001-q5": "repeats_fresh_question_of:eval-r1-0023-q4",
+  "hard_eval-0006-q4": "repeats_fresh_question_of:eval-r2-0045-q1",
+  "hard_eval-0012-q1": "repeats_fresh_question_of:eval-r1-0005-q1",
+  "hard_eval-0022-q2": "repeats_fresh_question_of:eval-r1-0015-q1",
+  "hard_eval-0022-q4": "similar_question_to_original",
+  "hard_eval-0031-q2": "repeats_fresh_question_of:eval-r1-0008-q2",
+  "hard_eval-0032-q5": "similar_question_to_original",
+  "hard_eval-0033-q1": "similar_question_to_original"
+ },
+ "after_drops": {
+  "standard": 178,
+  "hard": 168
+ },
+ "after_drops_by_kind": {
+  "standard": {
+   "single": 94,
+   "multi": 44,
+   "unanswerable": 40
+  },
+  "hard": {
+   "single": 65,
+   "conflict": 30,
+   "near_miss": 51,
+   "bridge": 22
+  }
+ },
+ "selected": {
+  "standard": 110,
+  "hard": 90
+ },
+ "selected_by_kind": {
+  "single": 92,
+  "unanswerable": 28,
+  "multi": 26,
+  "conflict": 15,
+  "bridge": 12,
+  "near_miss": 27
+ },
+ "selected_abstaining": 55,
+ "bundles": 86,
+ "documents": 39,
+ "dropped_after_scoring": {
+  "hard_eval-0033-q4": "conflict item whose fact (the 2026 F1 drivers' champion, Antonelli) a training item teaches; its question stays below check_overlap's 0.6 similarity line"
+ },
+ "final": {
+  "items": 199,
+  "standard": 110,
+  "hard": 89,
+  "by_kind": {
+   "single": 92,
+   "multi": 26,
+   "unanswerable": 28,
+   "bridge": 12,
+   "conflict": 14,
+   "near_miss": 27
+  },
+  "abstaining": 55,
+  "bundles": 86,
+  "documents": 39,
+  "sha256": "5289f9d443b02218c5ebf2d784fead60bff7852fd6678072e2414cb6aca13742"
+ }
+}

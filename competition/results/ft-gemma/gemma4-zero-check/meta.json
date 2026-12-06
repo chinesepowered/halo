@@ -1,0 +1,29 @@
+{
+ "label": "gemma4-zero-check",
+ "tree": "trees/grounded-cb99b238f46ab1ca.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-bd4e3fcf-494f-535e-5022-fca6a500f4f0)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 238
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "zero",
+   "exit_code": 0,
+   "seconds": 233
+  },
+  {
+   "name": "zero.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 476,
+ "failed": false
+}

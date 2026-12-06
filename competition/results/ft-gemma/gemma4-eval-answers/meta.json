@@ -1,0 +1,39 @@
+{
+ "label": "gemma4-eval-answers",
+ "tree": "trees/grounded-7b0894cdfd1334bd.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-373cb13c-23ba-64cd-0d16-6e808dd611ba)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 471
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "nothink",
+   "exit_code": 0,
+   "seconds": 186
+  },
+  {
+   "name": "nothink.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 304
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 966,
+ "failed": false
+}

@@ -1,0 +1,45 @@
+{
+ "model": "google/gemma-4-26B-A4B-it",
+ "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+ "config": "competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml",
+ "template_kwargs": {
+  "reasoning_effort": "low"
+ },
+ "prompts": 1450,
+ "rows": 1384,
+ "kept_by_stratum": {
+  "chat": 300,
+  "reasoning": 243,
+  "math_word_problems": 192,
+  "constrained_writing": 266,
+  "gsm8k_train": 150,
+  "tool_use": 233
+ },
+ "dropped": {
+  "constrained_writing: cut_at_max_tokens": 34,
+  "math_word_problems: cut_at_max_tokens": 8,
+  "tool_use: not_one_call": 16,
+  "reasoning: cut_at_max_tokens": 7,
+  "tool_use: renders_differently": 1
+ },
+ "with_reasoning": 1384,
+ "with_tool_calls": 233,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "max_tokens": 4096,
+  "seed": 0
+ },
+ "prompt_tokens": {
+  "median": 110.0,
+  "max": 1296
+ },
+ "output_tokens": {
+  "mean": 1019.3855172413793,
+  "max": 4096
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 263.2,
+ "generate_seconds": 220.6
+}

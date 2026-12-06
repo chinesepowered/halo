@@ -1,0 +1,40 @@
+google/gemma-4-26B-A4B-it adapter=None template_kwargs={'reasoning_effort': 'low'} sampling={'temperature': 1.0, 'top_p': 0.95, 'top_k': 64, 'max_tokens': 4096} gpu=NVIDIA H200
+load 180 s, generate 42 s for 60 replies (636 output tok/s), truncated 0
+
+== all (60 items)
+metric                     seed 0      mean ± std
+grounded_score              100.0     100.0 ± 0.0
+content_score               100.0     100.0 ± 0.0
+answerable_correct          100.0     100.0 ± 0.0
+abstain_exact               100.0     100.0 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           95.2      95.2 ± 0.0
+citation_recall              89.4      89.4 ± 0.0
+gold_containment            100.0     100.0 ± 0.0
+sentence_citation_rate      100.0     100.0 ± 0.0
+format_ok                   100.0     100.0 ± 0.0
+mean_output_tokens          445.2     445.2 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    434.1 ± 0.0
+   single         33    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    325.5 ± 0.0
+   unanswerable   13    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    760.8 ± 0.0
+
+== standard (60 items)
+metric                     seed 0      mean ± std
+grounded_score              100.0     100.0 ± 0.0
+content_score               100.0     100.0 ± 0.0
+answerable_correct          100.0     100.0 ± 0.0
+abstain_exact               100.0     100.0 ± 0.0
+false_abstain                 0.0       0.0 ± 0.0
+cited_id_validity           100.0     100.0 ± 0.0
+citation_precision           95.2      95.2 ± 0.0
+citation_recall              89.4      89.4 ± 0.0
+gold_containment            100.0     100.0 ± 0.0
+sentence_citation_rate      100.0     100.0 ± 0.0
+format_ok                   100.0     100.0 ± 0.0
+mean_output_tokens          445.2     445.2 ± 0.0
+   kind            n        correct      format_ok         strict     out tokens
+   multi          14    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    434.1 ± 0.0
+   single         33    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    325.5 ± 0.0
+   unanswerable   13    100.0 ± 0.0    100.0 ± 0.0    100.0 ± 0.0    760.8 ± 0.0

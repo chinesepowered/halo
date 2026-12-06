@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 96.05551898178628,
+   "ours": 96.39565503620804,
+   "difference": 0.3401360544217624,
+   "difference_ci": [
+    -1.08782921072245,
+    1.8949386577121563
+   ],
+   "base_ci": [
+    94.220373814309,
+    97.64698257381383
+   ],
+   "ours_ci": [
+    94.99816159742629,
+    97.63995609277303
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 96.35908126691538,
+   "ours": 96.77419354838709,
+   "difference": 0.415112281471707,
+   "difference_ci": [
+    -0.79949368289429,
+    1.7423493818842537
+   ],
+   "base_ci": [
+    94.60833980620356,
+    97.845852260839
+   ],
+   "ours_ci": [
+    95.4408251338136,
+    97.92066764752127
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9584462939115402,
+   "ours": 0.9605764330118052,
+   "difference": 0.0021301391002649384,
+   "difference_ci": [
+    -0.002673307046286027,
+    0.006963883732438763
+   ],
+   "base_ci": [
+    0.9443416187304627,
+    0.9715299320574698
+   ],
+   "ours_ci": [
+    0.9461687983303222,
+    0.9736817103298347
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 472.72690763052213,
+   "ours": 444.9328743545611,
+   "difference": -27.794033275961056,
+   "difference_ci": [
+    -38.54921771711015,
+    -17.07180178597572
+   ],
+   "base_ci": [
+    448.1552643570075,
+    499.0990693054774
+   ],
+   "ours_ci": [
+    421.9998351170226,
+    469.28187513935336
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/gemma-fix/gemma4-eval-reasoned/base/gemma-4-26B-A4B-it",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/gemma-fix/gemma4-eval-reasoned/tuned/adapter"
+}

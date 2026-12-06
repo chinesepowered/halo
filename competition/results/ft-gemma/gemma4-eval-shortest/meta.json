@@ -1,0 +1,29 @@
+{
+ "label": "gemma4-eval-shortest",
+ "tree": "trees/grounded-7b0894cdfd1334bd.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-571d3355-5327-c4fb-5f36-06fff6a418e3)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 467
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 476
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 948,
+ "failed": false
+}

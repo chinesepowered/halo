@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 96.50992685475444,
+   "ours": 96.54127481713688,
+   "difference": 0.03134796238244064,
+   "difference_ci": [
+    -2.1886833651782838,
+    2.1263916113739354
+   ],
+   "base_ci": [
+    93.78109452736318,
+    98.74213836477988
+   ],
+   "ours_ci": [
+    93.82232457895986,
+    98.71386432085691
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 96.81295715778475,
+   "ours": 96.54127481713688,
+   "difference": -0.271682340647871,
+   "difference_ci": [
+    -2.5691556322545583,
+    1.9274770093222495
+   ],
+   "base_ci": [
+    94.11411669531803,
+    98.9795918367347
+   ],
+   "ours_ci": [
+    93.82232457895986,
+    98.71386432085691
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9770114942528737,
+   "ours": 0.9501915708812261,
+   "difference": -0.026819923371647625,
+   "difference_ci": [
+    -0.043878337282172705,
+    -0.010466988727858556
+   ],
+   "base_ci": [
+    0.9606481481481483,
+    0.990506329113924
+   ],
+   "ours_ci": [
+    0.926482873851295,
+    0.9716312056737588
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 473.435,
+   "ours": 36.92166666666667,
+   "difference": -436.5133333333333,
+   "difference_ci": [
+    -482.0845,
+    -393.4203685035843
+   ],
+   "base_ci": [
+    429.65266666666673,
+    519.5666692323481
+   ],
+   "ours_ci": [
+    35.360083139207966,
+    38.420936868686866
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftgemma/base/gemma-4-26B-A4B-it",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftgemma/tuned/adapter"
+}

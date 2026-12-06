@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 96.23106060606061,
+   "ours": 94.08249158249157,
+   "difference": -2.1485690235690384,
+   "difference_ci": [
+    -4.8756874553153935,
+    0.0869518001407583
+   ],
+   "base_ci": [
+    93.13679888162655,
+    98.68056804556355
+   ],
+   "ours_ci": [
+    90.28488212813862,
+    97.23618780059192
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 96.23106060606061,
+   "ours": 94.80429292929291,
+   "difference": -1.426767676767696,
+   "difference_ci": [
+    -4.0726644828880145,
+    0.740766823161196
+   ],
+   "base_ci": [
+    93.13679888162655,
+    98.68056804556355
+   ],
+   "ours_ci": [
+    91.0648265842945,
+    97.91854831017235
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9575617283950617,
+   "ours": 0.9718364197530863,
+   "difference": 0.014274691358024616,
+   "difference_ci": [
+    0.0024330266626112988,
+    0.02777777777777779
+   ],
+   "base_ci": [
+    0.9355086095857906,
+    0.9769172083784761
+   ],
+   "ours_ci": [
+    0.9527354780153287,
+    0.9866670471841705
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 36.78726968174204,
+   "ours": 36.29313232830821,
+   "difference": -0.49413735343382825,
+   "difference_ci": [
+    -2.290919701213812,
+    2.6078282828282777
+   ],
+   "base_ci": [
+    35.220559010503045,
+    38.33171641791044
+   ],
+   "ours_ci": [
+    33.93003192204302,
+    39.738263271815896
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/gemma-grpo/gemma4-grpo-r2-fresh/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/gemma-grpo/gemma4-grpo-r2-fresh/grpo/grpo"
+}
