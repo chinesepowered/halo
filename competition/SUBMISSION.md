@@ -9,45 +9,37 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: baseten, nebius, firecrawl
+- Best-use tracks: modal, baseten, nebius, firecrawl
 - Team lead: @chinesepowered
 - Branch of the public fork that holds the final code: ft-mistral
 
 ## What changed and why
 
-We trained one LoRA adapter on Ministral 3 8B with Halo. The tuned model answers only from 1 to 5 web documents published in November and December 2026, citing a passage after every sentence, or replies exactly "The documents do not answer this question." when they do not hold the answer. Everything is under `competition/grounded/`, with the recipe `sft-ministral3-8b-grounded-lora.yaml`. Of its 3,256 training rows, 2,279 are the base model's replies to the training questions, each the median-length one of 4 samples that the eval's scorer marked correct, well formed and precisely cited, and 977 are its replies to general and tool-call prompts. Two runs on GLM-5.3's reference replies scored higher but each lost a general skill.
+We trained one LoRA adapter on Ministral 3 8B with Halo, only on replies the model wrote itself: self-distillation with Halo's SFT trainer (`sft-ministral3-8b-grounded-lora.yaml`, rank 64 on 2,279 self-distilled and 977 replay rows), followed by one pass of Halo's offline GRPO (`offline-grpo-ministral3-8b-grounded.yaml`, rank 32 on 104 groups of 4 replies sampled at eval temperature 0.15 with guard groups capped at the 14 trap groups, 13 steps, folded to rank 96). The tuned model answers only from 1 to 5 web documents of November-December 2026, citing a passage after every sentence, or replies exactly "The documents do not answer this question." Two earlier teacher-row SFT runs scored higher but each lost a general skill. Two earlier GRPO passes sampled at temperature 1.0 collapsed (pass 1 to 48.8, stopping abstention; pass 1b to 59.7, answering traps).
 
 ## Result
 
-The tuned model scores 91.0 on the 581-item grounded eval against 78.4 for the base model. Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models. On 199 fresh items from pages of Dec 3-4 its lead holds: 11.5 (95% interval 6.7 to 16.5).
+The entry scores 93.4 on the 581-item grounded eval against 78.4 for the base model (+15.0, 95% interval +11.6 to +18.3), and 93.4 against 91.1 for the SFT adapter in one job (+2.3, +1.1 to +3.6). All scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models. On 199 fresh items from pages of Dec 3-4 it scores 91.3 against 88.3 for the SFT adapter in one job (+3.0, +0.2 to +6.2) and 77.0 for the base.
 
-| Point | Base | Tuned |
-|---|---:|---:|
-| Content score | 82.6 | 92.5 |
-| Exact abstention, % | 82.8 | 92.7 |
-| Abstention sentence anywhere in reply, % | 94.8 | 92.7 |
-| Abstention-item replies answering (keyword check), of 441 | 14 | 26 |
-| Answerable items correct, % | 82.3 | 92.3 |
-| Citation precision, % | 84.1 | 90.7 |
-| Format compliance, % | 90.9 | 97.9 |
-| Bridge items correct and well formed, % | 30.5 | 51.4 |
-| Output tokens per reply | 46.5 | 43.7 |
-| Latency per reply in seconds | 0.20 | 0.31 |
-| General check, math (GSM8K) | 94.3 | 92.8 |
-| General check, knowledge (MMLU) | 76.5 | 76.8 |
-| General check, instruction following (IFEval) | 70.9 | 69.1 |
-| General check, tool use (BFCL simple) | 91.7 | 91.6 |
-| Run 1, teacher rows only: grounded score | 78.4 | 96.9 |
-| Run 1: knowledge | 76.5 | 70.0 |
-| Run 1: tool use | 91.7 | 8.3 |
-| Run 2, with replay rows: grounded score | 78.4 | 95.6 |
-| Run 2: instruction following | 70.3 | 65.0 |
+| Point | Base | SFT | Entry |
+|---|---:|---:|---:|
+| Grounded score | 78.4 | 91.1 | 93.4 |
+| Content score | 82.6 | 92.5 | 93.6 |
+| Exact abstention, % | 82.8 | 92.7 | 92.5 |
+| Answerable items correct, % | 82.3 | 92.3 | 94.7 |
+| Wrongful abstentions, % | 12.8 | 4.9 | 2.6 |
+| Citation precision, % | 84.1 | 90.7 | 91.9 |
+| Format compliance, % | 90.9 | 97.9 | 99.4 |
+| Bridge items correct and well formed, % | 30.5 | 52.4 | 77.1 |
+| Near-miss items correct and well formed, % | 69.8 | 84.8 | 88.0 |
+| Output tokens per reply | 46.5 | 43.7 | 41.3 |
+| Latency per reply, s | 0.20 | 0.28 | 0.32 |
+| General check: math (GSM8K) | 93.4 | 92.8 | 92.6 |
+| General check: knowledge (MMLU) | 76.7 | 76.8 | 76.1 |
+| General check: instruction following (IFEval) | 70.3 | 69.1 | 69.1 |
+| General check: tool use (BFCL simple) | 91.7 | 91.6 | 91.6 |
 
-The entry learns the exact sentence, yet in any wording it declines on fewer replies than the base.
-
-Each general check ran base and tuned in one job; a clear drop, a task delta below -2 paired standard errors, occurs twice in run 1, once in run 2 and never in the entry. Tool use ties before rounding.
-
-A second self-distillation round lifts bridge items from 51.4% to 69.5% but the grounded score only 0.2 points (95% interval -1.9 to 2.2) and costs instruction following, so it is not the entry.
+Each general check ran base and tuned in one job; the entry shows no clear drop (below -2 paired SE) on any task, and tool use ties before rounding. Teacher-row ablations (run 1: 96.9, lost knowledge and tool use; run 2: 95.6, lost instruction following) and collapsed GRPO passes (48.8, 59.7) are recorded in the manifest and `competition/results/ft-mistral/README.txt`.
 
 ## How to reproduce
 
@@ -55,15 +47,15 @@ A second self-distillation round lifts bridge items from 51.4% to 69.5% but the 
 bash competition/grounded/run_eval.sh --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --latency-probe 20 --adapter chinesepowered-nelson/ministral-3-8b-cite-or-abstain
 ```
 
-Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model. Each side took 3 minutes or less on one H200. Training is `finetune.command` in `halo:hopper-1.3.0`.
+Run inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch root on one H200 with no token; without `--adapter` it scores the base. Each side took 3 minutes or less. Training is `finetune.command` in `halo:hopper-1.3.0`.
 
 ## What it builds on
 
-Nothing beyond Halo and the third-party models, data and services the writeup lists with licenses: Ministral 3 8B, GLM-5.3 on Baseten, gpt-4.1-mini, Firecrawl, the Tulu 3 SFT mixture, Hermes function calling v1, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-mistral.html.
+Halo and the third-party models, data and services listed in the writeup: https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-mistral.html.
 
 ## Limits
 
-The entry trails both runs on GLM-5.3's replies, run 2 by 4.6 points, mostly on bridge and near-miss questions, and each run changed two things at once. The spread covers three sampling seeds of one adapter, trained once at seed 42. The general check uses one neutral system prompt. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
+The entry still trails teacher-row run 2 (95.6) by 2.2 points, takes 0.32 s per reply in vLLM's LoRA slot against 0.20 s for the base, and was trained once at seed 42. General checks use one neutral system prompt. Every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 

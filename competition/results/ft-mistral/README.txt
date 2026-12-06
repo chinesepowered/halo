@@ -359,3 +359,50 @@ Not staged: job counts, minutes and dollars (HF Jobs listing; round 2 ran on Mod
   chosen replies), or the keyword check on the first sentence of the 441 replies to the 147 abstention items (the
   base: 51 opening with the sentence plus 'directly', 11 declining in other words, 14 answering; the entry: 6
   declining in other words, 26 answering; run 2: 18 answering), which reads the runs' replies.
+
+GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT adapter ministral-sft-rft)
+- Folders:
+  - mistral-grpo-p1c-eval/: the entry (cand.*, cand/metrics.json) and the SFT adapter (shipped.*, shipped/metrics.json)
+    scored in one Modal job on one H200, seeds 0, 1 and 2, with --latency-probe 20.
+  - fresh/job-grpo/: the same pair on the 199 fresh items of Dec 3-4, 2026, in one Modal job on one H200.
+  - general/mistral-grpo-p1c-general/: general check (530 items: GSM8K 150, MMLU 200, IFEval 120, BFCL simple 60),
+    base and entry in one Modal job on one H200, with compare.txt from general_check.py compare.
+  - train/mistral-grpo-p1c/: meta.json (merge 77 s, train 353 s, fold 4 s, total 436 s), trainer_state.json
+    (global_step 13, 1.0 epoch), fold_adapter_config.json (r 96, lora_alpha 96), merge.log, train.log and fold.log.
+  - rows/grpo_p1c.jsonl.report.json (104 kept groups, 416 rows: form 47, bridge 18, guard 14, trap 14, answer 11;
+    min_spread 0.3, cap guard=14, temperature 0.15), plus grpo_p1.jsonl.report.json and grpo_p1b.jsonl.report.json for
+    the two collapsed passes.
+  - bootstrap/: bootstrap_ministral-sft-samejob_vs_grpo.json, bootstrap_ministral-sft-entryrun_vs_grpo.json,
+    bootstrap_ministral-base_vs_grpo.json, plus collapsed-pass bootstraps bootstrap_ministral-sft-samejob_vs_grpo_p1.json
+    and bootstrap_ministral-sft-samejob_vs_grpo_p1b.json.
+- Main eval (mistral-grpo-p1c-eval/cand.summary.json and shipped.summary.json, subsets.all.summary):
+  - grounded score: entry 93.4 (down; 93.4167, std 0.1760; per seed 93.6087, 93.3783, 93.2631), SFT in same job 91.1
+    (up as baseline; 91.0851, std 0.2996), base 78.4 (up; 78.3721).
+  - bootstrap lead over SFT in same job: +2.3, 95% CI +1.1 to +3.6 = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo.json
+    (2.3316, [1.1003, 3.6754], each rounded down); over base: +15.0, 95% CI +11.6 to +18.3 =
+    bootstrap/bootstrap_ministral-base_vs_grpo.json (15.0446, [11.6362, 18.3801], each rounded down).
+  - content score: 93.6 (down; 93.6087); format compliance: 99.4% (down; 99.4836); citation precision: 91.9% (down;
+    91.9533); citation recall: 89.5% (down; 89.5929); exact abstention: 92.5% (down; 92.5170); abstention anywhere:
+    92.7% (down; 92.7438); answerable correct: 94.7% (down; 94.7005); wrongful abstention: 2.6% (up; 2.5346%, 33 of
+    1,302 answerable replies vs 64 of 1,302 = 4.9% for SFT in same job); answered traps: 33 of 441 vs 32 of 441 for
+    SFT in same job (mistral-grpo-p1c-eval/{cand,shipped}/metrics.json items.<seed>).
+  - bridge items (35) correct and well formed: 77.1% (down; 77.1429) vs 52.4% (up; 52.3810) for SFT in same job;
+    near-miss items (75): 88.0% (88.0000) vs 85.4% (up; 85.3333).
+  - output tokens per reply: 41.3 (up; 41.2570) vs 43.7 (down as baseline; 43.7149) for SFT in same job; latency per
+    reply: 0.32 s (up; 0.3110 s) vs 0.28 s (down; 0.2853 s) for SFT in same job and 0.20 s for base
+    (mistral-grpo-p1c-eval/{cand,shipped}/metrics.json run.latency.mean_seconds).
+- Fresh items (199 items, fresh/job-grpo/{cand,shipped}.summary.json):
+  - grounded score: entry 91.3 (down; 91.3047) vs SFT in same job 88.3 (up; 88.2576), bootstrap +3.0, 95% CI +0.2 to
+    +6.2 = fresh/bootstrap_sft-samejob_vs_grpo.json (3.0471, [0.2661, 6.2299]); vs base (77.0 in earlier job): +14.3,
+    95% CI +9.6 to +19.2 = fresh/bootstrap_base_vs_grpo.json (14.3161, [9.6131, 19.2221]).
+- General check (general/mistral-grpo-p1c-general/compare.txt and {base,tuned}/metrics.json):
+  - math 93.4 -> 92.6 (delta -0.7, SE 1.3), knowledge 76.7 -> 76.1 (delta -0.5, SE 1.2), instruction following
+    70.3 -> 69.1 (delta -1.1, SE 2.4), tool use 91.7 -> 91.6 (delta 0.0, SE 0.0; tied before rounding), abstained 0.0,
+    output tokens 313.6 -> 313.0 (delta -0.5, SE 8.5). No clear drop on any task.
+- Collapsed earlier GRPO passes (both sampled at temperature 1.0 instead of eval temperature 0.15):
+  - pass 1 (365 groups, 175 guard vs 100 trap, 1,460 rows): grounded 48.8 vs SFT 91.3 in same job (-42.4, 95% CI -45.5
+    to -39.2; stopped abstaining) = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo_p1.json.
+  - pass 1b (394 groups, 175 guard vs 174 trap, 1,576 rows): grounded 59.7 vs SFT 91.0 in same job (-31.2, 95% CI -34.8
+    to -27.6; answered traps) = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo_p1b.json.
+- Hub ID check: scoring published chinesepowered-nelson/ministral-3-8b-cite-or-abstain (revision 95b48129) on Modal via
+  ops/hub_check_modal.py at seed 0 gave 93.7239 on 581 items (vs 93.6087 for seed 0 in mistral-grpo-p1c-eval).

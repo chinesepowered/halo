@@ -1,0 +1,29 @@
+{
+ "label": "mistral-grpo-p1c-fresh",
+ "tree": "trees/grounded-b84cc6395a892a23.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-b3f78f96-1eff-3a74-eafd-61f077f019d3)",
+ "steps": [
+  {
+   "name": "cand",
+   "exit_code": 0,
+   "seconds": 160
+  },
+  {
+   "name": "cand.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 136
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 300,
+ "failed": false
+}

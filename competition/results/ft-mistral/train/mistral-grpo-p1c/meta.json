@@ -1,0 +1,25 @@
+{
+ "label": "mistral-grpo-p1c",
+ "tree": "trees/grounded-b84cc6395a892a23.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-b3f78f96-1eff-3a74-eafd-61f077f019d3)",
+ "steps": [
+  {
+   "name": "merge",
+   "exit_code": 0,
+   "seconds": 77
+  },
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 353
+  },
+  {
+   "name": "fold",
+   "exit_code": 0,
+   "seconds": 4
+  }
+ ],
+ "adapter": "checkpoint-0",
+ "seconds": 436,
+ "failed": false
+}

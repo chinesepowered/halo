@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 91.2387535659425,
+   "ours": 48.8424402018872,
+   "difference": -42.3963133640553,
+   "difference_ci": [
+    -45.419446488227806,
+    -39.20589615891505
+   ],
+   "base_ci": [
+    88.34439919770654,
+    93.88760814519121
+   ],
+   "ours_ci": [
+    46.786720733280156,
+    51.020497882346156
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 92.45483139492357,
+   "ours": 51.35140077536391,
+   "difference": -41.10343061955966,
+   "difference_ci": [
+    -44.14374857033775,
+    -37.78812720640475
+   ],
+   "base_ci": [
+    89.84456695125625,
+    94.86189376303962
+   ],
+   "ours_ci": [
+    49.02135813413963,
+    53.91815454291704
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9077755681008183,
+   "ours": 0.9459474690791801,
+   "difference": 0.03817190097836187,
+   "difference_ci": [
+    0.019269311769917818,
+    0.05676070517861324
+   ],
+   "base_ci": [
+    0.8864026848775486,
+    0.9282677650122421
+   ],
+   "ours_ci": [
+    0.926768717426764,
+    0.9635928614775261
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 43.677567412507166,
+   "ours": 48.19850831899024,
+   "difference": 4.520940906483077,
+   "difference_ci": [
+    0.9757483773149931,
+    10.366415112665116
+   ],
+   "base_ci": [
+    42.446834054109715,
+    44.91835130546506
+   ],
+   "ours_ci": [
+    44.393986170977016,
+    54.29380403782753
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/mistral-grpo/runs/mistral-grpo-p1-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/mistral-grpo/runs/mistral-grpo-p1-eval/cand/cand"
+}

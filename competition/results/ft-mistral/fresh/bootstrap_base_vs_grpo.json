@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 76.98863636363636,
+   "ours": 91.3047138047138,
+   "difference": 14.31607744107744,
+   "difference_ci": [
+    9.613134848615791,
+    19.222068207731084
+   ],
+   "base_ci": [
+    70.432078460039,
+    83.29465421054518
+   ],
+   "ours_ci": [
+    85.89831866712566,
+    95.95560884056314
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 78.28914141414141,
+   "ours": 91.3047138047138,
+   "difference": 13.015572390572387,
+   "difference_ci": [
+    8.364790676371559,
+    17.847010579613855
+   ],
+   "base_ci": [
+    71.85061179954798,
+    84.52384968832337
+   ],
+   "ours_ci": [
+    85.89831866712566,
+    95.95560884056314
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8316328397675427,
+   "ours": 0.935805224867725,
+   "difference": 0.10417238510018234,
+   "difference_ci": [
+    0.05769122909603294,
+    0.15259644583397947
+   ],
+   "base_ci": [
+    0.7792440948807617,
+    0.8812244468599191
+   ],
+   "ours_ci": [
+    0.902369127883983,
+    0.9647042820572374
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 44.73534338358459,
+   "ours": 38.67001675041876,
+   "difference": -6.0653266331658315,
+   "difference_ci": [
+    -8.069752370645233,
+    -4.26124411213243
+   ],
+   "base_ci": [
+    42.37672966280679,
+    47.180612864077666
+   ],
+   "ours_ci": [
+    36.952867115432554,
+    40.38188294261583
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/mistral-grpo/runs/fresh-base199/ministral",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/mistral-grpo/runs/mistral-grpo-p1c-fresh/cand/cand"
+}
