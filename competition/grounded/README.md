@@ -33,7 +33,8 @@ two adapters into the run's adapter. Pass 1 trains `offline-grpo-inkling2-mini-g
 pass 2 trains `offline-grpo-inkling2-mini-grounded-pass2.yaml` on the release with pass 1's folded adapter merged in.
 The gpt-oss-20b entry adds two passes to its SFT adapter the same way, one epoch each:
 `offline-grpo-gpt-oss-20b-grounded.yaml` on the SFT model, then `offline-grpo-gpt-oss-20b-grounded-pass2.yaml` on the
-release with pass 1's folded adapter merged in.
+release with pass 1's folded adapter merged in. `offline-grpo-ministral3-8b-grounded.yaml` continues Ministral 3 8B's
+SFT adapter the same way in one pass, on samples at the eval's settings, with as many guard groups as trap groups.
 
 ## How the data was made
 
