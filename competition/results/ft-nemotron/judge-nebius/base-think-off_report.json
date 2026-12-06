@@ -1,0 +1,71 @@
+{
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "default/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
+   "judges": {
+    "deepseek-ai/DeepSeek-V4-Pro-0813": {
+     "replies": 433,
+     "judged": 433,
+     "unparsed": 0,
+     "fully_supported": 0.11778290993071594,
+     "sentences": 434,
+     "supported": 0.11981566820276497,
+     "partial": 0.004608294930875576,
+     "unsupported": 0.8755760368663594,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {},
+     "calls": 434,
+     "prompt_tokens": 270705,
+     "completion_tokens": 80770,
+     "reasoning_tokens": 66297,
+     "usd": 0.6772,
+     "by_kind": {
+      "bridge": {
+       "replies": 34,
+       "judged": 34,
+       "unparsed": 0,
+       "fully_supported": 0.029411764705882353,
+       "sentences": 34,
+       "supported": 0.029411764705882353,
+       "partial": 0.0,
+       "unsupported": 0.9705882352941176
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.1,
+       "sentences": 40,
+       "supported": 0.1,
+       "partial": 0.0,
+       "unsupported": 0.9
+      },
+      "multi": {
+       "replies": 81,
+       "judged": 81,
+       "unparsed": 0,
+       "fully_supported": 0.16049382716049382,
+       "sentences": 82,
+       "supported": 0.17073170731707318,
+       "partial": 0.0,
+       "unsupported": 0.8292682926829268
+      },
+      "single": {
+       "replies": 278,
+       "judged": 278,
+       "unparsed": 0,
+       "fully_supported": 0.11870503597122302,
+       "sentences": 278,
+       "supported": 0.11870503597122302,
+       "partial": 0.007194244604316547,
+       "unsupported": 0.8741007194244604
+      }
+     }
+    }
+   },
+   "agreement": []
+  }
+ }
+}

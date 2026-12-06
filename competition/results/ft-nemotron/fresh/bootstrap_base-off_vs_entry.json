@@ -1,0 +1,94 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 11.500420875420877,
+   "ours": 92.14225589225589,
+   "difference": 80.64183501683502,
+   "difference_ci": [
+    76.33672346728609,
+    84.74857663025487
+   ],
+   "base_ci": [
+    8.089497048264123,
+    15.348407729710065
+   ],
+   "ours_ci": [
+    88.54278443833672,
+    95.35717210717209
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 16.348905723905723,
+   "ours": 92.37373737373737,
+   "difference": 76.02483164983164,
+   "difference_ci": [
+    71.54005343313466,
+    80.3980392487307
+   ],
+   "base_ci": [
+    12.3375999000999,
+    20.596734101350716
+   ],
+   "ours_ci": [
+    88.76343133993673,
+    95.59119930115189
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8552631578947368,
+   "ours": 0.9320987654320988,
+   "difference": 0.07683560753736196,
+   "difference_ci": [
+    -0.014619557590744894,
+    0.18037426081543714
+   ],
+   "base_ci": [
+    0.7556864204014939,
+    0.942593795093795
+   ],
+   "ours_ci": [
+    0.9041040416074784,
+    0.9577294685990337
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 13.155778894472363,
+   "ours": 38.358458961474035,
+   "difference": 25.202680067001673,
+   "difference_ci": [
+    23.377076451721006,
+    27.02648442367601
+   ],
+   "base_ci": [
+    11.795475659606094,
+    14.643490878938639
+   ],
+   "ours_ci": [
+    36.99449490662139,
+    39.70538949275362
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftnemotron/off",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/sensitivity/ftnemotron/tuned"
+}

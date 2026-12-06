@@ -1,0 +1,39 @@
+{
+ "label": "fresh1204-ftnemotron",
+ "tree": "trees/grounded-6be6a06bb4442c0e.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-fab422ac-13d6-b303-e3a0-44dc57caecd6)",
+ "steps": [
+  {
+   "name": "off",
+   "exit_code": 0,
+   "seconds": 294
+  },
+  {
+   "name": "off.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "on",
+   "exit_code": 0,
+   "seconds": 259
+  },
+  {
+   "name": "on.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 233
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 788,
+ "failed": false
+}

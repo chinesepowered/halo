@@ -1,0 +1,258 @@
+competition/results/ft-nemotron/README.txt
+
+Where each number of competition/submission.yaml comes from. Paths are relative to this folder. Every eval score is
+  on eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a...), the mean over sampling seeds 0, 1 and 2.
+
+Scorer: every grounded number is the runs' saved replies rescored on CPU with competition/grounded at 5713b61, whose
+  scorer counts an abstention as well formed only when its optional second sentence cites a passage the documents
+  hold, as the prompt asks. Each <step>.report.log and <step>.summary.json is eval_report.py over the run directory,
+  as hfjobs_eval.py's report step runs it on the standard and hard items; each metrics.json holds scoring.py
+  --replies' per_seed, summary and items over the run's replies, with the run block the job wrote; each bootstrap
+  report is paired_bootstrap.py over the two runs' replies. Run with the scorer before 5713b61, the same commands
+  reproduce the jobs' own files byte for byte. The thinking-off and thinking-on bases change; the three tuned runs
+  score as before, since the new rule fails none of their abstentions.
+
+Rounding (AGENTS.md: never round a result in the participant's favour): the tuned side of a point rounds against us
+  (higher-is-better down, output tokens and latency up); a baseline rounds against us too (higher-is-better up,
+  tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
+  and the base side up; a bootstrap lead and its interval bounds round down. Float noise below 1e-9 is cleared
+  before rounding.
+
+Folders
+- partner-base-nemotron/: the base with thinking off, the headline baseline: report, summary, eval.py metrics.json,
+  meta.json (step seconds).
+- partner-base-nemotron-think/: the base with thinking on, same layout.
+- nemotron-tuned/: first run, teacher rows only, one epoch (ablation).
+- nemotron-tuned-replay/: teacher and replay rows, one epoch (ablation).
+- nemotron-tuned-replay-2ep/: the entry: the same rows, two epochs.
+- nemotron-general/, nemotron-general-replay/, nemotron-general-replay-2ep/: general check of each run: base and
+  tuned metrics.json from one job and general_check.py compare's output.
+- bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
+- judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
+- fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
+  5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
+  job on one H200 ran off, on, tuned on 200 items with the headline flags; job/ keeps its meta.json, eval logs,
+  eval_report.py output and 200-item bootstraps as the job and the first check wrote them. The files at the top
+  rescore the saved replies on CPU without the dropped item (hard_eval-0033-q4, a conflict item whose fact, the 2026
+  Formula 1 champion, a training item teaches): <step>.summary.json and <step>.report.log with eval_report.py,
+  bootstrap_*.json with paired_bootstrap.py (199 items in 86 bundles, 10,000 draws, seed 0, seeds 0-2 per side).
+  overlap_check.json is check_overlap.py's report on the 199 items against every training and eval file
+  (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's report
+  and the generation's usage ledger.
+
+result.baseline and result.value
+- result.baseline 11.4: the first point below.
+- result.value 94.6: the first point below.
+
+result.points (manifest value = unrounded source value, rounded as stated)
+[1] grounded score
+    baseline 11.4 = partner-base-nemotron/default.summary.json subsets.all.summary.grounded_score.mean = 11.3891,
+      rounded up
+    value 94.6 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.grounded_score.mean = 94.6163,
+      rounded down
+[2] content score (grounded without the format requirement)
+    baseline 16.7 = partner-base-nemotron/default.summary.json subsets.all.summary.content_score.mean = 16.6831,
+      rounded up
+    value 94.8 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.content_score.mean = 94.8833,
+      rounded down
+[3] exact abstention on the 147 unanswerable and near-miss items, %
+    baseline 21.8 = partner-base-nemotron/default.summary.json subsets.all.summary.abstain_exact.mean x 100 =
+      21.7687, rounded up
+    value 96.3 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 =
+      96.3719, rounded down
+[4] answerable items correct, %
+    baseline 11.6 = partner-base-nemotron/default.summary.json subsets.all.summary.answerable_correct.mean x 100 =
+      11.5975, rounded up
+    value 93.3 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.answerable_correct.mean x 100 =
+      93.3948, rounded down
+[5] citation precision, %
+    baseline 91.1 = partner-base-nemotron/default.summary.json subsets.all.summary.citation_precision.mean x 100 =
+      91.0564, rounded up
+    value 94.5 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.citation_precision.mean x 100 =
+      94.5725, rounded down
+[6] citation recall, %
+    baseline 10.1 = partner-base-nemotron/default.summary.json subsets.all.summary.citation_recall.mean x 100 =
+      10.0230, rounded up
+    value 90.7 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.citation_recall.mean x 100 =
+      90.7834, rounded down
+[7] format compliance, %
+    baseline 13.8 = partner-base-nemotron/default.summary.json subsets.all.summary.format_ok.mean x 100 = 13.7120,
+      rounded up
+    value 99.5 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.format_ok.mean x 100 = 99.5984,
+      rounded down
+[8] output tokens per reply (lower is better; the base answers in a few words without citations)
+    baseline 13.6 = partner-base-nemotron/default.summary.json subsets.all.summary.mean_output_tokens.mean =
+      13.6804, rounded down
+    value 39.4 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.mean_output_tokens.mean =
+      39.3907, rounded up
+[9] latency per reply in seconds, one request at a time (lower is better; slower with the adapter)
+    baseline 0.07 = partner-base-nemotron/default.summary.json run.latency.mean_seconds = 0.0709, rounded down
+    value 0.21 = nemotron-tuned-replay-2ep/tuned.summary.json run.latency.mean_seconds = 0.2064, rounded up
+[10] grounded score, baseline the base with thinking on (enable_thinking true)
+    baseline 75.8 = partner-base-nemotron-think/on.summary.json subsets.all.summary.grounded_score.mean = 75.7827,
+      rounded up
+    value 94.6 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.grounded_score.mean = 94.6163,
+      rounded down
+[11] output tokens per reply, baseline the base with thinking on (lower is better)
+    baseline 1029 = partner-base-nemotron-think/on.summary.json subsets.all.summary.mean_output_tokens.mean =
+      1029.2737, rounded down
+    value 39.4 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.mean_output_tokens.mean =
+      39.3907, rounded up
+[12] latency per reply in seconds, baseline the base with thinking on (lower is better)
+    baseline 2.27 = partner-base-nemotron-think/on.summary.json run.latency.mean_seconds = 2.2772, rounded down
+    value 0.21 = nemotron-tuned-replay-2ep/tuned.summary.json run.latency.mean_seconds = 0.2064, rounded up
+[13] general check, math (GSM8K, 150 items), %
+    baseline 92.5 = nemotron-general-replay-2ep/base/metrics.json summary.math.mean x 100 = 92.4444, rounded up
+    value 93.1 = nemotron-general-replay-2ep/tuned/metrics.json summary.math.mean x 100 = 93.1111, rounded down
+[14] general check, knowledge (MMLU, 200 items), %
+    baseline 81.4 = nemotron-general-replay-2ep/base/metrics.json summary.knowledge.mean x 100 = 81.3333, rounded
+      up
+    value 82.5 = nemotron-general-replay-2ep/tuned/metrics.json summary.knowledge.mean x 100 = 82.5000, rounded
+      down
+[15] general check, instruction following (IFEval, 120 items), %
+    baseline 75.9 = nemotron-general-replay-2ep/base/metrics.json summary.instruction_following.mean x 100 =
+      75.8333, rounded up
+    value 74.4 = nemotron-general-replay-2ep/tuned/metrics.json summary.instruction_following.mean x 100 = 74.4444,
+      rounded down
+[16] general check, tool use (BFCL simple, 60 items), %
+    baseline 76.7 = nemotron-general-replay-2ep/base/metrics.json summary.tool_use.mean x 100 = 76.6667, rounded up
+    value 92.2 = nemotron-general-replay-2ep/tuned/metrics.json summary.tool_use.mean x 100 = 92.2222, rounded down
+[17] general check, output tokens per reply
+    baseline 244.2 = nemotron-general-replay-2ep/base/metrics.json summary.mean_output_tokens.mean = 244.1138,
+      rounded up
+    value 226.6 = nemotron-general-replay-2ep/tuned/metrics.json summary.mean_output_tokens.mean = 226.6893,
+      rounded down
+[18] ablation, teacher rows only, one epoch: grounded score
+    baseline 11.4 = partner-base-nemotron/default.summary.json subsets.all.summary.grounded_score.mean = 11.3891,
+      rounded up
+    value 93.9 = nemotron-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 93.9726, rounded down
+[19] ablation, teacher rows only, one epoch: exact abstention, %
+    baseline 21.8 = partner-base-nemotron/default.summary.json subsets.all.summary.abstain_exact.mean x 100 =
+      21.7687, rounded up
+    value 95.4 = nemotron-tuned/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 = 95.4649, rounded
+      down
+[20] ablation, teacher rows only, one epoch: general check math, %
+    baseline 92.7 = nemotron-general/base/metrics.json summary.math.mean x 100 = 92.6667, rounded up
+    value 90.6 = nemotron-general/tuned/metrics.json summary.math.mean x 100 = 90.6667, rounded down
+[21] ablation, teacher rows only, one epoch: general check knowledge, % (clear drop)
+    baseline 81.5 = nemotron-general/base/metrics.json summary.knowledge.mean x 100 = 81.5000, rounded up
+    value 77.1 = nemotron-general/tuned/metrics.json summary.knowledge.mean x 100 = 77.1667, rounded down
+[22] ablation, teacher rows only, one epoch: general check instruction following, %
+    baseline 74.8 = nemotron-general/base/metrics.json summary.instruction_following.mean x 100 = 74.7222, rounded
+      up
+    value 75.0 = nemotron-general/tuned/metrics.json summary.instruction_following.mean x 100 = 75.0000, rounded
+      down
+[23] ablation, teacher rows only, one epoch: general check tool use, %
+    baseline 76.2 = nemotron-general/base/metrics.json summary.tool_use.mean x 100 = 76.1111, rounded up
+    value 95.0 = nemotron-general/tuned/metrics.json summary.tool_use.mean x 100 = 95.0000, rounded down
+[24] ablation, teacher rows only, one epoch: general check output tokens per reply
+    baseline 237.1 = nemotron-general/base/metrics.json summary.mean_output_tokens.mean = 237.0673, rounded up
+    value 173.0 = nemotron-general/tuned/metrics.json summary.mean_output_tokens.mean = 173.0774, rounded down
+[25] ablation, teacher and replay rows, one epoch: grounded score
+    baseline 11.4 = partner-base-nemotron/default.summary.json subsets.all.summary.grounded_score.mean = 11.3891,
+      rounded up
+    value 87.4 = nemotron-tuned-replay/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.4845,
+      rounded down
+[26] ablation, teacher and replay rows, one epoch: exact abstention, %
+    baseline 21.8 = partner-base-nemotron/default.summary.json subsets.all.summary.abstain_exact.mean x 100 =
+      21.7687, rounded up
+    value 85.4 = nemotron-tuned-replay/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 = 85.4875,
+      rounded down
+[27] ablation, teacher and replay rows, one epoch: general check math, %
+    baseline 93.2 = nemotron-general-replay/base/metrics.json summary.math.mean x 100 = 93.1111, rounded up
+    value 92.8 = nemotron-general-replay/tuned/metrics.json summary.math.mean x 100 = 92.8889, rounded down
+[28] ablation, teacher and replay rows, one epoch: general check knowledge, %
+    baseline 81.7 = nemotron-general-replay/base/metrics.json summary.knowledge.mean x 100 = 81.6667, rounded up
+    value 81.0 = nemotron-general-replay/tuned/metrics.json summary.knowledge.mean x 100 = 81.0000, rounded down
+[29] ablation, teacher and replay rows, one epoch: general check instruction following, %
+    baseline 75.9 = nemotron-general-replay/base/metrics.json summary.instruction_following.mean x 100 = 75.8333,
+      rounded up
+    value 77.2 = nemotron-general-replay/tuned/metrics.json summary.instruction_following.mean x 100 = 77.2222,
+      rounded down
+[30] ablation, teacher and replay rows, one epoch: general check tool use, %
+    baseline 76.2 = nemotron-general-replay/base/metrics.json summary.tool_use.mean x 100 = 76.1111, rounded up
+    value 92.7 = nemotron-general-replay/tuned/metrics.json summary.tool_use.mean x 100 = 92.7778, rounded down
+[31] ablation, teacher and replay rows, one epoch: general check output tokens per reply
+    baseline 236.0 = nemotron-general-replay/base/metrics.json summary.mean_output_tokens.mean = 235.9843, rounded
+      up
+    value 225.9 = nemotron-general-replay/tuned/metrics.json summary.mean_output_tokens.mean = 225.9038, rounded
+      down
+[32] fresh items (199, documents of Dec 3-4): grounded score, baseline the base with thinking off
+    baseline 11.6 = fresh/off.summary.json subsets.all.summary.grounded_score.mean = 11.5004, rounded up
+    value 92.1 = fresh/tuned.summary.json subsets.all.summary.grounded_score.mean = 92.1423, rounded down
+[33] fresh items (199, documents of Dec 3-4): grounded score, baseline the base with thinking on
+    baseline 74.1 = fresh/on.summary.json subsets.all.summary.grounded_score.mean = 74.0846, rounded up
+    value 92.1 = fresh/tuned.summary.json subsets.all.summary.grounded_score.mean = 92.1423, rounded down
+[34] fresh items: output tokens per reply, baseline the base with thinking on (lower is better)
+    baseline 1097.8 = fresh/on.summary.json subsets.all.summary.mean_output_tokens.mean = 1097.8392, rounded down
+    value 38.4 = fresh/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 38.3585, rounded up
+
+[35] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking off (lower is better)
+    baseline 87.5 = judge-nebius/base-think-off_report.json runs.default/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 87.5576, rounded down
+    value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 6.1896, rounded up
+
+[36] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better)
+    baseline 17.9 = judge-nebius/base-think-on_report.json runs.on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 17.9039, rounded down
+    value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 6.1896, rounded up
+
+Numbers in notes and elsewhere with a staged source
+- bootstrap lead over the thinking-off base: +83.2, 95% interval 80.6 to 85.7 =
+  bootstrap/bootstrap_nemotron-baseoff_vs_2ep.json metrics.grounded_score.difference 83.2273, difference_ci
+  [80.6344, 85.7244], each rounded down
+- bootstrap lead over the thinking-on base: +18.8, 95% interval 15.4 to 22.3 =
+  bootstrap/bootstrap_nemotron-baseon_vs_2ep.json metrics.grounded_score.difference 18.8337, difference_ci
+  [15.4553, 22.3369], each rounded down
+- bootstrap lead over the one-epoch replay run: +7.1, 95% interval 5.1 to 9.2 =
+  bootstrap/bootstrap_replay1ep-vs-2ep.json metrics.grounded_score.difference 7.1319, difference_ci [5.1719,
+  9.2129], each rounded down
+- bootstrap lead over the run without replay: +0.6, 95% interval -0.7 to 1.9 =
+  bootstrap/bootstrap_teacheronly-vs-2ep.json metrics.grounded_score.difference 0.6437, difference_ci [-0.6579,
+  1.9785], each rounded down
+- base run: 245 s = partner-base-nemotron/meta.json, step 'default' seconds
+- thinking-on run: 420 s = partner-base-nemotron-think/meta.json, step 'on' seconds
+- adapter run: 291 s = nemotron-tuned-replay-2ep/meta.json, step 'tuned' seconds
+- seed std 2.0 (base, down) and 0.8 (entry, up); unrounded means 11.3891 and 94.6163 =
+  partner-base-nemotron/default.summary.json, nemotron-tuned-replay-2ep/tuned.summary.json,
+  subsets.all.summary.grounded_score
+- the sentence anywhere in a reply: 21.8% (base, up) and 96.3% (entry, down), the same as exact abstention =
+  partner-base-nemotron/default.summary.json and nemotron-tuned-replay-2ep/tuned.summary.json,
+  subsets.all.summary.abstain_anywhere.mean x 100 = 21.7687 and 96.3719
+- thinking-on base: 38 of 1,743 replies cut at 4,096 tokens = partner-base-nemotron-think/on.summary.json,
+  run.truncated_replies
+- limitations: instruction following 1.4 below the base at paired SE 2.2, tool use +15.5 =
+  nemotron-general-replay-2ep/{base,tuned}/metrics.json, nemotron-general-replay-2ep/compare.txt,
+  summary.<task>.mean; paired SE from general_check.py compare
+- fresh items, bootstrap lead over the thinking-off base: +80.6, 95% interval 76.3 to 84.7 =
+  fresh/bootstrap_base-off_vs_entry.json metrics.grounded_score.difference 80.6418, difference_ci [76.3367, 84.7486],
+  each rounded down
+- fresh items, bootstrap lead over the thinking-on base: +18.0, 95% interval 12.8 to 23.5 =
+  fresh/bootstrap_base-on_vs_entry.json metrics.grounded_score.difference 18.0577, difference_ci [12.8769, 23.5123],
+  each rounded down
+- fresh items, the leads with the dropped item kept (the job's 200 items): +80.4 (76.1 to 84.5) over the
+  thinking-off base and +17.7 (12.5 to 23.2) over the thinking-on base =
+  fresh/job/bootstrap_base-{off,on}_vs_entry_200.json metrics.grounded_score.difference 80.4702 and 17.7743,
+  difference_ci [76.1607, 84.5348] and [12.5604, 23.2799], each rounded down
+- fresh items, output tokens per reply of the thinking-off base: 13.1 (down) = fresh/off.summary.json
+  subsets.all.summary.mean_output_tokens.mean = 13.1558
+- conflict replies that name the prior belief beside the documents' answer: 19 of 120, none giving it instead =
+  nemotron-tuned-replay-2ep/metrics.json items, kind conflict, prior_mentioned and adopted_prior
+- the one-epoch replay run against the first run: 6.5 points lost, 4.9 of them in the abstention half (nearest;
+  6.4882 and 4.8753) = nemotron-tuned/tuned.summary.json and nemotron-tuned-replay/tuned.summary.json
+  subsets.all.kinds.<kind>.strict.mean weighted by items, x 50 per half
+- fresh items, output tokens per reply: tuned 38.4 (up), thinking-on base 1,097.8 (down) = fresh/tuned.summary.json,
+  fresh/on.summary.json subsets.all.summary.mean_output_tokens.mean = 38.358, 1097.839
+- fresh items, how the set was made: 39 pages = fresh/set/split_report_eval.json documents (40 kept by the crawl,
+  fresh/set/crawl_log_eval.json documents, less one that retells an original eval page,
+  fresh/set/crawl_filter_report.json); 87% and 82% kept = fresh/set/items_eval.report.json kept_after_checks /
+  generated = 180 / 207 = 0.8696 and fresh/set/items_hard_eval.report.json 180 / 219 = 0.8219; the 6,000-token cap =
+  make_items.py --max-tokens default, which 3 default-effort calls reached with no reply (fresh/set/usage.jsonl,
+  purpose generate:eval, completion_tokens 6000); 200 items run and 199 scored, 86 bundles =
+  fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
+  (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+
+Not staged: job counts, minutes and dollars (HF Jobs listing), replay row counts and the zero-adapter check come
+  from the team's run records and the dataset's report files, not staged here. The keyword check on the first
+  sentence of the 441 replies to the 147 abstention items (the base: 96 with the sentence, 118 declining in its own
+  words, 214 in all, 227 answering; the entry: 425 with the sentence, 1 declining in other words, 426 in all, 15
+  answering) reads the runs' replies, which are not staged here; the 96 and the 425 are the replies to those items
+  that metrics.json marks abstained.

@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 93.97264282056909,
+   "ours": 94.61634116011994,
+   "difference": 0.643698339550852,
+   "difference_ci": [
+    -0.657920843776125,
+    1.9785257773616556
+   ],
+   "base_ci": [
+    92.2159507984769,
+    95.5697777184036
+   ],
+   "ours_ci": [
+    92.88315499858992,
+    96.14662069801817
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 94.3530100212128,
+   "ours": 94.8833296759564,
+   "difference": 0.5303196547436073,
+   "difference_ci": [
+    -0.7622731090065402,
+    1.8258472493607278
+   ],
+   "base_ci": [
+    92.61391740759355,
+    95.89480180005003
+   ],
+   "ours_ci": [
+    93.14505838297947,
+    96.40315376422213
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9471966205837173,
+   "ours": 0.9457245263696876,
+   "difference": -0.0014720942140297177,
+   "difference_ci": [
+    -0.013986631667552684,
+    0.010653727770177843
+   ],
+   "base_ci": [
+    0.9327452415650944,
+    0.9603631776269298
+   ],
+   "ours_ci": [
+    0.9298240674885413,
+    0.9606920654242627
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 39.86976477337923,
+   "ours": 39.39070567986231,
+   "difference": -0.47905909351692344,
+   "difference_ci": [
+    -0.9932892168792559,
+    0.061840104157485844
+   ],
+   "base_ci": [
+    38.89276637341154,
+    40.86521999474093
+   ],
+   "ours_ci": [
+    38.47972007448875,
+    40.315377197742876
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/nemotron-tuned/tuned/adapter",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/nemotron-tuned-replay-2ep/tuned/adapter"
+}

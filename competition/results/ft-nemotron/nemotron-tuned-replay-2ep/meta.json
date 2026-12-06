@@ -1,0 +1,19 @@
+{
+ "label": "nemotron-tuned-replay-2ep",
+ "tree": "trees/grounded-1edcf85d20805738.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-0dc3f750-556e-f091-479c-5db203958f82)",
+ "steps": [
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 291
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 296,
+ "failed": false
+}

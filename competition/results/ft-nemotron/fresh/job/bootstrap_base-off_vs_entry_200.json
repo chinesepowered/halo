@@ -1,0 +1,94 @@
+{
+ "items": 200,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 11.462904911180773,
+   "ours": 91.93312434691745,
+   "difference": 80.47021943573668,
+   "difference_ci": [
+    76.16071948520849,
+    84.53476885328097
+   ],
+   "base_ci": [
+    8.059367890164753,
+    15.308655941008881
+   ],
+   "ours_ci": [
+    88.30858307732377,
+    95.14629714593664
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 16.31138975966562,
+   "ours": 92.16300940438872,
+   "difference": 75.8516196447231,
+   "difference_ci": [
+    71.34807159789179,
+    80.20457613203084
+   ],
+   "base_ci": [
+    12.298651368760064,
+    20.53171194129186
+   ],
+   "ours_ci": [
+    88.55218563268647,
+    95.415292833469
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.8552631578947368,
+   "ours": 0.9325670498084291,
+   "difference": 0.07730389191369225,
+   "difference_ci": [
+    -0.01423369291248158,
+    0.18087039336521957
+   ],
+   "base_ci": [
+    0.7556864204014939,
+    0.942593795093795
+   ],
+   "ours_ci": [
+    0.9049295774647886,
+    0.9579248366013072
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 13.125,
+   "ours": 38.32666666666666,
+   "difference": 25.20166666666666,
+   "difference_ci": [
+    23.383633718201445,
+    27.014722088062463
+   ],
+   "base_ci": [
+    11.769296841655997,
+    14.611732155113247
+   ],
+   "ours_ci": [
+    36.96791285503588,
+    39.66670673076923
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/final/fresh_items.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftnemotron/off/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/fresh/runs/ftnemotron/tuned/adapter"
+}

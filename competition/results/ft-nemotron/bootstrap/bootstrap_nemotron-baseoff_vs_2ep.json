@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 11.389071757735351,
+   "ours": 94.61634116011994,
+   "difference": 83.2272694023846,
+   "difference_ci": [
+    80.63444261852084,
+    85.72440559967627
+   ],
+   "base_ci": [
+    9.329495180639345,
+    13.620186076010034
+   ],
+   "ours_ci": [
+    92.88315499858992,
+    96.14662069801817
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 16.683124862848363,
+   "ours": 94.8833296759564,
+   "difference": 78.20020481310804,
+   "difference_ci": [
+    74.98683593095359,
+    81.31704021542407
+   ],
+   "base_ci": [
+    13.901279702457328,
+    19.67327885105624
+   ],
+   "ours_ci": [
+    93.14505838297947,
+    96.40315376422213
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9105635300372142,
+   "ours": 0.9457245263696876,
+   "difference": 0.03516099633247338,
+   "difference_ci": [
+    -0.011463984882895075,
+    0.08849151250202095
+   ],
+   "base_ci": [
+    0.8568366675638769,
+    0.9560934417604925
+   ],
+   "ours_ci": [
+    0.9298240674885413,
+    0.9606920654242627
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 13.68043602983362,
+   "ours": 39.39070567986231,
+   "difference": 25.710269650028685,
+   "difference_ci": [
+    24.69278506382757,
+    26.73241631824299
+   ],
+   "base_ci": [
+    12.852829568311929,
+    14.54650523942918
+   ],
+   "ours_ci": [
+    38.47972007448875,
+    40.315377197742876
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/partner-base/partner-base-nemotron/default/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/runs/hf/nemotron-tuned-replay-2ep/tuned/adapter"
+}

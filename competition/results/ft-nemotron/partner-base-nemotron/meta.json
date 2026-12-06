@@ -1,0 +1,19 @@
+{
+ "label": "partner-base-nemotron",
+ "tree": "trees/grounded-18bb74dd60ee779b.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-0dc3f750-556e-f091-479c-5db203958f82)",
+ "steps": [
+  {
+   "name": "default",
+   "exit_code": 0,
+   "seconds": 245
+  },
+  {
+   "name": "default.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 246,
+ "failed": false
+}
