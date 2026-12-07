@@ -498,6 +498,9 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
     casted = bool(getattr(args, "bf16", False) and getattr(model, "is_loaded_in_4bit", False))
     if casted:
         _peft_module_casting_to_bf16(model)
+    from halo.model_loading.parallel.fast_lora import install_fast_lora_forwards
+
+    install_fast_lora_forwards(model)
     return model, casted
 
 

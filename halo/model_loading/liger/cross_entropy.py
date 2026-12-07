@@ -4,6 +4,9 @@ toolkit causal-LM spec installs, and the fused head loss a caller scoring hidden
 from __future__ import annotations
 
 import functools
+import inspect
+import os
+import types
 from collections.abc import Callable
 
 import torch
@@ -316,3 +319,106 @@ def head_token_ce_sum(model: nn.Module, *, fused: bool) -> Callable[..., torch.T
         return chunked_token_sum(functools.partial(chunk_ce, frozen_head), hidden, targets, chunk_rows)
 
     return score
+
+
+def install_fused_head_loss_forward(model: nn.Module) -> bool:
+    """Wrap ``base.forward`` to score text-only training steps with :func:`fused_head_ce_sum`, avoiding
+    materializing ``[B, S, V]`` logits for composite or softcapped models (e.g. Muse Glimmer, Inkling 2, Gemma 4)
+    that Liger's causal-LM applier does not fuse. Returns True if installed."""
+    if os.environ.get("HALO_DISABLE_FUSED_HEAD_LOSS", "").lower() in ("1", "true", "yes"):
+        return False
+    base = base_transformers_model(model)
+    if getattr(base, "_halo_fused_head_loss_installed", False):
+        return False
+    if getattr(base.forward, "__name__", "") == "lce_forward":
+        return False
+    if not (hasattr(base, "model") and hasattr(base, "lm_head")):
+        return False
+    try:
+        score_fn = fused_head_loss(base)
+    except FusedHeadLossUnavailable:
+        return False
+
+    orig_forward = base.forward
+    backbone_sig = inspect.signature(base.model.forward)
+    backbone_params = set(backbone_sig.parameters)
+    accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in backbone_sig.parameters.values())
+    cache_name = resolve_cache_name(base.model.forward)
+
+    def _fused_head_forward(self, *args, **kwargs):
+        labels = kwargs.get("labels")
+        shift_labels = kwargs.get("shift_labels")
+        logits_to_keep = kwargs.get("logits_to_keep", 0)
+        has_mm = (
+            kwargs.get("pixel_values") is not None
+            or kwargs.get("pixel_values_videos") is not None
+            or kwargs.get("mm_encoder_outputs") is not None
+        )
+        if (
+            args
+            or not self.training
+            or (labels is None and shift_labels is None)
+            or has_mm
+            or logits_to_keep not in (0, None)
+            or kwargs.get("output_router_logits")
+            or kwargs.get("return_dict") is False
+        ):
+            return orig_forward(*args, **kwargs)
+
+        input_ids = kwargs.get("input_ids")
+        if input_ids is not None and input_ids.numel() < 2048:
+            return orig_forward(*args, **kwargs)
+
+        num_items_in_batch = kwargs.get("num_items_in_batch")
+        backbone_kwargs = {
+            k: v
+            for k, v in kwargs.items()
+            if k not in ("labels", "shift_labels", "logits_to_keep", "num_items_in_batch", "skip_logits")
+            and (accepts_var_kw or k in backbone_params)
+        }
+        if "past_key_values" in backbone_kwargs and cache_name != "past_key_values" and cache_name not in backbone_kwargs:
+            backbone_kwargs[cache_name] = backbone_kwargs.pop("past_key_values")
+
+        outputs = self.model(**backbone_kwargs)
+        hidden = outputs.last_hidden_state
+        if not hidden.is_cuda:
+            return orig_forward(*args, **kwargs)
+
+        if shift_labels is not None:
+            flat_hidden = hidden.contiguous().view(-1, hidden.shape[-1])
+            flat_targets = shift_labels.contiguous().view(-1)
+        else:
+            flat_hidden = hidden[..., :-1, :].contiguous().view(-1, hidden.shape[-1])
+            flat_targets = labels[..., 1:].contiguous().view(-1)
+
+        frozen_head = not self.lm_head.weight.requires_grad
+        ce_sum, predicted_tokens = score_fn(flat_hidden, flat_targets, frozen_head=frozen_head)
+        if num_items_in_batch is not None:
+            denom = (
+                num_items_in_batch.to(ce_sum.device)
+                if isinstance(num_items_in_batch, torch.Tensor)
+                else num_items_in_batch
+            )
+            loss = ce_sum / denom
+        else:
+            valid_count = (flat_targets != LABEL_IGNORE_INDEX).sum().clamp_min(1)
+            loss = ce_sum / valid_count
+
+        with torch.no_grad():
+            valid = flat_targets != LABEL_IGNORE_INDEX
+            token_accuracy = (predicted_tokens[valid] == flat_targets[valid]).float().mean() if valid.any() else None
+
+        return LigerMoeCausalLMOutputWithPast(
+            loss=loss,
+            aux_loss=None,
+            token_accuracy=token_accuracy,
+            logits=None,
+            cache=getattr(outputs, cache_name, None),
+            hidden_states=getattr(outputs, "hidden_states", None),
+            attentions=getattr(outputs, "attentions", None),
+            router_logits=getattr(outputs, "router_logits", None),
+        )
+
+    base.forward = types.MethodType(_fused_head_forward, base)
+    base._halo_fused_head_loss_installed = True
+    return True
