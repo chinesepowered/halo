@@ -1,0 +1,52 @@
+# Offline GRPO — Gemma 4 26B A4B, continuing from the SFT adapter (gemma4-sft-answers):
+# hfjobs_grpo.py merges the SFT adapter into the base, trains a fresh rank-32 adapter on 214 balanced groups
+# (856 rows; guard capped at 60 against 74 trap groups, 50 answer, 17 form, 13 bridge) sampled at the eval
+# settings, and folds the two adapters into one rank-96 adapter on the base with concat_lora.py.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
+
+model_name_or_path: /tmp/run/merged
+moe_balancing: none
+attn_implementation: sdpa
+dataset:
+- chinesepowered-halo/halo-grounded-cite-or-abstain:gemma_grpo
+reasoning_effort_field: reasoning_effort
+test_size: 0.03
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+lora_target_modules: .*language_model\.layers\.(\d+\.self_attn\.(q_proj|v_proj|o_proj)|(?!(5|11|17|23|29)\.)\d+\.self_attn\.k_proj)
+advantage_method: z_norm
+loss_type: dapo
+drop_degenerate_groups: true
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+num_train_epochs: 1.0
+gradient_checkpointing: true
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.05
+seed: 42
+max_prompt_length: 7168
+max_completion_length: 1536
+output_dir: checkpoints/offline-grpo-gemma4-26b-a4b-grounded
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+generate_eval_examples: false
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+chat_template: competition/grounded/templates/gemma4-grounded.jinja
+force_chat_template: true
+pad_token: <pad>
