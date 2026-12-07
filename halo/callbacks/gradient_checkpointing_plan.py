@@ -293,11 +293,13 @@ class GradientCheckpointingPlanCallback(TrainerCallback):
         total_device_bytes: int,
         floor_index: int = 0,
         reader: MemoryReader = CUDA_MEMORY,
+        fine_grained: bool = False,
     ):
         self.context = context
         self.total_device_bytes = total_device_bytes
         self.floor_index = floor_index
         self.reader = reader
+        self.fine_grained = fine_grained
         self.plan: GradientCheckpointingPlan | None = None
         self._steps_begun = 0
         self._probe: StepMemoryProbe | None = None
@@ -323,7 +325,7 @@ class GradientCheckpointingPlanCallback(TrainerCallback):
         world = step_memory_across_ranks(reading)
         budget = plan_budget_bytes(world, self.total_device_bytes, self.context.ep_group_size)
         every_n, predicted = resolve_policy(
-            world, self.context.num_layers, budget, self.floor_index, fine_grained=True
+            world, self.context.num_layers, budget, self.floor_index, fine_grained=self.fine_grained
         )
         self.plan = GradientCheckpointingPlan(every_n_layers=every_n, fingerprint=self.context.fingerprint)
         agree_plan(self.plan)
@@ -356,6 +358,7 @@ def build_gradient_checkpointing_plan_callback(
     *,
     packed_rows: bool,
     multimodal_rows: bool,
+    fine_grained: bool = False,
 ) -> GradientCheckpointingPlanCallback:
     """COLLECTIVE: the callback, floored by the record in ``output_dir`` and budgeted on the world's smallest device.
     Raises ``ValueError`` with every reason the run cannot take a plan, and on every rank when fingerprints differ."""
@@ -386,4 +389,6 @@ def build_gradient_checkpointing_plan_callback(
         "gradient_checkpointing_plan: auto plans one policy for every rank; set it to off on a mixed cluster.",
     )
     floor_index = restore_recompute_floor(training_config.output_dir, fingerprint, context.num_layers)
-    return GradientCheckpointingPlanCallback(context, total_device_bytes=total_device_bytes, floor_index=floor_index)
+    return GradientCheckpointingPlanCallback(
+        context, total_device_bytes=total_device_bytes, floor_index=floor_index, fine_grained=fine_grained
+    )

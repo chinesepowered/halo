@@ -257,6 +257,7 @@ def configure_balancing_and_build_callbacks(
         args.gradient_checkpointing_plan == "off"
         and os.environ.get("HALO_DISABLE_AUTO_GC_PLAN") != "1"
         and getattr(training_config, "gradient_checkpointing", False)
+        and context.parallelism_config.world_size == 1
         and torch.cuda.is_available()
     ):
         try:
@@ -268,6 +269,7 @@ def configure_balancing_and_build_callbacks(
                     context.trainer_cls,
                     packed_rows=packed_rows,
                     multimodal_rows=multimodal_rows,
+                    fine_grained=True,
                 )
             )
         except ValueError:

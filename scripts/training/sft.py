@@ -431,6 +431,7 @@ def main():
         and getattr(sft_config, "liger_kernel_config", None) is None
         and not is_vlm_checkpoint
         and checkpoint_config is not None
+        and parallelism_config.world_size == 1
         and not parallelism_config.is_tp_mode
         and not parallelism_config.is_pp_mode
         and not parallelism_config.is_cp_mode
@@ -518,26 +519,32 @@ def main():
             "generate_eval_examples skipped: %s.",
             "not supported for VLM datasets" if is_vlm else "a pre-processed dataset carries no raw prompts",
         )
-    uniform_rows = False
-    has_multimodal_cols = is_vlm
-    if train_dataset is not None and len(train_dataset) > 0:
+    packed_for_plan = _packs_rows(sft_config, metadata)
+    multimodal_for_plan = is_vlm
+    if (
+        args.gradient_checkpointing_plan == "off"
+        and parallelism_config.world_size == 1
+        and train_dataset is not None
+        and len(train_dataset) > 0
+    ):
         cols = getattr(train_dataset, "column_names", None) or ()
         if is_vlm and cols:
-            has_multimodal_cols = any(
+            multimodal_for_plan = any(
                 c in cols for c in ("images", "image", "pixel_values", "videos", "pixel_values_videos")
             )
-        if not _packs_rows(sft_config, metadata) and "input_ids" in cols:
+        if not packed_for_plan and "input_ids" in cols:
             sample_n = min(len(train_dataset), 32)
             lengths = {len(train_dataset[i]["input_ids"]) for i in range(sample_n)}
-            uniform_rows = len(lengths) == 1
+            if len(lengths) == 1:
+                packed_for_plan = True
     callbacks = configure_balancing_and_build_callbacks(
         args,
         sft_config,
         model,
         context,
         generate_callback=generate_callback,
-        packed_rows=_packs_rows(sft_config, metadata) or uniform_rows,
-        multimodal_rows=has_multimodal_cols,
+        packed_rows=packed_for_plan,
+        multimodal_rows=multimodal_for_plan,
     )
     if token_run:
         callbacks.append(TokenMixCheckpointCallback(token_mix.fingerprint()))
@@ -562,7 +569,8 @@ def main():
         **distributed_trainer_kwargs(args, parallelism_config, dataset_presharded=dataset_presharded),
     )
     if (
-        not parallelism_config.is_tp_mode
+        parallelism_config.world_size == 1
+        and not parallelism_config.is_tp_mode
         and not parallelism_config.is_pp_mode
         and not parallelism_config.is_cp_mode
     ):

@@ -98,7 +98,14 @@ def install_fast_lora_forwards(model: nn.Module) -> int:
             bw = _base.weight
             aw = _a.weight
             bb = _b.weight
-            if x.dtype != bw.dtype or aw.dtype != bw.dtype or bb.dtype != bw.dtype:
+            if (
+                type(bw) not in (torch.Tensor, nn.Parameter)
+                or type(aw) not in (torch.Tensor, nn.Parameter)
+                or type(bb) not in (torch.Tensor, nn.Parameter)
+                or x.dtype != bw.dtype
+                or aw.dtype != bw.dtype
+                or bb.dtype != bw.dtype
+            ):
                 return _orig(x)
             return _FastFrozenLoraLinearFn.apply(x, bw, _base.bias, aw, bb, _s)
 
