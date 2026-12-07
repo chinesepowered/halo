@@ -54,11 +54,11 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash competition/grounded/run_eval.sh --model openai/gpt-oss-20b --latency-probe 20 --adapter chinesepowered-nelson/gpt-oss-20b-cite-or-abstain"       # ONE command that reproduces your result
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gpt-oss-20b-grounded-lora.yaml --output_dir=checkpoints/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft/checkpoint-75 --output_dir /tmp/run/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-gpt-oss-20b-grounded.yaml --output_dir=checkpoints/grpo-pass1 --model_name_or_path=/tmp/run/merged && python3 competition/grounded/concat_lora.py --first checkpoints/sft/checkpoint-75 --second checkpoints/grpo-pass1 --out checkpoints/fold-pass1 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/fold-pass1 --output_dir /tmp/run/merged-pass2 --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-gpt-oss-20b-grounded-pass2.yaml --output_dir=checkpoints/grpo-pass2 --model_name_or_path=/tmp/run/merged-pass2 && python3 competition/grounded/concat_lora.py --first checkpoints/fold-pass1 --second checkpoints/grpo-pass2 --out checkpoints/fold-pass2"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 4     # how long the command takes on that hardware
+  minutes: 145     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
