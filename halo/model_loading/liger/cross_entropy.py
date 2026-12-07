@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import functools
 import inspect
-import os
 import types
 from collections.abc import Callable
 
@@ -325,8 +324,6 @@ def install_fused_head_loss_forward(model: nn.Module) -> bool:
     """Wrap ``base.forward`` to score text-only training steps with :func:`fused_head_ce_sum`, avoiding
     materializing ``[B, S, V]`` logits for composite or softcapped models (e.g. Muse Glimmer, Inkling 2, Gemma 4)
     that Liger's causal-LM applier does not fuse. Returns True if installed."""
-    if os.environ.get("HALO_DISABLE_FUSED_HEAD_LOSS", "").lower() in ("1", "true", "yes"):
-        return False
     base = base_transformers_model(model)
     if getattr(base, "_halo_fused_head_loss_installed", False):
         return False
@@ -376,7 +373,11 @@ def install_fused_head_loss_forward(model: nn.Module) -> bool:
             if k not in ("labels", "shift_labels", "logits_to_keep", "num_items_in_batch", "skip_logits")
             and (accepts_var_kw or k in backbone_params)
         }
-        if "past_key_values" in backbone_kwargs and cache_name != "past_key_values" and cache_name not in backbone_kwargs:
+        if (
+            "past_key_values" in backbone_kwargs
+            and cache_name != "past_key_values"
+            and cache_name not in backbone_kwargs
+        ):
             backbone_kwargs[cache_name] = backbone_kwargs.pop("past_key_values")
 
         outputs = self.model(**backbone_kwargs)

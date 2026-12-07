@@ -1,10 +1,10 @@
 """The training script lifecycle: parse, set up, assemble callbacks, train and tear down."""
 
 import asyncio
+import contextlib
 import functools
 import inspect
 import logging
-import os
 from collections.abc import Callable, Sequence
 from datetime import timedelta
 from typing import Any, NamedTuple
@@ -255,12 +255,11 @@ def configure_balancing_and_build_callbacks(
         )
     elif (
         args.gradient_checkpointing_plan == "off"
-        and os.environ.get("HALO_DISABLE_AUTO_GC_PLAN") != "1"
         and getattr(training_config, "gradient_checkpointing", False)
-        and context.parallelism_config.world_size == 1
+        and getattr(context.parallelism_config, "world_size", 1) == 1
         and torch.cuda.is_available()
     ):
-        try:
+        with contextlib.suppress(ValueError):
             callbacks.append(
                 build_gradient_checkpointing_plan_callback(
                     training_config,
@@ -272,8 +271,6 @@ def configure_balancing_and_build_callbacks(
                     fine_grained=True,
                 )
             )
-        except ValueError:
-            pass
     return callbacks
 
 

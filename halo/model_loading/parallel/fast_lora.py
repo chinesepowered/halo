@@ -8,7 +8,6 @@ that fuses ``base_out + scaling * (x @ A.T @ B.T)`` via ``addmm_`` in forward an
 
 from __future__ import annotations
 
-import os
 import types
 
 import torch
@@ -22,10 +21,7 @@ class _FastFrozenLoraLinearFn(torch.autograd.Function):
         orig_shape = x.shape
         x2d = x.reshape(-1, orig_shape[-1])
         h = torch.mm(x2d, lora_a.t())
-        if base_b is not None:
-            out = torch.addmm(base_b, x2d, base_w.t())
-        else:
-            out = torch.mm(x2d, base_w.t())
+        out = torch.addmm(base_b, x2d, base_w.t()) if base_b is not None else torch.mm(x2d, base_w.t())
         out.addmm_(h, lora_b.t(), alpha=scaling)
         ctx.save_for_backward(x2d, h, base_w, lora_a, lora_b)
         ctx.scaling = scaling
@@ -65,15 +61,11 @@ def _is_eligible(module: LoraLinear) -> bool:
         return False
     if module.base_layer.weight.requires_grad:
         return False
-    if module.base_layer.bias is not None and module.base_layer.bias.requires_grad:
-        return False
-    return True
+    return not (module.base_layer.bias is not None and module.base_layer.bias.requires_grad)
 
 
 def install_fast_lora_forwards(model: nn.Module) -> int:
     """Install fused zero-alloc LoRA forwards on eligible frozen-base ``LoraLinear`` modules."""
-    if os.environ.get("HALO_DISABLE_FAST_LORA") == "1":
-        return 0
     patched = 0
     for module in model.modules():
         if not isinstance(module, LoraLinear) or not _is_eligible(module):
@@ -85,7 +77,18 @@ def install_fast_lora_forwards(model: nn.Module) -> int:
         lora_b_mod = module.lora_B[adapter]
         scaling = float(module.scaling[adapter])
 
-        def _fast_forward(self, x, *args, _orig=orig_forward, _adapter=adapter, _base=base_layer, _a=lora_a_mod, _b=lora_b_mod, _s=scaling, **kwargs):
+        def _fast_forward(
+            self,
+            x,
+            *args,
+            _orig=orig_forward,
+            _adapter=adapter,
+            _base=base_layer,
+            _a=lora_a_mod,
+            _b=lora_b_mod,
+            _s=scaling,
+            **kwargs,
+        ):
             if (
                 args
                 or kwargs

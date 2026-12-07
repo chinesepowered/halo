@@ -63,6 +63,8 @@ from halo.entrypoints.script import (
     with_distributed_teardown,
 )
 from halo.model_loading.dtype import resolve_quantization_config, resolve_training_dtype
+from halo.model_loading.liger.cross_entropy import install_fused_head_loss_forward
+from halo.model_loading.liger.dispatch import _liger_model_types, _resolves_fused_loss
 from halo.model_loading.parallel.loader import resolve_policy_attn_implementation
 from halo.model_loading.parallel.model_source import probe_checkpoint
 from halo.model_loading.parallel.peft_setup import configure_adapter_training
@@ -426,21 +428,21 @@ def main():
             model_config, sft_config, packing=_packs_rows(sft_config, metadata), **rows_plan
         ).attn_default
 
+    # Verified causal-LM families where Liger fused_linear_cross_entropy loads and matches stock loss cleanly.
+    auto_flce_model_types = frozenset({"qwen2", "qwen3", "qwen3_moe", "llama"})
     if (
         getattr(sft_config, "use_liger_kernel", False)
         and getattr(sft_config, "liger_kernel_config", None) is None
         and getattr(sft_config, "gradient_checkpointing", False)
         and not is_vlm_checkpoint
         and checkpoint_config is not None
-        and parallelism_config.world_size == 1
-        and not parallelism_config.is_tp_mode
-        and not parallelism_config.is_pp_mode
-        and not parallelism_config.is_cp_mode
+        and getattr(parallelism_config, "world_size", 1) == 1
+        and not getattr(parallelism_config, "is_tp_mode", False)
+        and not getattr(parallelism_config, "is_pp_mode", False)
+        and not getattr(parallelism_config, "is_cp_mode", False)
     ):
-        from halo.model_loading.liger.dispatch import _liger_model_types, _resolves_fused_loss
-
         mt, ft = _liger_model_types(checkpoint_config)
-        if _resolves_fused_loss(mt, ft, {"fused_linear_cross_entropy": True}):
+        if mt in auto_flce_model_types and _resolves_fused_loss(mt, ft, {"fused_linear_cross_entropy": True}):
             sft_config.liger_kernel_config = {"fused_linear_cross_entropy": True, "cross_entropy": False}
 
     policy = load_policy_model(
@@ -524,7 +526,7 @@ def main():
     multimodal_for_plan = is_vlm
     if (
         args.gradient_checkpointing_plan == "off"
-        and parallelism_config.world_size == 1
+        and getattr(parallelism_config, "world_size", 1) == 1
         and train_dataset is not None
         and len(train_dataset) > 0
     ):
@@ -571,13 +573,11 @@ def main():
     )
     if (
         getattr(sft_config, "gradient_checkpointing", False)
-        and parallelism_config.world_size == 1
-        and not parallelism_config.is_tp_mode
-        and not parallelism_config.is_pp_mode
-        and not parallelism_config.is_cp_mode
+        and getattr(parallelism_config, "world_size", 1) == 1
+        and not getattr(parallelism_config, "is_tp_mode", False)
+        and not getattr(parallelism_config, "is_pp_mode", False)
+        and not getattr(parallelism_config, "is_cp_mode", False)
     ):
-        from halo.model_loading.liger.cross_entropy import install_fused_head_loss_forward
-
         install_fused_head_loss_forward(trainer.model)
     run_trainer(trainer, context, method_name="SFT", extra_start_log=[f"modality: {'vlm' if is_vlm else 'text'}"])
 
