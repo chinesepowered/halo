@@ -17,7 +17,7 @@ use_liger_kernel: false               # Liger has no applier for this class; on,
 # --- Dataset ---
 # The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- chinesepowered-nelson/halo-grounded-cite-or-abstain:ministral_sft
+- chinesepowered-halo/halo-grounded-cite-or-abstain:ministral_sft
 conversation_field: messages
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only
 
