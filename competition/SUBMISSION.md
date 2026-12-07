@@ -49,11 +49,11 @@ Each general check ran base and tuned in one job on 530 items. A clear drop is a
 ## How to reproduce
 
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml
+export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (24 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`.
-Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model. Each side took 4 minutes or less on one H200. Training is `finetune.command` in `halo:hopper-1.3.0`.
+Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (27 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`.
+Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model. Each side took 4 minutes or less on one H200. Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root; its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `checkpoints/sft-qwen3.5-4b-grounded-lora/checkpoint-129`, which `--adapter checkpoints/sft-qwen3.5-4b-grounded-lora/checkpoint-129` scores.
 
 ## What it builds on
 
