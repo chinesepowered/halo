@@ -45,9 +45,10 @@ Each general check ran base and tuned in one job on 530 items; a clear drop, a t
 ## How to reproduce
 
 ```bash
-bash competition/grounded/run_eval.sh --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --latency-probe 20 --adapter chinesepowered-nelson/nemotron-3.5-lightning-cite-or-abstain
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2
 ```
 
+Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (59 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --latency-probe 20 --adapter chinesepowered-nelson/nemotron-3.5-lightning-cite-or-abstain`.
 Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model, and `--template-kwargs enable_thinking=true` turns thinking on. Each side took 7 minutes or less on one H200. Training is `finetune.command` in `halo:hopper-1.3.0`.
 
 ## What it builds on
