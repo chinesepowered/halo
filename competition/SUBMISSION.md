@@ -39,7 +39,7 @@ General skills show no clear drop (below -2 paired SE) and zero abstentions on 5
 ## How to reproduce
 
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml --tools_field=tools
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml --tools_field=tools --output_dir=checkpoints/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft/checkpoint-118 --output_dir /tmp/run/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-gemma4-26b-a4b-grounded.yaml --output_dir=checkpoints/grpo-pass3 && python3 competition/grounded/concat_lora.py --first checkpoints/sft/checkpoint-118 --second checkpoints/grpo-pass3 --out checkpoints/fold-pass3
 ```
 
 Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (32 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model google/gemma-4-26B-A4B-it --latency-probe 20 --adapter chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain`.
