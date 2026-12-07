@@ -13,7 +13,7 @@ bash competition/grounded/run_eval.sh [--model <hub id>] [--adapter <hub id or d
 
 `run_eval.sh` runs `eval.py` on one GPU in the public vLLM image that serves the model (`images.py`):
 `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, or for Inkling-2-Mini, whose looped architecture that build lacks,
-vLLM's nightly `vllm/vllm-openai:nightly-3d7020db2ea8e435eee38150c48bb758d9e34749`, which loads an adapter under the
+vLLM's nightly `vllm/vllm-openai@sha256:4d062f862c8e905f99e5a0927d2833d042982e39e0ae2287b50e2500d0532cca`, which loads an adapter under the
 release checkpoint's module names (`engine_adapter.py` writes that copy). It scores the 581 published eval items at
 sampling seeds 0, 1 and 2 with the model's pinned settings from `model_profiles.py`, and needs no key. The grounded
 score is deterministic (`scoring.py`): half the share of answerable items answered correctly with every sentence cited,

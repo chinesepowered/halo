@@ -8,7 +8,7 @@ import sys
 
 VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 # vLLM main at 3d7020db, which registers Inkling-2-Mini's looped architecture (vLLM PR #69028).
-VLLM_NIGHTLY_IMAGE = "vllm/vllm-openai:nightly-3d7020db2ea8e435eee38150c48bb758d9e34749"
+VLLM_NIGHTLY_IMAGE = "vllm/vllm-openai@sha256:4d062f862c8e905f99e5a0927d2833d042982e39e0ae2287b50e2500d0532cca"
 HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 # Each serving image's vLLM, as the package metadata inside it reports the version before its local label (+...).
 VLLM_VERSIONS = {VLLM_IMAGE: "0.32.0", VLLM_NIGHTLY_IMAGE: "0.35.0rc1.dev111"}

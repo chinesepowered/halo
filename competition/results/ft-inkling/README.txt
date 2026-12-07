@@ -3,7 +3,7 @@ competition/results/ft-inkling/README.txt
 Where each number of competition/submission.yaml comes from. Paths are relative to this folder. Every eval score is
   on eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a...), the mean over sampling seeds 0, 1 and 2, at low
   thinking effort unless a run says otherwise, in vLLM 0.35.0rc1.dev111+g3d7020db2 (the image
-  vllm/vllm-openai:nightly-3d7020db2ea8e435eee38150c48bb758d9e34749) on one H200.
+  vllm/vllm-openai@sha256:4d062f862c8e905f99e5a0927d2833d042982e39e0ae2287b50e2500d0532cca) on one H200.
 
 Runs: each folder carries its job's label in our runs dataset, as its meta.json does. Round 3, the entry, is
   inkling2-tuned-r3p2: the adapter GRPO pass 2 folded, from the training run grpo-inkling2-r3p2. Pass 1 is
