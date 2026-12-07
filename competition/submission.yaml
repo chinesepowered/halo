@@ -54,11 +54,11 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-nelson/glimmer-30b-cite-or-abstain"       # ONE command that reproduces your result
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=checkpoints/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft-v2/checkpoint-81 --output_dir /ftmeta/models/sft-v2-merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=checkpoints/grpo-v2 && python competition/grounded/concat_lora.py --first checkpoints/sft-v2/checkpoint-81 --second checkpoints/grpo-v2/checkpoint-39 --out checkpoints/v2-grpo"       # ONE command that reproduces your result
   config: "competition/grounded/sft-glimmer-grounded-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 9     # how long the command takes on that hardware
+  minutes: 105     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
