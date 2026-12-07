@@ -570,7 +570,8 @@ def main():
         **distributed_trainer_kwargs(args, parallelism_config, dataset_presharded=dataset_presharded),
     )
     if (
-        parallelism_config.world_size == 1
+        getattr(sft_config, "gradient_checkpointing", False)
+        and parallelism_config.world_size == 1
         and not parallelism_config.is_tp_mode
         and not parallelism_config.is_pp_mode
         and not parallelism_config.is_cp_mode
