@@ -44,11 +44,11 @@ Each general check ran base and tuned in one job; the entry shows no clear drop 
 ## How to reproduce
 
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-ministral3-8b-grounded-lora.yaml --tools_field=tools --output_dir=checkpoints/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft/checkpoint-100 --output_dir /tmp/run/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-ministral3-8b-grounded.yaml --output_dir=checkpoints/grpo-p1c --model_name_or_path=/tmp/run/merged && python3 competition/grounded/concat_lora.py --first checkpoints/sft/checkpoint-100 --second checkpoints/grpo-p1c --out checkpoints/fold-p1c
+export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-ministral3-8b-grounded-lora.yaml --tools_field=tools --output_dir=checkpoints/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft/checkpoint-100 --output_dir checkpoints/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-ministral3-8b-grounded.yaml --output_dir=checkpoints/grpo-p1c --model_name_or_path=checkpoints/merged && python3 competition/grounded/concat_lora.py --first checkpoints/sft/checkpoint-100 --second checkpoints/grpo-p1c --out checkpoints/fold-p1c
 ```
 
 Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (38 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --latency-probe 20 --adapter chinesepowered-halo/ministral-3-8b-cite-or-abstain`.
-Run inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch root on one H200 with no token; without `--adapter` it scores the base. Each side took 3 minutes or less. Training is `finetune.command` in `halo:hopper-1.3.0`.
+Run inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch root on one H200 with no token; without `--adapter` it scores the base. Each side took 3 minutes or less. Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root; its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `checkpoints/fold-p1c`, which `--adapter checkpoints/fold-p1c` scores.
 
 ## What it builds on
 
