@@ -334,9 +334,11 @@ def test_tokenizer_content_sig_ignores_per_call_padding_and_truncation():
 
     # The whole identity moves with it, not just the content term.
     tokenizer("halo halo", truncation=True, max_length=2, padding="max_length")
+    used = tokenizer.backend_tokenizer.to_str()
     assert kwargs_fingerprint({"tokenizer": tokenizer}) == kwargs_fingerprint(
         {"tokenizer": load_cached_tokenizer(QWEN3_0_6B)}
     ), "a used tokenizer keyed a different cache than a freshly loaded one"
+    assert tokenizer.backend_tokenizer.to_str() == used, "keying a map's cache changed how the tokenizer encodes"
 
 
 def test_tokenizer_content_sig_still_separates_different_vocabs():

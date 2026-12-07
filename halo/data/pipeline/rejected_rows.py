@@ -3,6 +3,9 @@
 import logging
 from typing import Any
 
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict
 
 from halo.data.conversation import TEXT_PART_TYPES
@@ -14,6 +17,9 @@ logger = logging.getLogger(__name__)
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 # The fields of a content part that hold what a template writes as text.
 _PART_TEXT_FIELDS = ("text", "thinking")
+
+# Rows judged at once while checking a whole split, which bounds the memory one judgment takes.
+_JUDGED_BATCH_ROWS = 10_000
 
 
 def build_rejection_row(tokenizer=None, **tokenizer_kwargs) -> dict[str, list]:
@@ -96,6 +102,67 @@ def is_valid_example(row: dict[str, Any], filter_field: str = "input_ids") -> bo
         return False
     mask = row.get("attention_mask")
     return mask is None or any(mask)
+
+
+def _is_integer_list_column(split: Dataset, column: str) -> bool:
+    schema = split.data.schema
+    if schema.get_field_index(column) < 0:
+        return False
+    column_type = schema.field(column).type
+    return (pa.types.is_list(column_type) or pa.types.is_large_list(column_type)) and pa.types.is_integer(
+        column_type.value_type
+    )
+
+
+def _splits(dataset: Dataset | DatasetDict) -> list[Dataset]:
+    return list(dataset.values()) if isinstance(dataset, DatasetDict) else [dataset]
+
+
+def is_batch_judgeable(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
+    """Whether :func:`valid_example_mask` judges ``dataset`` as :func:`is_valid_example` does: in every split
+    ``filter_field`` and any ``attention_mask`` are integer lists, whose content-bearing test is a non-empty list."""
+    return all(
+        _is_integer_list_column(split, filter_field)
+        and ("attention_mask" not in split.column_names or _is_integer_list_column(split, "attention_mask"))
+        for split in _splits(dataset)
+    )
+
+
+def _holds_nonzero(lists: pa.ChunkedArray) -> np.ndarray:
+    """Per row, ``any(row)``: ``False`` for an empty or null list, and a null value counts as zero. A row whose first
+    value is nonzero holds one, so only the rows that open on a zero are read value by value."""
+    lengths = pc.fill_null(pc.list_value_length(lists), 0).to_numpy()
+    opened = lengths > 0
+    holds = np.zeros(len(lengths), dtype=bool)
+    holds[opened] = pc.fill_null(pc.list_flatten(pc.list_slice(lists, 0, 1)), 0).to_numpy(zero_copy_only=False) != 0
+    unsure = np.flatnonzero(opened & ~holds)
+    if unsure.size:  # an empty take still costs a few Arrow calls per batch: a row holds one if not all are zero
+        values = pc.fill_null(pc.list_flatten(lists.take(unsure)), 0).to_numpy(zero_copy_only=False)
+        zero_rows = np.searchsorted(np.cumsum(lengths[unsure]), np.flatnonzero(values == 0), side="right")
+        holds[unsure] = np.bincount(zero_rows, minlength=unsure.size) < lengths[unsure]
+    return holds
+
+
+def valid_example_mask(batch: pa.Table, filter_field: str = "input_ids") -> np.ndarray:
+    """:func:`is_valid_example` for each row of a batch :func:`is_batch_judgeable` accepts, read off its Arrow list
+    offsets."""
+    lengths = pc.list_value_length(batch.column(filter_field))
+    keep = pc.fill_null(pc.greater(lengths, 0), False).to_numpy(zero_copy_only=False)
+    if "attention_mask" in batch.column_names:
+        mask = batch.column("attention_mask")
+        keep &= pc.is_null(mask).to_numpy(zero_copy_only=False) | _holds_nonzero(mask)
+    return keep
+
+
+def has_rejected_rows(dataset: Dataset | DatasetDict, filter_field: str = "input_ids") -> bool:
+    """Whether :func:`is_valid_example` rejects any row of a dataset :func:`is_batch_judgeable` accepts, judged
+    :data:`_JUDGED_BATCH_ROWS` rows at a time up to the first it rejects."""
+    for split in _splits(dataset):
+        columns = [column for column in (filter_field, "attention_mask") if column in split.column_names]
+        batches = split.select_columns(columns).with_format("arrow").iter(batch_size=_JUDGED_BATCH_ROWS)
+        if not all(valid_example_mask(batch, filter_field).all() for batch in batches):
+            return True
+    return False
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:

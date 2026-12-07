@@ -21,11 +21,20 @@ from halo.data.completion_spans import (
     resolve_span_bounds,
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
-from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
-from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
-from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
+from halo.data.pipeline.coordinated_map import (
+    coordinated_filter_rejected_rows,
+    coordinated_map,
+    resolve_map_num_proc,
+)
+from halo.data.pipeline.rejected_rows import report_rejected_rows
+from halo.data.pipeline.text_rows import (
+    build_chat_row_processor,
+    build_text_batch_processor,
+    text_byte_lengths,
+    text_render_kwargs,
+)
 from halo.data.pipeline.vlm_rows import build_vlm_history
-from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.metadata import PreprocessingConfig, is_chat_bake
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
 from halo.data.vlm_render import (
     VLM_GRID_COLUMNS,
@@ -114,11 +123,8 @@ def _drop_rejected_rows(
 ) -> Dataset:
     """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
     original_len = len(tokenized)
-    tokenized = coordinated_filter(
-        tokenized,
-        is_valid_example,
-        desc=f"filtering {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
+    tokenized = coordinated_filter_rejected_rows(
+        tokenized, desc=f"filtering {split_name}", num_proc=resolve_map_num_proc(config.num_proc)
     )
     filtered_len = len(tokenized)
 
@@ -154,23 +160,26 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
 
 def _row_processor(
     config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None
-) -> Callable:
-    """A packed raw-text artifact leaves the overflow to the strategy."""
+) -> tuple[Callable, bool]:
+    """The tokenizing map and whether it maps a batch per call: raw text a batch of documents at a time, a conversation
+    a row. A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
-        return build_text_row_processor(
+        process = build_text_batch_processor(
             tokenizer=tokenizer,
             max_length=config.max_length,
             text_field=config.text_field,
             append_eos=config.append_eos,
             truncate=not config.pack_sequences,
         )
-    return build_chat_row_processor(
+        return process, True
+    process = build_chat_row_processor(
         tokenizer=tokenizer,
         max_length=config.max_length,
         add_generation_prompt=False,
         eos_token_ids=eos_token_ids,
         **text_render_kwargs(config),
     )
+    return process, False
 
 
 def _bake_labels(
@@ -226,16 +235,23 @@ def tokenize_dataset(
     Refuses ``reasoning_effort_field`` under a template that renders no level, as run setup does, since a run training
     the baked rows renders none of them."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
-    tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
+    # A raw-text bake reads the per-document encoder alone.
+    tokenizer = resolve_tokenizer_backend(
+        tokenizer, config.tokenizer_backend, hf_call=is_chat_bake(config.mode, config.is_vlm)
+    )
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    process_rows, batched = _row_processor(config, tokenizer, eos_token_ids)
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        process_rows,
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
+        # A document's encode costs about its length in bytes, so equal-row shards of unequal text finish apart.
+        row_weights=text_byte_lengths(dataset, config.text_field) if config.mode == "text" else None,
+        batched=batched,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
     )

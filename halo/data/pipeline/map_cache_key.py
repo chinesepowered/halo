@@ -18,6 +18,7 @@ from transformers import ProcessorMixin
 
 from halo.data.pipeline import map_column_types
 from halo.log import warn_once
+from halo.model_loading.tokenizer_backend import serialized_tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +37,6 @@ _JSON_COLUMN_TYPING_ID = hashlib.md5("".join(inspect.getsource(map_column_types)
 
 # Anything else takes the one-time skip warning.
 _SCALAR_TYPES = (str, int, float, bool, type(None))
-
-# Per-call state a fast tokenizer's serialized backend carries (any call with ``truncation=``/``padding=``
-# rewrites it): hashed, it would key on the last call and split the writer rank from its peers.
-_MUTABLE_BACKEND_STATE_KEYS = ("padding", "truncation")
 
 _unfingerprintable_warned: set[tuple[str, str]] = set()
 
@@ -85,16 +82,15 @@ def _template_sig(chat_template: Any) -> str | None:
 
 
 def _tokenizer_content_sig(val: Any) -> str | None:
-    """Content hash of what a tokenizer does to text: its fast backend's state minus the per-call keys, else its
-    vocab. ``None`` when neither is readable, warned once per type when reading raised: the ``name_or_path``
-    fallback then misses the cache on every resume leg and reuses it across a same-path content change."""
+    """Content hash of what a tokenizer does to text: its fast backend's serialized state with the per-call truncation
+    and padding cleared, else its vocab. ``None`` when neither is readable, warned once per type when reading raised:
+    the ``name_or_path`` fallback then misses the cache on every resume leg and reuses it across a same-path content
+    change."""
     try:
-        backend = getattr(val, "backend_tokenizer", None)
-        if backend is not None:
-            state = json.loads(backend.to_str())
-            for key in _MUTABLE_BACKEND_STATE_KEYS:
-                state.pop(key, None)
-            return hashlib.md5(json.dumps(state, sort_keys=True).encode()).hexdigest()[:16]
+        if getattr(val, "backend_tokenizer", None) is not None:
+            # Truncation and padding stay out: a call rewrites them, so hashed they would split the writer rank from
+            # its peers.
+            return hashlib.md5(serialized_tokenizer(val).encode()).hexdigest()[:16]
         get_vocab = getattr(val, "get_vocab", None)
         if callable(get_vocab):
             return hashlib.md5(json.dumps(sorted(get_vocab().items())).encode()).hexdigest()[:16]
@@ -124,15 +120,17 @@ def _leaf_tokenizer_identity(val: Any) -> str | None:
     vocab_size = getattr(val, "vocab_size", None)
     if name_or_path is None and vocab_size is None:
         return None
+    content = _tokenizer_content_sig(val)
     try:
-        length = len(val)
+        # The content hash holds every token, added ones included, so only a tokenizer without one keys on its length.
+        length = len(val) if content is None else None
     except TypeError:
         length = None
     specials = ":".join(
         str(getattr(val, attr, None))
         for attr in ("bos_token_id", "eos_token_id", "pad_token_id", "padding_side", "truncation_side")
     )
-    source = _tokenizer_content_sig(val) or name_or_path
+    source = content or name_or_path
     return f"{type(val).__name__}:{source}:{vocab_size}:{length}:{_template_sig(getattr(val, 'chat_template', None))}:{specials}"
 
 

@@ -9,6 +9,7 @@ import os
 import tempfile
 from typing import get_args
 
+import datasets
 import numpy as np
 import pytest
 from datasets import Dataset
@@ -132,6 +133,7 @@ def test_wrapped_rows_carry_the_lengths_of_their_documents(documents, tmp_path, 
     """Each row's ``seq_lengths`` sum to its length and cut the row exactly where its source documents end, so the
     packing collator isolates them."""
     monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "cache"))
+    monkeypatch.delattr(datasets.arrow_dataset.mp, "Pool")  # the fork tree maps the batches: a pool would raise
     packed = _rows(coordinated_pack(documents, _SEQ_LENGTH, "wrapped", num_proc=2))
     row_lengths = packed["seq_lengths"]
     assert [sum(pieces) for pieces in row_lengths] == [len(ids) for ids in packed["input_ids"]]

@@ -1,12 +1,15 @@
 #!/usr/bin/env python
-"""A multi-worker coordinated map or filter pickles its callable once (``datasets`` does per worker task, about a
-second each for a captured tokenizer) and writes what a single-process run writes. The cache name comes from the
-bare callable, so ranks at different worker counts name one file."""
+"""A multi-worker coordinated map or filter pickles its callable at most once (``datasets`` does per worker task, about
+a second each for a captured tokenizer), and not at all for workers forked from the process holding it, and writes
+what a single-process run writes. The cache name comes from the bare callable, so ranks at different worker counts
+name one file."""
 
 import functools
 import json
 import os
 
+import datasets
+import multiprocess
 import pytest
 from accelerate import PartialState
 from datasets import Dataset, DatasetDict
@@ -21,6 +24,9 @@ _ROWS = Dataset.from_dict({"x": list(range(32))})
 _WORKERS = 4
 
 _RANKS = 2
+
+# A forked worker pool reads the map's state from inherited memory; under another start method it is pickled once.
+_WORKER_POOL_PICKLES = 0 if multiprocess.get_context().get_start_method() == "fork" else 1
 
 # Each rank its own node on its own storage.
 _PER_NODE_ENV = {"LOCAL_RANK": "0", "LOCAL_WORLD_SIZE": "1", "DIST_SHARED_FILESYSTEM": "0"}
@@ -41,6 +47,10 @@ class _CountedState:
 
 def _scaled(batch, indices, state):
     return {"y": [x * state.scale + i for x, i in zip(batch["x"], indices, strict=True)]}
+
+
+def _scaled_alone(batch, state):
+    return {"y": [x * state.scale for x in batch["x"]]}
 
 
 def _divisible(row, state):
@@ -76,8 +86,13 @@ def _isolated_cache(monkeypatch, tmp_path):
     _CountedState.pickles = 0
 
 
-@pytest.mark.parametrize("num_proc", [1, _WORKERS])
-def test_a_map_pickles_its_state_once_whatever_the_worker_count(num_proc):
+@pytest.mark.parametrize(("num_proc", "start_method"), [(1, None), (_WORKERS, None), (_WORKERS, "spawn")])
+def test_a_map_pickles_its_state_at_most_once_whatever_the_worker_count(monkeypatch, num_proc, start_method):
+    """In process ``datasets`` pickles it for the fingerprint; a worker pool never pickles it per task, and one whose
+    workers would not inherit the parent's memory carries the one pickle in every task."""
+    if start_method:
+        context = multiprocess.get_context(start_method)
+        monkeypatch.setattr(coordination.multiprocess, "get_context", lambda: context)
     mapped = coordinated_map(
         _ROWS,
         _scaled,
@@ -89,17 +104,17 @@ def test_a_map_pickles_its_state_once_whatever_the_worker_count(num_proc):
         fn_kwargs={"state": _CountedState(3)},
     )
     assert mapped["y"] == [3 * x + x for x in _ROWS["x"]]
-    assert _CountedState.pickles == 1
+    assert _CountedState.pickles == (1 if num_proc == 1 or start_method else _WORKER_POOL_PICKLES)
 
 
-def test_every_split_of_a_dataset_dict_shares_the_one_pickle():
+def test_every_split_of_a_dataset_dict_shares_the_callable():
     splits = DatasetDict({"train": _ROWS, "test": _ROWS.select(range(8))})
     filtered = coordinated_filter(
         splits, _divisible, desc="divisible", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(4)}
     )
     assert filtered["train"]["x"] == [x for x in _ROWS["x"] if x % 4 == 0]
     assert filtered["test"]["x"] == [0, 4]
-    assert _CountedState.pickles == 1
+    assert _CountedState.pickles == _WORKER_POOL_PICKLES
 
 
 def _rows_and_names(result: Dataset | DatasetDict) -> tuple:
@@ -165,19 +180,21 @@ def test_the_cache_name_enters_the_fingerprint_datasets_takes():
     assert copied[0].cache_files != copied[1].cache_files
 
 
-def _scale_on_rank(rank: int, out_dir: str, per_node: bool) -> None:
+def _scale_on_rank(rank: int, out_dir: str, per_node: bool, with_indices: bool) -> None:
     """Map on this rank, from its node's cache dir under per-node storage; record the rows, name and pickles."""
     PartialState()
+    if not with_indices:  # a map that reads no row index writes its shards in the fork tree: a pool would raise
+        del datasets.arrow_dataset.mp.Pool
     if per_node:
         os.environ["HF_DATASETS_CACHE"] = os.path.join(out_dir, f"node-{rank}")
     mapped = coordinated_map(
         _ROWS,
-        _scaled,
+        _scaled if with_indices else _scaled_alone,
         desc="ranks",
         num_proc=_WORKERS,
         batched=True,
         batch_size=5,
-        with_indices=True,
+        with_indices=with_indices,
         fn_kwargs={"state": _CountedState(3)},
     )
     record = {"y": list(mapped["y"]), "name": getattr(mapped, CACHE_KEY_ATTR), "pickles": _CountedState.pickles}
@@ -185,25 +202,30 @@ def _scale_on_rank(rank: int, out_dir: str, per_node: bool) -> None:
         json.dump(record, fh)
 
 
+@pytest.mark.parametrize("with_indices", [True, False], ids=["datasets-pool", "fork-tree"])
 @pytest.mark.parametrize("per_node", [False, True], ids=["shared-filesystem", "per-node-storage"])
-def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path, per_node):
-    """Every rank, writing or reading, pickles the state once and ends on the rows and cache name one process
-    writes without workers."""
+def test_every_rank_holds_the_single_process_rows_under_its_cache_name(tmp_path, per_node, with_indices):
+    """Every rank, writing or reading, pickles the state as a worker pool does (``_WORKER_POOL_PICKLES``) and ends on
+    the rows and cache name one process writes without workers."""
     reference = coordinated_map(
         _ROWS,
-        _scaled,
+        _scaled if with_indices else _scaled_alone,
         desc="ranks",
         num_proc=1,
         batched=True,
         batch_size=5,
-        with_indices=True,
+        with_indices=with_indices,
         fn_kwargs={"state": _CountedState(3)},
     )
     env = {"HF_DATASETS_CACHE": str(tmp_path / "shared"), **(_PER_NODE_ENV if per_node else {})}
-    run_gloo_ranks(_scale_on_rank, _RANKS, str(tmp_path), per_node, env=env)
+    run_gloo_ranks(_scale_on_rank, _RANKS, str(tmp_path), per_node, with_indices, env=env)
     for rank in range(_RANKS):
         record = json.loads((tmp_path / f"rank-{rank}.json").read_text())
-        assert record == {"y": list(reference["y"]), "name": getattr(reference, CACHE_KEY_ATTR), "pickles": 1}
+        assert record == {
+            "y": list(reference["y"]),
+            "name": getattr(reference, CACHE_KEY_ATTR),
+            "pickles": _WORKER_POOL_PICKLES,
+        }
 
 
 @pytest.mark.parametrize(
@@ -223,6 +245,16 @@ def test_a_coroutine_function_keeps_its_async_path(monkeypatch, load_rank, opera
     monkeypatch.setattr(coordination, "is_fs_load_rank", lambda: load_rank)
     monkeypatch.setattr(coordination, "get_local_world_size", lambda: 2 * _WORKERS)
     assert operation(_ROWS, fn, desc="async", num_proc=_WORKERS)[column] == expected
+
+
+def test_a_failed_map_releases_its_callable():
+    """A second run fails on its own row again, a modulo by zero, not on the callable the first would have left
+    registered."""
+    for _ in range(2):
+        with pytest.raises(ZeroDivisionError):
+            coordinated_map(
+                _ROWS, _divisible, desc="release", num_proc=_WORKERS, fn_kwargs={"state": _CountedState(0)}
+            )
 
 
 if __name__ == "__main__":
