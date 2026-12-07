@@ -21,7 +21,7 @@ use_liger_kernel: false               # Liger has no applier for this class; on,
 # --- Dataset ---
 # The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
 dataset:
-- chinesepowered-nelson/halo-grounded-cite-or-abstain:ministral_grpo
+- chinesepowered-halo/halo-grounded-cite-or-abstain:ministral_grpo
 test_size: 0.03                       # a few held-out groups for the eval loss
 
 # --- LoRA ---

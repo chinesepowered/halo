@@ -19,7 +19,7 @@ attn_implementation: eager
 # --- Dataset ---
 # The published rows this pass trained on; hfjobs_grpo.py's --data trains on other rows through a copy of this file.
 dataset:
-- chinesepowered-nelson/halo-grounded-cite-or-abstain:gpt-oss_grpo_pass2
+- chinesepowered-halo/halo-grounded-cite-or-abstain:gpt-oss_grpo_pass2
 reasoning_effort_field: reasoning_effort   # the rows' level, "low", as the eval renders it
 test_size: 0.03                       # a few held-out groups for the eval loss
 

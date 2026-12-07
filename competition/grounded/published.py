@@ -1,6 +1,6 @@
 """Where this entry's data is published: the Hugging Face dataset and the revision every pinned default reads."""
 
-DATASET_REPO = "chinesepowered-nelson/halo-grounded-cite-or-abstain"
+DATASET_REPO = "chinesepowered-halo/halo-grounded-cite-or-abstain"
 DATASET_REVISION = "77c1a0520943db395402d47a0991d04abde06067"
 
 

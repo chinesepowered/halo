@@ -3,7 +3,7 @@
 A model answers a question from one to five web pages published after its release. It ends every sentence with the
 ids of the passages that support it, or it replies with one fixed sentence when the pages do not hold the answer.
 This folder builds the data, trains the LoRA adapters with Halo, and scores them. The published data is the
-Hugging Face dataset `chinesepowered-nelson/halo-grounded-cite-or-abstain`, pinned by revision in `published.py`.
+Hugging Face dataset `chinesepowered-halo/halo-grounded-cite-or-abstain`, pinned by revision in `published.py`.
 
 ## Score a model
 
