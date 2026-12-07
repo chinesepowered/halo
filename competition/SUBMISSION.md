@@ -42,12 +42,12 @@ General skills show no clear drop (below -2 paired SE) and zero abstentions on 5
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gemma4-26b-a4b-grounded-lora.yaml --tools_field=tools
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (32 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model google/gemma-4-26B-A4B-it --latency-probe 20 --adapter chinesepowered-nelson/gemma4-26b-a4b-cite-or-abstain`.
+Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (32 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model google/gemma-4-26B-A4B-it --latency-probe 20 --adapter chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain`.
 Run inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token. Without `--adapter` it scores the base model. Training is `finetune.command` in `halo:hopper-1.3.0`.
 
 ## What it builds on
 
-Halo and the third-party models, data and services the writeup lists with licenses: Gemma 4 26B-A4B, GLM-5.3 on Baseten, gpt-4.1-mini, Firecrawl, Tulu 3, Hermes function calling v1, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-gemma.html.
+Halo and the third-party models, data and services the writeup lists with licenses: Gemma 4 26B-A4B, GLM-5.3 on Baseten, gpt-4.1-mini, Firecrawl, Tulu 3, Hermes function calling v1, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-gemma.html.
 
 ## Limits
 
