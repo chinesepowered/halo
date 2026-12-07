@@ -1,5 +1,5 @@
 ✓ Initialized. View run at 
-https://modal.com/apps/nelson-uw/main/ap-4oxMUzYx2TGSnqyq5P8Gul
+https://modal.com/apps/<workspace>/main/ap-4oxMUzYx2TGSnqyq5P8Gul
 ✓ Created objects.
 ├── ✓ Uploaded 
 │   /tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftm
@@ -528,4 +528,4 @@ correct_unanswerable          97.2      94.4      95.8        95.8 ± 1.4
 Stopping app - local entrypoint completed.
 Runner terminated.
 ✓ App completed. View run at 
-https://modal.com/apps/nelson-uw/main/ap-4oxMUzYx2TGSnqyq5P8Gul
+https://modal.com/apps/<workspace>/main/ap-4oxMUzYx2TGSnqyq5P8Gul
