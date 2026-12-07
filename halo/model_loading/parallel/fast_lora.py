@@ -1,10 +1,4 @@
-"""Fast zero-allocation fused forward/backward for frozen-base PEFT LoRA Linear layers.
-
-Replaces PEFT's Python-heavy ``lora.Linear.forward`` with a single ``torch.autograd.Function``
-that fuses ``base_out + scaling * (x @ A.T @ B.T)`` via ``addmm_`` in forward and
-``g @ W_base + (scaling * g @ B) @ A`` via ``addmm_`` in backward, avoiding intermediate
-``[T, out]`` and ``[T, in]`` allocations and per-call Python adapter dispatch.
-"""
+"""Fused zero-allocation forward/backward for frozen-base PEFT LoRA Linear layers."""
 
 from __future__ import annotations
 

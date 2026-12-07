@@ -321,26 +321,26 @@ def head_token_ce_sum(model: nn.Module, *, fused: bool) -> Callable[..., torch.T
 
 
 def install_fused_head_loss_forward(model: nn.Module) -> bool:
-    """Wrap ``base.forward`` to score text-only training steps with :func:`fused_head_ce_sum`, avoiding
+    """Wrap ``model.forward`` to score text-only training steps with :func:`fused_head_ce_sum`, avoiding
     materializing ``[B, S, V]`` logits for composite or softcapped models (e.g. Muse Glimmer, Inkling 2, Gemma 4)
     that Liger's causal-LM applier does not fuse. Returns True if installed."""
-    base = base_transformers_model(model)
-    if getattr(base, "_halo_fused_head_loss_installed", False):
+    model = base_transformers_model(model)
+    if getattr(model, "_halo_fused_head_loss_installed", False):
         return False
-    if getattr(base.forward, "__name__", "") == "lce_forward":
+    if getattr(model.forward, "__name__", "") == "lce_forward":
         return False
-    if not (hasattr(base, "model") and hasattr(base, "lm_head")):
+    if not (hasattr(model, "model") and hasattr(model, "lm_head")):
         return False
     try:
-        score_fn = fused_head_loss(base)
+        score_fn = fused_head_loss(model)
     except FusedHeadLossUnavailable:
         return False
 
-    orig_forward = base.forward
-    backbone_sig = inspect.signature(base.model.forward)
+    orig_forward = model.forward
+    backbone_sig = inspect.signature(model.model.forward)
     backbone_params = set(backbone_sig.parameters)
     accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in backbone_sig.parameters.values())
-    cache_name = resolve_cache_name(base.model.forward)
+    cache_name = resolve_cache_name(model.model.forward)
 
     def _fused_head_forward(self, *args, **kwargs):
         labels = kwargs.get("labels")
@@ -420,6 +420,6 @@ def install_fused_head_loss_forward(model: nn.Module) -> bool:
             router_logits=getattr(outputs, "router_logits", None),
         )
 
-    base.forward = types.MethodType(_fused_head_forward, base)
-    base._halo_fused_head_loss_installed = True
+    model.forward = types.MethodType(_fused_head_forward, model)
+    model._halo_fused_head_loss_installed = True
     return True
