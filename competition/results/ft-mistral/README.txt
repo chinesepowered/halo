@@ -404,5 +404,5 @@ GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT ad
     to -39.2; stopped abstaining) = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo_p1.json.
   - pass 1b (394 groups, 175 guard vs 174 trap, 1,576 rows): grounded 59.7 vs SFT 91.0 in same job (-31.2, 95% CI -34.8
     to -27.6; answered traps) = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo_p1b.json.
-- Hub ID check: scoring published chinesepowered-nelson/ministral-3-8b-cite-or-abstain (revision 95b48129) on Modal via
+- Hub ID check: scoring published chinesepowered-halo/ministral-3-8b-cite-or-abstain (revision 95b48129) on Modal via
   ops/hub_check_modal.py at seed 0 gave 93.7239 on 581 items (vs 93.6087 for seed 0 in mistral-grpo-p1c-eval).
