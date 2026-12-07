@@ -365,6 +365,10 @@ def install_fused_head_loss_forward(model: nn.Module) -> bool:
         ):
             return orig_forward(*args, **kwargs)
 
+        input_ids = kwargs.get("input_ids")
+        if input_ids is not None and input_ids.numel() < 2048:
+            return orig_forward(*args, **kwargs)
+
         num_items_in_batch = kwargs.get("num_items_in_batch")
         backbone_kwargs = {
             k: v

@@ -429,6 +429,7 @@ def main():
     if (
         getattr(sft_config, "use_liger_kernel", False)
         and getattr(sft_config, "liger_kernel_config", None) is None
+        and getattr(sft_config, "gradient_checkpointing", False)
         and not is_vlm_checkpoint
         and checkpoint_config is not None
         and parallelism_config.world_size == 1
