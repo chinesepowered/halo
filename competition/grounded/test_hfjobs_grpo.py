@@ -16,10 +16,12 @@ RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded.yaml"
 PASS2_RECIPE = "competition/grounded/offline-grpo-inkling2-mini-grounded-pass2.yaml"
 GPT_OSS_RECIPE = "competition/grounded/offline-grpo-gpt-oss-20b-grounded.yaml"
 GPT_OSS_PASS2_RECIPE = "competition/grounded/offline-grpo-gpt-oss-20b-grounded-pass2.yaml"
+MINISTRAL_RECIPE = "competition/grounded/offline-grpo-ministral3-8b-grounded.yaml"
 # The recipes the job trains, each with the SFT recipe of the adapter it continues.
 SFT_RECIPES = {
     RECIPE: "competition/grounded/sft-inkling2-mini-grounded-lora.yaml",
     GPT_OSS_RECIPE: "competition/grounded/sft-gpt-oss-20b-grounded-lora.yaml",
+    MINISTRAL_RECIPE: "competition/grounded/sft-ministral3-8b-grounded-lora.yaml",
 }
 
 

@@ -171,6 +171,30 @@ def test_timeouts_read_as_seconds():
         hf_runs.timeout_seconds("2 hours")
 
 
+class _Hub:
+    """The two hub calls runs_repo makes: the token's account, and whether a dataset exists."""
+
+    def __init__(self, existing):
+        self.existing = existing
+
+    def whoami(self):
+        return {"name": "me"}
+
+    def repo_exists(self, repo, repo_type):
+        return repo_type == "dataset" and repo in self.existing
+
+
+def test_the_runs_dataset_is_the_accounts_unless_the_environment_names_another(monkeypatch):
+    hub = _Hub({"me/halo-kit-runs", "team/halo-kit-runs"})
+    monkeypatch.delenv(hf_runs.RUNS_REPO_ENV, raising=False)
+    assert hf_runs.runs_repo(hub) == "me/halo-kit-runs"
+    monkeypatch.setenv(hf_runs.RUNS_REPO_ENV, "team/halo-kit-runs")
+    assert hf_runs.runs_repo(hub) == "team/halo-kit-runs"
+    monkeypatch.setenv(hf_runs.RUNS_REPO_ENV, "team/missing")
+    with pytest.raises(SystemExit, match="team/missing does not exist"):
+        hf_runs.runs_repo(hub)
+
+
 def test_a_modal_launch_hands_the_token_only_through_the_cli_environment(monkeypatch):
     seen = {}
 
