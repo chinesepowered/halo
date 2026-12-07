@@ -26,7 +26,7 @@ attn_implementation: eager
 # --- Dataset ---
 # The published rows this run trained on; a launcher's --data trains on other rows through a copy of this file.
 dataset:
-- chinesepowered-nelson/halo-grounded-cite-or-abstain:gpt-oss_sft
+- chinesepowered-halo/halo-grounded-cite-or-abstain:gpt-oss_sft
 conversation_field: messages
 reasoning_effort_field: reasoning_effort
 test_size: 0.02                       # a held-out slice of the training documents' rows, for the eval loss only

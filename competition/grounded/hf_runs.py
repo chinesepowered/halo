@@ -1,4 +1,5 @@
-"""Runs on HuggingFace Jobs or Modal, on the private dataset `<account>/halo-kit-runs` that holds them: the checkout
+"""Runs on HuggingFace Jobs or Modal, on the private dataset that holds them (`<account>/halo-kit-runs`, or the repo
+that GROUNDED_RUNS_REPO names, such as an organization's): the checkout
 uploaded once per content (trees/grounded-<digest>.tar.gz), each run's inputs and results under runs/<label>/, and
 the HF jobs' status, logs, cost and cancel. A job gets the token only as its secret; hf_job.py drops it before any
 step runs, so model downloads inside a job are anonymous. A launcher's --backend modal runs the same job through
@@ -39,6 +40,8 @@ _SKIPPED_PARTS = frozenset({".git", "__pycache__", ".ruff_cache", ".pytest_cache
 MODAL_GPUS = {"h200": "H200", "h100": "H100"}
 # The environment variable that hands the token to the modal CLI, which reads it into the call's secret.
 MODAL_TOKEN_ENV = "GROUNDED_HF_TOKEN"
+# The environment variable that names the runs dataset (`<namespace>/<name>`) when it is not the token account's own.
+RUNS_REPO_ENV = "GROUNDED_RUNS_REPO"
 _TIMEOUT_UNITS = {"s": 1, "m": 60, "h": 3600}
 # Runs inside the job: fetch the tree, then hand over to its hf_job.py, which reads the same RUN_SPEC.
 BOOTSTRAP = """\
@@ -68,8 +71,9 @@ def account(api: HfApi) -> str:
 
 
 def runs_repo(api: HfApi) -> str:
-    """The account's private runs dataset; raises when it does not exist, as this module never creates a repo."""
-    repo = f"{account(api)}/{REPO_NAME}"
+    """The private runs dataset: the one GROUNDED_RUNS_REPO names, else the token account's. Raises when it does not
+    exist, as this module never creates a repo."""
+    repo = os.environ.get(RUNS_REPO_ENV) or f"{account(api)}/{REPO_NAME}"
     if not api.repo_exists(repo, repo_type="dataset"):
         raise SystemExit(f"the dataset {repo} does not exist; it holds every run, so create it (private) first")
     return repo
