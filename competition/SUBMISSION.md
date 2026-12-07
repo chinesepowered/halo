@@ -39,12 +39,13 @@ their passages, against 2.4% for the base at low and 1.4% at high.
 ## How to reproduce
 
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=checkpoints/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft-v2/checkpoint-81 --output_dir /tmp/run/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=checkpoints/grpo-v2 --model_name_or_path=/tmp/run/merged && python competition/grounded/concat_lora.py --first checkpoints/sft-v2/checkpoint-81 --second checkpoints/grpo-v2/checkpoint-39 --out checkpoints/v2-grpo
+export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=checkpoints/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft-v2/checkpoint-81 --output_dir checkpoints/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=checkpoints/grpo-v2 --model_name_or_path=checkpoints/merged && python competition/grounded/concat_lora.py --first checkpoints/sft-v2/checkpoint-81 --second checkpoints/grpo-v2/checkpoint-39 --out checkpoints/v2-grpo
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (105 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`.
+Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`.
 It runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, with no key; in our jobs the adapter run
 took 504 s and the base run 305 s, model load included. Run it again without `--adapter` for the base model.
+Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root; its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `checkpoints/v2-grpo`, which `--adapter checkpoints/v2-grpo` scores.
 
 ## What it builds on
 
