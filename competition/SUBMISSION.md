@@ -41,12 +41,12 @@ Over the SFT adapter in one job the gain is +2.1, 95% interval +0.1 to +4.2, a t
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-gpt-oss-20b-grounded-lora.yaml --output_dir=checkpoints/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft/checkpoint-75 --output_dir /tmp/run/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-gpt-oss-20b-grounded.yaml --output_dir=checkpoints/grpo-pass1 --model_name_or_path=/tmp/run/merged && python3 competition/grounded/concat_lora.py --first checkpoints/sft/checkpoint-75 --second checkpoints/grpo-pass1 --out checkpoints/fold-pass1 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/fold-pass1 --output_dir /tmp/run/merged-pass2 --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-gpt-oss-20b-grounded-pass2.yaml --output_dir=checkpoints/grpo-pass2 --model_name_or_path=/tmp/run/merged-pass2 && python3 competition/grounded/concat_lora.py --first checkpoints/fold-pass1 --second checkpoints/grpo-pass2 --out checkpoints/fold-pass2
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (145 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model openai/gpt-oss-20b --latency-probe 20 --adapter chinesepowered-nelson/gpt-oss-20b-cite-or-abstain`.
+Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (145 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model openai/gpt-oss-20b --latency-probe 20 --adapter chinesepowered-halo/gpt-oss-20b-cite-or-abstain`.
 Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base. Each side took at most 4 minutes on one H200. Training is `finetune.command` in `halo:hopper-1.3.0`.
 
 ## What it builds on
 
-Nothing beyond Halo and the third-party models, data and services the writeup lists: gpt-oss-20b, GLM-5.3 and DeepSeek-V4-Pro on Baseten and Nebius, gpt-4.1-mini, Firecrawl, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-nelson-halo-cite-or-abstain.static.hf.space/ft-gpt-oss.html.
+Nothing beyond Halo and the third-party models, data and services the writeup lists: gpt-oss-20b, GLM-5.3 and DeepSeek-V4-Pro on Baseten and Nebius, gpt-4.1-mini, Firecrawl, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-gpt-oss.html.
 
 ## Limits
 
