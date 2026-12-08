@@ -1,6 +1,7 @@
 """Inkling 2's patched forwards, on its classes and on Inkling-2-Mini's copies of them: the router and Mini's message
 gates at the run dtype, the compact relative logits ``inkling2_relative_flex`` reads, short convolutions whose taps
-stop at the start of each packed document, and the block and message attention residuals as plain matmuls."""
+stop at the start of each packed document, and the block and message attention residuals as a Triton kernel on CUDA
+(plain matmuls elsewhere)."""
 
 from __future__ import annotations
 
@@ -13,9 +14,16 @@ import torch.nn.functional as F
 import transformers.models.inkling2.modeling_inkling2 as inkling2_modeling
 import transformers.models.inkling2_loop.modeling_inkling2_loop as inkling2_loop_modeling
 
+from halo.kernels.attention_residual import (
+    MAX_BLOCKS,
+    MAX_QUERIES,
+    attention_residual,
+    warm_attention_residual_kernels,
+)
 from halo.models.attention.inkling2_relative_flex import INKLING2_RELATIVE_FLEX
 from halo.models.gradient_checkpointing import patch_layer_forward
 from halo.models.introspection.param_roles import FP32_INTERLAYER_RESIDUAL_ATTR
+from halo.models.kernel_warmups import register_kernel_warmup
 from halo.models.segment_markers import positions_restart
 from halo.models.upstream.upstream_guard import takes_legacy_cache_names, verify_upstream_parameters
 
@@ -45,11 +53,25 @@ def _router_forward(self, hidden_states: torch.Tensor) -> tuple[torch.Tensor, to
     return logits, weights * self.routed_scaling_factor, indices
 
 
+def _uses_residual_kernel(block_states: torch.Tensor, query: nn.Parameter, n_queries: int) -> bool:
+    """Whether :func:`attention_residual` serves this call: on CUDA, within its block and query tiles, with the queries
+    frozen (its backward computes no query gradient)."""
+    return (
+        block_states.is_cuda
+        and not query.requires_grad
+        and block_states.shape[-2] < MAX_BLOCKS
+        and n_queries <= MAX_QUERIES
+    )
+
+
 def _block_attention_residual_forward(self, block_states, partial_block_states):
-    """Each position's queries attend over its block states, as two matmuls and a softmax over the blocks. Under SDPA the
-    memory-efficient kernel's backward holds a gradient tile of a whole query block per position, three times this peak
-    at Inkling-2-Small's width; upstream's attention interface runs the eager attention for this family, the same two
-    matmuls."""
+    """Each position's queries attend over its block states, in the fused kernel where it serves the call, else as two
+    matmuls and a softmax over the blocks. Under SDPA the memory-efficient kernel's backward holds a gradient tile of a
+    whole query block per position, three times this peak at Inkling-2-Small's width; upstream's attention interface
+    runs the eager attention for this family, the same two matmuls."""
+    if _uses_residual_kernel(block_states, self.query, self.query.numel() // block_states.shape[-1]):
+        queries = self.query.float().view(-1, block_states.shape[-1])
+        return attention_residual(block_states, partial_block_states, queries, self.norm.eps).unbind(-2)
     stacked_states = torch.cat([block_states, partial_block_states.unsqueeze(-2)], dim=-2).float()
     stacked_states = self.norm(stacked_states)
     hidden_size = stacked_states.shape[-1]
@@ -81,6 +103,10 @@ def _message_attention_residual_forward(self, block_states, partial_block_states
     """Inkling-2-Mini's messages: a looped layer's four queries (query, key, value, MLP) attend over the previous
     pass's block states, as :func:`_block_attention_residual_forward`. Upstream hands them to the attention interface,
     which under ``inkling2_relative_flex`` would run the toolkit kernel on a call that has no heads."""
+    if _uses_residual_kernel(block_states, self.query, self.query.shape[-2]):
+        return attention_residual(
+            block_states, partial_block_states, self.query[loop_layer_idx].float(), self.norm.eps
+        )
     stacked_states = torch.cat([block_states, partial_block_states.unsqueeze(-2)], dim=-2).float()
     stacked_states = self.norm(stacked_states)
     hidden_size = stacked_states.shape[-1]
@@ -325,6 +351,31 @@ def _patch_module(modeling, prefix: str, decoder_layers: tuple[str, ...]) -> Non
         patch_layer_forward(layer, _decoder_layer_forward(layer.forward))
 
 
+_ATTENTION_RESIDUALS = (
+    inkling2_modeling.Inkling2BlockAttentionResidual,
+    inkling2_loop_modeling.Inkling2LoopBlockAttentionResidual,
+    inkling2_loop_modeling.Inkling2LoopMessageAttentionResidual,
+)
+
+
+def warm_inkling2_kernels(model: nn.Module) -> None:
+    """Compile, on this rank's CUDA device, the residual kernel ``model``'s residuals run once on it, both directions:
+    block states at the run dtype beside a partial state at the run dtype or in fp32, the MLP input's. A loader may
+    still hold the model on CPU, and PEFT freezes the queries only later, so neither gates it. Rank-local, no
+    collective."""
+    if not torch.cuda.is_available():
+        return
+    device = torch.device("cuda", torch.cuda.current_device())
+    run_dtype = model.get_input_embeddings().weight.dtype
+    residuals = set()
+    for module in model.modules():
+        if isinstance(module, _ATTENTION_RESIDUALS):
+            residuals.add((module.query.shape[-1], module.norm.eps))
+    for hidden, eps in sorted(residuals, key=str):
+        for partial_dtype in sorted({run_dtype, torch.float32}, key=str):
+            warm_attention_residual_kernels(device, run_dtype, partial_dtype, hidden, eps)
+
+
 def apply_inkling2_patches() -> None:
     """Inkling 2's and Inkling-2-Mini's modules, each patched once."""
     _patch_module(inkling2_modeling, "Inkling2", ("SlidingDecoderLayer", "FullDecoderLayer"))
@@ -349,3 +400,4 @@ def apply_inkling2_patches() -> None:
     # FSDP2 wrap's forward-input cast would round them to the run dtype at every looped layer, so it is left off.
     for name in ("SlidingLoopDecoderLayer", "FullLoopDecoderLayer"):
         setattr(getattr(inkling2_loop_modeling, f"Inkling2Loop{name}"), FP32_INTERLAYER_RESIDUAL_ATTR, True)
+    register_kernel_warmup(warm_inkling2_kernels)
