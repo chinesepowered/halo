@@ -1,0 +1,29 @@
+{
+ "label": "ministral-retrain-eval",
+ "tree": "trees/grounded-32aa5270035f1ece.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-0b57536e-3c23-8086-765e-827fadad91f6)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 186
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 123
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 353,
+ "failed": false
+}

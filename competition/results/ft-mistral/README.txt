@@ -406,3 +406,19 @@ GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT ad
     to -27.6; answered traps) = bootstrap/bootstrap_ministral-sft-samejob_vs_grpo_p1b.json.
 - Hub ID check: scoring published chinesepowered-halo/ministral-3-8b-cite-or-abstain (revision 95b48129) on Modal via
   ops/hub_check_modal.py at seed 0 gave 93.7239 on 581 items (vs 93.6087 for seed 0 in mistral-grpo-p1c-eval).
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run ministral-retrain-check-r2. It took 2,222 s, the model download
+  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
+  and Inkling retrains ran end to end.
+- retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
+  ministral-sft-rft: the same rows in the same order, 100 steps, every step's token count equal and step 1's loss
+  0.4545 in both; later steps drift apart, since GPU kernels are not deterministic.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run mistral-grpo-p1c, and
+  the retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's default
+  flags and --latency-probe 20: grounded score 93.4 for the shipped adapter and 93.2 for the retrained one, each
+  rounded down from 93.4167 and 93.2265.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.2, 95% interval -0.8 to 0.2 (-0.1902, [-0.7161, 0.2713], each
+  rounded down); the interval includes zero.

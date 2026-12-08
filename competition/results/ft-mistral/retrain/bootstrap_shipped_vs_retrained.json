@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 93.4167215273206,
+   "ours": 93.22653792699877,
+   "difference": -0.19018360032183068,
+   "difference_ci": [
+    -0.7161211896907292,
+    0.2713287605644199
+   ],
+   "base_ci": [
+    90.8941922890327,
+    95.66562698515378
+   ],
+   "ours_ci": [
+    90.70190815242972,
+    95.521776076016
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 93.60873381610708,
+   "ours": 93.53192890059249,
+   "difference": -0.07680491551458601,
+   "difference_ci": [
+    -0.5439323137921442,
+    0.3546099290780095
+   ],
+   "base_ci": [
+    91.12777283394853,
+    95.86987499622563
+   ],
+   "ours_ci": [
+    91.04663834131213,
+    95.75663913976034
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9179327840618163,
+   "ours": 0.9243704324349485,
+   "difference": 0.00643764837313221,
+   "difference_ci": [
+    -0.003798035520910497,
+    0.016459994393233056
+   ],
+   "base_ci": [
+    0.8985708631136022,
+    0.9364227051352534
+   ],
+   "ours_ci": [
+    0.9056795540941617,
+    0.9421475079181649
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 41.23350545037292,
+   "ours": 39.97877223178428,
+   "difference": -1.2547332185886333,
+   "difference_ci": [
+    -1.6855833751223772,
+    -0.8616224951519108
+   ],
+   "base_ci": [
+    40.07304306857172,
+    42.4379735168299
+   ],
+   "ours_ci": [
+    38.88056931884242,
+    41.0853826789879
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/ministral-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/ministral-retrain-eval/retrained/retrained"
+}
