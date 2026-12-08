@@ -98,9 +98,9 @@ result:
     - {label: "grounded score, baseline the untuned Qwen/Qwen3.8-27B with thinking off", baseline: 88.1, value: 97.4}
     - {label: "grounded score, baseline the base with thinking on at low effort (2,545 output tokens per reply)", baseline: 64.4, value: 97.4}
     - {label: "ablation, teacher rows only: grounded score", baseline: 47.3, value: 96.8}
-    - {label: "ablation, teacher rows only: general check math, %", baseline: 94.5, value: 88.4}
-    - {label: "ablation, teacher rows only: general check knowledge, %", baseline: 79.9, value: 75.5}
-    - {label: "ablation, teacher rows only: general check instruction following, %", baseline: 87.5, value: 77.2}
+    - {label: "ablation, teacher rows only: general check math, % (clear drop)", baseline: 94.5, value: 88.4}
+    - {label: "ablation, teacher rows only: general check knowledge, % (clear drop)", baseline: 79.9, value: 75.5}
+    - {label: "ablation, teacher rows only: general check instruction following, % (clear drop)", baseline: 87.5, value: 77.2}
     - {label: "ablation, teacher rows only: general check tool use, %", baseline: 92.8, value: 96.6}
     - {label: "ablation, teacher rows only: general check output tokens per reply", baseline: 358.2, value: 172.5}
     - {label: "fresh items (199, documents of Dec 3-4): grounded score", baseline: 47.0, value: 96.6}

@@ -83,7 +83,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       rounded up
 [9] latency per reply in seconds, one request at a time (lower is better; slower with the adapter)
     baseline 0.17 = qwen-base-4b/off.v2.summary.json run.latency.mean_seconds = 0.1704, rounded down
-    value 0.2 = qwen4b-tuned-replay/tuned.summary.json run.latency.mean_seconds = 0.1965, rounded up
+    value 0.20 = qwen4b-tuned-replay/tuned.summary.json run.latency.mean_seconds = 0.1965, rounded up
 [10] general check, math (GSM8K, 150 items), %
     baseline 94.0 = qwen4b-general-replay/base/metrics.json summary.math.mean x 100 = 94.0000, rounded up
     value 93.5 = qwen4b-general-replay/tuned/metrics.json summary.math.mean x 100 = 93.5556, rounded down
@@ -117,13 +117,13 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [18] ablation, teacher rows only: grounded score
     baseline 47.3 = qwen-base-4b/off.v2.summary.json subsets.all.summary.grounded_score.mean = 47.2076, rounded up
     value 96.8 = qwen4b-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 96.8803, rounded down
-[19] ablation, teacher rows only: general check math, %
+[19] ablation, teacher rows only: general check math, % (clear drop)
     baseline 94.5 = qwen3.5-4b-general/base/metrics.json summary.math.mean x 100 = 94.4444, rounded up
     value 88.4 = qwen3.5-4b-general/tuned/metrics.json summary.math.mean x 100 = 88.4444, rounded down
-[20] ablation, teacher rows only: general check knowledge, %
+[20] ablation, teacher rows only: general check knowledge, % (clear drop)
     baseline 79.9 = qwen3.5-4b-general/base/metrics.json summary.knowledge.mean x 100 = 79.8333, rounded up
     value 75.5 = qwen3.5-4b-general/tuned/metrics.json summary.knowledge.mean x 100 = 75.5000, rounded down
-[21] ablation, teacher rows only: general check instruction following, %
+[21] ablation, teacher rows only: general check instruction following, % (clear drop)
     baseline 87.5 = qwen3.5-4b-general/base/metrics.json summary.instruction_following.mean x 100 = 87.5000,
       rounded up
     value 77.2 = qwen3.5-4b-general/tuned/metrics.json summary.instruction_following.mean x 100 = 77.2222, rounded
