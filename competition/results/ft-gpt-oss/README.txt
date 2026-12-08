@@ -737,3 +737,18 @@ Not staged: run minutes and dollars (the HuggingFace Jobs listing: 14 jobs, 187.
   and 8.6% of bridge; at 5713b61 48.9% of unanswerable), the fresh base's replies (the first fresh job's), the control's
   replies (the runs dataset, read for bootstrap_gptoss-basezero_vs_grpo.json), the Gemma 4 GRPO run that set the caps
   (the ft-gemma entry's runs) and the other families' zero-adapter checks.
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run gptoss-retrain-check-r3. It took 8,154 s, the model download
+  included.
+- retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run gptoss-r2s-sft:
+  the same rows in the same order, 75 steps, every step's token count equal and step 1's loss 0.2352 in both; the loss
+  matches at every logged step.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run gptoss-grpo-p2, and
+  the retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's default
+  flags and --latency-probe 20: grounded score 89.4 for the shipped adapter and 89.1 for the retrained one, each
+  rounded down from 89.4924 and 89.1815.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.4, 95% interval -1.4 to 0.7 (-0.3109, [-1.3987, 0.7471], each
+  rounded down); the interval includes zero.

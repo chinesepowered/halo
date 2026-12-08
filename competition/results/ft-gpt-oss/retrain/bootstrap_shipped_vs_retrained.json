@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 89.49235608221784,
+   "ours": 89.18147904323018,
+   "difference": -0.3108770389876554,
+   "difference_ci": [
+    -1.3986967819099554,
+    0.7471364378468464
+   ],
+   "base_ci": [
+    87.12273406186281,
+    91.62221798110137
+   ],
+   "ours_ci": [
+    86.66788182369086,
+    91.42622416470249
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 91.76358715529223,
+   "ours": 91.0394265232975,
+   "difference": -0.7241606319947351,
+   "difference_ci": [
+    -1.610155415545119,
+    0.10983956044740094
+   ],
+   "base_ci": [
+    89.56980083749468,
+    93.65130613723646
+   ],
+   "ours_ci": [
+    88.75756657978464,
+    93.06773406814993
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9310426237825459,
+   "ours": 0.9293789615495042,
+   "difference": -0.0016636622330417072,
+   "difference_ci": [
+    -0.007561250592685784,
+    0.00391233799517845
+   ],
+   "base_ci": [
+    0.9127861543744705,
+    0.9481734561887593
+   ],
+   "ours_ci": [
+    0.9116974260967394,
+    0.9461840305714312
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 81.02122776821572,
+   "ours": 80.28973034997132,
+   "difference": -0.7314974182444018,
+   "difference_ci": [
+    -2.2002441841421243,
+    0.41483114321878917
+   ],
+   "base_ci": [
+    78.06031144781146,
+    84.18170329670329
+   ],
+   "ours_ci": [
+    77.49058683479998,
+    83.39642907192122
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/gptoss-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/gptoss-retrain-eval/retrained/retrained"
+}

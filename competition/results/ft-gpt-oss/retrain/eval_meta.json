@@ -1,0 +1,29 @@
+{
+ "label": "gptoss-retrain-eval",
+ "tree": "trees/grounded-5a80ec5bc40a9dd6.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-e8ff09bc-7d6d-8e2b-62d2-a9b64ffbb2b6)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 277
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 147
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 432,
+ "failed": false
+}
