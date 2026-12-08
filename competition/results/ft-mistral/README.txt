@@ -408,10 +408,10 @@ GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT ad
   ops/hub_check_modal.py at seed 0 gave 93.7239 on 581 items (vs 93.6087 for seed 0 in mistral-grpo-p1c-eval).
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
-- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run ministral-retrain-check-r2. It took 2,222 s, the model download
-  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
-  and Inkling retrains ran end to end.
+- retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
+  Modal in public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run ministral-retrain-check-r2. It took 2,222 s, the model
+  download included. That run merged into /tmp/run/merged and wrote its checkpoints under checkpoints/; the command
+  now writes everything under /tmp/grounded-train, a form the ft-hf and ft-mistral retrains of Dec 8 ran end to end.
 - retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
   ministral-sft-rft: the same rows in the same order, 100 steps, every step's token count equal and step 1's loss
   0.4545 in both; later steps drift apart, since GPU kernels are not deterministic.
