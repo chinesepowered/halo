@@ -1,0 +1,19 @@
+{
+ "label": "inkling2-retrain-check-r3",
+ "tree": "trees/grounded-aa893a2e6c8f48e6.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-1c13fcd6-d8f8-89f2-8fae-f1ddd38e272b)",
+ "steps": [
+  {
+   "name": "run",
+   "exit_code": 0,
+   "seconds": 10759
+  },
+  {
+   "name": "collect",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 10759,
+ "failed": false
+}

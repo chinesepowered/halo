@@ -682,3 +682,18 @@ Not staged: run minutes and dollars (Modal app start and stop times, Modal's bil
   ac0469a48b5524c4f505ea30d1ce29f5ba325758e1576fd55734811476ea92cd, which match each job's uploaded
   inputs/grpo.jsonl), the launch lines of the GRPO jobs (the notes give them) and the fresh base's replies (the first
   fresh job's).
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run inkling2-retrain-check-r3. It took 10,759 s, the model download
+  included.
+- retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run inkling2-sft-r2:
+  the same rows in the same order, 124 steps, every step's token count equal and step 1's loss 0.2930 in both; the
+  loss matches at every logged step.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run grpo-inkling2-r3p2,
+  and the retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's
+  default flags and --latency-probe 20: grounded score 95.7 for the shipped adapter and 95.3 for the retrained one,
+  each rounded down from 95.7501 and 95.3332.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.5, 95% interval -1.8 to 0.8 (-0.4169, [-1.7677, 0.8374], each
+  rounded down); the interval includes zero.

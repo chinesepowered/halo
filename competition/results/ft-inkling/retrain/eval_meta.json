@@ -1,0 +1,29 @@
+{
+ "label": "inkling2-retrain-eval",
+ "tree": "trees/grounded-aa893a2e6c8f48e6.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-d0747cb7-d4dc-5878-512d-2e8532106678)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 386
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 295
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 687,
+ "failed": false
+}

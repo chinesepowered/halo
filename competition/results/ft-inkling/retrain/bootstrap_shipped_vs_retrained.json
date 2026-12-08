@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 95.75012800819253,
+   "ours": 95.33318703825616,
+   "difference": -0.41694096993637686,
+   "difference_ci": [
+    -1.7676996690800395,
+    0.8374074778448741
+   ],
+   "base_ci": [
+    94.14616016744851,
+    97.20612122108221
+   ],
+   "ours_ci": [
+    93.68861368188216,
+    96.81827297219664
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 96.9680345256382,
+   "ours": 96.3993124131373,
+   "difference": -0.5687221125009074,
+   "difference_ci": [
+    -1.7131194302070398,
+    0.5019593448615817
+   ],
+   "base_ci": [
+    95.48174796518128,
+    98.24588055164116
+   ],
+   "ours_ci": [
+    94.77269115118777,
+    97.81505887537287
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9663338453661034,
+   "ours": 0.9723502304147466,
+   "difference": 0.0060163850486431025,
+   "difference_ci": [
+    0.0005061722003634974,
+    0.011825715374157228
+   ],
+   "base_ci": [
+    0.9554519249094722,
+    0.9765348937199604
+   ],
+   "ours_ci": [
+    0.962829833244159,
+    0.9812270933432437
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 183.76305220883535,
+   "ours": 183.81296615031556,
+   "difference": 0.049913941480213,
+   "difference_ci": [
+    -2.9266100661393657,
+    2.9281781850671336
+   ],
+   "base_ci": [
+    174.4858861502348,
+    193.6662310280027
+   ],
+   "ours_ci": [
+    174.58985655530265,
+    193.53785295127926
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/inkling2-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/inkling2-retrain-eval/retrained/retrained"
+}
