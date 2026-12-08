@@ -5,41 +5,62 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: opt-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507
+- Category (optimization tracks): sft-step-time
+- Reference row (optimization tracks): qwen3-4b-sft-lora-1gpu
+- Best-use tracks: modal
+- Team lead: @chinesepowered
+- Branch of the public fork that holds the final code: opt-hf-combined
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+This combined optimization speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on `Qwen/Qwen3-4B-Instruct-2507` without changing training semantics, batch order, token IDs, or loss.
+
+- Auto fused linear cross-entropy (`scripts/training/sft.py`) enables Liger `fused_linear_cross_entropy` by default for verified model types (`qwen2`, `qwen3`, `qwen3_moe`, `llama`) on single-GPU gradient-checkpointed SFT runs, eliminating `[B, S, 151936]` logits materialization.
+- Fine-grained continuous auto layer checkpointing (`halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, `halo/entrypoints/script.py`) selects exact checkpointed layer counts (`-m`) for packed or uniform-length single-GPU SFT runs, converting saved VRAM directly into uncheckpointed decoder layers.
+- Fused frozen-base LoRA linear autograd (`halo/model_loading/parallel/fast_lora.py`, `halo/model_loading/parallel/peft_setup.py`) fuses eligible single-adapter frozen-base LoRA forward/backward passes via `torch.addmm_` without changing outputs or gradients.
+- Fast tokenization (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`) combines fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Measured on `qwen3-4b-sft-lora-1gpu` across all 12 required points with 3 interleaved repeats per side (100 steps per launch, seed 42) on 1x NVIDIA H200 (141 GiB) on Modal, comparing base `70cd62be9e925056afac9b8fa005bb72573079f8` against combined code commit `e7f8722d3f19a619d5c015efc101d103c1470b18`. Final code commit `460ddee1daffa500b0565181a895570b52b14f63` differs only by behavior-preserving review fixes (SFT test-stub `world_size` guards, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention fixes), confirmed on `460ddee1` at `seq 1k, batch 1` (2736.3 to 4305.2, 1.573x) and `seq 4k, batch 1` (10837.7 to 16258.6, 1.500x) with 3 repeats and 7/7 checks passing.
+
+Geometric mean gain over all 12 points: 1.2567 (+25.67%, 12 of 12 points outside noise, zero slowdowns). Headline `seq 4k, batch 1`: 10353.7 to 16075.5 tokens/s/GPU. Extra measured row `qwen3-4b-tokenization-cpu16` (16 CPU, 3 repeats, 4/4 checks OK): 3950634.9 to 9716972.0 text-tokens/s (2.4596x, +145.96%).
+
+| Point | Base (tokens/s/GPU) | Head (tokens/s/GPU) |
+|---|---:|---:|
+| `seq 1k, batch 1` | 2415.2 | 3743.6 |
+| `seq 1k, batch 32` | 15728.6 | 19181.8 |
+| `seq 2k, batch 1` | 4892.5 | 7763.9 |
+| `seq 2k, batch 32` | 15927.0 | 17379.4 |
+| `seq 4k, batch 1` | 10353.7 | 16075.5 |
+| `seq 4k, batch 16` | 14708.2 | 16005.2 |
+| `seq 8k, batch 1` | 12010.6 | 16837.7 |
+| `seq 8k, batch 8` | 13236.6 | 14325.3 |
+| `seq 16k, batch 1` | 10410.7 | 14268.0 |
+| `seq 16k, batch 4` | 10363.7 | 11161.6 |
+| `seq 32k, batch 1` | 7665.1 | 8979.1 |
+| `seq 32k, batch 2` | 7767.7 | 8311.0 |
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/benchmarks/reference/compare.py measure qwen3-4b-sft-lora-1gpu --point 4096x1
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run on 1x H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on the base commit and on this checkout (~3 minutes per launch).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Halo's `competition` branch (`70cd62be9e925056afac9b8fa005bb72573079f8`) and its bundled Liger Kernel (`LigerFusedLinearCrossEntropyFunction`).
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (`world_size == 1`) text-only SFT runs with `gradient_checkpointing` enabled, skipping multimodal batches, TP/PP/CP modes, explicit `every_n_layers` overrides, and unverified model types. Fast LoRA falls back to stock PEFT on `DTensor`/tensor subclasses or mismatched dtypes.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @chinesepowered, 2026-12-02
