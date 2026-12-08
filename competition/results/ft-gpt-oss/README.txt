@@ -339,17 +339,21 @@ result.points (manifest value = unrounded source value, rounded as stated)
       rounded up
     value 228.7 = general/gptoss-grpo-p2-general/tuned/metrics.json summary.mean_output_tokens.mean = 228.7321, rounded
       down
-[51] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0,
-  baseline the base (lower is better)
+[51] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base (lower is better); 40 of the base's 79 unsupported sentences are in its 40 answers that cite in full-width brackets, which the scorer does not read, and in answers that cite a passage the base has 10.0% unsupported and the tuned model 10.1%
     baseline 18.2 = judge-nebius/base_report.json
       runs.default/gpt-oss-20b.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 18.2448, rounded down
     value 10.5 = judge-nebius/entry-grpo_report.json runs.cand/cand.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported
       x 100 = 10.4651, rounded up
-[52] attribution judge, ablation: the SFT adapter's own eval run, baseline the base (lower is better)
+    label: 40 of the base's 79 unsupported sentences in its 40 answers that cite in full-width brackets; in answers
+      that cite a passage 10.0 (down from 10.0257) for the base against 10.1 (up from 10.0467) for the tuned model =
+      writeup_counts.py, which joins the judge's verdicts in judge-nebius/ to each run's seed-0 replies by item id
+[52] attribution judge, ablation: the SFT adapter's own eval run, baseline the base (lower is better); in answers that cite a passage the base has 10.0% unsupported and the SFT adapter 9.6%
     baseline 18.2 = judge-nebius/base_report.json
       runs.default/gpt-oss-20b.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 18.2448, rounded down
     value 10.2 = judge-nebius/entry-r2s_report.json
       runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 10.1382, rounded up
+    label: in answers that cite a passage 10.0 (down from 10.0257) for the base against 9.6 (up from 9.5128) for the
+      SFT adapter = writeup_counts.py, as for [51]
 [53] ablation, GRPO pass 1 (one rank-32 pass on the SFT model, folded with the SFT adapter to rank 96): grounded score,
   baseline the SFT adapter in pass 1's eval job (bootstrap +1.1, 95% interval -0.6 to +2.9: no measured gain, so pass 2
   ran)
@@ -756,3 +760,25 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - Since Dec 8 the command deletes the first merged copy (/tmp/grounded-train/merged) once the first GRPO pass is
   done with it: the second merge starts from the folded adapter, not from that copy. A retrain then holds one
   merged model on disk at a time, not two, and nothing it writes changes.
+
+Counts the write-up derives (python3 competition/results/ft-gpt-oss/writeup_counts.py prints each, rounded as above)
+- always answering or always abstaining scores at most 50 = result.metric's formula, 100 x 1/2 x (1 + 0)
+- the SFT adapter in the entry's job, as the entry's baseline: grounded score seed std 1.5 (down; 1.5456) and
+  answerable items correct 90.4% (up; 90.3994) = gptoss-grpo-p2-eval/shipped.summary.json
+  subsets.all.summary.grounded_score.std and answerable_correct.mean x 100; the entry's 90.0% is point [6]
+- the Carthage near-miss item, hard_eval-0025-q6: the SFT adapter in the entry's job opens none of its three replies
+  with the abstention sentence and the entry all three = gptoss-grpo-p2-eval/{shipped,cand}/metrics.json
+  items.<seed>, abstained; the reply the write-up quotes is gptoss-grpo-p2-eval/cand/replies_seed0.jsonl, answer
+- attribution judge, answers that cite no passage the scorer reads: the base 40 of its 428 judged answers, all 40 in
+  full-width brackets, holding 40 of its 79 unsupported sentences; the entry 2 of 429. In answers that cite a
+  passage, 10.0% of the base's sentences are unsupported (down; 10.0257) and 10.1% of the entry's (up; 10.0467) =
+  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of the run's
+  metrics.json (cited) and replies_seed0.jsonl (answer), for the base partner-base-gpt-oss-20b/ and for the entry
+  gptoss-grpo-p2-eval/cand/
+- the three judge runs took 1,307 calls = calls summed over judge-nebius/{base,entry-r2s,entry-grpo}_report.json;
+  each run's cost is listed above, in the attribution judge lines of "Numbers in notes and elsewhere"
+- fresh pass: Firecrawl ran 47 searches and 100 scrapes, kept 40 pages and used 349 credits =
+  fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
+  calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
+- the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
+  and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
