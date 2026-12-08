@@ -49,9 +49,7 @@ Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root. It 
 
 ## What it builds on
 
-The base model, meta-models/Muse-Glimmer-30B; GLM-5.3 on Baseten wrote the questions and reference replies, and
-gpt-4.1-mini verified them; the documents are public web pages fetched with Firecrawl, each kept with its URL.
-On Nebius Token Factory, GLM-5.3 wrote the fresh items and DeepSeek-V4-Pro judged attribution.
+Published datasets, the same entries as `builds_on`: the general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard).
 
 ## Limits
 
