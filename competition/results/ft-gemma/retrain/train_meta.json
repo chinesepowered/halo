@@ -1,0 +1,19 @@
+{
+ "label": "gemma4-retrain-check-r2",
+ "tree": "trees/grounded-3e3bb0f67df77fea.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-ec75b101-f1e4-36bc-b8d7-7c8c7ebd54f6)",
+ "steps": [
+  {
+   "name": "run",
+   "exit_code": 0,
+   "seconds": 2430
+  },
+  {
+   "name": "collect",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 2430,
+ "failed": false
+}

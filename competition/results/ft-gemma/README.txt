@@ -423,3 +423,19 @@ GRPO pass 3 (the entry, run gemma4-grpo-r3, rank-96 fold on top of the SFT adapt
   - Main near-miss strict: 89.7% (89.7778 down) vs SFT same-job 88.5% (88.4444 up); bridge strict 97.1% vs 95.3%; unanswerable strict 97.2% vs 96.3%; wrongful abstention 0.7% vs 0.9%.
   - Fresh grounded score: 96.8 (96.8813 down) vs SFT same-job 96.2 (96.1153 up); bootstrap +0.7 (+0.09 to +1.5); fresh tokens 36.3 (36.2161 up) vs SFT 36.6 (36.6918 down).
   - General check (530 items): math 92.3 -> 92.8 (+0.7, SE 0.8), knowledge 86.3 -> 85.6 (-0.5, SE 0.9), instruction following 85.9 -> 85.2 (-0.6, SE 1.7), tool use 93.9 -> 94.4 (+0.6, SE 0.6), abstained 0.0 -> 0.0, tokens 1119.9 -> 1064.7. No clear drop.
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run gemma4-retrain-check-r2. It took 2,430 s, the model download
+  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
+  and Inkling retrains ran end to end.
+- retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
+  gemma4-sft-answers: the same rows in the same order, 118 steps, every step's token count equal and step 1's loss
+  2.2158 in both; later steps drift apart, since GPU kernels are not deterministic.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run gemma4-grpo-r3, and
+  the retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's default
+  flags and --latency-probe 20: grounded score 95.7 for the shipped adapter and 94.9 for the retrained one, each
+  rounded down from 95.7501 and 94.9931.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.8, 95% interval -1.8 to 0.1 (-0.7571, [-1.7654, 0.1892], each
+  rounded down); the interval includes zero.

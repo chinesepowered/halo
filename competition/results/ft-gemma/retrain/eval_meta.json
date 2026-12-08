@@ -1,0 +1,29 @@
+{
+ "label": "gemma4-retrain-eval",
+ "tree": "trees/grounded-0a97e61f7bbcd17c.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-80db0144-6ab3-34a9-294b-3bf2486e968e)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 330
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 210
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 547,
+ "failed": false
+}

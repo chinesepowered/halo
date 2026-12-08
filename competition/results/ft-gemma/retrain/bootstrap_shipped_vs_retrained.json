@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 95.75012800819252,
+   "ours": 94.9930509838344,
+   "difference": -0.7570770243581251,
+   "difference_ci": [
+    -1.7653975243665427,
+    0.18921623685875577
+   ],
+   "base_ci": [
+    93.89824820080808,
+    97.4196493033864
+   ],
+   "ours_ci": [
+    93.07892127036617,
+    96.7213303596388
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 95.90190915075708,
+   "ours": 95.44656572306342,
+   "difference": -0.45534342769366276,
+   "difference_ci": [
+    -1.3873954053615343,
+    0.4209398090282614
+   ],
+   "base_ci": [
+    94.04631546397563,
+    97.57560193352826
+   ],
+   "ours_ci": [
+    93.55920576859232,
+    97.151696720096
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9762201077165235,
+   "ours": 0.9711981566820276,
+   "difference": -0.005021951034495875,
+   "difference_ci": [
+    -0.010582022487072015,
+    0.00044599469324163837
+   ],
+   "base_ci": [
+    0.967530531297868,
+    0.9842124893523369
+   ],
+   "ours_ci": [
+    0.9617502736295706,
+    0.9799283537010322
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 37.37292025243833,
+   "ours": 37.37234652897303,
+   "difference": -0.0005737234652940515,
+   "difference_ci": [
+    -0.3872853350121513,
+    0.3933841965756947
+   ],
+   "base_ci": [
+    36.46969078259913,
+    38.28093832272576
+   ],
+   "ours_ci": [
+    36.3996140651801,
+    38.3634241263403
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/gemma4-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/gemma4-retrain-eval/retrained/retrained"
+}
