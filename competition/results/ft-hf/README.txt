@@ -175,3 +175,18 @@ Numbers in notes and elsewhere with a staged source
 
 Not staged: job counts, minutes and dollars (HF Jobs listing), row counts and the zero-adapter check come from the
   team's run records and the dataset's report files, not staged here.
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run qwen4b-retrain-check-r2. It took 1,609 s, the model download
+  included.
+- retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
+  qwen4b-sft-replay: the same rows in the same order, 129 steps, every step's token count equal and step 1's loss
+  0.3902 in both; later steps drift apart, since GPU kernels are not deterministic.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run qwen4b-sft-replay, and
+  the retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's default
+  flags and --latency-probe 20: grounded score 97.5 for the shipped adapter and 96.8 for the retrained one, each
+  rounded down from 97.5569 and 96.8327.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.8, 95% interval -1.5 to -0.2 (-0.7242, [-1.4481, -0.1450], each
+  rounded down).

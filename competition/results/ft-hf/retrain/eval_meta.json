@@ -1,0 +1,29 @@
+{
+ "label": "qwen4b-retrain-eval",
+ "tree": "trees/grounded-b32954e3d1f16038.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-88a800bb-10ae-dafe-6a28-ad4ed39cd6b7)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 249
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 205
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 460,
+ "failed": false
+}

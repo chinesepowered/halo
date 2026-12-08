@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 97.5568722112501,
+   "ours": 96.83271157925536,
+   "difference": -0.7241606319947351,
+   "difference_ci": [
+    -1.4481028260844446,
+    -0.14503012026205772
+   ],
+   "base_ci": [
+    96.2937169048933,
+    98.59982594110035
+   ],
+   "ours_ci": [
+    95.4516921573373,
+    98.00657002137346
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 97.672079584522,
+   "ours": 96.98632141028453,
+   "difference": -0.6857581742374634,
+   "difference_ci": [
+    -1.409248686491092,
+    -0.10588287874574594
+   ],
+   "base_ci": [
+    96.42072550719112,
+    98.68871339526174
+   ],
+   "ours_ci": [
+    95.60633896302232,
+    98.13740214862179
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9809267793138762,
+   "ours": 0.9833589349718382,
+   "difference": 0.002432155657962065,
+   "difference_ci": [
+    -0.0040777063048495635,
+    0.008633768337715743
+   ],
+   "base_ci": [
+    0.9719587330944399,
+    0.989018125854993
+   ],
+   "ours_ci": [
+    0.975059382422803,
+    0.9905754514544438
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 36.717154331612164,
+   "ours": 36.695352839931154,
+   "difference": -0.021801491681010532,
+   "difference_ci": [
+    -0.30751587398173735,
+    0.2686423372743439
+   ],
+   "base_ci": [
+    35.87506932919294,
+    37.60674027342716
+   ],
+   "ours_ci": [
+    35.81436411734513,
+    37.596954330512695
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/qwen4b-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/qwen4b-retrain-eval/retrained/retrained"
+}

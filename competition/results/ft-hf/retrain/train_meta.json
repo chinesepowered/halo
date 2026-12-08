@@ -1,0 +1,19 @@
+{
+ "label": "qwen4b-retrain-check-r2",
+ "tree": "trees/grounded-b32954e3d1f16038.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-fc0e66e6-91c2-2a5c-c3fc-8b5a8abc7e78)",
+ "steps": [
+  {
+   "name": "run",
+   "exit_code": 0,
+   "seconds": 1609
+  },
+  {
+   "name": "collect",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 1610,
+ "failed": false
+}
