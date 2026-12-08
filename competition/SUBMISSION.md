@@ -46,7 +46,7 @@ Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branc
 
 ## What it builds on
 
-Nothing beyond Halo and the third-party models, data and services the writeup lists: gpt-oss-20b, GLM-5.3 and DeepSeek-V4-Pro on Baseten and Nebius, gpt-4.1-mini, Firecrawl, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-gpt-oss.html.
+Published datasets, the same entries as `builds_on`: the general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard).
 
 ## Limits
 
