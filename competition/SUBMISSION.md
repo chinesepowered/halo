@@ -47,7 +47,7 @@ Run it from the branch's root on one GPU, with no token, inside `vllm/vllm-opena
 
 ## What it builds on
 
-Nothing beyond Halo and the third-party models, data and services the writeup lists with licenses: Inkling-2-Mini, vLLM's nightly image, GLM-5.3 on Baseten, gpt-4.1-mini, DeepSeek-V4-Pro on Nebius as a judge, Firecrawl, the Tulu 3 SFT mixture, Hermes function calling v1, GSM8K, MMLU, IFEval and BFCL. Writeup: https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-inkling.html.
+Published datasets, the same entries as `builds_on`: the replay rows' prompts come from the [Tulu 3 SFT mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture), GSM8K's train split and [Hermes function calling v1](https://huggingface.co/datasets/NousResearch/hermes-function-calling-v1), and the general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard).
 
 ## Limits
 
