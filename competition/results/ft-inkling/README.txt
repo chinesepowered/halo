@@ -8,7 +8,9 @@ Where each number of competition/submission.yaml comes from. Paths are relative 
 Runs: each folder carries its job's label in our runs dataset, as its meta.json does. Round 3, the entry, is
   inkling2-tuned-r3p2: the adapter GRPO pass 2 folded, from the training run grpo-inkling2-r3p2. Pass 1 is
   inkling2-tuned-r3 (training run grpo-inkling2-r3), round 2 is inkling2-tuned-r2 and round 1 is inkling2-tuned. In
-  file names r3p2 is round 3 and r3 is pass 1.
+  file names r3p2 is round 3 and r3 is pass 1, except in fresh/job-r2r3/ and judge-nebius/, where r3 is round 3, the
+  entry: job-r2r3's step r3 ran on 7e63917, round 3's tree, after pass 2's training ended, and every answer_sha256 in
+  judge-nebius/entry-r3_seed0_*.jsonl is that of an answer in inkling2-tuned-r3p2/replies_seed0.jsonl.
 
 Scorer: every grounded number is the runs' saved replies rescored on CPU with competition/grounded at 5713b61, whose
   scorer counts an abstention as well formed only when its optional second sentence cites a passage the documents
@@ -108,12 +110,12 @@ Folders
 result.baseline and result.value
 - result.baseline 85.3: point [1] below.
 - result.value 95.4: point [1] below.
-- run.minutes 7: the entry's eval step, 387 s = inkling2-tuned-r3p2/meta.json steps[tuned].seconds, rounded up to whole
-  minutes.
+- run.minutes 180: run.command, which is finetune.command, as committed on Dec 7 and run from a clean checkout on one
+  H200: 10,759 s with the model download = retrain/train_meta.json, step 'run' seconds, rounded up to whole minutes
+  (Retrain check, below).
 
 result.points (manifest value = unrounded source value, rounded as stated)
-[1] grounded score at low effort, baseline the base without an adapter (paired bundle bootstrap +10.1, 95% interval +8.0
-  to +12.5)
+[1] grounded score at low effort, baseline the base without an adapter (paired bundle bootstrap +10.1, 95% interval +8.0 to +12.5)
     baseline 85.3 = inkling-base/low.summary.json subsets.all.summary.grounded_score.mean = 85.2644, rounded up
     value 95.4 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.4466, rounded down
 [2] content score (grounded without the format requirement)
@@ -169,24 +171,22 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [15] latency per reply in seconds, one request at a time (lower is better; slower with the adapter in vLLM's LoRA slot)
     baseline 0.96 = inkling-base/low/metrics.json run.latency.mean_seconds = 0.9623, rounded down
     value 1.52 = inkling2-tuned-r3p2/metrics.json run.latency.mean_seconds = 1.5110, rounded up
-[16] replies to the 147 abstention items, seeds 0 to 2, that open with the abstention sentence and add text that cites
-  nothing, of 441 (lower is better)
-    baseline 11 = inkling-base/low/replies_seed<N>.jsonl, the 147 abstention items, scoring.split_reply and sentences at
-      5713b61, a count
-    value 6 = inkling2-tuned-r3p2/replies_seed<N>.jsonl, the 147 abstention items, scoring.split_reply and sentences at
-      5713b61, a count
-[17] grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +7.5, 95% interval +5.5
-  to +9.4)
+[16] replies to the 147 abstention items, seeds 0 to 2, that open with the abstention sentence and add a sentence that cites nothing, of 441 (lower is better)
+    baseline 11 = inkling-base/low/replies_seed<N>.jsonl, the replies to the 147 abstention items (answerable false in
+      inkling-base/low/metrics.json items.<seed>) whose answer, split by scoring.split_reply at 5713b61, opens with the
+      abstention sentence and holds after it a sentence with no citation (scoring.sentences at 5713b61): counted over
+      seeds 0-2 (a count, exact)
+    value 6 = inkling2-tuned-r3p2/replies_seed<N>.jsonl, the same count over inkling2-tuned-r3p2/metrics.json's
+      abstention items (a count, exact)
+[17] grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +7.5, 95% interval +5.5 to +9.4)
     baseline 88.0 = inkling-base/default.summary.json subsets.all.summary.grounded_score.mean = 87.9453, rounded up
     value 95.4 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.4466, rounded down
-[18] output tokens per reply, baseline the base at its template's default effort (level 0.9) (lower is better; bootstrap
-  -102.2, 95% interval -116.3 to -89.2)
+[18] output tokens per reply, baseline the base at its template's default effort (level 0.9) (lower is better; bootstrap -102.2, 95% interval -116.3 to -89.2)
     baseline 288.1 = inkling-base/default.summary.json subsets.all.summary.mean_output_tokens.mean = 288.1888, rounded
       down
     value 186.0 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 185.9598, rounded
       up
-[19] latency per reply in seconds, baseline the base at its template's default effort (level 0.9) (lower is better;
-  slower with the adapter)
+[19] latency per reply in seconds, baseline the base at its template's default effort (level 0.9) (lower is better; slower with the adapter)
     baseline 1.16 = inkling-base/default/metrics.json run.latency.mean_seconds = 1.1669, rounded down
     value 1.52 = inkling2-tuned-r3p2/metrics.json run.latency.mean_seconds = 1.5110, rounded up
 [20] content score, baseline the base at its template's default effort (level 0.9)
@@ -206,8 +206,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       rounded up
     value 93.5 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.kinds.unanswerable.strict.mean x 100 = 93.5185,
       rounded down
-[24] grounded score, baseline round 2, the SFT adapter the GRPO passes start from (bootstrap +5.6, 95% interval +3.5 to
-  +7.7)
+[24] grounded score, baseline round 2, the SFT adapter the GRPO passes start from (bootstrap +5.6, 95% interval +3.5 to +7.7)
     baseline 89.9 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.grounded_score.mean = 89.8453, rounded up
     value 95.4 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.4466, rounded down
 [25] content score, baseline round 2
@@ -264,8 +263,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 0.1 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.1536, rounded
       down
     value 0.4 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.3072, rounded up
-[37] output tokens per reply, baseline round 2 (lower is better; bootstrap +4.3, 95% interval +0.4 to +8.2: the entry
-  writes more)
+[37] output tokens per reply, baseline round 2 (lower is better; bootstrap +4.3, 95% interval +0.4 to +8.2: the entry writes more)
     baseline 181.7 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 181.7223,
       rounded down
     value 186.0 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 185.9598, rounded
@@ -273,8 +271,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [38] latency per reply in seconds, baseline round 2, each in its own job (lower is better)
     baseline 1.28 = inkling2-tuned-r2/metrics.json run.latency.mean_seconds = 1.2893, rounded down
     value 1.52 = inkling2-tuned-r3p2/metrics.json run.latency.mean_seconds = 1.5110, rounded up
-[39] zero-adapter check, the first 60 eval items at seed 0 and temperature 1.0: grounded score, baseline the base, value
-  the base through an all-zero rank-64 LoRA adapter in vLLM's LoRA slot (34 of 60 replies identical)
+[39] zero-adapter check, the first 60 eval items at seed 0 and temperature 1.0: grounded score, baseline the base, value the base through an all-zero rank-64 LoRA adapter in vLLM's LoRA slot (34 of 60 replies identical)
     baseline 99.0 = inkling-zero-check/base.summary.json subsets.all.summary.grounded_score.mean = 98.9362, rounded
       (away from the other side) up
     value 96.1 = inkling-zero-check/zero.summary.json subsets.all.summary.grounded_score.mean = 96.1538, rounded (away
@@ -300,14 +297,12 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [44] general check, knowledge (MMLU, 200 items), %, the tuned side in its own job against the base side of pass 1's job
     baseline 87.4 = general/inkling2-general-r3/base/metrics.json summary.knowledge.mean x 100 = 87.3333, rounded up
     value 88.6 = general/inkling2-general-r3p2/tuned/metrics.json summary.knowledge.mean x 100 = 88.6667, rounded down
-[45] general check, instruction following (IFEval, 120 items), %, the tuned side in its own job against the base side of
-  pass 1's job
+[45] general check, instruction following (IFEval, 120 items), %, the tuned side in its own job against the base side of pass 1's job
     baseline 90.6 = general/inkling2-general-r3/base/metrics.json summary.instruction_following.mean x 100 = 90.5556,
       rounded up
     value 92.5 = general/inkling2-general-r3p2/tuned/metrics.json summary.instruction_following.mean x 100 = 92.5000,
       rounded down
-[46] general check, tool use (BFCL simple, 60 items), %, the tuned side in its own job against the base side of pass 1's
-  job
+[46] general check, tool use (BFCL simple, 60 items), %, the tuned side in its own job against the base side of pass 1's job
     baseline 94.5 = general/inkling2-general-r3/base/metrics.json summary.tool_use.mean x 100 = 94.4444, rounded up
     value 93.8 = general/inkling2-general-r3p2/tuned/metrics.json summary.tool_use.mean x 100 = 93.8889, rounded down
 [47] general check, output tokens per reply, the tuned side in its own job against the base side of pass 1's job
@@ -315,15 +310,13 @@ result.points (manifest value = unrounded source value, rounded as stated)
       (away from the other side) up
     value 385.3 = general/inkling2-general-r3p2/tuned/metrics.json summary.mean_output_tokens.mean = 385.3497, rounded
       (away from the other side) down
-[48] ablation, GRPO pass 1 (one rank-32 pass on round 2's model, folded with round 2's adapter to rank 96): grounded
-  score, baseline round 2 (bootstrap +1.6, 95% interval -0.4 to +3.7: no measured gain, so pass 2 ran)
+[48] ablation, GRPO pass 1 (one rank-32 pass on round 2's model, folded with round 2's adapter to rank 96): grounded score, baseline round 2 (bootstrap +1.6, 95% interval -0.4 to +3.7: no measured gain, so pass 2 ran)
     baseline 89.9 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.grounded_score.mean = 89.8453, rounded up
     value 91.4 = inkling2-tuned-r3/tuned.summary.json subsets.all.summary.grounded_score.mean = 91.4710, rounded down
 [49] ablation, pass 1: grounded score, baseline the base at low effort (bootstrap +6.2, 95% interval +4.1 to +8.3)
     baseline 85.3 = inkling-base/low.summary.json subsets.all.summary.grounded_score.mean = 85.2644, rounded up
     value 91.4 = inkling2-tuned-r3/tuned.summary.json subsets.all.summary.grounded_score.mean = 91.4710, rounded down
-[50] ablation, pass 1: grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +3.5,
-  95% interval +1.7 to +5.4)
+[50] ablation, pass 1: grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +3.5, 95% interval +1.7 to +5.4)
     baseline 88.0 = inkling-base/default.summary.json subsets.all.summary.grounded_score.mean = 87.9453, rounded up
     value 91.4 = inkling2-tuned-r3/tuned.summary.json subsets.all.summary.grounded_score.mean = 91.4710, rounded down
 [51] ablation, pass 1: exact abstention, baseline round 2, %
@@ -357,8 +350,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 0.1 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.1536, rounded
       down
     value 0.4 = inkling2-tuned-r3/tuned.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.3072, rounded up
-[58] ablation, pass 1: output tokens per reply, baseline round 2 (lower is better; bootstrap +3.8, 95% interval +0.6 to
-  +6.7)
+[58] ablation, pass 1: output tokens per reply, baseline round 2 (lower is better; bootstrap +3.8, 95% interval +0.6 to +6.7)
     baseline 181.7 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 181.7223,
       rounded down
     value 185.5 = inkling2-tuned-r3/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 185.4280, rounded
@@ -385,12 +377,10 @@ result.points (manifest value = unrounded source value, rounded as stated)
       (away from the other side) up
     value 390.7 = general/inkling2-general-r3/tuned/metrics.json summary.mean_output_tokens.mean = 390.7497, rounded
       (away from the other side) down
-[65] ablation, round 2 (SFT on two pooled self-distillation rounds, rank 64, the previous entry): grounded score,
-  baseline the base at low effort (bootstrap +4.5, 95% interval +2.4 to +6.7)
+[65] ablation, round 2 (SFT on two pooled self-distillation rounds, rank 64, the previous entry): grounded score, baseline the base at low effort (bootstrap +4.5, 95% interval +2.4 to +6.7)
     baseline 85.3 = inkling-base/low.summary.json subsets.all.summary.grounded_score.mean = 85.2644, rounded up
     value 89.8 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.grounded_score.mean = 89.8453, rounded down
-[66] ablation, round 2: grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +1.9,
-  95% interval -0.2 to +3.9: no measured difference)
+[66] ablation, round 2: grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +1.9, 95% interval -0.2 to +3.9: no measured difference)
     baseline 88.0 = inkling-base/default.summary.json subsets.all.summary.grounded_score.mean = 87.9453, rounded up
     value 89.8 = inkling2-tuned-r2/tuned.summary.json subsets.all.summary.grounded_score.mean = 89.8453, rounded down
 [67] ablation, round 2: content score
@@ -430,8 +420,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       (away from the other side) up
     value 388.3 = general/inkling2-general-r2/tuned/metrics.json summary.mean_output_tokens.mean = 388.3358, rounded
       (away from the other side) down
-[77] ablation, round 1 (one round of self-distillation from the base, rows picked under the scorer before 5713b61):
-  grounded score (bootstrap +1.8, 95% interval -0.3 to +3.9)
+[77] ablation, round 1 (one round of self-distillation from the base, rows picked under the scorer before 5713b61): grounded score (bootstrap +1.8, 95% interval -0.3 to +3.9)
     baseline 85.3 = inkling-base/low.summary.json subsets.all.summary.grounded_score.mean = 85.2644, rounded up
     value 87.0 = inkling2-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.0821, rounded down
 [78] ablation, round 1: content score
@@ -472,16 +461,13 @@ result.points (manifest value = unrounded source value, rounded as stated)
       (away from the other side) up
     value 390.4 = general/inkling2-general/tuned/metrics.json summary.mean_output_tokens.mean = 390.4239, rounded (away
       from the other side) down
-[89] fresh items (199, documents of Dec 3-4): grounded score at low effort, baseline the base without an adapter, whose
-  replies come from an earlier job (bootstrap +8.2, 95% interval +4.6 to +12.1)
+[89] fresh items (199, documents of Dec 3-4): grounded score at low effort, baseline the base without an adapter, whose replies come from an earlier job (bootstrap +8.2, 95% interval +4.6 to +12.1)
     baseline 86.5 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 86.4184, rounded up
     value 94.6 = fresh/job-r2r3/r3.summary.json subsets.all.summary.grounded_score.mean = 94.6886, rounded down
-[90] fresh items: grounded score, baseline round 2 in the same job on the same seeds (bootstrap +1.7, 95% interval -0.4
-  to +3.9: no measured difference)
+[90] fresh items: grounded score, baseline round 2 in the same job on the same seeds (bootstrap +1.7, 95% interval -0.4 to +3.9: no measured difference)
     baseline 93.0 = fresh/job-r2r3/r2.summary.json subsets.all.summary.grounded_score.mean = 92.9419, rounded up
     value 94.6 = fresh/job-r2r3/r3.summary.json subsets.all.summary.grounded_score.mean = 94.6886, rounded down
-[91] fresh items: output tokens per reply, baseline round 2 in the same job (lower is better; bootstrap +6.7, 95%
-  interval -0.1 to +14.4)
+[91] fresh items: output tokens per reply, baseline round 2 in the same job (lower is better; bootstrap +6.7, 95% interval -0.1 to +14.4)
     baseline 183.5 = fresh/job-r2r3/r2.summary.json subsets.all.summary.mean_output_tokens.mean = 183.5896, rounded down
     value 190.2 = fresh/job-r2r3/r3.summary.json subsets.all.summary.mean_output_tokens.mean = 190.1977, rounded up
 [92] fresh items, ablation: round 2 in the entry's job, baseline the base (bootstrap +6.5, 95% interval +3.1 to +10.2)
@@ -490,8 +476,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [93] fresh items, ablation: round 2 in its own earlier job with the base (bootstrap +3.2, 95% interval +0.1 to +6.5)
     baseline 86.5 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 86.4184, rounded up
     value 89.7 = fresh/r2.summary.json subsets.all.summary.grounded_score.mean = 89.7075, rounded down
-[94] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0,
-  baseline the base at low effort (lower is better)
+[94] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base at low effort (lower is better)
     baseline 2.1 = judge-nebius/base-low_report.json
       runs.low/Inkling-2-Mini.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 2.1882, rounded down
     value 1.6 = judge-nebius/entry-r3_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported

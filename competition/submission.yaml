@@ -95,7 +95,7 @@ result:
     - {label: "false abstention: answerable replies that open with the abstention sentence, % (lower is better)", baseline: 0.1, value: 0.4}
     - {label: "output tokens per reply, reasoning included (lower is better)", baseline: 194.2, value: 186.0}
     - {label: "latency per reply in seconds, one request at a time (lower is better; slower with the adapter in vLLM's LoRA slot)", baseline: 0.96, value: 1.52}
-    - {label: "replies to the 147 abstention items, seeds 0 to 2, that open with the abstention sentence and add text that cites nothing, of 441 (lower is better)", baseline: 11, value: 6}
+    - {label: "replies to the 147 abstention items, seeds 0 to 2, that open with the abstention sentence and add a sentence that cites nothing, of 441 (lower is better)", baseline: 11, value: 6}
     - {label: "grounded score, baseline the base at its template's default effort (level 0.9) (bootstrap +7.5, 95% interval +5.5 to +9.4)", baseline: 88.0, value: 95.4}
     - {label: "output tokens per reply, baseline the base at its template's default effort (level 0.9) (lower is better; bootstrap -102.2, 95% interval -116.3 to -89.2)", baseline: 288.1, value: 186.0}
     - {label: "latency per reply in seconds, baseline the base at its template's default effort (level 0.9) (lower is better; slower with the adapter)", baseline: 1.16, value: 1.52}
