@@ -425,10 +425,10 @@ GRPO pass 3 (the entry, run gemma4-grpo-r3, rank-96 fold on top of the SFT adapt
   - General check (530 items): math 92.3 -> 92.8 (+0.7, SE 0.8), knowledge 86.3 -> 85.6 (-0.5, SE 0.9), instruction following 85.9 -> 85.2 (-0.6, SE 1.7), tool use 93.9 -> 94.4 (+0.6, SE 0.6), abstained 0.0 -> 0.0, tokens 1119.9 -> 1064.7. No clear drop.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
-- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run gemma4-retrain-check-r2. It took 2,430 s, the model download
-  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
-  and Inkling retrains ran end to end.
+- retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
+  Modal in public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run gemma4-retrain-check-r2. It took 2,430 s, the model
+  download included. That run merged into /tmp/run/merged and wrote its checkpoints under checkpoints/; the command
+  now writes everything under /tmp/grounded-train, a form the ft-hf and ft-mistral retrains of Dec 8 ran end to end.
 - retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
   gemma4-sft-answers: the same rows in the same order, 118 steps, every step's token count equal and step 1's loss
   2.2158 in both; later steps drift apart, since GPU kernels are not deterministic.
