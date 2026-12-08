@@ -39,13 +39,13 @@ their passages, against 2.4% for the base at low and 1.4% at high.
 ## How to reproduce
 
 ```bash
-export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=checkpoints/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir checkpoints/sft-v2/checkpoint-81 --output_dir checkpoints/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=checkpoints/grpo-v2 --model_name_or_path=checkpoints/merged && python competition/grounded/concat_lora.py --first checkpoints/sft-v2/checkpoint-81 --second checkpoints/grpo-v2/checkpoint-39 --out checkpoints/v2-grpo
+export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=/tmp/grounded-train/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/grounded-train/sft-v2/checkpoint-81 --output_dir /tmp/grounded-train/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=/tmp/grounded-train/grpo-v2 --model_name_or_path=/tmp/grounded-train/merged && python competition/grounded/concat_lora.py --first /tmp/grounded-train/sft-v2/checkpoint-81 --second /tmp/grounded-train/grpo-v2/checkpoint-39 --out /tmp/grounded-train/v2-grpo
 ```
 
 Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`.
 It runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, with no key; in our jobs the adapter run
 took 504 s and the base run 305 s, model load included. Run it again without `--adapter` for the base model.
-Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root; its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `checkpoints/v2-grpo`, which `--adapter checkpoints/v2-grpo` scores.
+Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root. It writes only under `/tmp/grounded-train`, and its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `/tmp/grounded-train/v2-grpo`, which `--adapter /tmp/grounded-train/v2-grpo` scores.
 
 ## What it builds on
 

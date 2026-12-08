@@ -168,10 +168,10 @@ Not staged: costs (Modal billing, data/usage.jsonl token and call counts, Firecr
   from the team's run records and are not staged here.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
-- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run glimmer-retrain-check-r2. It took 6,555 s, the model download
-  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
-  and Inkling retrains ran end to end.
+- retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
+  Modal in public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run glimmer-retrain-check-r2. It took 6,555 s, the model
+  download included. That run merged into /tmp/run/merged and wrote its checkpoints under checkpoints/; the command
+  now writes everything under /tmp/grounded-train, a form the ft-hf and ft-mistral retrains of Dec 8 ran end to end.
 - retrain/sft_trainer_state.json: 81 SFT steps, and the GRPO pass 39, as shipped; the shipped run kept no trainer
   state to compare losses with.
 - retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run glimmer-final, and the
