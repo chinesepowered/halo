@@ -20,9 +20,11 @@ SFT_SAME_JOB = "mistral-grpo-p1c-eval/shipped"
 ENTRY = "mistral-grpo-p1c-eval/cand"
 TASKS = ("math", "knowledge", "instruction_following", "tool_use")
 JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
+# Each judged run by its files' prefix in judge-nebius/: who it is, its run folder and its run in the report. The
+# judge ran before GRPO pass 1c, when the SFT adapter was the entry, so its files carry the prefix "entry".
 JUDGED_RUNS = {
-    "base": (BASE, "base/Ministral-3-8B-Instruct-2512-BF16"),
-    "entry": ("ministral-tuned-rft", "tuned/adapter"),
+    "base": ("base", BASE, "base/Ministral-3-8B-Instruct-2512-BF16"),
+    "entry": ("SFT adapter", "ministral-tuned-rft", "tuned/adapter"),
 }
 SHARES = (
     ("content_score", "content score", 1),
@@ -130,12 +132,12 @@ def abstentions() -> None:
 
 def judge() -> None:
     calls = usd = 0.0
-    for name, (run, label) in JUDGED_RUNS.items():
-        report = load(f"judge-nebius/{name}_report.json")["runs"][label]["judges"][JUDGE]
+    for prefix, (name, run, label) in JUDGED_RUNS.items():
+        report = load(f"judge-nebius/{prefix}_report.json")["runs"][label]["judges"][JUDGE]
         calls += report["calls"]
         usd += report["usd"]
         cited = {r["item_id"]: bool(r["cited"]) for r in load(f"{run}/metrics.json")["items"]["0"]}
-        lines = (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
+        lines = (HERE / f"judge-nebius/{prefix}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
         verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
         show(
             f"judge, {name}",
@@ -159,7 +161,8 @@ def _item_values(run: dict, metric: str) -> dict[str, float]:
 
 
 def general() -> None:
-    """The entry's general check, whose compare.txt is empty: change and paired standard error from metrics.json."""
+    """The entry's general check: each change and its paired standard error from metrics.json, as compare.txt gives
+    them to the nearest tenth, rounded here against the entry."""
     base, tuned = (load(f"general/mistral-grpo-p1c-general/{side}/metrics.json") for side in ("base", "tuned"))
     cells = []
     for task in TASKS:
