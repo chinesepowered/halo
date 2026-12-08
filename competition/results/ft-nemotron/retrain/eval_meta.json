@@ -1,0 +1,29 @@
+{
+ "label": "nemotron-retrain-eval",
+ "tree": "trees/grounded-028e4cd549795e83.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-ef1567b3-e6e9-add8-2e51-9f9ed3d583a5)",
+ "steps": [
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 316
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "retrained",
+   "exit_code": 0,
+   "seconds": 198
+  },
+  {
+   "name": "retrained.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 520,
+ "failed": false
+}

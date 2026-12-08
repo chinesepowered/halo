@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 95.03693950698558,
+   "ours": 94.96379196840026,
+   "difference": -0.0731475385853173,
+   "difference_ci": [
+    -0.7539999006165241,
+    0.6033987895935186
+   ],
+   "base_ci": [
+    93.30074706246874,
+    96.58840498237768
+   ],
+   "ours_ci": [
+    93.1974735563179,
+    96.54412009554781
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 95.15214688025748,
+   "ours": 95.23078048423672,
+   "difference": 0.07863360397924168,
+   "difference_ci": [
+    -0.5600177981588775,
+    0.7245335625819502
+   ],
+   "base_ci": [
+    93.386976764854,
+    96.69877144875296
+   ],
+   "ours_ci": [
+    93.45649459255716,
+    96.7919341479985
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9489247311827956,
+   "ours": 0.9473886328725039,
+   "difference": -0.001536098310291778,
+   "difference_ci": [
+    -0.0093475036089251,
+    0.005632360471070188
+   ],
+   "base_ci": [
+    0.9340507938606453,
+    0.9626704014939309
+   ],
+   "ours_ci": [
+    0.932400657518582,
+    0.9612562792569648
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 39.28915662650602,
+   "ours": 39.34939759036144,
+   "difference": 0.06024096385542066,
+   "difference_ci": [
+    -0.21050892633267526,
+    0.33222667565319863
+   ],
+   "base_ci": [
+    38.382914805942484,
+    40.22278812903812
+   ],
+   "ours_ci": [
+    38.415915588835944,
+    40.302023126323704
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/nemotron-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/nemotron-retrain-eval/retrained/retrained"
+}
