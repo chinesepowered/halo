@@ -1,0 +1,19 @@
+{
+ "label": "glimmer-retrain-check-r2",
+ "tree": "trees/grounded-7ede5065196ec41a.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-6a14d279-5f6b-4f87-8067-968f6031b9b3)",
+ "steps": [
+  {
+   "name": "run",
+   "exit_code": 0,
+   "seconds": 6555
+  },
+  {
+   "name": "collect",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 6555,
+ "failed": false
+}

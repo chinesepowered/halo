@@ -166,3 +166,18 @@ Numbers in notes and elsewhere with a staged source
 Not staged: costs (Modal billing, data/usage.jsonl token and call counts, Firecrawl credits, White Circle request
   counts), SFT v2's train_runtime (its Modal training log) and GRPO's job seconds (the launcher's call result) come
   from the team's run records and are not staged here.
+
+Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
+- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run glimmer-retrain-check-r2. It took 6,555 s, the model download
+  included. That run merged into /tmp/run/merged; the command now merges into checkpoints/merged, a form the gpt-oss
+  and Inkling retrains ran end to end.
+- retrain/sft_trainer_state.json: 81 SFT steps, and the GRPO pass 39, as shipped; the shipped run kept no trainer
+  state to compare losses with.
+- retrain/eval_meta.json and retrain/{shipped,retrained}.summary.json: the shipped adapter, run glimmer-final, and the
+  retrained one in one Modal job on one H200, on eval_items_v2.jsonl at seeds 0, 1 and 2 with the eval's default flags
+  and --latency-probe 20: grounded score 98.5 for the shipped adapter and 98.5 for the retrained one, each rounded
+  down from 98.5444 and 98.5096.
+- retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0: retrained minus shipped -0.1, 95% interval -0.8 to 0.5 (-0.0347, [-0.7043, 0.5882], each
+  rounded down); the interval includes zero.

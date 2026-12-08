@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 98.544363982152,
+   "ours": 98.50961890132396,
+   "difference": -0.034745080828045616,
+   "difference_ci": [
+    -0.7043239633474844,
+    0.5882415073707118
+   ],
+   "base_ci": [
+    97.78289114257878,
+    99.20553592875915
+   ],
+   "ours_ci": [
+    97.46773496678902,
+    99.349939548183
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 99.07834101382487,
+   "ours": 99.00519347523955,
+   "difference": -0.0731475385853173,
+   "difference_ci": [
+    -0.7908414419305032,
+    0.5608974358974169
+   ],
+   "base_ci": [
+    98.50516984879164,
+    99.57264957264955
+   ],
+   "ours_ci": [
+    98.28516366426892,
+    99.58833888495089
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9659242191500255,
+   "ours": 0.9590245775729648,
+   "difference": -0.006899641577060689,
+   "difference_ci": [
+    -0.017369599523221906,
+    0.0031714560668212872
+   ],
+   "base_ci": [
+    0.9532329662977898,
+    0.9776239420662416
+   ],
+   "ours_ci": [
+    0.9433849511814629,
+    0.9726411537731403
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 163.66896156052783,
+   "ours": 167.49340218014916,
+   "difference": 3.8244406196213276,
+   "difference_ci": [
+    1.418561796790337,
+    6.183128570849082
+   ],
+   "base_ci": [
+    157.448406097053,
+    170.02631159785116
+   ],
+   "ours_ci": [
+    160.84168513673907,
+    174.19258640871846
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evalin/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/glimmer-retrain-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/retrain/evals/runs/glimmer-retrain-eval/retrained/retrained"
+}
