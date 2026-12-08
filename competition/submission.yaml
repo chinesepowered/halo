@@ -78,7 +78,7 @@ result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 4132221.7
+  baseline: 4132221.6
   value: 9098429.3
   seed: null
   conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
@@ -91,7 +91,7 @@ result:
     the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.86 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 4132221.7
+    baseline: 4132221.6
     value: 9098429.3
 
 optimization:

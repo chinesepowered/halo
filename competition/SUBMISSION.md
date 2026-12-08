@@ -25,7 +25,7 @@ Halo's raw-text bake spent much of its tokenize stage on Python around the token
 
 ## Result
 
-The change raises the row's rate from 4,132,221.7 to 9,098,429.3 text-tokens/s, 2.2018 times the base. Both sides ran 3 interleaved repeats after a discarded warm-up each, on 16 pinned CPUs with the row's `tokenizer_backend: hf`. Every repeat passed the kit's checks, so the token ids match the base bit for bit.
+The change raises the row's rate from 4,132,221.6 to 9,098,429.3 text-tokens/s, 2.2018 times the base. Both sides ran 3 interleaved repeats after a discarded warm-up each, on 16 pinned CPUs with the row's `tokenizer_backend: hf`. Every repeat passed the kit's checks, so the token ids match the base bit for bit.
 
 Our own benchmark measures 6.93x with both sides on gigatoken, at `0cad642929fb` (`gigatoken-both-sides.json`; rates and host in the manifest's notes).
 
