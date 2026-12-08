@@ -52,7 +52,7 @@ Run inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch r
 
 ## What it builds on
 
-Halo and the third-party models, data and services listed in the writeup: https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-mistral.html.
+Published datasets, the same entries as `builds_on`: the replay rows' prompts come from the [Tulu 3 SFT mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture), GSM8K's train split and [Hermes function calling v1](https://huggingface.co/datasets/NousResearch/hermes-function-calling-v1), and the general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard).
 
 ## Limits
 
