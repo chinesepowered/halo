@@ -422,3 +422,45 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
   10,000 draws, seed 0: retrained minus shipped -0.2, 95% interval -0.8 to 0.2 (-0.1902, [-0.7161, 0.2713], each
   rounded down); the interval includes zero.
+
+Counts the write-up derives (python3 competition/results/ft-mistral/writeup_counts.py prints each, rounded as above)
+- eval items by kind: 278 single, 81 multi, 35 bridge, 40 conflict, 72 unanswerable and 75 near-miss =
+  subsets.all.kinds.<kind>.items of any summary.json here; always answering or always abstaining scores at most 50 =
+  result.metric's formula, 100 x 1/2 x (1 + 0)
+- the SFT adapter in the entry's job, rounded as the entry's baseline: content score 92.4 (92.3780), answerable items
+  correct 92.1% (92.0123), exact abstention 92.8% (92.7438), the sentence anywhere 92.8% (92.7438), citation
+  precision 90.8% (90.7428), citation recall 88.7% (88.6329) and format compliance 98.1% (98.0493), each rounded up,
+  and grounded score seed std 0.2 (down; 0.2996) = mistral-grpo-p1c-eval/shipped.summary.json
+  subsets.all.summary.<metric>.mean (x 100) and grounded_score.std; the entry's seed std 0.2 (up; 0.1760) =
+  mistral-grpo-p1c-eval/cand.summary.json
+- latency probe, output tokens per second: the base 184 (up; 183.5230) and the entry 112 (down; 112.7075) =
+  ministral-fixed/base.summary.json and mistral-grpo-p1c-eval/cand.summary.json run.latency.output_tokens_per_second
+- the 441 replies to the 147 abstention items over seeds 0-2 (abstained, abstained_anywhere): the base opens 365 with
+  the sentence, 53 hold it in another form and 23 hold none; the entry 408, 1 and 32; the SFT adapter in the entry's
+  job 409, 0 and 32. Of the 225 replies to near-miss items the base opens 182 with the sentence and holds it in some
+  form in 213, and 24 of its 182 openings add a sentence that cites nothing (format_ok false, cited empty); the entry
+  198, 199 and none = ministral-fixed/base/metrics.json and mistral-grpo-p1c-eval/{cand,shipped}/metrics.json items
+- answerable replies that open with the abstention sentence (abstained true): the base 167 of 1,302, among them 64 of
+  its 105 bridge replies; the entry 33 and 22; the SFT adapter in the entry's job 64 and 42 = the same files
+- attribution judge: every judged answer cites a passage, the base's 374 and the SFT adapter's 410 =
+  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of
+  ministral-fixed/base/metrics.json and ministral-tuned-rft/metrics.json (cited); the two runs took 806 calls and
+  $2.67 (up; 2.6669) = calls and usd summed over judge-nebius/{base,entry}_report.json
+- the entry's general check: general/mistral-grpo-p1c-general/compare.txt is empty, so the change and its paired
+  standard error come from {base,tuned}/metrics.json items as general_check.py compare takes them, rounded against
+  the entry (a change down, a drop's SE down): math -0.7 (1.3; -0.6667, 1.3180), knowledge -0.5 (1.2; -0.5000,
+  1.2386), instruction following -1.2 (2.4; -1.1111, 2.4296) and tool use 0.0 (0.0). The GRPO pass 1c section above
+  gives -1.1 for instruction following, which rounds -1.1111 to the nearest tenth.
+- the SFT recipe: one epoch at 32 conversations per optimizer step (batch 1 x 32 accumulation) =
+  competition/grounded/sft-ministral3-8b-grounded-lora.yaml num_train_epochs, per_device_train_batch_size and
+  gradient_accumulation_steps
+- the GRPO reward runs from 0 to 1: a correct, well-formed answer earns at most 1.0, a right answer with a citation
+  fault 0.3 and the exact abstention 0.6, or 1.0 when well formed = competition/grounded/grpo_rewards.py's
+  CORRECT_CREDIT, FORMAT_CREDIT, PRECISION_WEIGHT, RECALL_WEIGHT, CITATION_FAILURE_CREDIT and ABSTENTION_CREDIT
+- fresh pass: Firecrawl ran 47 searches and 100 scrapes, kept 40 pages and used 349 credits =
+  fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
+  calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
+- pinned dataset revisions: openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895 and
+  gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py;
+  NousResearch/hermes-function-calling-v1 dae3e1d2 and allenai/tulu-3-sft-mixture b14afda6 =
+  competition/grounded/build_replay_prompts.py
