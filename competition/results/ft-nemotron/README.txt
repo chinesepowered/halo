@@ -258,9 +258,10 @@ Not staged: job counts, minutes and dollars (HF Jobs listing), replay row counts
   that metrics.json marks abstained.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
-- retrain/train_meta.json: finetune.command as committed, from a clean checkout of this branch on one H200 on Modal in
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run nemotron-retrain-check-r2. It took 3,895 s, the model download
-  included.
+- retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
+  Modal in public.ecr.aws/whitecircle/halo:hopper-1.3.0, as run nemotron-retrain-check-r2. It took 3,895 s, the model
+  download included. It wrote its checkpoints under checkpoints/; the command now writes everything under
+  /tmp/grounded-train, a form the ft-hf and ft-mistral retrains of Dec 8 ran end to end.
 - retrain/sft_trainer_state.json against retrain/shipped_sft_trainer_state.json, from the shipped run
   nemotron-sft-replay-2ep: the same rows in the same order, 258 steps, every step's token count equal and step 1's
   loss 0.7751 in both; later steps drift apart, since GPU kernels are not deterministic.

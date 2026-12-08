@@ -45,11 +45,11 @@ Each general check ran base and tuned in one job on 530 items; a clear drop, a t
 ## How to reproduce
 
 ```bash
-export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2
+export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2 --output_dir=/tmp/grounded-train/sft
 ```
 
 Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (65 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --latency-probe 20 --adapter chinesepowered-halo/nemotron-3.5-lightning-cite-or-abstain`.
-Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model, and `--template-kwargs enable_thinking=true` turns thinking on. Each side took 7 minutes or less on one H200. Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root; its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `checkpoints/sft-nemotron-3.5-lightning-grounded-lora/checkpoint-258`, which `--adapter checkpoints/sft-nemotron-3.5-lightning-grounded-lora/checkpoint-258` scores.
+Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model, and `--template-kwargs enable_thinking=true` turns thinking on. Each side took 7 minutes or less on one H200. Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root. It writes only under `/tmp/grounded-train`, and its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `/tmp/grounded-train/sft/checkpoint-258`, which `--adapter /tmp/grounded-train/sft/checkpoint-258` scores.
 
 ## What it builds on
 

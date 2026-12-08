@@ -54,7 +54,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2"       # ONE command that reproduces your result
+  command: "export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2 --output_dir=/tmp/grounded-train/sft"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -141,7 +141,7 @@ finetune:
   checkpoint: "chinesepowered-halo/nemotron-3.5-lightning-cite-or-abstain"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml"            # path of the Halo config you trained with
-  command: "export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2"           # the training command you ran. Its seed goes in result.seed.
+  command: "export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-nemotron-3.5-lightning-grounded-lora.yaml --num_train_epochs=2 --output_dir=/tmp/grounded-train/sft"           # the training command you ran. Its seed goes in result.seed.
   dataset: "chinesepowered-halo/halo-grounded-cite-or-abstain"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/grounded/ (crawl.py, split.py, make_items.py, verify_items.py, filter_stale.py, add_answer_variants.py, check_overlap.py, build_pools.py and build_sft.py for the 3,016 teacher rows; build_general_items.py, build_replay_prompts.py, sample_replay.py and mix_sft.py for the 1,168 replay rows and the 4,184-row mix)"      # path of the code that generated it
   generated_with: ["Baseten: zai-org/GLM-5.3", "HuggingFace Jobs: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"]    # models that generated the data, each as "<service>: <model>"
