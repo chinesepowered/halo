@@ -753,3 +753,6 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
   10,000 draws, seed 0: retrained minus shipped -0.4, 95% interval -1.4 to 0.7 (-0.3109, [-1.3987, 0.7471], each
   rounded down); the interval includes zero.
+- Since Dec 8 the command deletes the first merged copy (/tmp/grounded-train/merged) once the first GRPO pass is
+  done with it: the second merge starts from the folded adapter, not from that copy. A retrain then holds one
+  merged model on disk at a time, not two, and nothing it writes changes.
