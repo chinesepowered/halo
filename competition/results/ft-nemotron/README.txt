@@ -15,8 +15,9 @@ Scorer: every grounded number is the runs' saved replies rescored on CPU with co
 Rounding (AGENTS.md: never round a result in the participant's favour): the tuned side of a point rounds against us
   (higher-is-better down, output tokens and latency up); a baseline rounds against us too (higher-is-better up,
   tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
-  and the base side up; a bootstrap lead and its interval bounds round down. Float noise below 1e-9 is cleared
-  before rounding.
+  and the base side up; a bootstrap lead and its interval bounds round down. A seed standard deviation rounds up
+  for the tuned side and down for a baseline, and a general-check paired standard error rounds up beside a gain and
+  down beside a drop. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - partner-base-nemotron/: the base with thinking off, the headline baseline: report, summary, eval.py metrics.json,
@@ -187,13 +188,22 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 1097.8 = fresh/on.summary.json subsets.all.summary.mean_output_tokens.mean = 1097.8392, rounded down
     value 38.4 = fresh/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 38.3585, rounded up
 
-[35] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking off (lower is better)
+[35] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking off (lower is better); 375 of the base's 380 unsupported sentences are in answers that cite no passage, and in answers that cite one the base has 8.6% unsupported and the tuned model 6.2%
     baseline 87.5 = judge-nebius/base-think-off_report.json runs.default/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 87.5576, rounded down
     value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 6.1896, rounded up
+    label: 375 of the base's 380 unsupported sentences are in answers that cite no passage, and in answers that cite
+      one 8.6 (down from 8.6207) for the base against 6.2 (up from 6.1896) for the tuned model = the verdicts of
+      judge-nebius/base-think-off_seed0_*.jsonl and entry_seed0_*.jsonl joined by item id to seed 0 of
+      partner-base-nemotron/metrics.json and nemotron-tuned-replay-2ep/metrics.json items, cited empty or not
+      (writeup_counts.py)
 
-[36] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better)
+[36] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better); 51 of the base's 82 unsupported sentences are in answers that cite no passage, and in answers that cite one the base has 7.6% unsupported and the tuned model 6.2%
     baseline 17.9 = judge-nebius/base-think-on_report.json runs.on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 17.9039, rounded down
     value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 6.1896, rounded up
+    label: 51 of the base's 82 unsupported sentences are in answers that cite no passage, and in answers that cite one
+      7.6 (down from 7.6167) for the base against 6.2 (up from 6.1896) for the tuned model = the verdicts of
+      judge-nebius/base-think-on_seed0_*.jsonl joined by item id to seed 0 of partner-base-nemotron-think/metrics.json
+      items, as for [35] (writeup_counts.py)
 
 Numbers in notes and elsewhere with a staged source
 - bootstrap lead over the thinking-off base: +83.2, 95% interval 80.6 to 85.7 =
@@ -272,3 +282,41 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
   10,000 draws, seed 0: retrained minus shipped -0.1, 95% interval -0.8 to 0.6 (-0.0731, [-0.7540, 0.6034], each
   rounded down); the interval includes zero.
+
+Counts the write-up derives (python3 competition/results/ft-nemotron/writeup_counts.py prints each, rounded as above)
+- eval items by kind: 178 single, 81 multi and 72 unanswerable of the 331 standard items, 100 single, 35 bridge, 40
+  conflict and 75 near-miss of the 250 hard ones = subsets.{standard,hard}.kinds.<kind>.items of any summary.json
+- per-item records, <run>/metrics.json items over seeds 0-2: the thinking-off base cites no passage in 1,140 of its
+  1,302 replies to answerable items and cites one in 162. The thinking-on base misses 204: 167 hold the gold answer
+  (103 cite no passage, 62 cite no gold passage, 2 cite a missing id), 29 lack it and 8 abstain. The tuned model
+  misses 86: 39 lack the gold answer, 23 cite no gold passage, 21 abstain and 3 cite a missing id. Of the 441
+  replies to abstention items the thinking-on base opens 363 with the sentence; of the other 78, 4 give it later, 35
+  cite a passage and 39 cite nothing. The tuned model opens 425, and its other 16 cite a passage. The one-epoch
+  replay run has 65 wrong replies to abstention items, 64 of them without the sentence
+- subsets.all.summary of <run>/<step>.summary.json (thinking off, thinking on, tuned): gold_containment 97.3, 97.2,
+  95.3; sentence_citation_rate 12.1, 86.1, 99.6; false_abstain 0.0, 0.6, 1.7; for the thinking-on base content_score
+  83.4, answerable_correct 84.4, abstain_exact 82.4, citation_precision 89.7, citation_recall 76.3 and grounded score
+  std 1.1; kinds.near_miss.strict 7.2, 53.8, 93.3; the hard and standard subsets' grounded score 63.2 and 87.2 for
+  the thinking-on base, 92.6 and 96.4 for the tuned model
+- a twenty-sixth of the tokens: 1,029.2737 / 39.3907 = 26.13, rounded down to 26
+- judge, seed 0: answers judged 433, 426 and 427, of which 376, 43 and 0 cite no passage (verdicts joined to seed 0
+  of each run's metrics.json, as under [35]); answers fully supported 11.8, 79.4 and 88.7 =
+  judge-nebius/<run>_report.json fully_supported x 100; this entry's three runs took 1,291 calls and $2.89 =
+  calls and usd summed over the three reports
+- fresh items, fresh/{off,on,tuned}.summary.json: content score 16.4, 80.4, 92.3; abstention on the 55 near-miss and
+  unanswerable items 80.0 (thinking on) and 90.3 (tuned); near-miss replies opened with the sentence 65.5 and 85.1
+- general check, change and paired standard error as general_check.py compare takes them, rounded as above: the
+  entry's job math +0.6 (1.1), knowledge +1.1 (1.2), instruction following -1.4 (2.2), tool use +15.5 (4.2); the
+  first run's knowledge -4.4 (1.6) and the one-epoch replay run's -0.7 (1.3) = nemotron-general*/{base,tuned}/
+  metrics.json items. The first run's MMLU replies fell from 143.3 to 91.3 output tokens on average = items of task
+  knowledge in nemotron-general/{base,tuned}/metrics.json. In the entry's job the base answers 33 of its 180 tool
+  replies without a call and the tuned model 7, and 9 and 7 calls carry wrong arguments = items of task tool_use in
+  nemotron-general-replay-2ep/{base,tuned}/metrics.json, parsed empty, or parsed and not correct
+- the abstentions' share of the rows, 24.1% for the teacher rows and 17.4% for the mix = 727 / 3,016 and 727 / 4,184,
+  the row counts in the manifest's notes
+- the shipped run's trainer time, 3,435 s = retrain/shipped_sft_trainer_state.json log_history train_runtime at step
+  258
+- Modal job seconds on one H200: fresh items 788 = fresh/job/meta.json seconds; retrain eval 520 =
+  retrain/eval_meta.json seconds
+- GLM-5.3 on Nebius wrote the fresh items in 98 calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with
+  service nebius, prompt and completion tokens summed
