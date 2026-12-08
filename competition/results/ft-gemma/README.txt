@@ -15,12 +15,13 @@ Scorer: every grounded number is the runs' saved replies rescored on CPU with co
   were built, under the scorer before 5713b61; Not staged, at the end, gives the rows under the current scorer.
 
 Rounding (AGENTS.md: never round a result in the participant's favour): every trained run rounds as the entry does,
-  the variants and the first answer-only run included: higher-is-better down, output tokens and latency up; a base
-  run rounds against the trained run too (higher-is-better up, tokens and latency down); in the general check,
-  where shorter replies would show a model that stopped reasoning, output tokens round away from the other side; a
-  bootstrap difference and its bounds round against the trained run (a score difference down, a token difference
-  up, toward fewer tokens saved), and the entry job's base, a baseline, rounds its difference from the earlier base
-  run up. Float noise below 1e-9 is cleared before rounding.
+  the variants and the first answer-only run included: higher-is-better down, output tokens and latency up; a baseline
+  rounds against the trained run it is set against (higher-is-better up, tokens and latency down), the base always and
+  the SFT adapter where it is GRPO pass 3's baseline in the same job ([G2], [G4], [G6] and [G7]); in the general
+  check, where shorter replies would show a model that stopped reasoning, output tokens round away from the other
+  side; a bootstrap difference and its bounds round against the trained run (a score difference down, a token
+  difference up, toward fewer tokens saved), and the SFT adapter job's base, a baseline, rounds its difference from
+  the earlier base run up. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - gemma4-eval-answers/: the SFT adapter's job on Modal: the base model with thinking on (base.*, base/metrics.json),
@@ -66,16 +67,16 @@ result.baseline and result.value
 - result.value 37.4: point [G3] below.
 
 result.points (manifest value = unrounded source value, rounded as stated)
-The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [53] in this order. [1] to [24] and
-  [51] to [53] measure the SFT adapter before GRPO pass 3, and the manifest's labels for them start with "SFT adapter
-  (before GRPO pass 3): "; [25] to [50] are the SFT ablations. No job ran GRPO pass 3 beside the base, so [G1], [G3]
-  and [G5] set the entry against the base run of the SFT adapter's job.
-[G1] grounded score, thinking on at low effort (GRPO pass 3 vs base in earlier job)
+Each header copies its point's manifest label. The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then
+  [1] to [53] in this order: [G<n>] is manifest point n and [<n>] is point n + 12. [1] to [24] and [51] to [53]
+  measure the SFT adapter before GRPO pass 3, and their labels start with "SFT adapter (before GRPO pass 3): "; [25]
+  to [50] are the SFT ablations. No job ran GRPO pass 3 beside the base, so [G1], [G3] and [G5] set the entry against
+  the base run of the SFT adapter's job.
+[G1] grounded score, thinking on at low effort as the eval runs Gemma 4 by default (GRPO pass 3 vs base in earlier job)
     baseline 96.1 = gemma4-eval-answers/base.summary.json subsets.all.summary.grounded_score.mean = 96.0939, rounded
       up
     value 95.6 = gemma4-grpo-r3-eval/grpo.summary.json subsets.all.summary.grounded_score.mean = 95.6752, rounded down
-[G2] grounded score, baseline the SFT adapter in the same job (paired bundle bootstrap +0.7, 95% interval +0.2 to
-  +1.5)
+[G2] grounded score, baseline the SFT adapter in the same job (paired bundle bootstrap +0.7, 95% interval +0.2 to +1.5)
     baseline 94.9 = gemma4-grpo-r3-eval/shipped.summary.json subsets.all.summary.grounded_score.mean = 94.8778,
       rounded up
     value 95.6 = as [G1]
@@ -86,8 +87,7 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
       rounded down
     value 37.4 = gemma4-grpo-r3-eval/grpo.summary.json subsets.all.summary.mean_output_tokens.mean = 37.3907, rounded
       up
-[G4] output tokens per reply, baseline the SFT adapter in the same job (paired bundle bootstrap -0.2, 95% interval
-  -0.4 to +0.1; lower is better)
+[G4] output tokens per reply, baseline the SFT adapter in the same job (paired bundle bootstrap -0.2, 95% interval -0.4 to +0.1; lower is better)
     baseline 37.5 = gemma4-grpo-r3-eval/shipped.summary.json subsets.all.summary.mean_output_tokens.mean = 37.5909,
       rounded down
     value 37.4 = as [G3]
@@ -96,15 +96,13 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
 [G5] latency per reply in seconds, one request at a time (GRPO pass 3 vs base in earlier job; lower is better)
     baseline 2.04 = gemma4-eval-answers/base/metrics.json run.latency.mean_seconds = 2.0438, rounded down
     value 0.30 = gemma4-grpo-r3-eval/grpo/metrics.json run.latency.mean_seconds = 0.2942, rounded up
-[G6] fresh items (199, documents of Dec 3-4): grounded score, baseline the SFT adapter in the same job (bootstrap
-  +0.7, 95% interval +0.1 to +1.5)
+[G6] fresh items (199, documents of Dec 3-4): grounded score, baseline the SFT adapter in the same job (bootstrap +0.7, 95% interval +0.1 to +1.5)
     baseline 96.2 = fresh/job-grpo-r3/shipped.summary.json subsets.all.summary.grounded_score.mean = 96.1153, rounded
       up
     value 96.8 = fresh/job-grpo-r3/grpo.summary.json subsets.all.summary.grounded_score.mean = 96.8813, rounded down
     bootstrap +0.7, +0.1, +1.5 = bootstrap/gemma_r3_fresh_vs_shipped-samejob.json metrics.grounded_score.difference
       and difference_ci = 0.7660, 0.1199, 1.5828, each rounded down
-[G7] fresh items (199): output tokens per reply, baseline the SFT adapter in the same job (bootstrap -0.4, 95%
-  interval -0.8 to -0.1; lower is better)
+[G7] fresh items (199): output tokens per reply, baseline the SFT adapter in the same job (bootstrap -0.4, 95% interval -0.8 to -0.1; lower is better)
     baseline 36.6 = fresh/job-grpo-r3/shipped.summary.json subsets.all.summary.mean_output_tokens.mean = 36.6918,
       rounded down
     value 36.3 = fresh/job-grpo-r3/grpo.summary.json subsets.all.summary.mean_output_tokens.mean = 36.2161, rounded up
@@ -132,120 +130,117 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
       other side) = 1119.9358, rounded up
     value 1064.7 = general/gemma4-grpo-r3-general/tuned/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1064.7138, rounded down
-[1] grounded score, thinking on at low effort as the eval runs Gemma 4 by default (paired bundle bootstrap -0.8, 95%
-  interval -2.9 to +1.2: no measured drop)
+[1] SFT adapter (before GRPO pass 3): grounded score vs base (bootstrap -0.8, 95% interval -2.9 to +1.2)
     baseline 96.1 = gemma4-eval-answers/base.summary.json subsets.all.summary.grounded_score.mean = 96.0939, rounded
       up
     value 95.2 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.2966, rounded
       down
-[2] output tokens per reply, thinking on at low effort (lower is better)
+[2] SFT adapter (before GRPO pass 3): output tokens per reply (lower is better)
     baseline 476.6 = gemma4-eval-answers/base.summary.json subsets.all.summary.mean_output_tokens.mean = 476.6087,
       rounded down
     value 37.6 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 37.5657, rounded
       up
-[3] latency per reply in seconds, one request at a time (lower is better)
+[3] SFT adapter (before GRPO pass 3): latency per reply in seconds (lower is better)
     baseline 2.04 = gemma4-eval-answers/base/metrics.json run.latency.mean_seconds = 2.0438, rounded down
     value 0.28 = gemma4-eval-answers/tuned/metrics.json run.latency.mean_seconds = 0.2776, rounded up
-[4] content score (grounded without the format requirement)
+[4] SFT adapter (before GRPO pass 3): content score (grounded without the format requirement)
     baseline 96.4 = gemma4-eval-answers/base.summary.json subsets.all.summary.content_score.mean = 96.3975, rounded up
     value 95.5 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.content_score.mean = 95.5618, rounded down
-[5] exact abstention on the 147 unanswerable and near-miss items, %
+[5] SFT adapter (before GRPO pass 3): exact abstention on the 147 unanswerable and near-miss items, %
     baseline 94.4 = gemma4-eval-answers/base.summary.json subsets.all.summary.abstain_exact.mean x 100 = 94.3311,
       rounded up
     value 93.1 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 = 93.1973,
       rounded down
-[6] near-miss items (75) correct and well formed, %
+[6] SFT adapter (before GRPO pass 3): near-miss items (75) correct and well formed, %
     baseline 95.2 = gemma4-eval-answers/base.summary.json subsets.all.kinds.near_miss.strict.mean x 100 = 95.1111,
       rounded up
     value 88.4 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.near_miss.strict.mean x 100 = 88.4444,
       rounded down
-[7] unanswerable items (72) correct and well formed, %
+[7] SFT adapter (before GRPO pass 3): unanswerable items (72) correct and well formed, %
     baseline 92.6 = gemma4-eval-answers/base.summary.json subsets.all.kinds.unanswerable.strict.mean x 100 = 92.5926,
       rounded up
     value 97.2 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.unanswerable.strict.mean x 100 = 97.2222,
       rounded down
-[8] single items (278) correct and well formed, %
+[8] SFT adapter (before GRPO pass 3): single items (278) correct and well formed, %
     baseline 99.0 = gemma4-eval-answers/base.summary.json subsets.all.kinds.single.strict.mean x 100 = 98.9209,
       rounded up
     value 98.9 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.single.strict.mean x 100 = 98.9209, rounded
       down
-[9] multi items (81) correct and well formed, %
+[9] SFT adapter (before GRPO pass 3): multi items (81) correct and well formed, %
     baseline 98.4 = gemma4-eval-answers/base.summary.json subsets.all.kinds.multi.strict.mean x 100 = 98.3539, rounded
       up
     value 94.6 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.multi.strict.mean x 100 = 94.6502, rounded
       down
-[10] bridge items (35) correct and well formed, %
+[10] SFT adapter (before GRPO pass 3): bridge items (35) correct and well formed, %
     baseline 93.4 = gemma4-eval-answers/base.summary.json subsets.all.kinds.bridge.strict.mean x 100 = 93.3333,
       rounded up
     value 97.1 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.bridge.strict.mean x 100 = 97.1429, rounded
       down
-[11] conflict items (40) correct and well formed, %
+[11] SFT adapter (before GRPO pass 3): conflict items (40) correct and well formed, %
     baseline 98.4 = gemma4-eval-answers/base.summary.json subsets.all.kinds.conflict.strict.mean x 100 = 98.3333,
       rounded up
     value 97.5 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.conflict.strict.mean x 100 = 97.5000,
       rounded down
-[12] citation precision, %
+[12] SFT adapter (before GRPO pass 3): citation precision, %
     baseline 96.0 = gemma4-eval-answers/base.summary.json subsets.all.summary.citation_precision.mean x 100 = 95.9710,
       rounded up
     value 97.8 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.citation_precision.mean x 100 = 97.8766,
       rounded down
-[13] citation recall, %
+[13] SFT adapter (before GRPO pass 3): citation recall, %
     baseline 91.9 = gemma4-eval-answers/base.summary.json subsets.all.summary.citation_recall.mean x 100 = 91.8587,
       rounded up
     value 93.1 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.citation_recall.mean x 100 = 93.1260,
       rounded down
-[14] format compliance, %
+[14] SFT adapter (before GRPO pass 3): format compliance, %
     baseline 99.7 = gemma4-eval-answers/base.summary.json subsets.all.summary.format_ok.mean x 100 = 99.6558, rounded
       up
     value 99.4 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.format_ok.mean x 100 = 99.4263, rounded
       down
-[15] grounded score, baseline the base with thinking off (enable_thinking false; bootstrap +30.0, 95% interval +26.2
-  to +33.8)
+[15] SFT adapter (before GRPO pass 3): grounded score, baseline the base with thinking off (enable_thinking false; bootstrap +30.0, 95% interval +26.2 to +33.8)
     baseline 65.3 = gemma4-eval-answers/nothink.summary.json subsets.all.summary.grounded_score.mean = 65.2037,
       rounded up
     value 95.2 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.2966, rounded
       down
-[16] output tokens per reply, baseline the base with thinking off (lower is better)
+[16] SFT adapter (before GRPO pass 3): output tokens per reply, baseline the base with thinking off (lower is better)
     baseline 41.9 = gemma4-eval-answers/nothink.summary.json subsets.all.summary.mean_output_tokens.mean = 41.9994,
       rounded down
     value 37.6 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 37.5657, rounded
       up
-[17] latency per reply in seconds, baseline the base with thinking off (lower is better; slower with the adapter)
+[17] SFT adapter (before GRPO pass 3): latency per reply in seconds, baseline the base with thinking off (lower is better; slower with the adapter)
     baseline 0.25 = gemma4-eval-answers/nothink/metrics.json run.latency.mean_seconds = 0.2572, rounded down
     value 0.28 = gemma4-eval-answers/tuned/metrics.json run.latency.mean_seconds = 0.2776, rounded up
-[18] exact abstention, baseline the base with thinking off, %
+[18] SFT adapter (before GRPO pass 3): exact abstention, baseline the base with thinking off, %
     baseline 33.8 = gemma4-eval-answers/nothink.summary.json subsets.all.summary.abstain_exact.mean x 100 = 33.7868,
       rounded up
     value 93.1 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 = 93.1973,
       rounded down
-[19] near-miss items correct and well formed, baseline the base with thinking off, %
+[19] SFT adapter (before GRPO pass 3): near-miss items correct and well formed, baseline the base with thinking off, %
     baseline 19.6 = gemma4-eval-answers/nothink.summary.json subsets.all.kinds.near_miss.strict.mean x 100 = 19.5556,
       rounded up
     value 88.4 = gemma4-eval-answers/tuned.summary.json subsets.all.kinds.near_miss.strict.mean x 100 = 88.4444,
       rounded down
-[20] general check, math (GSM8K, 150 items), thinking on, %
+[20] SFT adapter (before GRPO pass 3): general check, math (GSM8K, 150 items), thinking on, %
     baseline 92.3 = general/gemma4-general-answers/base/metrics.json summary.math.mean x 100 = 92.2222, rounded up
     value 91.7 = general/gemma4-general-answers/tuned/metrics.json summary.math.mean x 100 = 91.7778, rounded down
-[21] general check, knowledge (MMLU, 200 items), thinking on, %
+[21] SFT adapter (before GRPO pass 3): general check, knowledge (MMLU, 200 items), thinking on, %
     baseline 86.4 = general/gemma4-general-answers/base/metrics.json summary.knowledge.mean x 100 = 86.3333, rounded
       up
     value 84.8 = general/gemma4-general-answers/tuned/metrics.json summary.knowledge.mean x 100 = 84.8333, rounded
       down
-[22] general check, instruction following (IFEval, 120 items), thinking on, %
+[22] SFT adapter (before GRPO pass 3): general check, instruction following (IFEval, 120 items), thinking on, %
     baseline 86.7 = general/gemma4-general-answers/base/metrics.json summary.instruction_following.mean x 100 =
       86.6667, rounded up
     value 85.2 = general/gemma4-general-answers/tuned/metrics.json summary.instruction_following.mean x 100 = 85.2778,
       rounded down
-[23] general check, tool use (BFCL simple, 60 items), thinking on, %
+[23] SFT adapter (before GRPO pass 3): general check, tool use (BFCL simple, 60 items), thinking on, %
     baseline 93.9 = general/gemma4-general-answers/base/metrics.json summary.tool_use.mean x 100 = 93.8889, rounded up
     value 95.0 = general/gemma4-general-answers/tuned/metrics.json summary.tool_use.mean x 100 = 95.0000, rounded down
-[24] general check, output tokens per reply, thinking on
+[24] SFT adapter (before GRPO pass 3): general check, output tokens per reply, thinking on
     baseline 1109.6 = general/gemma4-general-answers/base/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1109.5805, rounded up
     value 1072.0 = general/gemma4-general-answers/tuned/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1072.0610, rounded down
-[25] ablation, median pick with its reasoning kept (the same picks and replay rows, reasoning in the rows): grounded
-  score
+[25] ablation, median pick with its reasoning kept (the same picks and replay rows, reasoning in the rows): grounded score
     baseline 96.1 = gemma4-eval-reasoned/base.summary.json subsets.all.summary.grounded_score.mean = 96.0555, rounded
       up
     value 96.3 = gemma4-eval-reasoned/tuned.summary.json subsets.all.summary.grounded_score.mean = 96.3957, rounded
@@ -286,8 +281,7 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
       other side) = 1109.5805, rounded up
     value 1092.5 = general/gemma4-general-reasoned/tuned/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1092.5579, rounded down
-[34] ablation, shortest pick with its reasoning kept (each item's shortest qualifying reply, the same replay rows):
-  grounded score
+[34] ablation, shortest pick with its reasoning kept (each item's shortest qualifying reply, the same replay rows): grounded score
     baseline 96.1 = gemma4-eval-shortest/base.summary.json subsets.all.summary.grounded_score.mean = 96.0555, rounded
       up
     value 95.9 = gemma4-eval-shortest/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.9037, rounded
@@ -328,8 +322,7 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
       other side) = 1123.5075, rounded up
     value 1072.7 = general/gemma4-general-shortest/tuned/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1072.7119, rounded down
-[43] ablation, the first answer-only run (2,707 answer-only rows from an earlier sampling, no replay rows): grounded
-  score, baseline the first base run
+[43] ablation, the first answer-only run (2,707 answer-only rows from an earlier sampling, no replay rows): grounded score, baseline the first base run
     baseline 96.2 = partner-base-gemma4/default.summary.json subsets.all.summary.grounded_score.mean = 96.1323,
       rounded up
     value 94.2 = gemma4-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 94.2012, rounded down
@@ -360,14 +353,14 @@ The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then [1] to [5
       side) = 1108.3314, rounded up
     value 490.4 = general/gemma4-general/tuned/metrics.json summary.mean_output_tokens.mean (away from the other side)
       = 490.4950, rounded down
-[51] fresh items (199, documents of Dec 3-4): grounded score, thinking on at low effort
+[51] SFT adapter (before GRPO pass 3): fresh items (199, documents of Dec 3-4): grounded score, thinking on at low effort
     baseline 96.6 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 96.5067, rounded up
     value 96.5 = fresh/tuned.summary.json subsets.all.summary.grounded_score.mean = 96.5341, rounded down
-[52] fresh items: output tokens per reply, thinking on at low effort (lower is better)
+[52] SFT adapter (before GRPO pass 3): fresh items: output tokens per reply, thinking on at low effort (lower is better)
     baseline 474.5 = fresh/base.summary.json subsets.all.summary.mean_output_tokens.mean = 474.5762, rounded down
     value 37.0 = fresh/tuned.summary.json subsets.all.summary.mean_output_tokens.mean = 36.9698, rounded up
 
-[53] attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better)
+[53] SFT adapter (before GRPO pass 3): attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base with thinking on (lower is better)
     baseline 1.0 = judge-nebius/base-think-on_report.json runs.base/gemma-4-26B-A4B-it.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.0504, rounded down
     value 1.3 = judge-nebius/entry-answers_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.2903, rounded up
 
