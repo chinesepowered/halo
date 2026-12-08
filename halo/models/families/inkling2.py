@@ -1,7 +1,8 @@
 """Inkling 2's patched forwards, on its classes and on Inkling-2-Mini's copies of them: the router and Mini's message
 gates at the run dtype, the compact relative logits ``inkling2_relative_flex`` reads, short convolutions whose taps
 stop at the start of each packed document, the block and message attention residuals and Mini's message-gate mix as
-Triton kernels on CUDA (plain matmuls and torch ops elsewhere)."""
+Triton kernels on CUDA (plain matmuls and torch ops elsewhere), and the weightless norms as a Triton kernel, bit for bit
+upstream's composite."""
 
 from __future__ import annotations
 
@@ -21,6 +22,11 @@ from halo.kernels.attention_residual import (
     warm_attention_residual_kernels,
 )
 from halo.kernels.message_gate import gated_message_mix, warm_message_gate_kernels
+from halo.kernels.weightless_rms_norm import (
+    uses_weightless_rms_norm_kernel,
+    warm_weightless_rms_norm_kernels,
+    weightless_rms_norm,
+)
 from halo.models.attention.inkling2_relative_flex import INKLING2_RELATIVE_FLEX
 from halo.models.gradient_checkpointing import patch_layer_forward
 from halo.models.introspection.param_roles import FP32_INTERLAYER_RESIDUAL_ATTR
@@ -33,6 +39,7 @@ _TOPK_WEIGHT_NORM_EPS = 1e-20
 # Kept for the parity tests: this module is the only one that replaces them.
 UPSTREAM_GET_RELATIVE_DISTANCE = inkling2_modeling.get_relative_distance
 UPSTREAM_BLOCK_ATTENTION_RESIDUAL_FORWARD = inkling2_modeling.Inkling2BlockAttentionResidual.forward
+UPSTREAM_UNWEIGHTED_RMS_NORM_FORWARD = inkling2_modeling.Inkling2UnweightedRMSNorm.forward
 UPSTREAM_LOOP_GET_RELATIVE_DISTANCE = inkling2_loop_modeling.get_relative_distance
 UPSTREAM_MESSAGE_ATTENTION_RESIDUAL_FORWARD = inkling2_loop_modeling.Inkling2LoopMessageAttentionResidual.forward
 
@@ -52,6 +59,14 @@ def _router_forward(self, hidden_states: torch.Tensor) -> tuple[torch.Tensor, to
     weights = scores.gather(1, indices)
     weights = weights / (weights.sum(dim=-1, keepdim=True) + _TOPK_WEIGHT_NORM_EPS)
     return logits, weights * self.routed_scaling_factor, indices
+
+
+def _unweighted_rms_norm_forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+    """Upstream's normalize, bit for bit, as one Triton launch each way where the kernel serves the call (the eager
+    composite takes five forward and eight backward), else upstream's own forward."""
+    if uses_weightless_rms_norm_kernel(hidden_states):
+        return weightless_rms_norm(hidden_states, self.eps)
+    return UPSTREAM_UNWEIGHTED_RMS_NORM_FORWARD(self, hidden_states)
 
 
 def _uses_residual_kernel(block_states: torch.Tensor, query: nn.Parameter, n_queries: int) -> bool:
@@ -351,9 +366,13 @@ def _patch_module(modeling, prefix: str, decoder_layers: tuple[str, ...]) -> Non
         ("self", "block_states", "partial_block_states"),
         "_block_attention_residual_forward",
     )
+    verify_upstream_parameters(
+        cls("UnweightedRMSNorm").forward, ("self", "hidden_states"), "_unweighted_rms_norm_forward"
+    )
     patch_layer_forward(router, _router_forward)
     modeling.get_relative_distance = _relative_distance_forward(upstream["relative_distance"])
     patch_layer_forward(cls("BlockAttentionResidual"), _block_attention_residual_forward)
+    patch_layer_forward(cls("UnweightedRMSNorm"), _unweighted_rms_norm_forward)
     patch_layer_forward(
         cls("RelativePositionBias"), _relative_position_bias_forward(upstream["relative_position_bias"])
     )
@@ -374,10 +393,11 @@ _ATTENTION_RESIDUALS = (
 
 
 def warm_inkling2_kernels(model: nn.Module) -> None:
-    """Compile, on this rank's CUDA device, the kernels ``model``'s residuals and message gates run once on it, both
-    directions: block states at the run dtype beside a partial state at the run dtype or in fp32 (the MLP input's), and
-    each message gate's mix at its gate projections' dtypes. A loader may still hold the model on CPU, and PEFT
-    freezes the queries only later, so neither gates it. Rank-local, no collective."""
+    """Compile, on this rank's CUDA device, the kernels ``model``'s residuals, message gates and weightless norms run
+    once on it, both directions: block states at the run dtype beside a partial state at the run dtype or in fp32 (the
+    MLP input's), each message gate's mix at its gate projections' dtypes, and the norm at the run dtype and in fp32. A
+    loader may still hold the model on CPU, and PEFT freezes the queries only later, so neither gates it. Rank-local,
+    no collective."""
     if not torch.cuda.is_available():
         return
     device = torch.device("cuda", torch.cuda.current_device())
@@ -399,6 +419,8 @@ def warm_inkling2_kernels(model: nn.Module) -> None:
             warm_attention_residual_kernels(device, run_dtype, partial_dtype, hidden, eps)
     for layout in sorted(gates, key=str):
         warm_message_gate_kernels(device, *layout)
+    for dtype in sorted({run_dtype, torch.float32}, key=str):
+        warm_weightless_rms_norm_kernels(device, dtype)
 
 
 def apply_inkling2_patches() -> None:

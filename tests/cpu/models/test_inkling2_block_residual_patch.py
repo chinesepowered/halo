@@ -1,16 +1,19 @@
 """Inkling 2's block attention residual patch: upstream's residual's outputs and input gradients under the eager
-attention, from one block state to the full stack and for one and three queries, as plain matmuls;
-``apply_inkling2_patches`` installs it."""
+attention, from one block state to the full stack and for one and three queries, as plain matmuls; the weightless norm,
+upstream's composite on CPU; ``apply_inkling2_patches`` installs both."""
 
 from types import SimpleNamespace
 
 import pytest
 import torch
-from transformers.models.inkling2.modeling_inkling2 import Inkling2BlockAttentionResidual
+from transformers.models.inkling2.modeling_inkling2 import Inkling2BlockAttentionResidual, Inkling2UnweightedRMSNorm
+from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopUnweightedRMSNorm
 
 from halo.models.families.inkling2 import (
     UPSTREAM_BLOCK_ATTENTION_RESIDUAL_FORWARD,
+    UPSTREAM_UNWEIGHTED_RMS_NORM_FORWARD,
     _block_attention_residual_forward,
+    _unweighted_rms_norm_forward,
     apply_inkling2_patches,
 )
 
@@ -43,9 +46,35 @@ def test_the_patch_is_the_upstream_residual(num_queries, blocks):
         torch.testing.assert_close(got, want, rtol=1e-5, atol=1e-6)
 
 
-def test_apply_installs_the_residual_patch():
+def _normed(forward, module, states, probe):
+    states.grad = None
+    out = forward(module, states)
+    (out.float() * probe).sum().backward()
+    return out.detach(), states.grad.clone()
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_the_weightless_norm_is_upstreams(dtype):
+    """Off CUDA the patch is upstream's composite bit for bit; one position at 1e-4 scale, where the ``eps`` term
+    dominates its mean square, would show a dropped or misplaced ``eps``."""
+    generator = torch.Generator().manual_seed(4)
+    values = torch.randn(2, 7, 3, HIDDEN, generator=generator) * 3
+    values[0, 0] *= 1e-4
+    states = values.to(dtype).requires_grad_()
+    probe = torch.randn(2, 7, 3, HIDDEN, generator=generator)
+    module = Inkling2UnweightedRMSNorm(eps=1e-6)
+    expected = _normed(UPSTREAM_UNWEIGHTED_RMS_NORM_FORWARD, module, states, probe)
+    actual = _normed(_unweighted_rms_norm_forward, module, states, probe)
+    assert actual[0].dtype == dtype
+    for got, want in zip(actual, expected, strict=True):
+        assert torch.equal(got, want)
+
+
+def test_apply_installs_the_residual_and_norm_patches():
     apply_inkling2_patches()
     assert Inkling2BlockAttentionResidual.forward is _block_attention_residual_forward
+    assert Inkling2UnweightedRMSNorm.forward is _unweighted_rms_norm_forward
+    assert Inkling2LoopUnweightedRMSNorm.forward is _unweighted_rms_norm_forward
 
 
 if __name__ == "__main__":

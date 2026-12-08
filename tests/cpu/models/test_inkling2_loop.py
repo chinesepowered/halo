@@ -33,6 +33,7 @@ from halo.models.families.inkling2 import (
     _block_attention_residual_forward,
     _message_attention_residual_forward,
     _router_forward,
+    _unweighted_rms_norm_forward,
     apply_inkling2_patches,
 )
 from halo.models.introspection.loops import layer_passes, parameter_calls
@@ -85,6 +86,7 @@ def test_the_patches_reach_minis_copies():
     assert loop_modeling.Inkling2LoopTopKRouter.forward is _router_forward
     assert loop_modeling.Inkling2LoopBlockAttentionResidual.forward is _block_attention_residual_forward
     assert loop_modeling.Inkling2LoopMessageAttentionResidual.forward is _message_attention_residual_forward
+    assert loop_modeling.Inkling2LoopUnweightedRMSNorm.forward is _unweighted_rms_norm_forward
     assert loop_modeling.get_relative_distance is not UPSTREAM_LOOP_GET_RELATIVE_DISTANCE
 
 
