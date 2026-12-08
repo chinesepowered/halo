@@ -113,8 +113,9 @@ Folders
 result.baseline and result.value
 - result.baseline 59.0: point [1] below.
 - result.value 89.7: point [1] below.
-- run.minutes 4: the entry's eval step, 207 s = gptoss-grpo-p2-eval/meta.json steps[cand].seconds, rounded up to
-  whole minutes; the base's step took 206 s = partner-base-gpt-oss-20b/meta.json, step 'default' seconds.
+- run.minutes 136: run.command, which is finetune.command, as committed on Dec 7 and run from a clean checkout on one
+  H200: 8,154 s with the model download = retrain/train_meta.json, step 'run' seconds, rounded up to whole minutes
+  (Retrain check, below).
 
 result.points (manifest value = unrounded source value, rounded as stated)
 [1] grounded score, baseline the base without an adapter (paired bundle bootstrap +30.7, 95% interval +27.5 to +33.8)
@@ -135,8 +136,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       78.0045, rounded up
     value 93.1 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.abstain_anywhere.mean x 100 = 93.1973,
       rounded down
-[5] replies to the 147 items, seeds 0 to 2, that open with the abstention sentence and add text that cites nothing, of
-  441 (lower is better)
+[5] replies to the 147 items, seeds 0 to 2, that open with the abstention sentence and add text that cites nothing, of 441 (lower is better)
     baseline 177 = partner-base-gpt-oss-20b/metrics.json items.<seed>, answerable false, abstained true, format_ok
       false, cited empty: counted over seeds 0-2 (a count, exact)
     value 13 = gptoss-grpo-p2-eval/cand/metrics.json items.<seed>, answerable false, abstained true, format_ok false,
@@ -209,8 +209,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [21] latency per reply in seconds, control: the base through the zero adapter (lower is better)
     baseline 0.25 = gptoss-base-zero/basezero.summary.json run.latency.mean_seconds = 0.2530, rounded down
     value 0.28 = gptoss-grpo-p2-eval/cand.summary.json run.latency.mean_seconds = 0.2720, rounded up
-[22] grounded score, baseline the SFT adapter both GRPO passes start from (the previous entry), in the entry's eval job
-  on the same seeds (bootstrap +2.1, 95% interval +0.1 to +4.2)
+[22] grounded score, baseline the SFT adapter both GRPO passes start from (the previous entry), in the entry's eval job on the same seeds (bootstrap +2.1, 95% interval +0.1 to +4.2)
     baseline 87.6 = gptoss-grpo-p2-eval/shipped.summary.json subsets.all.summary.grounded_score.mean = 87.5960, rounded
       up
     value 89.7 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 89.7136, rounded down
@@ -223,14 +222,12 @@ result.points (manifest value = unrounded source value, rounded as stated)
       rounded up
     value 93.1 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.abstain_exact.mean x 100 = 93.1973, rounded
       down
-[25] replies to the 147 abstention items, seeds 0 to 2, that do not open with the abstention sentence, of 441, baseline
-  the SFT adapter in the same job (lower is better)
+[25] replies to the 147 abstention items, seeds 0 to 2, that do not open with the abstention sentence, of 441, baseline the SFT adapter in the same job (lower is better)
     baseline 56 = gptoss-grpo-p2-eval/shipped/metrics.json items.<seed>, answerable false, abstained false: counted over
       seeds 0-2 (a count, exact)
     value 30 = gptoss-grpo-p2-eval/cand/metrics.json items.<seed>, answerable false, abstained false: counted over seeds
       0-2 (a count, exact)
-[26] replies to the 147 abstention items that open with the abstention sentence and add text that cites nothing, of 441,
-  baseline the SFT adapter in the same job (lower is better)
+[26] replies to the 147 abstention items that open with the abstention sentence and add text that cites nothing, of 441, baseline the SFT adapter in the same job (lower is better)
     baseline 5 = gptoss-grpo-p2-eval/shipped/metrics.json items.<seed>, answerable false, abstained true, format_ok
       false, cited empty: counted over seeds 0-2 (a count, exact)
     value 13 = gptoss-grpo-p2-eval/cand/metrics.json items.<seed>, answerable false, abstained true, format_ok false,
@@ -282,8 +279,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 0.8 = gptoss-grpo-p2-eval/shipped.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.8449,
       rounded down
     value 1.0 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.false_abstain.mean x 100 = 0.9985, rounded up
-[37] output tokens per reply, baseline the SFT adapter in the same job (lower is better; bootstrap +5.5, 95% interval
-  +3.7 to +7.5: the entry writes more)
+[37] output tokens per reply, baseline the SFT adapter in the same job (lower is better; bootstrap +5.5, 95% interval +3.7 to +7.5: the entry writes more)
     baseline 75.5 = gptoss-grpo-p2-eval/shipped.summary.json subsets.all.summary.mean_output_tokens.mean = 75.5909,
       rounded down
     value 81.1 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.mean_output_tokens.mean = 81.0671, rounded up
@@ -293,31 +289,25 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [39] grounded score, baseline the SFT adapter's own eval run, an earlier job (bootstrap +2.1, 95% interval +0.0 to +4.3)
     baseline 87.6 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.5594, rounded up
     value 89.7 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 89.7136, rounded down
-[40] fresh items (199, documents of Dec 3-4): grounded score, baseline the base without an adapter, whose replies come
-  from an earlier job (bootstrap +29.1, 95% interval +24.0 to +34.1)
+[40] fresh items (199, documents of Dec 3-4): grounded score, baseline the base without an adapter, whose replies come from an earlier job (bootstrap +29.1, 95% interval +24.0 to +34.1)
     baseline 62.9 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 62.8072, rounded up
     value 91.9 = fresh/job-grpo/cand.summary.json subsets.all.summary.grounded_score.mean = 91.9108, rounded down
-[41] fresh items: grounded score, baseline the SFT adapter in the same job on the same seeds (bootstrap +4.7, 95%
-  interval +1.3 to +8.6)
+[41] fresh items: grounded score, baseline the SFT adapter in the same job on the same seeds (bootstrap +4.7, 95% interval +1.3 to +8.6)
     baseline 87.2 = fresh/job-grpo/shipped.summary.json subsets.all.summary.grounded_score.mean = 87.1170, rounded up
     value 91.9 = fresh/job-grpo/cand.summary.json subsets.all.summary.grounded_score.mean = 91.9108, rounded down
-[42] fresh items: replies to the 55 abstention items, seeds 0 to 2, that do not open with the abstention sentence, of
-  165, baseline the SFT adapter in the same job (lower is better)
+[42] fresh items: replies to the 55 abstention items, seeds 0 to 2, that do not open with the abstention sentence, of 165, baseline the SFT adapter in the same job (lower is better)
     baseline 28 = fresh/job-grpo/shipped/metrics.json items.<seed>, answerable false, abstained false: counted over
       seeds 0-2 (a count, exact)
     value 15 = fresh/job-grpo/cand/metrics.json items.<seed>, answerable false, abstained false: counted over seeds 0-2
       (a count, exact)
-[43] fresh items: output tokens per reply, baseline the SFT adapter in the same job (lower is better; bootstrap +4.7,
-  95% interval +2.6 to +7.1)
+[43] fresh items: output tokens per reply, baseline the SFT adapter in the same job (lower is better; bootstrap +4.7, 95% interval +2.6 to +7.1)
     baseline 75.6 = fresh/job-grpo/shipped.summary.json subsets.all.summary.mean_output_tokens.mean = 75.6332, rounded
       down
     value 80.3 = fresh/job-grpo/cand.summary.json subsets.all.summary.mean_output_tokens.mean = 80.2898, rounded up
-[44] fresh items, ablation: the SFT adapter in the entry's job, baseline the base (bootstrap +24.3, 95% interval +19.5
-  to +28.9)
+[44] fresh items, ablation: the SFT adapter in the entry's job, baseline the base (bootstrap +24.3, 95% interval +19.5 to +28.9)
     baseline 62.9 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 62.8072, rounded up
     value 87.1 = fresh/job-grpo/shipped.summary.json subsets.all.summary.grounded_score.mean = 87.1170, rounded down
-[45] fresh items, ablation: the SFT adapter in its own earlier job with the base (bootstrap +25.3, 95% interval +20.5 to
-  +30.3)
+[45] fresh items, ablation: the SFT adapter in its own earlier job with the base (bootstrap +25.3, 95% interval +20.5 to +30.3)
     baseline 62.9 = fresh/base.summary.json subsets.all.summary.grounded_score.mean = 62.8072, rounded up
     value 88.1 = fresh/tuned.summary.json subsets.all.summary.grounded_score.mean = 88.1418, rounded down
 [46] general check, math (GSM8K, 150 items), %
@@ -353,15 +343,13 @@ result.points (manifest value = unrounded source value, rounded as stated)
     value 10.2 = judge-nebius/entry-r2s_report.json
       runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 10.1382, rounded up
     label: in answers that cite a passage 10.0 (down from 10.0257) for the base against 9.6 (up from 9.5128) for the
-      SFT adapter = writeup_counts.py, as for [51]
-[53] ablation, GRPO pass 1 (one rank-32 pass on the SFT model, folded with the SFT adapter to rank 96): grounded score,
-  baseline the SFT adapter in pass 1's eval job (bootstrap +1.1, 95% interval -0.6 to +2.9: no measured gain, so pass 2
-  ran)
+      SFT adapter = writeup_counts.py's unrounded shares, as for [51]; its own line shows the SFT adapter's as 9.5,
+      since it rounds every run's share down but the entry's
+[53] ablation, GRPO pass 1 (one rank-32 pass on the SFT model, folded with the SFT adapter to rank 96): grounded score, baseline the SFT adapter in pass 1's eval job (bootstrap +1.1, 95% interval -0.6 to +2.9: no measured gain, so pass 2 ran)
     baseline 88.0 = gptoss-grpo-p1-eval/shipped.summary.json subsets.all.summary.grounded_score.mean = 87.9361, rounded
       up
     value 89.1 = gptoss-grpo-p1-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 89.1047, rounded down
-[54] ablation, pass 1: grounded score, baseline the SFT adapter's own eval run (bootstrap +1.5, 95% interval -0.2 to
-  +3.2)
+[54] ablation, pass 1: grounded score, baseline the SFT adapter's own eval run (bootstrap +1.5, 95% interval -0.2 to +3.2)
     baseline 87.6 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.5594, rounded up
     value 89.1 = gptoss-grpo-p1-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 89.1047, rounded down
 [55] ablation, pass 1: grounded score, baseline the base (bootstrap +30.1, 95% interval +26.9 to +33.2)
@@ -372,8 +360,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 89.1 = gptoss-grpo-p1-eval/shipped.summary.json subsets.all.summary.content_score.mean = 89.0772, rounded
       up
     value 90.2 = gptoss-grpo-p1-eval/cand.summary.json subsets.all.summary.content_score.mean = 90.2421, rounded down
-[57] ablation, pass 1: replies to the 147 abstention items that do not open with the abstention sentence, of 441,
-  baseline the SFT adapter in pass 1's job (lower is better)
+[57] ablation, pass 1: replies to the 147 abstention items that do not open with the abstention sentence, of 441, baseline the SFT adapter in pass 1's job (lower is better)
     baseline 54 = gptoss-grpo-p1-eval/shipped/metrics.json items.<seed>, answerable false, abstained false: counted over
       seeds 0-2 (a count, exact)
     value 40 = gptoss-grpo-p1-eval/cand/metrics.json items.<seed>, answerable false, abstained false: counted over seeds
@@ -408,8 +395,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [64] ablation, pass 1: latency per reply in seconds, baseline the SFT adapter in pass 1's job (lower is better)
     baseline 0.24 = gptoss-grpo-p1-eval/shipped.summary.json run.latency.mean_seconds = 0.2438, rounded down
     value 0.28 = gptoss-grpo-p1-eval/cand.summary.json run.latency.mean_seconds = 0.2765, rounded up
-[65] ablation, the SFT adapter (round 2's pooled replies picked again under the scorer at 5713b61; the previous entry):
-  grounded score, baseline the base (bootstrap +28.6, 95% interval +25.4 to +31.6)
+[65] ablation, the SFT adapter (round 2's pooled replies picked again under the scorer at 5713b61; the previous entry): grounded score, baseline the base (bootstrap +28.6, 95% interval +25.4 to +31.6)
     baseline 59.0 = partner-base-gpt-oss-20b/default.summary.json subsets.all.summary.grounded_score.mean = 58.9533,
       rounded up
     value 87.5 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.5594, rounded down
@@ -422,8 +408,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       78.0045, rounded up
     value 87.0 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.abstain_exact.mean x 100 = 87.0748, rounded
       down
-[68] ablation, the SFT adapter: replies to the 147 items that open with the abstention sentence and add text that cites
-  nothing, of 441 (lower is better)
+[68] ablation, the SFT adapter: replies to the 147 items that open with the abstention sentence and add text that cites nothing, of 441 (lower is better)
     baseline 177 = partner-base-gpt-oss-20b/metrics.json items.<seed>, answerable false, abstained true, format_ok
       false, cited empty: counted over seeds 0-2 (a count, exact)
     value 7 = gptoss-r2s-tuned/metrics.json items.<seed>, answerable false, abstained true, format_ok false, cited
@@ -456,8 +441,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [75] ablation, the SFT adapter: grounded score, control: the base through the zero adapter
     baseline 58.7 = gptoss-base-zero/basezero.summary.json subsets.all.summary.grounded_score.mean = 58.6918, rounded up
     value 87.5 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.5594, rounded down
-[76] ablation, the SFT adapter: grounded score, baseline round 2 (the same pooled replies, rows picked under the scorer
-  before 5713b61)
+[76] ablation, the SFT adapter: grounded score, baseline round 2 (the same pooled replies, rows picked under the scorer before 5713b61)
     baseline 67.3 = gptoss-r2-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 67.2646, rounded up
     value 87.5 = gptoss-r2s-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 87.5594, rounded down
 [77] ablation, the SFT adapter: content score, baseline round 2
@@ -507,8 +491,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       up
     value 218.2 = general/gptoss-general-tools/tuned/metrics.json summary.mean_output_tokens.mean = 218.2415, rounded
       down
-[90] ablation, round 2 (the round-1 model's replies pooled with the base's, rows picked under the scorer before
-  5713b61): grounded score
+[90] ablation, round 2 (the round-1 model's replies pooled with the base's, rows picked under the scorer before 5713b61): grounded score
     baseline 59.0 = partner-base-gpt-oss-20b/default.summary.json subsets.all.summary.grounded_score.mean = 58.9533,
       rounded up
     value 67.2 = gptoss-r2-tuned/tuned.summary.json subsets.all.summary.grounded_score.mean = 67.2646, rounded down
