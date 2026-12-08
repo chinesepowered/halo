@@ -1,7 +1,7 @@
 """Inkling 2's patched forwards, on its classes and on Inkling-2-Mini's copies of them: the router and Mini's message
 gates at the run dtype, the compact relative logits ``inkling2_relative_flex`` reads, short convolutions whose taps
-stop at the start of each packed document, and the block and message attention residuals as a Triton kernel on CUDA
-(plain matmuls elsewhere)."""
+stop at the start of each packed document, the block and message attention residuals and Mini's message-gate mix as
+Triton kernels on CUDA (plain matmuls and torch ops elsewhere)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from halo.kernels.attention_residual import (
     attention_residual,
     warm_attention_residual_kernels,
 )
+from halo.kernels.message_gate import gated_message_mix, warm_message_gate_kernels
 from halo.models.attention.inkling2_relative_flex import INKLING2_RELATIVE_FLEX
 from halo.models.gradient_checkpointing import patch_layer_forward
 from halo.models.introspection.param_roles import FP32_INTERLAYER_RESIDUAL_ATTR
@@ -88,15 +89,29 @@ def _gate_projection(linear: nn.Module, inputs: torch.Tensor) -> torch.Tensor:
     return linear(inputs.to(linear.weight.dtype)).float()
 
 
-def _message_gate_forward(self, hidden_states: torch.Tensor, message: torch.Tensor) -> torch.Tensor:
-    """Inkling-2-Mini's ``(1 - forget) * hidden + gain * message``. Upstream runs the two gate projections on fp32
-    inputs against the weights it pins to fp32, which the run dtype casts."""
+def _eager_message_gate(module: nn.Module, hidden_states: torch.Tensor, message: torch.Tensor) -> torch.Tensor:
+    """Inkling-2-Mini's ``(1 - forget) * hidden + gain * message`` as torch ops. Upstream runs the two gate projections
+    on fp32 inputs against the weights it pins to fp32, which the run dtype casts."""
     hidden_states, message = hidden_states.float(), message.float()
-    gate_hidden_states = torch.cat([self.norm(hidden_states), self.norm(message)], dim=-1)
-    gate_hidden_states = self.down_proj(gate_hidden_states.to(self.down_proj.weight.dtype)).float()
-    forget_gate = torch.tanh(_gate_projection(self.forget_gate_proj, gate_hidden_states))
-    message_gate = torch.tanh(_gate_projection(self.message_gate_proj, gate_hidden_states))
+    gate_hidden_states = torch.cat([module.norm(hidden_states), module.norm(message)], dim=-1)
+    gate_hidden_states = module.down_proj(gate_hidden_states.to(module.down_proj.weight.dtype)).float()
+    forget_gate = torch.tanh(_gate_projection(module.forget_gate_proj, gate_hidden_states))
+    message_gate = torch.tanh(_gate_projection(module.message_gate_proj, gate_hidden_states))
     return (1 - forget_gate) * hidden_states + message_gate * message
+
+
+def _message_gate_forward(self, hidden_states: torch.Tensor, message: torch.Tensor) -> torch.Tensor:
+    """:func:`_eager_message_gate` with its tanh-gated mix as one Triton kernel each way on CUDA, bit for bit. The down
+    projection's output reaches each gate projection at that projection's weight dtype directly: the eager form's round
+    trip through fp32 changes no value."""
+    if not hidden_states.is_cuda:
+        return _eager_message_gate(self, hidden_states, message)
+    hidden_states, message = hidden_states.float(), message.float()
+    gate_input = torch.cat([self.norm(hidden_states), self.norm(message)], dim=-1)
+    gate_hidden_states = self.down_proj(gate_input.to(self.down_proj.weight.dtype))
+    forget = self.forget_gate_proj(gate_hidden_states.to(self.forget_gate_proj.weight.dtype))
+    gain = self.message_gate_proj(gate_hidden_states.to(self.message_gate_proj.weight.dtype))
+    return gated_message_mix(forget, gain, hidden_states, message)
 
 
 def _message_attention_residual_forward(self, block_states, partial_block_states, loop_layer_idx):
@@ -359,21 +374,31 @@ _ATTENTION_RESIDUALS = (
 
 
 def warm_inkling2_kernels(model: nn.Module) -> None:
-    """Compile, on this rank's CUDA device, the residual kernel ``model``'s residuals run once on it, both directions:
-    block states at the run dtype beside a partial state at the run dtype or in fp32, the MLP input's. A loader may
-    still hold the model on CPU, and PEFT freezes the queries only later, so neither gates it. Rank-local, no
-    collective."""
+    """Compile, on this rank's CUDA device, the kernels ``model``'s residuals and message gates run once on it, both
+    directions: block states at the run dtype beside a partial state at the run dtype or in fp32 (the MLP input's), and
+    each message gate's mix at its gate projections' dtypes. A loader may still hold the model on CPU, and PEFT
+    freezes the queries only later, so neither gates it. Rank-local, no collective."""
     if not torch.cuda.is_available():
         return
     device = torch.device("cuda", torch.cuda.current_device())
     run_dtype = model.get_input_embeddings().weight.dtype
-    residuals = set()
+    residuals, gates = set(), set()
     for module in model.modules():
         if isinstance(module, _ATTENTION_RESIDUALS):
             residuals.add((module.query.shape[-1], module.norm.eps))
+        elif isinstance(module, inkling2_loop_modeling.Inkling2LoopMessageGate):
+            gates.add(
+                (
+                    module.forget_gate_proj.out_features,
+                    module.forget_gate_proj.weight.dtype,
+                    module.message_gate_proj.weight.dtype,
+                )
+            )
     for hidden, eps in sorted(residuals, key=str):
         for partial_dtype in sorted({run_dtype, torch.float32}, key=str):
             warm_attention_residual_kernels(device, run_dtype, partial_dtype, hidden, eps)
+    for layout in sorted(gates, key=str):
+        warm_message_gate_kernels(device, *layout)
 
 
 def apply_inkling2_patches() -> None:
