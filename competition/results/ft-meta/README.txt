@@ -14,8 +14,9 @@ Scorer: every eval report and summary JSON here (*.report.txt, *.summary.json) a
 Rounding (AGENTS.md: never round a result in the participant's favour): the tuned side of a point rounds against us
   (higher-is-better down, output tokens and latency up); a baseline rounds against us too (higher-is-better up,
   tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
-  and the base side up; a bootstrap lead and its interval bounds round down. Float noise below 1e-9 is cleared
-  before rounding.
+  and the base side up; a bootstrap lead and its interval bounds round down. A seed standard deviation rounds up
+  for the tuned side and down for a baseline, and a general-check paired standard error rounds up beside a gain and
+  down beside a drop. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - base-eval/: the base model at low and high reasoning (Modal run base-eval): low.log and high.log are the eval
@@ -181,3 +182,54 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
   10,000 draws, seed 0: retrained minus shipped -0.1, 95% interval -0.8 to 0.5 (-0.0347, [-0.7043, 0.5882], each
   rounded down); the interval includes zero.
+
+Counts the write-up derives (python3 competition/results/ft-meta/writeup_counts.py prints each, rounded as above)
+- eval items by kind: 178 single, 81 multi and 72 unanswerable of the 331 standard items, 100 single, 35 bridge, 40
+  conflict and 75 near-miss of the 250 hard ones, so 147 call for the abstention = subsets.{standard,hard}.kinds.
+  <kind>.items of any summary.json here
+- the judge panel's table: each judge's share of answers fully supported and of sentences unsupported per run, as the
+  judge panel line above takes them from judge/<run>_panel_report.json; the tuned model's unsupported share is at
+  most 0.2 points above the base at high's, rounded values
+- answer sentences with a citation, base low 86.9, base high 97.7, tuned 99.5; abstention items opened with the
+  sentence 99.6, 100.0 and 100.0; citation precision at high 94.3 and recall at high 96.3; content score at high
+  99.0 = base-eval/low.v2.summary.json, base-eval/high.v2.summary.json and v2-grpo-eval/ours.summary.json,
+  subsets.all.summary.sentence_citation_rate, abstain_exact, citation_precision, citation_recall (x 100) and
+  content_score, each .mean
+- by kind, subsets.all.kinds.<kind>.correct (correct) and .strict (correct and well formed), .mean x 100: base low
+  bridge 95.3 and 55.3, conflict 99.2 and 60.9, unanswerable and near-miss correct 99.6 each; base high bridge and
+  conflict strict 84.8 and 91.7; tuned bridge and conflict strict 91.4 and 98.3, unanswerable and near-miss correct
+  100.0; SFT v2 bridge and conflict strict 73.3 and 81.6, near-miss correct 98.6; SFT v1 near-miss correct 88.4
+- SFT v1 content 94.9, tokens 39.2, latency 0.80 s, seed std 0.6, and SFT v2 content 98.5, tokens 164.7, latency
+  2.65 s, seed std 0.6 = sft-v1b-eval2/low.v2.summary.json and sft-v2-eval/ours.summary.json; base high latency
+  5.70 s and seed std 0.4 = base-eval/high.v2.summary.json run.latency.mean_seconds and grounded_score.std
+- content score rise 0.5 = tuned minus base low, 99.2704 - 98.6980 = 0.5724, rounded down
+- fresh items: content score 97.4 (base low), 96.7 (base high), 97.5 (tuned); base low tokens 169.9; precision 96.1
+  and 97.1 and recall 92.1 and 92.8 (base low, tuned); abstention 96.4 and 95.7 on the 55 near-miss and unanswerable
+  items, one reply of 165 apart = fresh/{low,high,ours}.summary.json, the same fields; the dropped item moves the
+  lead over the base at low by 0.156 and at high by 0.010 = the leads of fresh/job/bootstrap_*_200.json less those
+  of fresh/bootstrap_*.json
+- general check seed std, base 1.1, 1.0, 1.4, 1.6 and tuned 0.7, 1.2, 1.8, 1.0 (math, knowledge, instruction
+  following, tool use) = general/general-base/metrics.json and general/general-v2-grpo/metrics.json summary.<task>.std
+- DeepSeek-V4-Pro answers fully supported, 92.3 (base low), 96.3 (base high), 96.0 (tuned), of 430, 430 and 431
+  answers sent; this entry's runs 1,303 calls and $3.60 = judge-nebius/{low,high,v2grpo}_report.json fully_supported,
+  replies, and calls and usd summed
+- judge agreement 94.4% to 99.8% of answers, Cohen's kappa 0.32 to 0.92 = judge-nebius/<run>_with_panel_report.json
+  runs.<run>.agreement, fully_supported_agreement and fully_supported_kappa, least and most over the six pairs of four
+  judges in the three runs
+- at most 28 unparsed answers in a run, and OpenRouter $1.37 to $3.08 per run = judge/<run>_panel_report.json unparsed
+  over all judges, and usd of mistral-large-4-0 and gemini-4-hydrogen
+- 3,021 SFT-pool items, 2,735 with a qualifying reply (3,021 less the 286 with none), 2,730 picks checked by White
+  Circle, picks of 618 characters on average against 665 for all replies = rows/sft_train_v2.jsonl.report.json items,
+  qualifying_replies_per_item, whitecircle.chosen and mean_characters
+- 7,184 White Circle checks of GRPO completions, keep 4 per group, minimum spread 0.05 =
+  rows/grpo_train_v2.jsonl.report.json whitecircle_checks and settings; 8 samples per item = the --samples default of
+  competition/grounded/sample_grpo.py
+- Modal job seconds on one H200: 711 (base at low and high), 402 (medium), 394 (SFT v2), 505 (tuned), 217 and 410
+  (general check, base and tuned), 1,008 (fresh items), 852 (retrain eval) = the outcome.json function_seconds of
+  base-eval, base-eval-medium, sft-v2-eval, v2-grpo-eval, general/general-base and general/general-v2-grpo, and the
+  seconds of fresh/job/meta.json and retrain/eval_meta.json
+- fresh pass: 47 Firecrawl searches, 100 scrapes, 40 pages kept, 349 credits = fresh/set/crawl_log_eval.json queries,
+  scraped, documents and credits_total; GLM-5.3 on Nebius wrote the fresh items in 98 calls and 498,763 tokens =
+  fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
+- White Circle pacing of 0.8 requests a second, after a probe that saw at most about 1.7 accepted a second =
+  competition/grounded/whitecircle_pacing.py DEFAULT_RATE and its comment
