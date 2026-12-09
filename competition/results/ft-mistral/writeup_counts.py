@@ -8,7 +8,7 @@ import math
 import re
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -19,13 +19,19 @@ BASE = "ministral-fixed/base"
 SFT_SAME_JOB = "mistral-grpo-p1c-eval/shipped"
 ENTRY = "mistral-grpo-p1c-eval/cand"
 TASKS = ("math", "knowledge", "instruction_following", "tool_use")
-JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
-# Each judged run by its files' prefix in judge-nebius/: who it is, its run folder and its run in the report. The
-# judge ran before GRPO pass 1c, when the SFT adapter was the entry, so its files carry the prefix "entry".
+JUDGES = {"judge-nebius": "deepseek-ai/DeepSeek-V4-Pro-0813", "judge-meta": "muse-spark-1.3"}
+# Each judged run by its files' prefix in both judges' folders: who it is, its run folder and its run in the reports.
+# DeepSeek-V4-Pro first ran before GRPO pass 1c, when the SFT adapter was the entry, so the SFT adapter's files carry
+# the prefix "entry" and the entry's "entry-p1c".
 JUDGED_RUNS = {
     "base": ("base", BASE, "base/Ministral-3-8B-Instruct-2512-BF16"),
     "entry": ("SFT adapter", "ministral-tuned-rft", "tuned/adapter"),
+    "entry-p1c": ("entry", ENTRY, "cand/cand"),
 }
+# The runs Muse Spark judged, and the USD per million prompt and completion tokens its run priced calls at
+# (judge_attribution.py --price-in and --price-out).
+META_RUNS = ("base", "entry-p1c")
+META_PRICES = (1.25, 4.25)
 SHARES = (
     ("content_score", "content score", 1),
     ("answerable_correct", "answerable items correct, %", 100),
@@ -166,21 +172,103 @@ def lenient() -> None:
     )
 
 
+def verdict_records(folder: str, prefix: str) -> list[dict]:
+    """A judge's verdict records of one run, one per answer sent, those it left without a verdict included."""
+    path = HERE / f"{folder}/{prefix}_seed0_{JUDGES[folder].replace('/', '_')}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def judge_report(folder: str, prefix: str) -> dict:
+    return load(f"{folder}/{prefix}_report.json")["runs"][JUDGED_RUNS[prefix][2]]["judges"][JUDGES[folder]]
+
+
 def judge() -> None:
-    calls = usd = 0.0
-    for prefix, (name, run, label) in JUDGED_RUNS.items():
-        report = load(f"judge-nebius/{prefix}_report.json")["runs"][label]["judges"][JUDGE]
-        calls += report["calls"]
-        usd += report["usd"]
-        cited = {r["item_id"]: bool(r["cited"]) for r in load(f"{run}/metrics.json")["items"]["0"]}
-        lines = (HERE / f"judge-nebius/{prefix}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
-        verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
-        show(
-            f"judge, {name}",
-            f"{len(verdicts)} answers judged",
-            f"{sum(not cited[v['id']] for v in verdicts)} cite no passage",
+    """Each judge run's answers and shares, the base rounded as a baseline and the trained runs as the entry."""
+    for folder, judge_model in JUDGES.items():
+        for prefix, (name, run, _) in JUDGED_RUNS.items():
+            if folder == "judge-meta" and prefix not in META_RUNS:
+                continue
+            report = judge_report(folder, prefix)
+            cited = {r["item_id"]: bool(r["cited"]) for r in load(f"{run}/metrics.json")["items"]["0"]}
+            records = verdict_records(folder, prefix)
+            judged = [v for v in records if v["verdicts"] is not None]
+            left = Counter((v["calls"], v["completion_tokens"]) for v in records if v["verdicts"] is None)
+            no_verdict = (
+                f"{n} left without a verdict after {calls} calls, {tokens} output tokens"
+                for (calls, tokens), n in left.items()
+            )
+            sentences = [x for v in judged for x in v["verdicts"]]
+            unsupported, fully = 100 * report["unsupported"], 100 * report["fully_supported"]
+            trained = prefix != "base"
+            show(
+                f"judge {judge_model}, {name}",
+                f"{len(judged)} of {len(records)} answers judged",
+                *no_verdict,
+                f"{sum(not cited[v['id']] for v in judged)} cite no passage",
+                f"{sentences.count('unsupported')} of {len(sentences)} sentences unsupported",
+                f"{up(unsupported) if trained else down(unsupported)}% ({unsupported:.4f})",
+                f"fully supported {down(fully) if trained else up(fully)}% ({fully:.4f})",
+            )
+
+
+def judge_agreement() -> None:
+    """The two judges on the answers both rated: judge_attribution.py report's sentence agreement and Cohen's kappa,
+    rounded down, and the sentences they rate apart, by DeepSeek-V4-Pro's verdict and Muse Spark's."""
+    for prefix in META_RUNS:
+        pair = load(f"judge-meta/{prefix}_two_judges_report.json")["runs"][JUDGED_RUNS[prefix][2]]["agreement"][0]
+        first, second = (
+            {(v["id"], v["answer_sha256"]): v["verdicts"] for v in verdict_records(folder, prefix) if v["verdicts"]}
+            for folder in JUDGES
         )
-    show("DeepSeek-V4-Pro on Nebius, the base's and the SFT adapter's runs", f"{int(calls)} calls", f"${usd:.2f}")
+        splits = Counter(
+            verdicts
+            for key in sorted(second.keys() & first.keys())
+            for verdicts in zip(first[key], second[key], strict=True)
+            if verdicts[0] != verdicts[1]
+        )
+        agreement = 100 * pair["sentence_agreement"]
+        show(
+            f"both judges, {JUDGED_RUNS[prefix][0]}, the {pair['replies']} answers and {pair['sentences']} sentences"
+            " both rated",
+            f"sentences agree {down(agreement)}% ({agreement:.4f})",
+            f"kappa {down(pair['sentence_kappa'], 2):.2f} ({pair['sentence_kappa']:.4f})",
+            f"{sum(splits.values())} split",
+            *(f"{n} {ours} for DeepSeek-V4-Pro and {theirs} for Muse Spark" for (ours, theirs), n in splits.items()),
+        )
+
+
+def judge_costs() -> None:
+    """Each judge run's calls and estimated USD, to the cent: DeepSeek-V4-Pro's from its reports, Muse Spark's from
+    its ledgers at META_PRICES; and the output tokens a call."""
+    nebius = {prefix: judge_report("judge-nebius", prefix) for prefix in JUDGED_RUNS}
+    earlier = [nebius[prefix] for prefix in ("base", "entry")]
+    show(
+        "DeepSeek-V4-Pro on Nebius",
+        f"the base's and the SFT adapter's runs {sum(r['calls'] for r in earlier)} calls"
+        f" ${sum(r['usd'] for r in earlier):.2f} ({sum(r['usd'] for r in earlier):.4f})",
+        f"the entry's run {nebius['entry-p1c']['calls']} calls ${nebius['entry-p1c']['usd']:.2f}"
+        f" ({nebius['entry-p1c']['usd']:.4f})",
+        f"all three {sum(r['calls'] for r in nebius.values())} calls ${sum(r['usd'] for r in nebius.values()):.2f}",
+    )
+    price_in, price_out = META_PRICES
+    calls = usd = 0
+    for prefix in META_RUNS:
+        ledger = [json.loads(line) for line in (HERE / f"judge-meta/{prefix}_ledger.jsonl").read_text().splitlines()]
+        completion = sum(call["completion_tokens"] for call in ledger)
+        reasoning = sum(call["reasoning_tokens"] for call in ledger)
+        cost = (sum(call["prompt_tokens"] for call in ledger) * price_in + completion * price_out) / 1e6
+        report = judge_report("judge-meta", prefix)
+        per_call = completion / len(ledger)
+        calls += len(ledger)
+        usd += cost
+        show(
+            f"Muse Spark on Meta's API, {JUDGED_RUNS[prefix][0]}",
+            f"{len(ledger)} calls in its ledger, {report['calls']} in its report",
+            f"${cost:.2f} ({cost:.4f}; the report's {report['usd']:.4f})",
+            f"{per_call:.0f} output tokens a call, {100 * reasoning / completion:.1f}% of them reasoning",
+            f"{per_call / (nebius[prefix]['completion_tokens'] / nebius[prefix]['calls']):.1f} times DeepSeek-V4-Pro's",
+        )
+    show("Muse Spark on Meta's API, both runs", f"{calls} calls", f"${usd:.2f} ({usd:.4f})")
 
 
 def _item_values(run: dict, metric: str) -> dict[str, float]:
@@ -280,6 +368,8 @@ def main() -> None:
         abstentions,
         lenient,
         judge,
+        judge_agreement,
+        judge_costs,
         general,
         recipe,
         rewards,

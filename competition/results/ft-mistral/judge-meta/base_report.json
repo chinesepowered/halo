@@ -1,0 +1,73 @@
+{
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "base/Ministral-3-8B-Instruct-2512-BF16": {
+   "judges": {
+    "muse-spark-1.3": {
+     "replies": 376,
+     "judged": 359,
+     "unparsed": 17,
+     "fully_supported": 0.8467966573816156,
+     "sentences": 405,
+     "supported": 0.8641975308641975,
+     "partial": 0.03209876543209877,
+     "unsupported": 0.1037037037037037,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 17
+     },
+     "calls": 405,
+     "prompt_tokens": 310522,
+     "completion_tokens": 715875,
+     "reasoning_tokens": 703057,
+     "usd": 3.4306,
+     "by_kind": {
+      "bridge": {
+       "replies": 13,
+       "judged": 10,
+       "unparsed": 3,
+       "fully_supported": 0.3,
+       "sentences": 13,
+       "supported": 0.46153846153846156,
+       "partial": 0.15384615384615385,
+       "unsupported": 0.38461538461538464
+      },
+      "conflict": {
+       "replies": 33,
+       "judged": 33,
+       "unparsed": 0,
+       "fully_supported": 0.8787878787878788,
+       "sentences": 38,
+       "supported": 0.8947368421052632,
+       "partial": 0.05263157894736842,
+       "unsupported": 0.05263157894736842
+      },
+      "multi": {
+       "replies": 76,
+       "judged": 72,
+       "unparsed": 4,
+       "fully_supported": 0.7916666666666666,
+       "sentences": 92,
+       "supported": 0.8369565217391305,
+       "partial": 0.03260869565217391,
+       "unsupported": 0.13043478260869565
+      },
+      "single": {
+       "replies": 254,
+       "judged": 244,
+       "unparsed": 10,
+       "fully_supported": 0.8811475409836066,
+       "sentences": 262,
+       "supported": 0.8893129770992366,
+       "partial": 0.022900763358778626,
+       "unsupported": 0.08778625954198473
+      }
+     }
+    }
+   },
+   "agreement": []
+  }
+ }
+}

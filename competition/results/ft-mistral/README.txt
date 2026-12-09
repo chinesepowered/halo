@@ -11,7 +11,8 @@ The entry ships the adapter of GRPO pass 1c (run mistral-grpo-p1c): one pass of 
   runs, and bootstrap/*_rft.json, bootstrap/bootstrap_ministral-r1_vs_r2.json, fresh/bootstrap_base_vs_entry.json
   and fresh/job/bootstrap_base_vs_entry_200.json its bootstraps. In the GRPO pass's jobs cand is the entry and
   shipped the SFT adapter (mistral-grpo-p1c-eval/, fresh/job-grpo/), tuned is the entry in
-  general/mistral-grpo-p1c-general/, and in retrain/ shipped is the entry.
+  general/mistral-grpo-p1c-general/, and in retrain/ shipped is the entry. Both attribution judges' files on the entry
+  carry the prefix entry-p1c (judge-nebius/entry-p1c_*, judge-meta/entry-p1c_*).
 
 Scorer: every grounded number is scored by competition/grounded's scorer at 5713b61, which counts an abstention as
   well formed only when its optional second sentence cites a passage the documents hold, as the prompt asks. The
@@ -33,8 +34,9 @@ Rounding (AGENTS.md: never round a result in the participant's favour): every tr
   job; in the general check, where the claim is closeness to the base, output tokens round away from the other side;
   a bootstrap difference and its bounds, and a general-check change, round against the trained run (a lead down, a
   shortfall or a drop to the larger magnitude, a drop's paired standard error down), and the fixed base's difference
-  from the malformed-prompt base rounds up, the fixed base being a baseline. Float noise below 1e-9 is cleared before
-  rounding.
+  from the malformed-prompt base rounds up, the fixed base being a baseline. An attribution judge's share of answers
+  fully supported rounds as a higher-is-better result; two judges' agreement and Cohen's kappa round down; costs are
+  to the nearest cent. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - partner-base-ministral3-8b/: the first base eval, on the malformed prompts the tokenizer fix removed: report,
@@ -70,9 +72,19 @@ Folders
   build_grpo.py's reports of the GRPO rows: grpo_p1c (the entry's, published as ministral_grpo), grpo_p1 and
   grpo_p1b (the two passes that collapsed).
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items
-  (judge_attribution.py): per run its verdicts, log and report. The runs are the base (base_*) and the SFT adapter
-  (entry_*, named when the SFT adapter was the entry: seed 0 of ministral-tuned-rft); the judge did not run on the
-  entry.
+  (judge_attribution.py): per run its verdicts, log and report. The runs are the base (base_*), the SFT adapter
+  (entry_*, named when the SFT adapter was the entry: seed 0 of ministral-tuned-rft) and the entry (entry-p1c_*: seed
+  0 of the run behind mistral-grpo-p1c-eval/cand, judged on Dec 9 with the same script and rubric, at the same
+  per-token prices and 4,000-token output budget). That run's log names 425 answers to judge, leaving out 145
+  abstentions and 11 answers to unanswerable items, the counts of seed 0 in mistral-grpo-p1c-eval/cand/metrics.json.
+- judge-meta/: Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3), a second judge
+  of the same seed-0 answers of the base and the entry, run on Dec 9 with the same judge_attribution.py and rubric at
+  its default 4,000-token output budget, pricing calls at --price-in 1.25 --price-out 4.25 (USD per million tokens):
+  per run its verdicts, report, log and usage ledger (<run>_ledger.jsonl), named as in judge-nebius/ (the run wrote
+  the entry's files as entry_*). Every verdict's answer_sha256 equals that of DeepSeek-V4-Pro's verdict on the same
+  item, 376 of 376 and 425 of 425, so both judges read the same answers. <run>_two_judges_report.json is
+  judge_attribution.py report over judge-nebius/<run>_seed0_*.jsonl and judge-meta/<run>_seed0_*.jsonl, which adds
+  the two judges' agreement on the answers both rated.
 - fresh/: the fresh-items check, 199 items written after the SFT stage and before the GRPO pass, from 39 pages of
   Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
@@ -414,6 +426,7 @@ Each header copies its point's manifest label. [1] to [21] and [44] measure the 
       rounded down
     value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported
       x 100 = 6.1947, rounded up
+    The label predates the judge's run on the shipped adapter, which Numbers in notes lists under the entry.
 
 Numbers in notes and elsewhere with a staged source
 The entry, GRPO pass 1c (its other numbers in the description, conditions, notes, limitations and SUBMISSION.md):
@@ -478,6 +491,23 @@ The entry, GRPO pass 1c (its other numbers in the description, conditions, notes
   0.15 draw alone = rows/grpo_p1.jsonl.report.json and rows/grpo_p1b.jsonl.report.json against
   rows/grpo_p1c.jsonl.report.json, whitecircle_checks (build_grpo.py's count of distinct completions, summed over
   items) and rollout_rows; the two draws' temperatures are in the sampling jobs' records (Not staged)
+- attribution judges on the entry's seed-0 answers to answerable items: DeepSeek-V4-Pro judged 423 of 425 and finds
+  25 of 463 sentences unsupported, 5.4% (up; 5.3996), against the base's 9.1% (point [71]'s baseline) and the SFT
+  adapter's 6.2% (point [71]'s value) = judge-nebius/entry-p1c_report.json
+  runs.cand/cand.judges.deepseek-ai/DeepSeek-V4-Pro-0813 judged, replies, sentences and unsupported x 100; Muse Spark
+  finds 10.3% for the base (down; 10.3704) and 6.6% for the entry (up; 6.5169) =
+  judge-meta/{base,entry-p1c}_report.json runs.<run>.judges.muse-spark-1.3.unsupported x 100
+- answers left without a verdict: Muse Spark 17 of the base's 376 and 14 of the entry's 425, DeepSeek-V4-Pro 2 of
+  each = judge-meta/<run>_report.json and judge-nebius/<run>_report.json unparsed and replies; each took 2 calls and
+  8,000 output tokens, both tries at the default 4,000-token budget (judge_attribution.py --max-tokens) = those
+  records' calls and completion_tokens
+- agreement on the answers both judges rated, 359 and 411: 94.8% and 96.6% of the sentences (down; 94.8148 and
+  96.6292), Cohen's kappa 0.78 and 0.80 (down; 0.7841 and 0.8008) = judge-meta/{base,entry-p1c}_two_judges_report.json
+  runs.<run>.agreement sentence_agreement x 100 and sentence_kappa
+- the judges' costs: DeepSeek-V4-Pro's run on the entry 436 calls and $1.37 (1.3723) =
+  judge-nebius/entry-p1c_report.json calls and usd; Muse Spark's two runs 854 calls and $6.96 (6.9616) = the rows of
+  judge-meta/{base,entry-p1c}_ledger.jsonl, 405 and 449, and their prompt and completion tokens at $1.25 and $4.25
+  per million, the same as the reports' calls and usd, $3.43 (3.4306) and $3.53 (3.5310)
 - clear drops: none in mistral-grpo-p1c-general (the entry), ministral-general-rft (the SFT adapter) or
   ministral-general-r2; ministral-general knowledge and tool_use; ministral-general-replay instruction_following;
   ministral-general-r2-s345 instruction_following = general/<job>/compare.txt
@@ -507,7 +537,7 @@ The SFT adapter before GRPO pass 1c (the notes label each of these as its number
   16.9200], each rounded down; the entry's fresh job ran the 199 items only
 - attribution judge, sentences judged unsupported at seed 0: the SFT adapter 28 of 452, the base 39 of 425 =
   judge-nebius/entry_report.json and base_report.json runs.<run>.judges.deepseek-ai/DeepSeek-V4-Pro-0813
-  sentences x unsupported; the judge did not run on the entry
+  sentences x unsupported; the entry's are listed above
 GRPO pass 2, which did not ship (grpo-attempt/; pass 1c, the entry, is its baseline in the same job):
 - pass 2 on top of pass 1c, with its recipe: grpo-attempt/train/mistral-grpo-p2/recipe.yaml holds every key and value of
   competition/grounded/offline-grpo-ministral3-8b-grounded.yaml but dataset, the rows of its own job; its fold's rank,
@@ -641,11 +671,21 @@ Counts the write-up derives (python3 competition/results/ft-mistral/writeup_coun
   sentence (abstained_anywhere), and the base is correct in 9 where the entry is not = ministral-fixed/base/metrics.json
   and mistral-grpo-p1c-eval/cand/metrics.json items, correct and abstained_anywhere; with abstained in place of
   abstained_anywhere the same sum gives each run's content score
-- attribution judge: every judged answer cites a passage, the base's 374 and the SFT adapter's 410 =
-  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of
-  ministral-fixed/base/metrics.json and ministral-tuned-rft/metrics.json (cited); the two runs took 806 calls and
-  $2.67 (up; 2.6669) = calls and usd summed over judge-nebius/{base,entry}_report.json; the judge did not run on the
-  entry
+- attribution judges: DeepSeek-V4-Pro gave a verdict on 374 of the base's 376 answers, 410 of the SFT adapter's 415
+  and 423 of the entry's 425, and Muse Spark on 359 and 411 = judged and replies of each report; every judged answer
+  cites a passage = judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl
+  and judge-meta/<run>_seed0_muse-spark-1.3.jsonl verdicts joined by item id to seed 0 of
+  ministral-fixed/base/metrics.json, ministral-tuned-rft/metrics.json and mistral-grpo-p1c-eval/cand/metrics.json
+  (cited); DeepSeek-V4-Pro's base and SFT adapter runs took 806 calls and $2.67 (2.6669) = calls and usd summed over
+  judge-nebius/{base,entry}_report.json. Answers fully supported: DeepSeek-V4-Pro 83.7% of the base's (up; 83.6898),
+  88.2% of the SFT adapter's (down; 88.2927) and 88.8% of the entry's (down; 88.8889), Muse Spark 84.7% (up; 84.6797)
+  and 90.5% (down; 90.5109) = fully_supported x 100 of each report. On the answers both judges rated they split on
+  21 of the base's 405 sentences (8 partial for DeepSeek-V4-Pro and supported for Muse Spark, 7 supported and
+  unsupported, 4 supported and partial, 2 unsupported and supported) and 15 of the entry's 445 (9 partial and
+  supported, 4 supported and unsupported, 2 supported and partial) = both verdict files joined by item id and
+  answer_sha256. Muse Spark wrote 1,768 and 1,624 output tokens a call, 98.2% and 98.1% of them reasoning, 3.2 times
+  DeepSeek-V4-Pro's on the same run each time = completion and reasoning tokens over the rows of
+  judge-meta/<run>_ledger.jsonl, against completion_tokens over calls in judge-nebius/<run>_report.json
 - the entry's general check, each change and its paired standard error: the general check line of Numbers in notes,
   above
 - the SFT recipe: one epoch at 32 conversations per optimizer step (batch 1 x 32 accumulation) =

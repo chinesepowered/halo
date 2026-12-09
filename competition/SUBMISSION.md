@@ -48,7 +48,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-The entry scores below both teacher-row SFT runs, which each lost a general skill: 93.4 against 95.6 for run 2, in separate jobs. Each shipped stage trained once at seed 42, and vLLM's LoRA slot makes replies slower. The attribution judge ran before the GRPO pass, on the base's and the SFT adapter's answers. General checks use one neutral system prompt, and every eval item passed a gpt-4.1-mini verifier.
+The entry scores below both teacher-row SFT runs, which each lost a general skill: 93.4 against 95.6 for run 2, in separate jobs. Each shipped stage trained once at seed 42, and vLLM's LoRA slot makes replies slower. Both attribution judges read one seed of answers, with no interval. General checks use one neutral system prompt, and every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 
