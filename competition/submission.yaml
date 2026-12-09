@@ -146,7 +146,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Baseten Model APIs: GLM-5.3 as the teacher that wrote every training and eval question, gold answer, variant and reference reply (10.8M tokens). Firecrawl: search and scrape of every document in the data (431 training and 94 eval pages, 1,968 credits) and of the fresh items' pages (349 credits). Nebius Token Factory: GLM-5.3 wrote the fresh items ($1.06 for all seven entries), and DeepSeek-V4-Pro judged attribution on this entry's base and tuned answers ($2.83)."          # which partner platforms you used, and for what
-  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-fthf/"           # where to look at what you built, for example a demo
+  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-fthf/index.html"           # where to look at what you built, for example a demo
   video: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-fthf/demo-fthf.mp4"
 
 # ------------------------------------------------------------------------------------------------------------
