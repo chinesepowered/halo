@@ -1,18 +1,24 @@
 """Print the numbers the write-up takes from this folder beyond those README.txt already lists, rounded as its
 Rounding paragraph says; its section "Counts the write-up derives" names the file and computation behind each.
-Standard library only: python3 competition/results/ft-inkling/writeup_counts.py"""
+Standard library and competition/grounded's scorer only: python3 competition/results/ft-inkling/writeup_counts.py"""
 
 import json
 import logging
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
-
-logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).resolve().parent
 GROUNDED = HERE.parent.parent / "grounded"
+sys.path.insert(0, str(GROUNDED))
+
+import scoring  # noqa: E402  (competition/grounded's scorer, standard library only)
+from prompts import ABSTENTION  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
 BASE_LOW = "inkling-base/low"
 ENTRY = "inkling2-tuned-r3p2"
 JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
@@ -23,6 +29,37 @@ JUDGED_RUNS = {
 }
 AIRWAVE = "hard_eval-0014-q6"
 SEEDS = ("0", "1", "2")
+# The runs whose replies are staged, each with its replies_seed<N>.jsonl and metrics.json.
+REPLY_RUNS = {
+    "the base at low effort": BASE_LOW,
+    "the base at default effort": "inkling-base/default",
+    "round 2": "inkling2-tuned-r2",
+    "pass 1": "inkling2-tuned-r3",
+    "the entry": ENTRY,
+}
+# The keyword check: a reply to an abstention item that does not open with the sentence declines in its own words
+# when its first sentence holds one of these, and answers otherwise.
+NEGATIONS = (
+    "do not",
+    "does not",
+    "don't",
+    "doesn't",
+    "did not",
+    "not state",
+    "not provide",
+    "not specify",
+    "not mention",
+    "not say",
+    "not give",
+    "not include",
+    "no information",
+    "cannot",
+    "can't",
+    "not available",
+    "unclear",
+)
+# The marker scoring.sentences puts in place of each citation.
+CITATION_MARK = "\x00"
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -78,6 +115,15 @@ def score_bounds() -> None:
     )
 
 
+def headline() -> None:
+    metrics = load("bootstrap/bootstrap_inkling-base-default_vs_r3p2.json")["metrics"]
+    saved = -metrics["mean_output_tokens"]["difference"]
+    show(
+        "the entry against the base at default effort, output tokens per reply saved",
+        f"{math.floor(saved)} in whole tokens, rounded toward fewer saved ({saved:.4f})",
+    )
+
+
 def seed_spread() -> None:
     default = grounded("inkling-base/default.summary.json")["std"]
     round_2 = grounded("inkling2-tuned-r2/tuned.summary.json")["std"]
@@ -99,6 +145,41 @@ def example() -> None:
     for seed in SEEDS:
         answer = replies(BASE_LOW, seed)[AIRWAVE]["answer"]
         show(f"{AIRWAVE}, the base's first sentence at seed {seed}", answer.split(". ")[0])
+
+
+def declines() -> None:
+    for name, run in REPLY_RUNS.items():
+        ways = Counter()
+        for seed in SEEDS:
+            answerable = {r["item_id"]: r["answerable"] for r in records(run, seed)}
+            for item, reply in replies(run, seed).items():
+                if answerable[item]:
+                    continue
+                turn = reply.get("turn_prefix", "") + reply["generated"]
+                answer = scoring.split_reply(turn, reply["reply_format"])[1] or ""
+                ways["replies"] += 1
+                if answer.startswith(ABSTENTION):
+                    ways["open with the sentence"] += 1
+                    continue
+                first = (scoring.sentences(answer) or [answer])[0].replace(CITATION_MARK, "").lower()
+                ways["decline in own words" if any(word in first for word in NEGATIONS) else "answer"] += 1
+        show(
+            f"the keyword check, {name}, on its {ways['replies']} replies to abstention items",
+            f"{ways['open with the sentence']} open with the sentence",
+            f"{ways['decline in own words']} decline in own words",
+            f"{ways['answer']} answer",
+            f"declining in any wording {ways['open with the sentence'] + ways['decline in own words']}",
+        )
+
+
+def answerable_replies() -> None:
+    for name in ("the base at low effort", "the entry"):
+        rows = [r for seed in SEEDS for r in records(REPLY_RUNS[name], seed) if r["answerable"]]
+        show(
+            f"answerable replies, {name}",
+            f"{sum(r['correct'] for r in rows):,} of {len(rows):,} correct",
+            f"{sum(r['correct'] and r['format_ok'] for r in rows):,} correct and well formed",
+        )
 
 
 def grpo_groups() -> None:
@@ -157,9 +238,48 @@ def revisions() -> None:
     show("general check, pinned dataset revisions", *(f"{repo} {sha[:8]}" for repo, sha in pins))
 
 
+def overlap() -> None:
+    report = load("heldout/overlap_final.json")
+    similar = {pair["train"] for pair in report["similar_questions"]}
+    show(
+        "check_overlap.py, training items against held-out items",
+        f"{report['train_items']:,} training items on {report['train_documents']} pages",
+        f"{report['heldout_items']} held-out items on {report['heldout_documents']} pages",
+        *(f"{len(report[key])} {key}" for key in ("shared_doc_ids", "shared_urls", "near_duplicates")),
+        f"{len(report['same_story_pairs'])} same_story_pairs",
+        f"highest TF-IDF cosine {report['max_tfidf_cosine']}",
+        f"{len(report['repeated_questions'])} repeated_questions",
+        f"{len(report['similar_questions'])} similar question pairs from {len(similar)} training items",
+    )
+
+
+def page_dates() -> None:
+    for name, path in (("eval", "heldout/crawl_log_eval.json"), ("fresh items", "fresh/set/crawl_log_eval.json")):
+        crawl = load(path)
+        show(
+            f"crawl of the {name} pages",
+            f"search window {crawl['search_window'][0]} to {crawl['search_window'][1]}",
+            f"pages dated before {crawl['accept_from']} dropped",
+            f"{crawl['documents']} pages kept",
+        )
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (score_bounds, seed_spread, example, grpo_groups, judge, platforms, revisions):
+    for section in (
+        score_bounds,
+        headline,
+        seed_spread,
+        declines,
+        answerable_replies,
+        example,
+        grpo_groups,
+        judge,
+        platforms,
+        revisions,
+        overlap,
+        page_dates,
+    ):
         section()
 
 

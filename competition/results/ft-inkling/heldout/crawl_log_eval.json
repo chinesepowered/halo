@@ -1,0 +1,46 @@
+{
+ "pass": "eval",
+ "search_window": [
+  "2026-11-24",
+  "2026-12-03"
+ ],
+ "accept_from": "2026-11-22",
+ "queries": 47,
+ "search_results": 714,
+ "url_drops_last_run": {},
+ "scraped": 259,
+ "outcomes": {
+  "keep": 103,
+  "too_short": 74,
+  "index_like": 8,
+  "too_long": 15,
+  "no_date": 31,
+  "date_out_of_window": 12,
+  "http_403": 4,
+  "not_english": 8,
+  "paywall": 1,
+  "index_url": 1,
+  "too_few_passages": 2
+ },
+ "documents": 103,
+ "documents_by_category": {
+  "government_regulatory": 8,
+  "product_release_notes": 9,
+  "science_tech_news": 12,
+  "company_announcements": 12,
+  "standards_bodies": 12,
+  "health_guidance": 12,
+  "local_government": 8,
+  "sports_events": 12,
+  "energy_environment": 6,
+  "culture_education": 12
+ },
+ "date_sources": {
+  "metadata": 71,
+  "search": 28,
+  "body_text": 4
+ },
+ "scrape_credits": 273,
+ "runs": [],
+ "credits_total": 0
+}

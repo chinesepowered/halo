@@ -27,7 +27,7 @@ The tuned model scores 95.4 on the 581-item grounded eval against 85.3 for the b
 | Near-miss / unanswerable items correct and well formed, % | 69.8 / 80.1 | 92.8 / 93.5 |
 | Output tokens per reply / latency in seconds | 194.2 / 0.96 | 186.0 / 1.52 |
 | Base at default effort: grounded / output tokens | 88.0 / 288.1 | 95.4 / 186.0 |
-| Fresh items (199): grounded, base / round 2 in one job | 86.5 / 93.0 | 94.6 |
+| Fresh items (199): grounded, base (earlier job) / round 2 (entry's job) | 86.5 / 93.0 | 94.6 |
 | General check: math / knowledge, % | 96.3 / 87.4 | 96.2 / 88.6 |
 | General check: instruction following / tool use, % | 90.6 / 94.5 | 92.5 / 93.8 |
 
