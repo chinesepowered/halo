@@ -1,0 +1,71 @@
+{
+ "label": "ft-hf-fresh-27b",
+ "timeout_seconds": 1530,
+ "record_models": [
+  "chinesepowered-halo/qwen3.5-4b-cite-or-abstain"
+ ],
+ "steps": [
+  {
+   "name": "base27b",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "Qwen/Qwen3.8-27B",
+    "--latency-probe",
+    "20",
+    "--items",
+    "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl",
+    "--out",
+    "{out}/base27b"
+   ],
+   "env": {}
+  },
+  {
+   "name": "base27b.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/base27b/Qwen3.8-27B",
+    "--items",
+    "fresh=/workspace/items/fresh_items_dec3-4.jsonl",
+    "--json",
+    "{out}/base27b.summary.json"
+   ],
+   "continue_on_error": true
+  },
+  {
+   "name": "tuned",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "Qwen/Qwen3.5-4B",
+    "--latency-probe",
+    "20",
+    "--adapter",
+    "chinesepowered-halo/qwen3.5-4b-cite-or-abstain",
+    "--items",
+    "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl",
+    "--out",
+    "{out}/tuned"
+   ],
+   "env": {}
+  },
+  {
+   "name": "tuned.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/tuned/qwen3.5-4b-cite-or-abstain",
+    "--items",
+    "fresh=/workspace/items/fresh_items_dec3-4.jsonl",
+    "--json",
+    "{out}/tuned.summary.json"
+   ],
+   "continue_on_error": true
+  }
+ ]
+}

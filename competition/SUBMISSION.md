@@ -19,7 +19,7 @@ We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thi
 
 ## Result
 
-The tuned model scores 97.4 on the 581-item grounded eval against 47.3 for the base model, a lead of 50.2 (95% interval 48.1 to 52.2). The untuned Qwen3.5-9B scores 71.9 and the untuned Qwen3.8-27B 88.1, and the tuned 4B leads the 27B by 9.4 (6.7 to 12.3). On 199 fresh items from pages of Dec 3-4 it scores 96.6 against 47.0, a lead of 49.6 (45.7 to 53.1). All are means over seeds 0, 1 and 2 on one H200 with thinking off, rounded against the tuned model.
+The tuned model scores 97.4 on the 581-item grounded eval against 47.3 for the base, a lead of 50.2 (95% interval 48.1 to 52.2). The untuned Qwen3.5-9B scores 71.9 and the untuned Qwen3.8-27B 88.1, which the tuned 4B leads by 9.4 (6.7 to 12.3). On 199 fresh items from pages of Dec 3-4 it scores 96.6 against 47.0, a lead of 49.6 (45.7 to 53.1), and 8.5 (3.1 to 13.8) over the 27B in one job. All are means over seeds 0, 1 and 2 on one H200 with thinking off, rounded against the tuned model.
 
 | Point | Base | Tuned |
 |---|---:|---:|

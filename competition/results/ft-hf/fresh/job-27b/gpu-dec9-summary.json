@@ -1,0 +1,186 @@
+{
+ "label": "ft-hf-fresh-27b",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-cda0cb9e-3cd5-03b5-1a23-4a3402187a26)",
+ "job_seconds": 635.9,
+ "model_revisions": {
+  "chinesepowered-halo/qwen3.5-4b-cite-or-abstain": "256c116ebf5f6017cef7c14a9c144131070a0bac"
+ },
+ "items_sha256": {
+  "eval_items_v2.jsonl": "83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43",
+  "fresh_items_dec3-4.jsonl": "5289f9d443b02218c5ebf2d784fead60bff7852fd6678072e2414cb6aca13742",
+  "hard.jsonl": "6eda00ffd3e7ed595f6d7ea1abe93db5bd2ad4f1e342dcf1bd647874444d4daa",
+  "standard.jsonl": "58a25adc19f9cc516ec8c4ce02e0574c4e70785334df83060051334ffadfd18e"
+ },
+ "steps": {
+  "base27b": {
+   "role": "baseline",
+   "model": "Qwen/Qwen3.8-27B",
+   "adapter": null,
+   "template_kwargs": {
+    "reasoning_effort": "medium",
+    "enable_thinking": false
+   },
+   "items": [
+    "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl"
+   ],
+   "item_count": 199,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 445.7,
+   "load_seconds": 335.998013866,
+   "generate_seconds": 70.35938722899999,
+   "truncated_replies": 0,
+   "grounded_score": 88.05976430976432,
+   "grounded_std": 0.8041584625608328,
+   "content_score": 88.40698653198653,
+   "mean_output_tokens": 42.45226130653266,
+   "latency_mean_seconds": 0.6899091264999981,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 0.6899091264999981,
+    "median_seconds": 0.6473782340000014,
+    "mean_output_tokens": 42.85,
+    "output_tokens_per_second": 62.10962915852964
+   },
+   "per_seed_grounded": {
+    "0": 87.22222222222223,
+    "1": 88.82575757575758,
+    "2": 88.13131313131312
+   },
+   "rounded": {
+    "grounded_score": 88.1,
+    "content_score": 88.5,
+    "mean_output_tokens": 42.4,
+    "latency_mean_seconds": 0.68
+   }
+  },
+  "tuned": {
+   "role": "tuned",
+   "model": "Qwen/Qwen3.5-4B",
+   "adapter": "chinesepowered-halo/qwen3.5-4b-cite-or-abstain",
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "items": [
+    "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl"
+   ],
+   "item_count": 199,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 183.9,
+   "load_seconds": 123.04998246400004,
+   "generate_seconds": 37.382141598999965,
+   "truncated_replies": 0,
+   "grounded_score": 96.64983164983164,
+   "grounded_std": 0.45874938217582595,
+   "content_score": 96.64983164983164,
+   "mean_output_tokens": 34.892797319933,
+   "latency_mean_seconds": 0.20190127294998775,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 0.20190127294998775,
+    "median_seconds": 0.21056300599997257,
+    "mean_output_tokens": 37.15,
+    "output_tokens_per_second": 184.00082108052035
+   },
+   "per_seed_grounded": {
+    "0": 96.57828282828282,
+    "1": 96.23106060606061,
+    "2": 97.14015151515152
+   },
+   "rounded": {
+    "grounded_score": 96.6,
+    "content_score": 96.6,
+    "mean_output_tokens": 34.9,
+    "latency_mean_seconds": 0.21
+   }
+  }
+ },
+ "bootstrap": {
+  "base27b:tuned": {
+   "items": 199,
+   "bundles": 86,
+   "draws": 10000,
+   "seed": 0,
+   "base_seeds": [
+    0,
+    1,
+    2
+   ],
+   "ours_seeds": [
+    0,
+    1,
+    2
+   ],
+   "metrics": {
+    "grounded_score": {
+     "base": 88.05976430976432,
+     "ours": 96.64983164983164,
+     "difference": 8.590067340067321,
+     "difference_ci": [
+      3.1890810366260447,
+      13.868779634898047
+     ],
+     "rounded": [
+      8.5,
+      3.1,
+      13.8
+     ]
+    },
+    "content_score": {
+     "base": 88.40698653198653,
+     "ours": 96.64983164983164,
+     "difference": 8.242845117845107,
+     "difference_ci": [
+      2.8845059198542833,
+      13.490245487083719
+     ],
+     "rounded": [
+      8.2,
+      2.8,
+      13.4
+     ]
+    },
+    "mean_output_tokens": {
+     "base": 42.45226130653266,
+     "ours": 34.892797319933,
+     "difference": -7.55946398659966,
+     "difference_ci": [
+      -9.93694535818713,
+      -5.714043272188896
+     ],
+     "rounded": [
+      -7.5,
+      -9.9,
+      -5.7
+     ]
+    }
+   }
+  }
+ },
+ "app_id": "ap-iu5TaMy37G2ET1dJsehCd6",
+ "app_created_at": "2026-12-09 18:39:48+00:00",
+ "app_stopped_at": "2026-12-09 18:50:37+00:00",
+ "billed_usd_through_19:00": 1.14427252
+}

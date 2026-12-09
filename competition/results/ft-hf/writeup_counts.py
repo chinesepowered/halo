@@ -27,8 +27,12 @@ TEACHER_ONLY = "qwen4b-tuned"
 ANSWERABLE = ("single", "multi", "bridge", "conflict")
 ABSTAIN = ("unanswerable", "near_miss")
 TASKS = ("math", "knowledge", "instruction_following", "tool_use")
-JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
+# The two attribution judges, each by its folder here and its model name in the verdict records; both rated the same
+# answers under one rubric.
+JUDGES = {"judge-nebius": "deepseek-ai/DeepSeek-V4-Pro-0813", "judge-meta": "muse-spark-1.3"}
 JUDGED_RUNS = {"base-think-off": "off/Qwen3.5-4B", "entry": "tuned/adapter"}
+# The Dec 9 job: the untuned 27B and the published adapter on the 199 fresh items.
+FRESH_27B = "fresh/job-27b"
 GENERAL_CHECKS = {"the entry's check": "qwen4b-general-replay", "the teacher-only run's check": "qwen3.5-4b-general"}
 SEEDS = (0, 1, 2)
 # The staged replies, thinking off: the base's and the entry's, each read as replies_seed<N>.jsonl.
@@ -307,45 +311,114 @@ def thinking_on() -> None:
         )
 
 
+def verdict_records(folder: str, name: str) -> list[dict]:
+    """Every verdict record a judge wrote for one run, unparsed ones included."""
+    path = HERE / f"{folder}/{name}_seed0_{JUDGES[folder].replace('/', '_')}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
 def judge() -> None:
-    calls = usd = 0.0
-    for name, label in JUDGED_RUNS.items():
-        report = load(f"judge-nebius/{name}_report.json")["runs"][label]["judges"][JUDGE]
-        calls += report["calls"]
-        usd += report["usd"]
-        bridge = report["by_kind"]["bridge"]
-        entry = name == "entry"
-        share = 100 * bridge["unsupported"]
+    for folder, model in JUDGES.items():
+        calls = usd = 0.0
+        sent = unverdicted = 0
+        by_kind = {}
+        for name, label in JUDGED_RUNS.items():
+            report = load(f"{folder}/{name}_report.json")["runs"][label]["judges"][model]
+            calls += report["calls"]
+            sent += report["replies"]
+            unverdicted += report["unparsed"]
+            usd += report["usd"]
+            bridge = report["by_kind"]["bridge"]
+            entry = name == "entry"
+            share, bridge_share = 100 * report["unsupported"], 100 * bridge["unsupported"]
+            show(
+                f"judge {model}, {name}",
+                f"{report['judged']} of {report['replies']} answers judged",
+                f"{report['sentences']} sentences, {up(share) if entry else down(share)}% unsupported ({share:.4f})",
+                f"bridge {bridge['sentences']} sentences, {up(bridge_share) if entry else down(bridge_share)}% "
+                f"unsupported ({bridge_share:.4f})",
+            )
+            by_kind[name] = {kind: 100 * shares["unsupported"] for kind, shares in report["by_kind"].items()}
+            unparsed = [r for r in verdict_records(folder, name) if r["unparsed"]]
+            spent = sum(r["completion_tokens"] == 4000 * r["calls"] for r in unparsed)
+            reasoning = min((r["reasoning_tokens"] / r["completion_tokens"] for r in unparsed), default=None)
+            show(
+                f"judge {model}, {name}, answers without a verdict",
+                f"{len(unparsed)} {dict(Counter(r['unparsed'] for r in unparsed))}",
+                f"{spent} of them after every call ran to the 4,000-token output budget",
+                f"reasoning at least {reasoning} of each one's completion tokens",
+            )
+        gaps = {kind: share - by_kind["entry"][kind] for kind, share in by_kind["base-think-off"].items()}
         show(
-            f"judge, {name}",
-            f"{report['sentences']} sentences",
-            f"bridge {bridge['sentences']} sentences, {up(share) if entry else down(share)}% unsupported ({share:.4f})",
+            f"judge {model}, base minus tuned unsupported share by kind, points",
+            *(f"{kind} {gap:.4f}" for kind, gap in sorted(gaps.items(), key=lambda pair: -pair[1])),
         )
-    show("DeepSeek-V4-Pro on Nebius, this entry's two runs", f"{int(calls)} calls", f"${usd:.2f} ({usd:.4f})")
+        show(
+            f"judge {model}, this entry's two runs",
+            f"{int(calls)} calls",
+            f"{unverdicted} of the {sent} answers sent without a verdict",
+            f"${usd:.2f} ({usd:.4f})",
+        )
 
 
 def judge_citations() -> None:
     """The judged answers that cite no passage, read from the staged replies the judge read (by answer digest)."""
-    for name, folder in JUDGED_REPLIES.items():
-        lines = (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
-        verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
-        seed_0 = {item: answer for (item, seed), answer in answers(folder).items() if seed == 0}
-        for verdict in verdicts:
-            if hashlib.sha256(seed_0[verdict["id"]].encode()).hexdigest() != verdict["answer_sha256"]:
-                raise ValueError(f"{folder}'s seed-0 answer to {verdict['id']} is not the one the judge read")
-        uncited = [v for v in verdicts if not scoring.cited_ids(seed_0[v["id"]])]
-        sentences = sum(len(v["verdicts"]) for v in verdicts)
-        unsupported = sum(v["verdicts"].count("unsupported") for v in verdicts)
-        uncited_sentences = sum(len(v["verdicts"]) for v in uncited)
-        uncited_unsupported = sum(v["verdicts"].count("unsupported") for v in uncited)
-        rest = 100 * (unsupported - uncited_unsupported) / (sentences - uncited_sentences)
-        show(
-            f"judge, {name}, judged answers that cite no passage",
-            f"{len(uncited)} of {len(verdicts)} answers",
-            f"their {uncited_sentences} sentences, {uncited_unsupported} unsupported, of all {unsupported} unsupported",
-            f"without them {up(rest) if name == 'entry' else down(rest)}% of {sentences - uncited_sentences} sentences "
-            f"unsupported ({rest:.4f})",
+    for folder, model in JUDGES.items():
+        for name, replies in JUDGED_REPLIES.items():
+            verdicts = [v for v in verdict_records(folder, name) if v["verdicts"]]
+            seed_0 = {item: answer for (item, seed), answer in answers(replies).items() if seed == 0}
+            for verdict in verdicts:
+                if hashlib.sha256(seed_0[verdict["id"]].encode()).hexdigest() != verdict["answer_sha256"]:
+                    raise ValueError(f"{replies}'s seed-0 answer to {verdict['id']} is not the one {model} read")
+            uncited = [v for v in verdicts if not scoring.cited_ids(seed_0[v["id"]])]
+            sentences = sum(len(v["verdicts"]) for v in verdicts)
+            unsupported = sum(v["verdicts"].count("unsupported") for v in verdicts)
+            uncited_sentences = sum(len(v["verdicts"]) for v in uncited)
+            uncited_unsupported = sum(v["verdicts"].count("unsupported") for v in uncited)
+            rest = 100 * (unsupported - uncited_unsupported) / (sentences - uncited_sentences)
+            show(
+                f"judge {model}, {name}, judged answers that cite no passage",
+                f"{len(uncited)} of {len(verdicts)} answers",
+                f"their {uncited_sentences} sentences, {uncited_unsupported} unsupported, of all {unsupported} "
+                "unsupported",
+                f"without them {up(rest) if name == 'entry' else down(rest)}% of {sentences - uncited_sentences} "
+                f"sentences unsupported ({rest:.4f})",
+            )
+
+
+def judge_agreement() -> None:
+    """The two judges on the answers both rated (the same item, seed and answer digest, a verdict from each): the
+    sentences they rate alike, and those one of them calls unsupported and the other does not."""
+    (first, first_model), (second, second_model) = JUDGES.items()
+    totals = Counter()
+    for name in JUDGED_RUNS:
+        keyed = [
+            {(r["id"], r["seed"], r["answer_sha256"]): r["verdicts"] for r in verdict_records(folder, name)}
+            for folder in (first, second)
+        ]
+        both = [key for key in keyed[0] if keyed[0][key] and keyed[1].get(key)]
+        pairs = [pair for key in both for pair in zip(keyed[0][key], keyed[1][key], strict=True)]
+        counts = Counter(
+            answers=len(both),
+            sentences=len(pairs),
+            same=sum(a == b for a, b in pairs),
+            only_second=sum(b == "unsupported" != a for a, b in pairs),
+            only_first=sum(a == "unsupported" != b for a, b in pairs),
         )
+        totals.update(counts)
+        reported = load(f"{second}/{name}_both_report.json")["runs"][JUDGED_RUNS[name]]["agreement"][0]
+        show(
+            f"judges on the answers both rated, {name}",
+            f"{counts['answers']} answers, {counts['sentences']} sentences, the same verdict on {counts['same']}",
+            f"unsupported by {second_model} alone {counts['only_second']}, by {first_model} alone {counts['only_first']}",
+            f"{name}_both_report.json agrees: {reported['sentences'] == counts['sentences']} "
+            f"(sentence agreement {reported['sentence_agreement']:.4f}, kappa {reported['sentence_kappa']:.4f})",
+        )
+    show(
+        "judges on the answers both rated, both runs",
+        f"{totals['answers']} answers, {totals['sentences']} sentences, the same verdict on {totals['same']}",
+        f"unsupported by {second_model} alone {totals['only_second']}, by {first_model} alone {totals['only_first']}",
+    )
 
 
 def probe() -> None:
@@ -443,6 +516,44 @@ def fresh() -> None:
     )
 
 
+def fresh_27b() -> None:
+    """The Dec 9 job: the untuned 27B (a baseline) and the published adapter on the 199 fresh items, in one job."""
+    large, tuned = (load(f"{FRESH_27B}/{step}.summary.json") for step in ("base27b", "tuned"))
+    first_job = load("fresh/tuned.summary.json")["subsets"]["all"]["per_seed"]
+    for name, loaded in (("27B", large), ("tuned", tuned)):
+        block, run = loaded["subsets"]["all"], loaded["run"]
+        baseline = name == "27B"
+        grounded, tokens = block["summary"]["grounded_score"]["mean"], block["summary"]["mean_output_tokens"]["mean"]
+        seconds = run["latency"]["mean_seconds"]
+        answerable, abstain = replies_of(block, ANSWERABLE), replies_of(block, ABSTAIN)
+        show(
+            f"fresh items, Dec 9 job, {name} ({run['model']}, adapter {run['adapter']})",
+            f"grounded {up(grounded) if baseline else down(grounded)} ({grounded:.4f})",
+            f"output tokens {down(tokens) if baseline else up(tokens)} ({tokens:.4f})",
+            f"seconds per reply {_cell(seconds, False, baseline, 2)} ({seconds:.4f})",
+            f"{kind_count(block, ANSWERABLE, 'strict')} of {answerable} answerable replies correct and well formed",
+            f"{count(block['summary']['false_abstain']['mean'] * answerable)} answerable replies abstain",
+            f"{kind_count(block, ABSTAIN, 'strict')} of {abstain} abstention replies correct and well formed",
+            f"{run['truncated_replies']} replies cut at 4,096 tokens",
+        )
+    seeds, first = (
+        {seed: score["grounded_score"] for seed, score in per_seed.items()}
+        for per_seed in (tuned["subsets"]["all"]["per_seed"], first_job)
+    )
+    show(
+        "fresh items, the adapter's grounded score per seed in the Dec 9 job and in the first fresh job",
+        f"{seeds} and {first}",
+        f"equal: {seeds == first}",
+    )
+    lead = load(f"{FRESH_27B}/bootstrap_base27b_vs_tuned.json")["metrics"]["grounded_score"]
+    low, high = lead["difference_ci"]
+    show(
+        "fresh items, Dec 9 job, bootstrap lead of the tuned 4B over the 27B",
+        f"+{down(lead['difference'])} ({lead['difference']:.4f}), 95% interval {down(low)} to {down(high)} "
+        f"({low:.4f}, {high:.4f})",
+    )
+
+
 def platforms() -> None:
     crawl = load("fresh/set/crawl_log_eval.json")
     show(
@@ -463,7 +574,10 @@ def platforms() -> None:
         "Modal job seconds, one H200 each",
         f"fresh items {load('fresh/job/meta.json')['seconds']}",
         f"retrain eval {load('retrain/eval_meta.json')['seconds']}",
+        f"Dec 9 fresh items with the 27B {math.ceil(load(f'{FRESH_27B}/meta.json')['seconds'])}",
     )
+    usd = load(f"{FRESH_27B}/gpu-dec9-summary.json")["billed_usd_through_19:00"]
+    show("Modal's billing report, the Dec 9 job's app", f"${usd:.2f} ({usd:.4f})")
 
 
 def revisions() -> None:
@@ -501,10 +615,12 @@ def main() -> None:
         thinking_on,
         judge,
         judge_citations,
+        judge_agreement,
         probe,
         general,
         runs,
         fresh,
+        fresh_27b,
         platforms,
         revisions,
         overlap,

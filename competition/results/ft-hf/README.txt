@@ -34,6 +34,15 @@ Folders
 - qwen4b-general-replay/: general check of the entry, same layout.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
+- judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3),
+  run on Dec 9 with the same judge_attribution.py and rubric (digest 862f3c05...) over the same seed-0 answers: per run
+  its verdicts (<run>_seed0_muse-spark-1.3.jsonl), log, report and token ledger (<run>_ledger.jsonl, one line per
+  call, summing to the report's calls and tokens). Each verdict record names the same item, seed and answer sha256 as
+  judge-nebius/'s record of that answer. The judge ran at the script's defaults, a 4,000-token output budget per call
+  and a second call after an unusable reply, and its USD is an estimate at --price-in 1.25 and --price-out 4.25 per
+  million prompt and completion tokens. <run>_both_report.json is judge_attribution.py report over both judges'
+  verdict files for the run: each judge's shares and their agreement on the answers both rated, Cohen's kappa
+  included.
 - fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
   job on one H200 ran base, tuned on 200 items with the headline flags; job/ keeps its meta.json, eval logs,
@@ -43,7 +52,20 @@ Folders
   bootstrap_*.json with paired_bootstrap.py (199 items in 86 bundles, 10,000 draws, seed 0, seeds 0-2 per side).
   overlap_check.json is check_overlap.py's report on the 199 items against every training and eval file
   (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's report
-  and the generation's usage ledger.
+  and the generation's usage ledger. job-27b/ is a second Modal job on one H200, run on Dec 9: the untuned
+  Qwen/Qwen3.8-27B with thinking off (step base27b) and the published adapter at hub revision 256c116e (step tuned) on
+  the 199 items, with the headline flags and --latency-probe 20. It keeps each step's eval log, eval_report.py report
+  and summary, its metrics.json and replies at seeds 0-2 (base27b/, tuned/), the job's meta.json (step seconds, GPU,
+  image, the adapter's revision, the items files' sha256) and bootstrap_base27b_vs_tuned.json, paired_bootstrap.py
+  over the two steps' replies (199 items in 86 bundles, 10,000 draws, seed 0), whose path fields name the staged
+  copies. eval_report.py and paired_bootstrap.py rerun on CPU over the staged replies reproduce its summaries, reports
+  and bootstrap. gpu_dec9_eval.py is the small Modal runner the job ran: it mounts this branch's competition/grounded
+  and jinja-templates, as at commit 934c74ba and unchanged since (the job's meta.json names no code tree, and the copy
+  it mounted, which equals git archive 934c74ba of those two folders, is not staged), and the items files, and runs
+  plan.json's run_eval.sh and eval_report.py steps in order in public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 on
+  one H200. A Hugging Face token reached the container only as a Modal secret, to fetch the adapter while it is
+  private. gpu-dec9-summary.json is summarize.py's digest of the job, with the Modal app's id, its start and stop
+  times and its cost in Modal's billing report for 18:00 to 19:00 UTC, fetched at 19:07 UTC, added.
 - heldout/: overlap_final.json, check_overlap.py's report on the pipeline's 3,968 verified training items
   (items_train.jsonl and items_hard_train.jsonl) against its 687 held-out items, the eval's 581 (items_eval_final.jsonl
   and items_hard_eval.jsonl: eval_items_v2.jsonl's items, questions and documents before the accepted variants were
@@ -186,6 +208,20 @@ Numbers in notes and elsewhere with a staged source
   purpose generate:eval, completion_tokens 6000); 200 items run and 199 scored, 86 bundles =
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+- fresh items, the Dec 9 job: the untuned 27B 88.1 (a baseline, up; 88.0598) and the adapter 96.6 (down; 96.6498) =
+  fresh/job-27b/{base27b,tuned}.summary.json subsets.all.summary.grounded_score.mean; the adapter's lead, +8.5, 95%
+  interval 3.1 to 13.8 = fresh/job-27b/bootstrap_base27b_vs_tuned.json metrics.grounded_score.difference 8.5901,
+  difference_ci [3.1891, 13.8688], each rounded down; the adapter's score per seed equals the first fresh job's,
+  96.5783, 96.2311 and 97.1402 = subsets.all.per_seed.<seed>.grounded_score of fresh/job-27b/tuned.summary.json and
+  fresh/tuned.summary.json
+- attribution judge, Muse Spark 1.3 on Meta's API: 3.2% of the tuned model's 477 judged sentences unsupported (up;
+  3.1447) and 7.9% of the base's 491 (down; 7.9430) = judge-meta/{entry,base-think-off}_report.json
+  runs.<run>.judges.muse-spark-1.3 (unsupported, sentences); 415 of the tuned model's 430 answers judged and 395 of
+  the base's 429, the other 15 and 34 unparsed, every one no_content = the same reports (replies, judged, unparsed,
+  unparsed_reasons); 929 calls, $7.42 estimated (7.4171) = calls and usd summed over the two reports, at --price-in
+  1.25 and --price-out 4.25, which with each ledger's prompt and completion tokens give its report's usd
+- agreement of the two judges on the answers both rated: sentence agreement 0.9673 (base) and 0.9769 (tuned), Cohen's
+  kappa 0.8378 and 0.7015 = judge-meta/{base-think-off,entry}_both_report.json runs.<run>.agreement
 
 Not staged: job counts, minutes and dollars (HF Jobs listing), row counts and the zero-adapter check come from the
   team's run records and the dataset's report files, not staged here.
@@ -265,6 +301,22 @@ Counts the write-up derives (python3 competition/results/ft-hf/writeup_counts.py
   tuned model's 429 = judge-nebius/{base-think-off,entry}_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl records with
   verdicts, joined by id to seed 0 of qwen-base-4b/off/replies_seed0.jsonl and qwen4b-tuned-replay/replies_seed0.jsonl
   (each record's answer_sha256 equals the staged answer's) and scoring.cited_ids
+- the second judge, Muse Spark 1.3, the same way: for both judges the base's unsupported share exceeds the tuned
+  model's most on bridge answers, by 19.6 points for DeepSeek-V4-Pro and 17.3 for Muse Spark (each report's by_kind,
+  base minus tuned, over every kind); on bridge answers 5.8% (up; 5.7692) of the tuned model's 52 sentences
+  unsupported and 23.0% (down; 23.0769) of the base's 39 = judge-meta/{entry,base-think-off}_report.json
+  runs.<run>.judges.muse-spark-1.3 by_kind.bridge; of the base's 8 answers that cite no passage it judged 6, whose 12
+  sentences hold 7 of its 39 unsupported ones, so without them the base's share is 6.6% (down; 6.6806) of 479
+  sentences = judge-meta/{base-think-off,entry}_seed0_muse-spark-1.3.jsonl joined as above; every answer it left
+  without a verdict, 34 of the base's and 15 of the tuned model's (49 of the 859 sent), took two calls that each ran
+  to the 4,000-token output budget, reasoning taking at least 99.9% of each one's completion tokens = the unparsed
+  records' calls 2, completion_tokens 8,000 and reasoning_tokens
+- the two judges on the answers both rated (the same item, seed and answer sha256, a verdict from each): 394 of the
+  base's answers with 489 sentences, the same verdict on 473, and 415 of the tuned model's with 477 sentences, the
+  same verdict on 466: 809 answers, 966 sentences and 939 alike; Muse Spark alone calls 12 sentences unsupported, 6 on
+  each side, and DeepSeek-V4-Pro alone 4, 3 of the base's and 1 of the tuned model's = the verdicts of
+  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl and judge-meta/<run>_seed0_muse-spark-1.3.jsonl,
+  paired sentence by sentence; judge-meta/<run>_both_report.json agreement.sentences counts the same sentences
 - latency probe, output tokens per second: 175 (tuned, down; 175.3529) and 233 (base, up; 232.3999) =
   qwen4b-tuned-replay/tuned.summary.json and qwen-base-4b/off.v2.summary.json run.latency.output_tokens_per_second
 - the tuned 4B against the untuned 27B: 27B over 4B parameters by the models' names, 6.75, "nearly seven times its
@@ -294,7 +346,15 @@ Counts the write-up derives (python3 competition/results/ft-hf/writeup_counts.py
   fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
   calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
 - Modal job seconds on one H200: the fresh-items job 374 = fresh/job/meta.json seconds; the retrain eval 460 =
-  retrain/eval_meta.json seconds
+  retrain/eval_meta.json seconds; the Dec 9 job 636 (up; 635.9) = fresh/job-27b/meta.json seconds, which cost $1.14
+  (1.1443) = fresh/job-27b/gpu-dec9-summary.json billed_usd_through_19:00
+- fresh items, the Dec 9 job: the adapter gets 424 of its 432 answerable replies correct and well formed and the 27B
+  410, 157 and 134 of the 165 replies to the 55 abstention items, and the 27B abstains on 18 answerable replies and the
+  adapter on 1 = fresh/job-27b/{tuned,base27b}.summary.json subsets.all.kinds.<kind>.strict and
+  summary.false_abstain, each mean over seeds 0-2 times the replies it covers; output tokens per reply 34.9 (adapter,
+  up; 34.8928) and 42.4 (27B, down; 42.4523), seconds per reply 0.21 (up; 0.2019) and 0.68 (down; 0.6899) =
+  subsets.all.summary.mean_output_tokens.mean and run.latency.mean_seconds of the same files; no reply cut at 4,096
+  tokens = run.truncated_replies
 - the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
   and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
 - training and held-out pages: 3,968 training items on 431 pages against 687 held-out items on 95 pages, no shared
