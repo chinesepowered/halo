@@ -1,0 +1,95 @@
+{
+ "items": 199,
+ "bundles": 86,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 91.93813131313131,
+   "ours": 91.98232323232322,
+   "difference": 0.044191919191916895,
+   "difference_ci": [
+    -2.0589834070888084,
+    2.0859592218175824
+   ],
+   "base_ci": [
+    88.08778712029974,
+    95.27859283289513
+   ],
+   "ours_ci": [
+    88.5647095959596,
+    95.05525305514935
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 92.35690235690235,
+   "ours": 93.12289562289561,
+   "difference": 0.7659932659932593,
+   "difference_ci": [
+    -0.9675868677510813,
+    2.5862230856402832
+   ],
+   "base_ci": [
+    88.5401595120807,
+    95.69038528873087
+   ],
+   "ours_ci": [
+    89.81193859239211,
+    95.97810899166954
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.930157479453254,
+   "ours": 0.9326170699410136,
+   "difference": 0.0024595904877595665,
+   "difference_ci": [
+    -0.009602857385734234,
+    0.016755597031038894
+   ],
+   "base_ci": [
+    0.8928239342141058,
+    0.9630908072910834
+   ],
+   "ours_ci": [
+    0.8979227872939173,
+    0.9635275367213387
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 79.64154103852597,
+   "ours": 81.23115577889446,
+   "difference": 1.5896147403684893,
+   "difference_ci": [
+    -0.5497573906605331,
+    4.133095305652759
+   ],
+   "base_ci": [
+    75.58956676015639,
+    84.0771581484659
+   ],
+   "ours_ci": [
+    76.49997987117551,
+    86.28377368209458
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@e5720e53d9d68e4282c56ee006a311751a378c85/fresh/fresh_items_dec3-4.jsonl",
+ "base_run": "grpo-attempt/eval-gptoss-p3b2-fresh/p2/metrics.json",
+ "ours_run": "grpo-attempt/eval-gptoss-p3b2-fresh/p3b2/metrics.json",
+ "scores_from": "metrics.json items: each ItemScore as eval.py wrote it, the replies not being staged"
+}

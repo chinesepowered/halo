@@ -110,6 +110,20 @@ Folders
   overlap_check.json is check_overlap.py's report on the 199 items against every training and eval file
   (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's
   report and the generation's usage ledger.
+- grpo-attempt/: GRPO passes 3 and 3b, which did not ship. sample/gptoss-grpo-p3-sample/: the sampling run's meta.json
+  and the sampler's report. train/: each training run's meta.json and recipe.yaml (the recipe the job ran) and, for
+  gptoss-grpo-p3 and gptoss-grpo-p3b2, the final trainer_state.json and the folded adapter's adapter_config.json
+  (fold_adapter_config.json); gptoss-grpo-p3b, pass 3b's first attempt, failed at its training step.
+  gptoss-grpo-p3-eval/ (pass 3 as step p3 beside pass 2, the entry, as step p2, on eval_items_v2.jsonl),
+  gptoss-grpo-p3-fresh/ (the same pair on the 199 fresh items), eval-gptoss-p3b2-main/ and eval-gptoss-p3b2-fresh/ (pass
+  3b as step p3b2 beside pass 2): each job's meta.json and, per step, its report, summary and metrics.json as the job
+  wrote them; the steps' replies are not staged. gptoss-grpo-p3-general/: pass 3's general check, the base and pass 3 in
+  one job: meta.json, both sides' metrics.json, and compare.txt, general_check.py compare over them run on CPU (the same
+  command reproduces general/gptoss-grpo-p2-general/compare.txt byte for byte). bootstrap/: paired_bootstrap.bootstrap
+  over each pair's item scores, rebuilt from the two steps' metrics.json, 10,000 draws, seed 0, seeds 0-2 per side;
+  bootstrap_from_metrics.py recomputes each report from the staged files and checks it, given the eval and fresh item
+  files. scoring.py has not changed since 5713b61 in this branch's history; the jobs' code trees are not staged. No
+  meta.json names a platform.
 
 result.baseline and result.value
 - result.baseline 59.0: point [1] below.
@@ -705,6 +719,37 @@ Numbers in notes and elsewhere with a staged source
   run.item_count; no overlap = fresh/overlap_check.json, every count 0 (shared_doc_ids, shared_urls,
   near_duplicates, same_story_pairs, repeated_questions, similar_questions)
 
+GRPO passes 3 and 3b, which did not ship (grpo-attempt/; ablations set against pass 2, rounded as above):
+- pass 3 on top of pass 2, with pass 2's recipe: grpo-attempt/train/gptoss-grpo-p3/recipe.yaml holds every key and value
+  of competition/grounded/offline-grpo-gpt-oss-20b-grounded-pass2.yaml but dataset, the rows of its own job; its fold's
+  rank, 160 (fold_adapter_config.json r and lora_alpha), is the pass's rank 32 (recipe lora_r) stacked by concat_lora.py
+  on a rank-128 adapter, and pass 2's fold is this entry's only rank-128 adapter
+  (train/gptoss-grpo-p2/fold_adapter_config.json r; the SFT adapter has rank 64 and pass 1's fold 96); 34 steps in one
+  epoch, the learning rate peaking at 2e-5 = trainer_state.json global_step, epoch and log_history learning_rate; its
+  sampling run drew 16 samples on each of 2,490 items, 39,836 kept, at temperature 1.0 and seed 4 =
+  grpo-attempt/sample/gptoss-grpo-p3-sample/rollouts.jsonl.report.json
+- pass 3b, gentler: grpo-attempt/train/gptoss-grpo-p3b2/recipe.yaml is pass 2's recipe with learning_rate 2.0e-06 (and
+  save_total_limit 1); 20 steps in one epoch = trainer_state.json global_step and epoch; its fold's rank, 160 =
+  fold_adapter_config.json r, stacked on pass 2's like pass 3's. Its first attempt, gptoss-grpo-p3b, failed at the train
+  step after 24 s (train/gptoss-grpo-p3b/meta.json); its recipe adds beta: 0.08 (train/gptoss-grpo-p3b/recipe.yaml)
+- pass 3 against pass 2 on our eval, one job: +1.8, 95% interval +0.5 to +3.2 =
+  grpo-attempt/bootstrap/bootstrap_p2_vs_p3.json metrics.grounded_score.difference and difference_ci = 1.8598, [0.5259,
+  3.2604], each rounded down; the steps score 91.2717 (pass 3) and 89.4119 (pass 2) =
+  grpo-attempt/gptoss-grpo-p3-eval/{p3,p2}.summary.json subsets.all.summary.grounded_score.mean
+- pass 3 against pass 2 on the 199 fresh items, one job: -1.2, 95% interval -3.4 to +0.9 =
+  grpo-attempt/bootstrap/bootstrap_p2_vs_p3_fresh.json = -1.1406, [-3.3895, 0.9675], each rounded down; the steps score
+  91.0290 and 92.1696 = grpo-attempt/gptoss-grpo-p3-fresh/{p3,p2}.summary.json
+- pass 3b against pass 2 on our eval, one job: -0.2, 95% interval -1.5 to +1.1 =
+  grpo-attempt/bootstrap/bootstrap_p2_vs_p3b2.json = -0.1554, [-1.4408, 1.1774], each rounded down; on the fresh items:
+  0.0, 95% interval -2.1 to +2.0 = grpo-attempt/bootstrap/bootstrap_p2_vs_p3b2_fresh.json = 0.0442, [-2.0590, 2.0860],
+  each rounded down; the steps score 88.1208 and 88.2763, and 91.9823 and 91.9381 =
+  grpo-attempt/eval-gptoss-p3b2-{main,fresh}/{p3b2,p2}.summary.json
+- pass 3's general check: no clear drop = grpo-attempt/gptoss-grpo-p3-general/compare.txt, every task's delta above -2
+  paired SE
+- the jobs' seconds = each meta.json seconds: sampling 699; training pass 3 2,423 (merge 38, train 2,372, fold 3), pass
+  3b's first attempt 57, pass 3b 1,486 (merge 34, train 1,448, fold 3); evals 388 (gptoss-grpo-p3-eval), 338 (-fresh),
+  381 and 326 (eval-gptoss-p3b2-main, -fresh); general check 370; 6,468 in all, under Counts the write-up derives
+
 Not staged: run minutes and dollars (the HuggingFace Jobs listing: 14 jobs, 187.1 job-minutes, $15.58; Modal app start
   and stop times for the SFT adapter's training, eval and general check, 69.1, 5.8 and 9.1 minutes, 84.0 in all; Modal's
   billing report for Dec 4 for the GRPO round's 9 apps, $12.89 (up; 12.8891): pass 1's sampling 0.88, the smoke test
@@ -728,16 +773,10 @@ Not staged: run minutes and dollars (the HuggingFace Jobs listing: 14 jobs, 187.
   replies (the runs dataset, read for bootstrap_gptoss-basezero_vs_grpo.json), the Gemma 4 GRPO run that set the caps
   (the ft-gemma entry's runs) and the other families' zero-adapter checks.
 
-Not staged either: GRPO passes 3 and 3b, which did not ship. Their numbers in notes, limitations, SUBMISSION.md and the
-  write-up are as recorded when the runs were scored, not recomputed here; their files are in the runs dataset, and
-  staging them needs read access to it. Pass 3 (run gptoss-grpo-p3) trained on pass 2's fold for 34 steps
-  (train/checkpoint-34) on 276 groups with other caps (trap 75, guard 71, answer 70, bridge 40, form 20); beside pass 2
-  in one job on eval_items_v2.jsonl (runs/gptoss-grpo-p3-eval, steps p3 and p2) it led by +1.9, 95% interval +0.5 to
-  +3.3, and on the 199 fresh items (runs/gptoss-grpo-p3-fresh) it trailed by 1.1, 95% interval -3.4 to +1.0, each by a
-  paired bundle bootstrap over the two steps' replies at seeds 0-2. Pass 3b (run gptoss-grpo-p3b2, learning rate 2e-6,
-  20 steps, train/checkpoint-20) scored 88.12 against pass 2's 88.28 in runs/eval-gptoss-p3b2-main and 91.98 against
-  91.94 in runs/eval-gptoss-p3b2-fresh (<step>.summary.json, subsets.all.summary.grounded_score.mean). Both ran on Modal
-  after Dec 4, so Modal's billing report for Dec 4 leaves them out; their cost is not recorded here.
+Not staged either, for passes 3 and 3b: the rows each trained on and their build reports (inputs/grpo.jsonl of runs
+  gptoss-grpo-p3 and gptoss-grpo-p3b2 in the runs dataset), so the write-up states no group count or cap for them; the
+  steps' replies; the adapters' weights; and the platform: no meta.json names one, and Modal is inferred, since every
+  job from Dec 4 on ran through --backend modal, so Modal's billing report for Dec 4 leaves these runs out.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
@@ -779,3 +818,5 @@ Counts the write-up derives (python3 competition/results/ft-gpt-oss/writeup_coun
   calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
 - the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
   and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
+- the GRPO passes that did not ship: their 9 staged jobs took 6,468 s = the seconds of every meta.json under
+  grpo-attempt/, summed

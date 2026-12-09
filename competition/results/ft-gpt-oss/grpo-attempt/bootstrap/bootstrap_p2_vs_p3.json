@@ -1,0 +1,95 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 89.41189378977397,
+   "ours": 91.2716699583059,
+   "difference": 1.859776168531937,
+   "difference_ci": [
+    0.5259293433685598,
+    3.2604408661092688
+   ],
+   "base_ci": [
+    86.98159117569806,
+    91.63190789441124
+   ],
+   "ours_ci": [
+    89.19534576976494,
+    93.1719661638718
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 91.76175846682759,
+   "ours": 92.94126252651597,
+   "difference": 1.1795040596883837,
+   "difference_ci": [
+    0.10810849594236388,
+    2.379809154501217
+   ],
+   "base_ci": [
+    89.48192732663242,
+    93.7744827166143
+   ],
+   "ours_ci": [
+    91.03147268460638,
+    94.64303703994447
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9321010689920203,
+   "ours": 0.9356337524194648,
+   "difference": 0.003532683427444505,
+   "difference_ci": [
+    -0.008622810258046678,
+    0.01593293591807696
+   ],
+   "base_ci": [
+    0.9133214026411771,
+    0.9493468263746376
+   ],
+   "ours_ci": [
+    0.9183287400424904,
+    0.9516506985832786
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 81.4578313253012,
+   "ours": 85.41250717154333,
+   "difference": 3.954675846242125,
+   "difference_ci": [
+    1.3188266443701189,
+    5.835369065467254
+   ],
+   "base_ci": [
+    78.23430577934269,
+    84.95066813088873
+   ],
+   "ours_ci": [
+    82.45205418712257,
+    88.52677937166295
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "hf://datasets/chinesepowered-halo/halo-grounded-cite-or-abstain@77c1a0520943db395402d47a0991d04abde06067/eval/eval_items_v2.jsonl",
+ "base_run": "grpo-attempt/gptoss-grpo-p3-eval/p2/metrics.json",
+ "ours_run": "grpo-attempt/gptoss-grpo-p3-eval/p3/metrics.json",
+ "scores_from": "metrics.json items: each ItemScore as eval.py wrote it, the replies not being staged"
+}

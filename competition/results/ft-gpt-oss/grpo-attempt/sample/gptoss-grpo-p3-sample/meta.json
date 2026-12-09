@@ -1,0 +1,14 @@
+{
+ "label": "gptoss-grpo-p3-sample",
+ "tree": "trees/grounded-d7ae765aa79a1593.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-91b06fe0-afcf-9337-be3c-4e38b329cca4)",
+ "steps": [
+  {
+   "name": "sample",
+   "exit_code": 0,
+   "seconds": 696
+  }
+ ],
+ "seconds": 699,
+ "failed": false
+}

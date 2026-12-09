@@ -1,0 +1,29 @@
+{
+ "label": "eval-gptoss-p3b2-fresh",
+ "tree": "trees/grounded-9287ae7c4bbb546a.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-128e4b80-ff1f-9aa7-765f-666683a309fc)",
+ "steps": [
+  {
+   "name": "p2",
+   "exit_code": 0,
+   "seconds": 177
+  },
+  {
+   "name": "p2.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "p3b2",
+   "exit_code": 0,
+   "seconds": 140
+  },
+  {
+   "name": "p3b2.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 326,
+ "failed": false
+}
