@@ -365,6 +365,9 @@ Each header copies its point's manifest label. The manifest lists [G1] to [G12],
     value 1.3 = judge-nebius/entry-answers_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 1.2903, rounded up
 
 Numbers in notes and elsewhere with a staged source
+- the shipped adapter 0.5 points below the base with thinking on = gemma4-grpo-r3-eval/grpo.summary.json
+  minus gemma4-eval-answers/base.summary.json, subsets.all.summary.grounded_score.mean = 95.6752 - 96.0939
+  = -0.4187, rounded down to -0.5
 - earlier offline GRPO pass, run 1 against the SFT adapter rerun in the same job, grounded score: +0.5, -0.3, +1.4 =
   grpo-attempt/r1-bootstrap_shipped_vs_grpo.json metrics.grounded_score.difference and difference_ci = 0.5596,
   -0.2385, 1.4948, each rounded down
