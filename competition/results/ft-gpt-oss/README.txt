@@ -93,9 +93,10 @@ Folders
   (judge_attribution.py): per run its verdicts, log and report. entry-grpo is the entry, entry-r2s the SFT adapter's
   own run and base the base. The entry's pass wrote its token ledger beside its verdicts and the earlier passes to a
   shared ledger; neither is staged.
-- fresh/: the fresh-items check, 199 items written after the SFT adapter's training from 39 pages of Dec 3-4, 2026
-  (sha256 5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config
-  fresh_eval). Two Modal jobs on one H200 answered them with the headline flags. job/ is the first, the base and the
+- fresh/: the fresh-items check, 199 items written after the SFT adapter's training and before the GRPO passes, from
+  39 pages of Dec 3-4, 2026 (sha256 5289f9d443b02218...; the dataset publishes the file as
+  fresh/fresh_items_dec3-4.jsonl, config fresh_eval). Two Modal jobs on one H200 answered them with the headline
+  flags. job/ is the first, the base and the
   SFT adapter on 200 items, with its meta.json, eval logs, eval_report.py output and 200-item bootstraps as the job
   and the first check wrote them (tuned.* is the SFT adapter). The files at the top rescore its saved replies on CPU
   without the dropped item (hard_eval-0033-q4, a conflict item whose fact, the 2026 Formula 1 champion, a training
@@ -552,6 +553,8 @@ Numbers in notes and elsewhere with a staged source
   SFT adapter 163 s in the entry's job = gptoss-grpo-p2-eval/meta.json, steps cand and shipped; pass 1 215 s and the
   SFT adapter 181 s = gptoss-grpo-p1-eval/meta.json; the SFT adapter's own run 254 s = gptoss-r2s-tuned/meta.json,
   step 'tuned'
+- Modal jobs on the write-up beyond the GRPO round: the first fresh-items job, 333 s = fresh/job/meta.json seconds; the
+  retrain check's eval, 432 s = retrain/eval_meta.json seconds (its training, 8,154 s, is under Retrain check)
 - seed std 1.9 (base, down; 1.9568) and 0.9 (entry, up; 0.8201); unrounded means 58.9533 and 89.7136 =
   partner-base-gpt-oss-20b/default.summary.json and gptoss-grpo-p2-eval/cand.summary.json,
   subsets.all.summary.grounded_score
@@ -724,6 +727,17 @@ Not staged: run minutes and dollars (the HuggingFace Jobs listing: 14 jobs, 187.
   and 8.6% of bridge; at 5713b61 48.9% of unanswerable), the fresh base's replies (the first fresh job's), the control's
   replies (the runs dataset, read for bootstrap_gptoss-basezero_vs_grpo.json), the Gemma 4 GRPO run that set the caps
   (the ft-gemma entry's runs) and the other families' zero-adapter checks.
+
+Not staged either: GRPO passes 3 and 3b, which did not ship. Their numbers in notes, limitations, SUBMISSION.md and the
+  write-up are as recorded when the runs were scored, not recomputed here; their files are in the runs dataset, and
+  staging them needs read access to it. Pass 3 (run gptoss-grpo-p3) trained on pass 2's fold for 34 steps
+  (train/checkpoint-34) on 276 groups with other caps (trap 75, guard 71, answer 70, bridge 40, form 20); beside pass 2
+  in one job on eval_items_v2.jsonl (runs/gptoss-grpo-p3-eval, steps p3 and p2) it led by +1.9, 95% interval +0.5 to
+  +3.3, and on the 199 fresh items (runs/gptoss-grpo-p3-fresh) it trailed by 1.1, 95% interval -3.4 to +1.0, each by a
+  paired bundle bootstrap over the two steps' replies at seeds 0-2. Pass 3b (run gptoss-grpo-p3b2, learning rate 2e-6,
+  20 steps, train/checkpoint-20) scored 88.12 against pass 2's 88.28 in runs/eval-gptoss-p3b2-main and 91.98 against
+  91.94 in runs/eval-gptoss-p3b2-fresh (<step>.summary.json, subsets.all.summary.grounded_score.mean). Both ran on Modal
+  after Dec 4, so Modal's billing report for Dec 4 leaves them out; their cost is not recorded here.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
