@@ -12,8 +12,11 @@ Scorer: every eval report and summary JSON here (*.report.txt, *.report.log, *.s
 Rounding (AGENTS.md: never round a result in the participant's favour): the tuned side of a point rounds against us
   (higher-is-better down, output tokens and latency up); a baseline rounds against us too (higher-is-better up,
   tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
-  and the base side up; a bootstrap lead and its interval bounds round down. Float noise below 1e-9 is cleared
-  before rounding.
+  and the base side up; a bootstrap lead and its interval bounds round down. A share where lower is better, such as
+  answerable replies that abstain or sentences a judge finds unsupported, rounds like tokens. A seed standard
+  deviation rounds up for the tuned side and down for a baseline, a general-check change rounds down, and its paired
+  standard error rounds up beside a gain and down beside a drop. The run on teacher rows alone rounds as a baseline
+  where the write-up sets it against the entry. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - qwen-base-4b/: Qwen3.5-4B untuned, thinking off (off.*) and thinking on at low effort (on-low.*): each run's
@@ -194,3 +197,71 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/bootstrap_shipped_vs_retrained.json: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
   10,000 draws, seed 0: retrained minus shipped -0.8, 95% interval -1.5 to -0.2 (-0.7242, [-1.4481, -0.1450], each
   rounded down).
+
+Counts the write-up derives (python3 competition/results/ft-hf/writeup_counts.py prints each, rounded as above)
+- eval items by kind: 278 single, 81 multi, 35 bridge, 40 conflict, 72 unanswerable and 75 near-miss =
+  subsets.all.kinds.<kind>.items of any summary.json here
+- always answering or always abstaining scores at most 50 = result.metric's formula, 100 x 1/2 x (1 + 0); a lead,
+  taken from unrounded scores and rounded down, can sit 0.1 above the gap between two scores rounded the other ways:
+  the tuned model's 97.4 and the base's 47.3 are 50.1 apart and the lead is 50.2 = bootstrap/base4b-vs-replay.json
+  metrics.grounded_score.difference
+- the results table, thinking off, for the 4B base, the 9B, the 27B and the tuned 4B, each base rounded as a baseline
+  and the tuned model as the entry = qwen-base-{4b,9b,27b}/off.v2.summary.json and qwen4b-tuned-replay/tuned.summary.json:
+  content score 50.2, 91.8, 88.7, 97.5; answerable items correct 94.4, 94.5, 97.4, 97.2; abstention items opened
+  with the sentence 5.9, 89.2, 80.1, 97.9; citation precision 93.4, 94.9, 96.8, 98.2; citation recall 90.1, 91.1,
+  93.8, 92.3; format compliance 77.7, 85.8, 98.1, 99.7; answerable replies that abstain 0.6, 3.5, 1.4, 1.1 =
+  subsets.all.summary.<content_score, answerable_correct, abstain_exact, citation_precision, citation_recall,
+  format_ok, false_abstain>.mean (x 100 for a share); unanswerable items correct and well formed 6.1, 59.3, 78.3,
+  98.6, near-miss 0.9, 45.4, 79.6, 97.3 and bridge 64.8, 56.2, 82.0, 99.0 = subsets.all.kinds.<kind>.strict.mean x
+  100; output tokens per reply 49.8, 44.3, 42.6, 36.7 = subsets.all.summary.mean_output_tokens.mean; seconds per
+  reply 0.17, 0.22, 0.62, 0.20 = run.latency.mean_seconds; grounded score seed std 0.8, 0.8, 1.8, 0.4 =
+  subsets.all.summary.grounded_score.std; the 4B's, 9B's and 27B's revisions 851bf6e8, c2022362 and 37561816 =
+  run.revision
+- reply counts, each a mean over seeds 0-2 times the replies it covers (1,302 answerable, 441 to abstention items),
+  which comes out whole, from the same summaries: answerable replies correct and well formed 1,185 (4B base), 1,192
+  (9B), 1,265 (27B) and 1,263 (tuned) = subsets.all.kinds.<single, multi, bridge, conflict>.strict; answerable
+  replies that abstain 9 and 14 (4B base, tuned) = false_abstain; abstention replies opened with the sentence 26,
+  393, 353 and 432, so 415 of the 4B base's do not open with it, and holding it anywhere 27, 394, 359 and 433 =
+  abstain_exact and abstain_anywhere; abstention replies correct and well formed 15, 230, 348 and 432 =
+  subsets.all.kinds.<unanswerable, near_miss>.strict, so 163 of the 9B's 393 openings are not well formed
+- the tuned model's answerable replies that miss, 36: 14 abstain, 13 lack the gold answer and 9 cite no gold
+  passage; of its 9 replies to abstention items that do not open with the sentence, all 9 cite a passage and 6 are
+  on near-miss items = qwen4b-tuned-replay/metrics.json items over seeds 0-2 (answerable, correct, abstained,
+  contains_gold, cited, kind)
+- thinking on at low effort: output tokens per reply 2,545, 2,558 and 183 (each down, whole tokens), replies cut at
+  4,096 tokens 508, 492 and 0, and seconds per reply 9.13, 13.01 and 2.27 (each down) for the 4B, 9B and 27B =
+  qwen-base-{4b,9b,27b}/on-low.v2.summary.json subsets.all.summary.mean_output_tokens.mean, run.truncated_replies and
+  run.latency.mean_seconds
+- attribution judge: 498 judged sentences for the tuned model and 541 for the base; on bridge answers 5.0% (up;
+  4.9180) of the tuned model's 61 sentences unsupported and 24.5% (down; 24.5614) of the base's 57 =
+  judge-nebius/{entry,base-think-off}_report.json runs.<run>.judges.deepseek-ai/DeepSeek-V4-Pro-0813 sentences and
+  by_kind.bridge (sentences, unsupported); the two runs took 875 calls and $2.83 (2.8305) = calls and usd summed
+- latency probe, output tokens per second: 175 (tuned, down; 175.3529) and 233 (base, up; 232.3999) =
+  qwen4b-tuned-replay/tuned.summary.json and qwen-base-4b/off.v2.summary.json run.latency.output_tokens_per_second
+- general check, change and paired standard error as general_check.py compare takes them, rounded as above: the
+  entry's check math -0.5 (1.0), knowledge -0.2 (1.4), instruction following -2.3 (2.0), tool use +2.2 (1.6); the
+  teacher-only run's math -6.0 (1.9), knowledge -4.4 (1.9), instruction following -10.3 (3.0), tool use +3.8 (2.6) =
+  qwen4b-general-replay/ and qwen3.5-4b-general/ {base,tuned}/metrics.json items; output tokens per math and MMLU
+  reply, base and tuned, 323.1 and 316.7 and 445.9 and 382.6 in the entry's check, 333.9 and 116.6 and 442.7 and
+  96.6 in the teacher-only run's = the same items' output_tokens, averaged by task; no general reply of either side
+  opens with the abstention sentence = summary.abstained.mean 0.0 in all four files; the base scores up to 1.1
+  points apart in the two checks (instruction following, 87.5000 against 86.3889) = summary.<task>.mean of the two
+  base files
+- the replay run against the run on teacher rows alone: conflict items correct and well formed 94.1 (down; 94.1667)
+  against 98.4 (up; 98.3333) and citation recall 92.3 against 94.1 (up; 94.0860) = qwen4b-tuned-replay/ and
+  qwen4b-tuned/tuned.summary.json; 7 of the replay run's 120 conflict replies are wrong, 5 of them abstain, and none
+  of its conflict replies gives the prior belief = qwen4b-tuned-replay/metrics.json items (kind conflict; correct,
+  format_ok, abstained, adopted_prior); answerable replies that abstain, 14 for the replay run and 8 for the run on
+  teacher rows alone = false_abstain.mean x 1,302 in the two tuned.summary.json files
+- fresh items: of the replies to the 55 items that call for the abstention, the tuned model opens 95.1% (down;
+  95.1515) with the sentence and the base 5.5% (up; 5.4545) = fresh/{tuned,base}.summary.json
+  subsets.all.summary.abstain_exact.mean x 100, and subsets.all.kinds.<unanswerable, near_miss>.items
+- the shipped run's trainer time, 1,335 s (up; 1334.9149) over 129 steps = retrain/shipped_sft_trainer_state.json
+  log_history train_runtime at step 129
+- fresh pass: Firecrawl ran 47 searches and 100 scrapes, kept 40 pages and used 349 credits =
+  fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
+  calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
+- Modal job seconds on one H200: the fresh-items job 374 = fresh/job/meta.json seconds; the retrain eval 460 =
+  retrain/eval_meta.json seconds
+- the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
+  and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py

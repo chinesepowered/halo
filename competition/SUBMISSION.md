@@ -15,36 +15,26 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The pipeline, the recipe `sft-qwen3.5-4b-grounded-lora.yaml`, the eval and the general check are under `competition/grounded/`. The adapter trains on 4,205 rows: 3,016 reference replies by GLM-5.3 and 1,189 replay rows, the base model's own thinking-off replies to general prompts. A first run on the reference replies alone made the model brief everywhere and cut math, MMLU and IFEval by more than two paired standard errors. The replay rows, with nothing else changed, removed every clear drop.
+We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The recipe `sft-qwen3.5-4b-grounded-lora.yaml`, the pipeline, the eval and the general check are under `competition/grounded/`. The adapter trains on 4,205 rows: 3,016 reference replies by GLM-5.3 and 1,189 replay rows, the base model's own thinking-off replies to general prompts. A first run on the reference replies alone cut math, MMLU and IFEval by more than two paired standard errors; the replay rows, with nothing else changed, removed every clear drop.
 
 ## Result
 
-The tuned model scores 97.4 of 100 on the 581-item grounded eval, against 47.3 for the base model. Both are means over seeds 0, 1 and 2 on one H200, thinking off. The adapter trained once, at seed 42. On the same eval the untuned Qwen3.5-9B scores 71.9 and the untuned Qwen3.8-27B 88.1. On 199 fresh items from pages of Dec 3-4 it scores 96.6 against 47.0, a lead of 49.6 (95% interval 45.7 to 53.1). Every number is rounded against the tuned model.
+The tuned model scores 97.4 on the 581-item grounded eval against 47.3 for the base model, a lead of 50.2 (95% interval 48.1 to 52.2). The untuned Qwen3.5-9B scores 71.9 and the untuned Qwen3.8-27B 88.1, and the tuned 4B leads the 27B by 9.4 (6.7 to 12.3). On 199 fresh items from pages of Dec 3-4 it scores 96.6 against 47.0, a lead of 49.6 (45.7 to 53.1). All are means over seeds 0, 1 and 2 on one H200 with thinking off, rounded against the tuned model.
 
 | Point | Base | Tuned |
 |---|---:|---:|
 | Content score | 50.2 | 97.5 |
-| Exact abstention, % | 5.9 | 97.9 |
-| Answerable items correct, % | 94.4 | 97.2 |
-| Citation precision, % | 93.4 | 98.2 |
-| Citation recall, % | 90.1 | 92.3 |
+| Exact abstention / answerable items correct, % | 5.9 / 94.4 | 97.9 / 97.2 |
+| Citation precision / recall, % | 93.4 / 90.1 | 98.2 / 92.3 |
 | Format compliance, % | 77.7 | 99.7 |
-| Output tokens per reply | 49.8 | 36.7 |
-| Latency per reply in seconds, slower with the adapter | 0.17 | 0.20 |
-| General check, math (GSM8K) | 94.0 | 93.5 |
-| General check, knowledge (MMLU) | 79.0 | 78.8 |
-| General check, instruction following (IFEval) | 86.4 | 84.1 |
-| General check, tool use (BFCL simple) | 92.3 | 94.4 |
-| General check, output tokens per reply | 359.0 | 341.3 |
-| Base with thinking on at low effort, grounded score | 64.4 | 97.4 |
-| Ablation without replay, grounded score | 47.3 | 96.8 |
-| Ablation without replay, math | 94.5 | 88.4 |
-| Ablation without replay, knowledge | 79.9 | 75.5 |
-| Ablation without replay, instruction following | 87.5 | 77.2 |
-| Ablation without replay, tool use | 92.8 | 96.6 |
-| Ablation without replay, general output tokens | 358.2 | 172.5 |
+| Output tokens / latency in s, slower with the adapter | 49.8 / 0.17 | 36.7 / 0.20 |
+| General check: GSM8K / MMLU | 94.0 / 79.0 | 93.5 / 78.8 |
+| General check: IFEval / BFCL simple | 86.4 / 92.3 | 84.1 / 94.4 |
+| Base with thinking on at low effort: grounded | 64.4 | 97.4 |
+| Without replay rows: grounded / GSM8K | 47.3 / 94.5 | 96.8 / 88.4 |
+| Without replay rows: MMLU / IFEval | 79.9 / 87.5 | 75.5 / 77.2 |
 
-Each general check ran base and tuned in one job on 530 items. A clear drop is a task delta below -2 paired standard errors over items; only the first three ablation tasks have one.
+Each general check ran base and tuned in one job on 530 items. A clear drop is a task delta below -2 paired standard errors; only the run without replay rows has any.
 
 ## How to reproduce
 
@@ -52,8 +42,7 @@ Each general check ran base and tuned in one job on 530 items. A clear drop is a
 export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml --output_dir=/tmp/grounded-train/sft
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (27 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`.
-Run it inside `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` from the branch's root, on one GPU, with no token; on a host with Docker, `run_eval.sh` starts that image. Without `--adapter` it scores the base model. Each side took 4 minutes or less on one H200. Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root. It writes only under `/tmp/grounded-train`, and its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `/tmp/grounded-train/sft/checkpoint-129`, which `--adapter /tmp/grounded-train/sft/checkpoint-129` scores.
+Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (27 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, not the image's copy, and the adapter lands in `/tmp/grounded-train/sft/checkpoint-129`. The eval (`finetune.eval_command`) runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` on one GPU with no token, 4 minutes or less a side, and starts that image itself on a host with Docker: `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`. Without `--adapter` it scores the base model.
 
 ## What it builds on
 
@@ -61,7 +50,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-The spread covers three sampling seeds of one adapter; the 9B and 27B are untuned. The replay rows and our general check share one neutral system prompt, so other prompts are untested; instruction following sits 2.3 points below the base. In vLLM's LoRA slot a reply takes longer than the base's. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
+The spread covers three sampling seeds of one adapter, and a retrain from a clean checkout scored 0.8 below the shipped adapter in one job (-1.5 to -0.2). The 9B and 27B are untuned. The replay rows and our general check share one neutral system prompt, so other prompts are untested; instruction following sits 2.3 points below the base. In vLLM's LoRA slot a reply takes longer than the base's. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
 
 ## Acknowledgment
 
