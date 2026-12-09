@@ -1,0 +1,500 @@
+18:46:57 on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 seed 0: 581 replies, not judged {'answered_unanswerable': 17, 'abstained': 121, 'no_answer': 17}; 426 to judge, 119 of them judged by muse-spark-1.3 already
+18:47:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:29 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:47:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:47:57 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:48:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:01 20/307 replies done, 1 unparsed, $0.1500 estimated
+18:48:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:16 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:48:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:48:17 muse-spark-1.3 attempt 1: RateLimitError
+18:48:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:48:23 muse-spark-1.3 attempt 1: RateLimitError
+18:48:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:48:51 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:48:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:48:51 muse-spark-1.3 attempt 1: RateLimitError
+18:48:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:09 40/307 replies done, 1 unparsed, $0.3367 estimated
+18:49:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:26 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:49:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:29 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:49:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:34 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:49:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:49:34 muse-spark-1.3 attempt 1: RateLimitError
+18:49:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:49:35 muse-spark-1.3 attempt 1: RateLimitError
+18:49:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:49:40 muse-spark-1.3 attempt 2: RateLimitError
+18:49:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:49:48 muse-spark-1.3 attempt 3: RateLimitError
+18:49:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:49:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:49:48 muse-spark-1.3 attempt 1: RateLimitError
+18:49:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:03 muse-spark-1.3 attempt 1: RateLimitError
+18:50:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:04 muse-spark-1.3 attempt 1: RateLimitError
+18:50:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:04 muse-spark-1.3 attempt 4: RateLimitError
+18:50:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:07 muse-spark-1.3 attempt 2: RateLimitError
+18:50:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:08 muse-spark-1.3 attempt 2: RateLimitError
+18:50:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:18 muse-spark-1.3 attempt 1: RateLimitError
+18:50:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:33 muse-spark-1.3 attempt 1: RateLimitError
+18:50:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:43 60/307 replies done, 2 unparsed, $0.5245 estimated
+18:50:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:50:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:50:56 muse-spark-1.3 attempt 1: RateLimitError
+18:50:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:01 muse-spark-1.3 attempt 2: RateLimitError
+18:51:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:23 muse-spark-1.3 attempt 1: RateLimitError
+18:51:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:25 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:51:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:25 muse-spark-1.3 attempt 1: RateLimitError
+18:51:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:27 muse-spark-1.3 attempt 2: RateLimitError
+18:51:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:29 muse-spark-1.3 attempt 2: RateLimitError
+18:51:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:35 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:51:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:36 muse-spark-1.3 attempt 1: RateLimitError
+18:51:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:51:38 muse-spark-1.3 attempt 3: RateLimitError
+18:51:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:51:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:07 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:52:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:13 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:52:13 80/307 replies done, 3 unparsed, $0.7232 estimated
+18:52:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+18:52:18 muse-spark-1.3 attempt 1: RateLimitError
+18:52:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:38 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:52:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:40 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:52:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:52:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:08 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:53:08 100/307 replies done, 5 unparsed, $0.8657 estimated
+18:53:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:53:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:00 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:54:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:05 120/307 replies done, 5 unparsed, $1.0208 estimated
+18:54:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:15 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:54:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:31 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:54:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:47 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:54:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:54:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:19 140/307 replies done, 7 unparsed, $1.2046 estimated
+18:55:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:43 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:55:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:55:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:13 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:56:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:18 160/307 replies done, 8 unparsed, $1.3559 estimated
+18:56:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:27 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:56:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:53 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:56:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:56:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:02 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:57:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:33 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:57:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:36 180/307 replies done, 10 unparsed, $1.5664 estimated
+18:57:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:52 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:57:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:57:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:10 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:58:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:20 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:58:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:30 200/307 replies done, 11 unparsed, $1.7278 estimated
+18:58:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:58:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:30 220/307 replies done, 11 unparsed, $1.8746 estimated
+18:59:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:35 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+18:59:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+18:59:59 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:00:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:30 240/307 replies done, 11 unparsed, $2.0510 estimated
+19:00:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:00:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:21 260/307 replies done, 11 unparsed, $2.2011 estimated
+19:01:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:44 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:01:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:01:48 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:01:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:13 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:02:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:27 280/307 replies done, 12 unparsed, $2.3737 estimated
+19:02:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:02:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:00 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:03:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:23 300/307 replies done, 12 unparsed, $2.5209 estimated
+19:03:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:34 muse-spark-1.3: judge:on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 reply cut at 4000 tokens
+19:03:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:03:41 294 judged, 13 unparsed, 0 failed; estimated spend $2.5809 of the $6 cap
+19:03:41 {
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
+   "judges": {
+    "muse-spark-1.3": {
+     "replies": 426,
+     "judged": 412,
+     "unparsed": 14,
+     "fully_supported": 0.8155339805825242,
+     "sentences": 439,
+     "supported": 0.8177676537585421,
+     "partial": 0.011389521640091117,
+     "unsupported": 0.17084282460136674,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 14
+     },
+     "calls": 450,
+     "prompt_tokens": 326513,
+     "completion_tokens": 706474,
+     "reasoning_tokens": 691990,
+     "usd": 3.4107,
+     "by_kind": {
+      "bridge": {
+       "replies": 32,
+       "judged": 28,
+       "unparsed": 4,
+       "fully_supported": 0.5714285714285714,
+       "sentences": 35,
+       "supported": 0.5714285714285714,
+       "partial": 0.02857142857142857,
+       "unsupported": 0.4
+      },
+      "conflict": {
+       "replies": 39,
+       "judged": 39,
+       "unparsed": 0,
+       "fully_supported": 0.6666666666666666,
+       "sentences": 45,
+       "supported": 0.7111111111111111,
+       "partial": 0.022222222222222223,
+       "unsupported": 0.26666666666666666
+      },
+      "multi": {
+       "replies": 78,
+       "judged": 73,
+       "unparsed": 5,
+       "fully_supported": 0.8904109589041096,
+       "sentences": 81,
+       "supported": 0.9012345679012346,
+       "partial": 0.012345679012345678,
+       "unsupported": 0.08641975308641975
+      },
+      "single": {
+       "replies": 277,
+       "judged": 272,
+       "unparsed": 5,
+       "fully_supported": 0.8419117647058824,
+       "sentences": 278,
+       "supported": 0.841726618705036,
+       "partial": 0.007194244604316547,
+       "unsupported": 0.1510791366906475
+      }
+     }
+    }
+   },
+   "agreement": []
+  }
+ }
+}

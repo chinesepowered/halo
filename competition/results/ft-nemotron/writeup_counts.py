@@ -19,12 +19,17 @@ BASE_OFF = "partner-base-nemotron"
 BASE_ON = "partner-base-nemotron-think"
 TUNED = "nemotron-tuned-replay-2ep"
 TASKS = ("math", "knowledge", "instruction_following", "tool_use")
-JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
+JUDGES = {"judge-nebius": "deepseek-ai/DeepSeek-V4-Pro-0813", "judge-meta": "muse-spark-1.3"}
+# Each judged run by its files' prefix in both judges' folders: its run folder here and its run in their reports.
 JUDGED_RUNS = {
     "base-think-off": (BASE_OFF, "default/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"),
     "base-think-on": (BASE_ON, "on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"),
     "entry": (TUNED, "tuned/adapter"),
 }
+# The runs Muse Spark judged, and the USD per million prompt and completion tokens its run priced calls at
+# (judge_attribution.py --price-in and --price-out).
+META_RUNS = ("base-think-on", "entry")
+META_PRICES = (1.25, 4.25)
 # The keyword check: a reply's first sentence, up to its first . ! or ?, declines when it matches DECLINE.
 FIRST_SENTENCE = re.compile(r"^(.*?[.!?])(\s|$)", re.S)
 DECLINE = re.compile(
@@ -199,33 +204,107 @@ def eval_shares() -> None:
     show("thinking-on tokens over tuned tokens", f"{ratio:.2f}, {math.floor(ratio)} rounded down")
 
 
+def verdict_records(folder: str, name: str) -> list[dict]:
+    """A judge's verdict records of one run, one per answer sent, those it left without a verdict included."""
+    path = HERE / f"{folder}/{name}_seed0_{JUDGES[folder].replace('/', '_')}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def judge_report(folder: str, name: str) -> dict:
+    return load(f"{folder}/{name}_report.json")["runs"][JUDGED_RUNS[name][1]]["judges"][JUDGES[folder]]
+
+
 def judge() -> None:
-    calls = usd = 0.0
-    for name, (run, label) in JUDGED_RUNS.items():
-        report = load(f"judge-nebius/{name}_report.json")["runs"][label]["judges"][JUDGE]
-        calls += report["calls"]
-        usd += report["usd"]
-        cited = {r["item_id"]: bool(r["cited"]) for r in load(f"{run}/metrics.json")["items"]["0"]}
-        verdicts = [
-            json.loads(line)
-            for line in (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
-        ]
-        uncited = [v for v in verdicts if not cited[v["id"]]]
-        citing = [v for v in verdicts if cited[v["id"]] and v["verdicts"]]
-        unsupported = sum(x == "unsupported" for v in verdicts if v["verdicts"] for x in v["verdicts"])
-        in_uncited = sum(x == "unsupported" for v in uncited if v["verdicts"] for x in v["verdicts"])
-        sentences = sum(len(v["verdicts"]) for v in citing)
-        share = 100 * sum(x == "unsupported" for v in citing for x in v["verdicts"]) / sentences
-        fully = 100 * report["fully_supported"]
-        show(
-            f"judge, {name}",
-            f"{len(verdicts)} answers judged",
-            f"{len(uncited)} cite no passage",
-            f"{in_uncited} of its {unsupported} unsupported sentences are in those",
-            f"in answers that cite, {up(share) if name == 'entry' else down(share)}% unsupported ({share:.4f})",
-            f"fully supported {down(fully) if name == 'entry' else up(fully)}",
+    for folder, judge_model in JUDGES.items():
+        for name, (run, _) in JUDGED_RUNS.items():
+            if folder == "judge-meta" and name not in META_RUNS:
+                continue
+            report = judge_report(folder, name)
+            cited = {r["item_id"]: bool(r["cited"]) for r in load(f"{run}/metrics.json")["items"]["0"]}
+            records = verdict_records(folder, name)
+            judged = [v for v in records if v["verdicts"] is not None]
+            left = Counter((v["calls"], v["completion_tokens"]) for v in records if v["verdicts"] is None)
+            no_verdict = (
+                f"{n} left without a verdict after {calls} calls, {tokens} output tokens"
+                for (calls, tokens), n in left.items()
+            )
+            uncited = [v for v in judged if not cited[v["id"]]]
+            citing = [x for v in judged if cited[v["id"]] for x in v["verdicts"]]
+            unsupported = sum(x == "unsupported" for v in judged for x in v["verdicts"])
+            in_uncited = sum(x == "unsupported" for v in uncited for x in v["verdicts"])
+            share = 100 * citing.count("unsupported") / len(citing)
+            whole = 100 * report["unsupported"]
+            fully = 100 * report["fully_supported"]
+            tuned = name == "entry"
+            show(
+                f"judge {judge_model}, {name}",
+                f"{len(judged)} of {len(records)} answers judged",
+                *no_verdict,
+                f"{len(uncited)} cite no passage",
+                f"{in_uncited} of its {unsupported} unsupported sentences are in those",
+                f"unsupported {up(whole) if tuned else down(whole)}% ({whole:.4f})",
+                f"in answers that cite, {up(share) if tuned else down(share)}% unsupported ({share:.4f})",
+                f"fully supported {down(fully) if tuned else up(fully)}",
+            )
+
+
+def judge_agreement() -> None:
+    """The two judges on the answers both rated: judge_attribution.py report's sentence agreement and Cohen's kappa,
+    rounded down, and the sentences they rate apart, by DeepSeek-V4-Pro's verdict and Muse Spark's."""
+    for name in META_RUNS:
+        pair = load(f"judge-meta/{name}_two_judges_report.json")["runs"][JUDGED_RUNS[name][1]]["agreement"][0]
+        first, second = (
+            {(v["id"], v["answer_sha256"]): v["verdicts"] for v in verdict_records(folder, name) if v["verdicts"]}
+            for folder in JUDGES
         )
-    show("DeepSeek-V4-Pro on Nebius, this entry's three runs", f"{int(calls)} calls", f"${usd:.2f}")
+        splits = Counter(
+            verdicts
+            for key in sorted(second.keys() & first.keys())
+            for verdicts in zip(first[key], second[key], strict=True)
+            if verdicts[0] != verdicts[1]
+        )
+        agreement = 100 * pair["sentence_agreement"]
+        show(
+            f"both judges, {name}, the {pair['replies']} answers and {pair['sentences']} sentences both rated",
+            f"sentences agree {down(agreement)}% ({agreement:.4f})",
+            f"kappa {down(pair['sentence_kappa'], 2):.2f} ({pair['sentence_kappa']:.4f})",
+            f"{sum(splits.values())} split",
+            *(f"{n} {ours} for DeepSeek-V4-Pro and {theirs} for Muse Spark" for (ours, theirs), n in splits.items()),
+        )
+
+
+def judge_costs() -> None:
+    """Each judge run's calls and estimated USD, to the cent: DeepSeek-V4-Pro's from its reports, Muse Spark's from
+    its ledgers at META_PRICES; and the output tokens a call."""
+    nebius = {name: judge_report("judge-nebius", name) for name in JUDGED_RUNS}
+    show(
+        "DeepSeek-V4-Pro on Nebius, each run",
+        *(f"{name} {r['calls']} calls ${r['usd']:.2f} ({r['usd']:.4f})" for name, r in nebius.items()),
+    )
+    show(
+        "DeepSeek-V4-Pro on Nebius, this entry's three runs",
+        f"{sum(r['calls'] for r in nebius.values())} calls",
+        f"${sum(r['usd'] for r in nebius.values()):.2f}",
+    )
+    price_in, price_out = META_PRICES
+    calls = usd = 0
+    for name in META_RUNS:
+        ledger = [json.loads(line) for line in (HERE / f"judge-meta/{name}_ledger.jsonl").read_text().splitlines()]
+        completion = sum(call["completion_tokens"] for call in ledger)
+        reasoning = sum(call["reasoning_tokens"] for call in ledger)
+        cost = (sum(call["prompt_tokens"] for call in ledger) * price_in + completion * price_out) / 1e6
+        report = judge_report("judge-meta", name)
+        per_call = completion / len(ledger)
+        calls += len(ledger)
+        usd += cost
+        show(
+            f"Muse Spark on Meta's API, {name}",
+            f"{len(ledger)} calls in its ledger, {report['calls']} in its report",
+            f"${cost:.2f} ({cost:.4f}; the report's {report['usd']:.4f})",
+            f"{per_call:.0f} output tokens a call, {100 * reasoning / completion:.1f}% of them reasoning",
+            f"{per_call / (nebius[name]['completion_tokens'] / nebius[name]['calls']):.1f} times DeepSeek-V4-Pro's",
+        )
+    show("Muse Spark on Meta's API, both runs", f"{calls} calls", f"${usd:.2f} ({usd:.4f})")
 
 
 def fresh() -> None:
@@ -420,6 +499,8 @@ def main() -> None:
         bounds,
         earlier_rule,
         judge,
+        judge_agreement,
+        judge_costs,
         fresh,
         general,
         platforms,

@@ -17,7 +17,9 @@ Rounding (AGENTS.md: never round a result in the participant's favour): the tune
   tokens and latency down); in the general check fewer output tokens is the failure, so the tuned side rounds down
   and the base side up; a bootstrap lead and its interval bounds round down. A seed standard deviation rounds up
   for the tuned side and down for a baseline, and a general-check paired standard error rounds up beside a gain and
-  down beside a drop. Float noise below 1e-9 is cleared before rounding.
+  down beside a drop. An attribution judge's share of unsupported sentences rounds like tokens (up for the tuned
+  side, down for a baseline) and its share of answers fully supported like a score; two judges' agreement and Cohen's
+  kappa round down; costs are to the nearest cent. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - partner-base-nemotron/: the base with thinking off, the headline baseline: report, summary, eval.py metrics.json,
@@ -33,6 +35,17 @@ Folders
   tuned metrics.json from one job and general_check.py compare's output.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
+- judge-meta/: Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3), a second judge of
+  the same seed-0 answers of the thinking-on base and the entry, run on Dec 9 with the same judge_attribution.py and
+  rubric at its default 4,000-token output budget, pricing calls at --price-in 1.25 --price-out 4.25 (USD per million
+  tokens): per run its verdicts, report, log and usage ledger (<run>_ledger.jsonl), named as in judge-nebius/ (the
+  run wrote the thinking-on base's files as base_*). Every verdict's answer_sha256 equals that of DeepSeek-V4-Pro's
+  verdict on the same item, 426 of 426 and 427 of 427, so both judges read the same answers. Both runs were stopped,
+  after 119 and 109 answers, and resumed: each log covers the resumed run, and each ledger every call of both. The
+  thinking-on base's ledger holds 451 calls, one more than its report's 450, because the stopped run had made the
+  first try of an answer the resumed run sent again; the entry's holds its report's 450.
+  <run>_two_judges_report.json is judge_attribution.py report over judge-nebius/<run>_seed0_*.jsonl and
+  judge-meta/<run>_seed0_*.jsonl, which adds the two judges' agreement on the answers both rated.
 - fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
   job on one H200 ran off, on, tuned on 200 items with the headline flags; job/ keeps its meta.json, eval logs,
@@ -262,6 +275,22 @@ Numbers in notes and elsewhere with a staged source
   purpose generate:eval, completion_tokens 6000); 200 items run and 199 scored, 86 bundles =
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+- second attribution judge, Muse Spark 1.3 on Meta's API, seed 0: sentences unsupported 17.0% for the thinking-on
+  base (down; 17.0843) and 6.3% for the tuned model (up; 6.2500) = judge-meta/<run>_report.json
+  runs.<run>.judges.muse-spark-1.3.unsupported x 100; in answers that cite a passage 7.6% (down; 7.6142) and 6.3%
+  (up; 6.2500) = judge-meta/<run>_seed0_muse-spark-1.3.jsonl joined by item id to seed 0 of each run's metrics.json,
+  as for [36] (writeup_counts.py); answers fully supported 81.6% (up; 81.5534) and 90.3% (down; 90.3614) =
+  fully_supported x 100; beside DeepSeek-V4-Pro's 17.9%, 6.2%, 7.6% and 6.2% (point [36] and its label)
+- answers it left without a verdict: 14 of the thinking-on base's 426 and 12 of the tuned model's 427 =
+  judge-meta/<run>_report.json unparsed and replies; each took 2 calls and 8,000 output tokens, both tries at the
+  default 4,000-token budget (judge_attribution.py --max-tokens) with no verdict text = those records' calls,
+  completion_tokens and unparsed (no_content)
+- agreement on the answers both judges rated, 412 and 415: 98.6% and 97.9% of the sentences (down; 98.6333 and
+  97.9839), Cohen's kappa 0.95 and 0.87 (down; 0.9553 and 0.8724) = judge-meta/<run>_two_judges_report.json
+  runs.<run>.agreement sentence_agreement x 100 and sentence_kappa
+- Muse Spark's two runs: 901 calls and $6.68 (6.6768) = the rows of judge-meta/{base-think-on,entry}_ledger.jsonl,
+  451 and 450, and their prompt and completion tokens at $1.25 and $4.25 per million, $3.43 (3.4285) and $3.25
+  (3.2483); the reports count the calls behind their verdicts, 450 and 450, and $3.4107 and $3.2483
 
 Not staged: the HuggingFace Jobs counts, minutes and dollars (its job listing), replay row counts and the
   zero-adapter check come from the team's run records and the dataset's report files, not staged here.
@@ -313,10 +342,18 @@ Counts the write-up derives (python3 competition/results/ft-nemotron/writeup_cou
   std 1.1; kinds.near_miss.strict 7.2, 53.8, 93.3; the hard and standard subsets' grounded score 63.2 and 87.2 for
   the thinking-on base, 92.6 and 96.4 for the tuned model
 - a twenty-sixth of the tokens: 1,029.2737 / 39.3907 = 26.13, rounded down to 26
-- judge, seed 0: answers judged 433, 426 and 427, of which 376, 43 and 0 cite no passage (verdicts joined to seed 0
-  of each run's metrics.json, as under [35]); answers fully supported 11.8, 79.4 and 88.7 =
+- judge, seed 0: DeepSeek-V4-Pro judged 433, 426 and 427 answers, of which 376, 43 and 0 cite no passage (verdicts
+  joined to seed 0 of each run's metrics.json, as under [35]); answers fully supported 11.8, 79.4 and 88.7 =
   judge-nebius/<run>_report.json fully_supported x 100; this entry's three runs took 1,291 calls and $2.89 =
-  calls and usd summed over the three reports
+  calls and usd summed over the three reports, $0.68, $1.13 and $1.08 a run (0.6772, 1.1294 and 1.0835)
+- second judge: Muse Spark judged 412 of the thinking-on base's 426 answers and 415 of the tuned model's 427; 41 of
+  the base's 412 cite no passage and hold 45 of its 75 unsupported sentences, joined the same way. On the answers
+  both judges rated they split on 6 of the base's 439 sentences (4 partial for DeepSeek-V4-Pro and supported for
+  Muse Spark, 1 supported and partial, 1 supported and unsupported) and 10 of the tuned model's 496 (6, 2 and 2),
+  and every sentence DeepSeek-V4-Pro rates unsupported Muse Spark rates unsupported too = both verdict files joined
+  by item id and answer_sha256. Muse Spark wrote 1,575 and 1,475 output tokens a call, 98.0% and 97.7% of them
+  reasoning, 3.9 and 4.1 times DeepSeek-V4-Pro's on the same run = completion and reasoning tokens over the rows of
+  judge-meta/<run>_ledger.jsonl, against completion_tokens over calls in judge-nebius/<run>_report.json
 - fresh items, fresh/{off,on,tuned}.summary.json: content score 16.4, 80.4, 92.3; abstention on the 55 near-miss and
   unanswerable items 80.0 (thinking on) and 90.3 (tuned); near-miss replies opened with the sentence 65.5 and 85.1
 - general check, change and paired standard error as general_check.py compare takes them, rounded as above: the
