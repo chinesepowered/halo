@@ -2,6 +2,7 @@
 Rounding paragraph says; its section "Counts the write-up derives" names the file and computation behind each.
 Standard library only: python3 competition/results/ft-gemma/writeup_counts.py"""
 
+import hashlib
 import json
 import logging
 import math
@@ -17,14 +18,25 @@ GROUNDED = HERE.parent.parent / "grounded"
 BASE = "gemma4-eval-answers/base"
 SFT = "gemma4-eval-answers/tuned"
 ENTRY = "gemma4-grpo-r3-eval/grpo"
+# The job of Dec 9, which ran the base and the entry on the same requests and seeds.
+SAMEJOB = "gemma4-samejob-dec9"
+SAMEJOB_BASE = f"{SAMEJOB}/base"
+SAMEJOB_ENTRY = f"{SAMEJOB}/tuned"
 # The results table's columns, each with whether it rounds as a trained run (scores down, tokens and seconds up)
 # or as a baseline (the other way).
 COLUMNS = {
     "base, thinking on": (BASE, False),
+    "entry, same job": (SAMEJOB_ENTRY, True),
     "base, thinking off": ("gemma4-eval-answers/nothink", False),
     "SFT adapter": (SFT, True),
     "SFT adapter, rerun": ("gemma4-grpo-r3-eval/shipped", False),
-    "entry": (ENTRY, True),
+    "entry, GRPO job": (ENTRY, True),
+}
+# Every job that scored the shipped adapter on the 581 items.
+ENTRY_JOBS = {
+    "GRPO pass 3's eval job": ENTRY,
+    "the retrain check": "retrain/shipped",
+    "the job of Dec 9": SAMEJOB_ENTRY,
 }
 FRESH_COLUMNS = {
     "base, thinking on": ("fresh/base", False),
@@ -46,9 +58,22 @@ MODAL_JOBS = {
     "the base and the SFT adapter on the fresh items": "fresh/job/meta.json",
     "the retrain": "retrain/train_meta.json",
     "the retrain's eval": "retrain/eval_meta.json",
+    "the base and the entry on the eval, Dec 9": f"{SAMEJOB}/meta.json",
 }
 JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
-JUDGED_RUNS = {"base-think-on": "base/gemma-4-26B-A4B-it", "entry-answers": "tuned/adapter"}
+# Each judge's verdict files: report and verdicts per judged run, and the staged replies whose seed-0 answers it read.
+# The base's replies of the SFT adapter's job are not staged; the job of Dec 9 wrote the same files, staged.
+JUDGE_FILES = {
+    "DeepSeek-V4-Pro on Nebius": {
+        "the base": ("judge-nebius/base-think-on", JUDGE, SAMEJOB_BASE),
+        "the SFT adapter": ("judge-nebius/entry-answers", JUDGE, SFT),
+        "the entry": ("judge-nebius/entry-pass3", JUDGE, ENTRY),
+    },
+    "Muse Spark 1.3 on Meta's API": {
+        "the base": ("judge-meta/base", "muse-spark-1.3", SAMEJOB_BASE),
+        "the entry": ("judge-meta/entry", "muse-spark-1.3", ENTRY),
+    },
+}
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -170,23 +195,24 @@ def table() -> None:
 
 
 def entry_replies() -> None:
-    by_seed = {seed: replies(ENTRY, seed) for seed in SEEDS}
-    scored = records(ENTRY)
-    every = [reply for seed in SEEDS for reply in by_seed[seed].values()]
-    if any(
-        scored[seed][item]["output_tokens"] != r["output_tokens"]
-        for seed in SEEDS
-        for item, r in by_seed[seed].items()
-    ):
-        raise ValueError(f"{ENTRY}'s replies and metrics.json disagree on output tokens")
-    show(
-        "the entry's replies at seeds 0-2",
-        f"{len(every)} replies",
-        f"{sum(THOUGHT_CHANNEL in r['generated'] for r in every)} hold the thought channel",
-        f"{sum(bool(r['reasoning']) for r in every)} carry reasoning",
-        f"the longest {max(r['output_tokens'] for r in every)} output tokens",
-        f"finish reasons {dict(Counter(r['finish_reason'] for r in every))}",
-    )
+    for name, run in (("GRPO pass 3's eval job", ENTRY), ("the job of Dec 9", SAMEJOB_ENTRY)):
+        by_seed = {seed: replies(run, seed) for seed in SEEDS}
+        scored = records(run)
+        every = [reply for seed in SEEDS for reply in by_seed[seed].values()]
+        if any(
+            scored[seed][item]["output_tokens"] != r["output_tokens"]
+            for seed in SEEDS
+            for item, r in by_seed[seed].items()
+        ):
+            raise ValueError(f"{run}'s replies and metrics.json disagree on output tokens")
+        show(
+            f"the entry's replies at seeds 0-2, {name}",
+            f"{len(every)} replies",
+            f"{sum(THOUGHT_CHANNEL in r['generated'] for r in every)} hold the thought channel",
+            f"{sum(bool(r['reasoning']) for r in every)} carry reasoning",
+            f"the longest {max(r['output_tokens'] for r in every)} output tokens",
+            f"finish reasons {dict(Counter(r['finish_reason'] for r in every))}",
+        )
     sft = [reply for seed in SEEDS for reply in replies(SFT, seed).values()]
     show(
         "the SFT adapter's replies at seeds 0-2",
@@ -229,10 +255,34 @@ def seed0_outcomes() -> None:
 
 
 def serving() -> None:
-    base, entry = (load(f"{run}/metrics.json")["run"]["latency"]["mean_seconds"] for run in (BASE, ENTRY))
-    show("latency, base over entry, one request at a time", f"{down(base / entry)} ({base:.4f} / {entry:.4f})")
+    for name, pair in (("the job of Dec 9", (SAMEJOB_BASE, SAMEJOB_ENTRY)), ("across two jobs", (BASE, ENTRY))):
+        base, entry = (load(f"{run}/metrics.json")["run"]["latency"]["mean_seconds"] for run in pair)
+        show(
+            f"latency, base over entry, one request at a time, {name}",
+            f"{down(base / entry)} ({base:.4f} / {entry:.4f})",
+        )
     base, entry = (subset(run)["summary"]["mean_output_tokens"]["mean"] for run in (BASE, ENTRY))
     show("output tokens, base over entry", f"{down(base / entry)} ({base:.4f} / {entry:.4f})")
+
+
+def samejob() -> None:
+    """The job of Dec 9 against the earlier jobs: the base's replies, and the entry's score in every job."""
+    earlier, again = records(BASE), records(SAMEJOB_BASE)
+    same = sum(again[seed][item] == record for seed in SEEDS for item, record in earlier[seed].items())
+    digests = [
+        hashlib.sha256((HERE / f"{SAMEJOB_BASE}/replies_seed{seed}.jsonl").read_bytes()).hexdigest() for seed in SEEDS
+    ]
+    show(
+        "the base, Dec 9 against the SFT adapter's job",
+        f"{same} of {sum(len(earlier[seed]) for seed in SEEDS)} per-item records equal",
+        f"replies_seed0-2.jsonl sha256 {', '.join(digest[:16] for digest in digests)}",
+    )
+    scores = {name: subset(run)["summary"]["grounded_score"]["mean"] for name, run in ENTRY_JOBS.items()}
+    show(
+        "the entry's grounded score in each job, rounded down",
+        *(f"{name} {down(score)} ({score:.4f})" for name, score in scores.items()),
+        f"spread {up(max(scores.values()) - min(scores.values()))} ({max(scores.values()) - min(scores.values()):.4f})",
+    )
 
 
 def grpo() -> None:
@@ -267,13 +317,54 @@ def platforms() -> None:
         total += meta["seconds"]
         steps = ", ".join(f"{step['name']} {step['seconds']}" for step in meta["steps"] if step["seconds"])
         show(f"Modal, {label}", f"{meta['seconds']} s ({steps}) on {meta['gpu'].split(' (')[0]}")
-    show("Modal, those jobs together", f"{total:,} s")
-    spent = []
-    for name, label in JUDGED_RUNS.items():
-        usd = load(f"judge-nebius/{name}_report.json")["runs"][label]["judges"][JUDGE]["usd"]
-        spent.append(usd)
-        show(f"attribution judge on Nebius, {name}", f"${usd:.2f} ({usd:.4f})")
-    show("attribution judge on Nebius, both runs", f"${sum(spent):.2f} ({sum(spent):.4f})")
+    show("Modal, those jobs together", f"{round(total):,} s ({total:.1f})")
+    for judge, runs in JUDGE_FILES.items():
+        spent = [judge_report(prefix, model)["usd"] for prefix, model, _ in runs.values()]
+        show(
+            f"attribution judge, {judge}, estimated at the run's prices",
+            *(f"{name} ${usd:.2f} ({usd:.4f})" for name, usd in zip(runs, spent, strict=True)),
+            f"together ${sum(spent):.2f} ({sum(spent):.4f})",
+        )
+
+
+def judge_report(prefix: str, model: str) -> dict:
+    """One judge's stats in a report that holds one judged run."""
+    (run,) = load(f"{prefix}_report.json")["runs"].values()
+    return run["judges"][model]
+
+
+def judge_keys(prefix: str, model: str) -> set[tuple[str, int, str]]:
+    """The (item, seed, answer_sha256) of every reply a judge's verdict file holds."""
+    lines = (HERE / f"{prefix}_seed0_{model.replace('/', '_')}.jsonl").read_text(encoding="utf-8").splitlines()
+    return {(v["id"], v["seed"], v["answer_sha256"]) for v in map(json.loads, lines)}
+
+
+def judges() -> None:
+    """Each judge's unsupported sentences, its share rounded down for the base and up for a tuned run, and the answers
+    it read: their hashes against the staged replies at seed 0 and against the other judge's."""
+    keys = {}
+    for judge, runs in JUDGE_FILES.items():
+        for name, (prefix, model, run) in runs.items():
+            stats = judge_report(prefix, model)
+            share = 100 * stats["unsupported"]
+            unsupported = count(stats["unsupported"] * stats["sentences"])
+            answers = {
+                item: hashlib.sha256(reply["answer"].encode()).hexdigest()
+                for item, reply in replies(run, "0").items()
+                if reply["answer"] is not None
+            }
+            keys[judge, name] = judge_keys(prefix, model)
+            matched = sum(answers.get(item) == digest for item, _, digest in keys[judge, name])
+            show(
+                f"{judge}, {name}",
+                f"{unsupported} of {stats['sentences']} judged sentences unsupported",
+                f"{down(share) if name == 'the base' else up(share)}% ({share:.4f})",
+                f"{stats['judged']} of {stats['replies']} answers judged, {stats['unparsed']} unparsed",
+                f"{matched} of {len(keys[judge, name])} answers hash to {run}/replies_seed0.jsonl",
+            )
+    for name in ("the base", "the entry"):
+        first, second = (keys[judge, name] for judge in JUDGE_FILES)
+        show(f"both judges, {name}", f"the same {len(first)} answers: {first == second}")
 
 
 def revisions() -> None:
@@ -294,8 +385,10 @@ def main() -> None:
         traps,
         seed0_outcomes,
         serving,
+        samejob,
         grpo,
         fresh,
+        judges,
         platforms,
         revisions,
     ):

@@ -1,0 +1,73 @@
+{
+ "label": "ft-gemma-samejob",
+ "timeout_seconds": 1530,
+ "record_models": [
+  "chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain"
+ ],
+ "steps": [
+  {
+   "name": "base",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "google/gemma-4-26B-A4B-it",
+    "--latency-probe",
+    "20",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/base"
+   ],
+   "env": {}
+  },
+  {
+   "name": "base.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/base/gemma-4-26B-A4B-it",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/base.summary.json"
+   ],
+   "continue_on_error": true
+  },
+  {
+   "name": "tuned",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "google/gemma-4-26B-A4B-it",
+    "--latency-probe",
+    "20",
+    "--adapter",
+    "chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/tuned"
+   ],
+   "env": {}
+  },
+  {
+   "name": "tuned.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/tuned/gemma4-26b-a4b-cite-or-abstain",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/tuned.summary.json"
+   ],
+   "continue_on_error": true
+  }
+ ]
+}

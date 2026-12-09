@@ -21,7 +21,8 @@ Rounding (AGENTS.md: never round a result in the participant's favour): every tr
   check, where shorter replies would show a model that stopped reasoning, output tokens round away from the other
   side; a bootstrap difference and its bounds round against the trained run (a score difference down, a token
   difference up, toward fewer tokens saved), and the SFT adapter job's base, a baseline, rounds its difference from
-  the earlier base run up. Float noise below 1e-9 is cleared before rounding.
+  the earlier base run up; an attribution judge's share of unsupported sentences, where lower is better, rounds like
+  output tokens: up for a trained run, down for the base. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - gemma4-eval-answers/: the SFT adapter's job on Modal: the base model with thinking on (base.*, base/metrics.json),
@@ -48,8 +49,19 @@ Folders
   rollouts_answers_only.jsonl for the first answer-only run, replay_sft.jsonl), and the builders' reports of the
   entry's rows and mix, both variants' rows and mixes and the first answer-only run's rows.
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
-  The runs are the base with thinking on (base-think-on_*) and the SFT adapter (entry-answers_*, whose 430 judged
-  answers hash to gemma4-eval-answers/tuned/replies_seed0.jsonl's); the judge did not run on GRPO pass 3.
+  The runs are the base with thinking on (base-think-on_*, whose 432 answers hash to
+  gemma4-samejob-dec9/base/replies_seed0.jsonl's, the same file as the SFT adapter's job wrote), the SFT adapter
+  (entry-answers_*, whose 430 answers, 427 of them judged, hash to gemma4-eval-answers/tuned/replies_seed0.jsonl's) and, judged on
+  Dec 9 at the same --price-in 1.32 and --price-out 3.96, GRPO pass 3, the entry (entry-pass3_*, whose 431 answers
+  hash to gemma4-grpo-r3-eval/grpo/replies_seed0.jsonl's).
+- judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (judge_attribution.py judge --base-url
+  https://api.meta.ai/v1 --model muse-spark-1.3 --price-in 1.25 --price-out 4.25, the same code and rubric, sha256
+  862f3c05441ece73...), on Dec 9, over the same seed-0 answers as judge-nebius/: the base with thinking on (base_*)
+  and GRPO pass 3 (entry_*), per run its verdicts, log and report. Each verdict file holds the same (item, seed,
+  answer_sha256) keys as the DeepSeek-V4-Pro file of the same run.
+- gemma4-samejob-dec9/: one Modal job on one H200 on Dec 9 that ran the eval command on the base with thinking on
+  (base.*, base/) and on the published adapter, the entry (tuned.*, tuned/), with each run's replies at seeds 0-2;
+  section "Same-job check" below.
 - fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
   job on one H200 ran the base and the SFT adapter (tuned) on 200 items with the headline flags, and job-grpo-r3/
@@ -70,8 +82,8 @@ result.points (manifest value = unrounded source value, rounded as stated)
 Each header copies its point's manifest label. The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then
   [1] to [53] in this order: [G<n>] is manifest point n and [<n>] is point n + 12. [1] to [24] and [51] to [53]
   measure the SFT adapter before GRPO pass 3, and their labels start with "SFT adapter (before GRPO pass 3): "; [25]
-  to [50] are the SFT ablations. No job ran GRPO pass 3 beside the base, so [G1], [G3] and [G5] set the entry against
-  the base run of the SFT adapter's job.
+  to [50] are the SFT ablations. [G1], [G3] and [G5] set the entry against the base run of the SFT adapter's job; a
+  later job, on Dec 9, ran the entry beside the base (section "Same-job check" below).
 [G1] grounded score, thinking on at low effort as the eval runs Gemma 4 by default (GRPO pass 3 vs base in earlier job)
     baseline 96.1 = gemma4-eval-answers/base.summary.json subsets.all.summary.grounded_score.mean = 96.0939, rounded
       up
@@ -482,6 +494,29 @@ Numbers in notes and elsewhere with a staged source
   purpose generate:eval, completion_tokens 6000); 200 items run and 199 scored, 86 bundles =
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+- the job of Dec 9, the entry beside the base with thinking on: grounded 95.9 (95.9403, down) against 96.1 (96.0939,
+  up), seed std 0.6 (0.5589, up) and 0.7 (0.7386, down) = gemma4-samejob-dec9/{tuned,base}.summary.json
+  subsets.all.summary.grounded_score; output tokens 37.4 (37.3557, up) against 476.6 (476.6087, down) =
+  mean_output_tokens.mean; latency 0.30 s (0.2937, up) against 2.04 s (2.0459, down) and probe decoding 115 tokens
+  per second (115.6025, down) against 168 (167.6991, up) = gemma4-samejob-dec9/{tuned,base}/metrics.json
+  run.latency.mean_seconds and output_tokens_per_second; replies at the 4,096-token cap, 0 (entry) and 2 (base) =
+  run.truncated_replies
+- bootstrap, the entry against the base with thinking on in the job of Dec 9, grounded score: -0.2, -2.0, +1.7 =
+  gemma4-samejob-dec9/bootstrap_base_vs_tuned.json metrics.grounded_score.difference and difference_ci = -0.1536,
+  -1.9988, 1.7739, each rounded down; output tokens: -439.2, -465.7, -414.3 = metrics.mean_output_tokens.difference
+  and difference_ci = -439.2530, -465.7853, -414.3997, each rounded up
+- the entry's near-miss items in the job of Dec 9, 90.2% (90.2222, down), and its multi items, 95.8% (95.8848, down),
+  against the base's 95.2% and 98.4% (points [6] and [9] baselines) = gemma4-samejob-dec9/tuned.summary.json
+  subsets.all.kinds.<kind>.strict.mean x 100; wrongful abstentions 9 of 1,302 against 5 = false_abstain.mean x 1,302
+- attribution judge, DeepSeek-V4-Pro on Nebius, the entry: 1.8% of 468 judged sentences unsupported (1.7094, up),
+  430 of its 431 answers judged and 1 unparsed, $1.08 (1.0786) = judge-nebius/entry-pass3_report.json
+  runs.grpo/grpo.judges.deepseek-ai/DeepSeek-V4-Pro-0813 (unsupported, sentences, judged, replies, unparsed, usd);
+  the base 1.0% of 476 and the SFT adapter 1.3% of 465 = point [53]'s sources, the same fields
+- attribution judge, Muse Spark 1.3 on Meta's API: the base 1.0% of 465 judged sentences unsupported (1.0753, down),
+  425 of 432 answers judged, 7 unparsed, $2.93 (2.9287); the entry 2.3% of 452 (2.2124, up), 419 of 431 judged, 12
+  unparsed, $3.29 (3.2860) = judge-meta/{base,entry}_report.json runs.<run>.judges.muse-spark-1.3, the same fields;
+  an unparsed answer is one whose two judge calls both ran to the 4,000-token cap with no verdict (its verdict
+  record: unparsed no_content, calls 2, completion_tokens 8000), for either judge
 
 Not staged: job and run minutes and dollars (HuggingFace Jobs listing; Modal app start and stop times: the SFT stage's
   11 runs and 236.7 GPU-minutes, the GRPO round's $13.30, HuggingFace Jobs' 11 jobs, 109.8 job-minutes and $9.16), the
@@ -537,28 +572,68 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
   10,000 draws, seed 0: retrained minus shipped -0.8, 95% interval -1.8 to 0.1 (-0.7571, [-1.7654, 0.1892], each
   rounded down); the interval includes zero.
 
+Same-job check (Dec 9: the base and the entry in one job)
+- gemma4-samejob-dec9/meta.json: one Modal job on one H200, 766.3 s, in public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0.
+  Its two steps are finetune.eval_command without and with --adapter, each with --items pointing at a copy of
+  eval_items_v2.jsonl (meta.json items_sha256: 83c309803d66dd6a...) and --out, and each followed by eval_report.py on
+  the standard and hard items, as hfjobs_eval.py lays out a job. The adapter is
+  chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain at Hub revision 20d85a86192e06a1c42ef81226cdef350883ab52
+  (meta.json model_revisions).
+- How it was launched: runner/gpu_dec9_eval.py, a Modal app of its own, run as GPU_DEC9_SRC=<git archive of this
+  branch at 205f55f7> GPU_DEC9_ITEMS=<the items files> GPU_DEC9_TOKEN_FILE=<a file holding a Hugging Face token that
+  can read the private adapter> modal run --detach gpu_dec9_eval.py --plan runner/plan.json. It builds the image from
+  public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0, mounts the archive's competition/grounded and jinja-templates at
+  /workspace with the items, and runs the plan's steps in order; the token reaches the container only as the call's
+  Modal secret. competition/grounded at 205f55f7 is the same as at this commit. runner/summarize.py wrote
+  gpu-dec9-summary.json from the job's files: each step's scores rounded as this README rounds them, and the
+  bootstrap's differences (a score down, output tokens up). The launch log, Modal's console output, is not staged. The
+  job's label is ft-gemma-samejob, and it wrote its output to a Modal volume, under runs/gpu-dec9/ft-gemma-samejob/.
+- base.summary.json, base.report.log, base.log and base/ (metrics.json, replies_seed<N>.jsonl) are the base's run;
+  tuned.* and tuned/ the entry's. The job wrote the runs under base/gemma-4-26B-A4B-it/ and
+  tuned/gemma4-26b-a4b-cite-or-abstain/; that last level is dropped here, as in the other run folders. eval_report.py
+  rerun on CPU over the staged replies reproduces both summaries' subsets.
+- bootstrap_base_vs_tuned.json and .txt: paired_bootstrap.py over both runs' replies, 581 items in 165 bundles,
+  10,000 draws, seed 0, seeds 0-2 per side; rerun on CPU over the staged replies, it reproduces every metric. Its
+  items_file, base_run and ours_run fields name the eval file's published address and the staged folders in place
+  of the machine paths the run wrote.
+- The base's replies: base/replies_seed<N>.jsonl are byte for byte the files the SFT adapter's job wrote for the
+  base (sha256 fc1b04d78f39329a..., fbd8c8295a8b91a2... and 158c49d6e0c408e4..., the same in that job's output, which
+  is not staged), and base/metrics.json's items equal gemma4-eval-answers/base/metrics.json's on all 1,743 replies.
+  Only the run block differs: timings, the items' path and the latency probe (2.0459 s against 2.0438 s).
+- The entry's grounded score in the three jobs that scored it on these items: 95.6752 in gemma4-grpo-r3-eval/,
+  95.7501 in the retrain check (retrain/shipped.summary.json) and 95.9403 here; 0.2652 apart at most, 0.3 rounded up.
+
 Counts the write-up derives (python3 competition/results/ft-gemma/writeup_counts.py prints each, rounded as above)
 - eval items: 331 standard (178 single, 81 multi, 72 unanswerable) and 250 hard (100 single, 35 bridge, 40 conflict,
   75 near-miss); 434 answerable and 147 that call for the abstention, so 1,302 answerable replies over seeds 0-2; 165
   bundles = gemma4-grpo-r3-eval/grpo.summary.json subsets.<standard, hard>.items and kinds.<kind>.items, and
   bootstrap/gemma_r3_vs_base-twojobs.json bundles
-- the results table beyond the manifest's points, its columns the base with thinking on, the base with thinking off,
-  the SFT adapter, its rerun and the entry = gemma4-eval-answers/{base,nothink,tuned}.summary.json and
-  gemma4-grpo-r3-eval/{shipped,grpo}.summary.json, the base, the thinking-off base and the rerun rounded as baselines
-  and the SFT adapter and the entry as trained runs: grounded seed std 0.7, 0.5, 0.2, 0.5 and 0.6 =
+- the results table beyond the manifest's points, its columns the base with thinking on, the entry in the job of Dec
+  9, the base with thinking off, the SFT adapter, its rerun and the entry in GRPO pass 3's job =
+  gemma4-eval-answers/base.summary.json, gemma4-samejob-dec9/tuned.summary.json,
+  gemma4-eval-answers/{nothink,tuned}.summary.json and gemma4-grpo-r3-eval/{shipped,grpo}.summary.json, the base, the
+  thinking-off base and the rerun rounded as baselines and the SFT adapter and both entry columns as trained runs; the
+  base's column holds its run in the SFT adapter's job and in the job of Dec 9, whose per-item records are equal and
+  whose latencies both round to 2.04: grounded seed std 0.7, 0.6, 0.5, 0.2, 0.5 and 0.6 =
   subsets.all.summary.grounded_score.std (a baseline's down, a trained run's up); correct and well formed, %, single
-  99.0, 98.7, 98.9, 98.5, 98.6, multi 98.4, 93.5, 94.6, 94.7, 95.0, bridge 93.4, 83.9, 97.1, 95.3, 97.1, conflict
-  98.4, 100.0, 97.5, 98.4, 99.1, unanswerable 92.6, 48.7, 97.2, 96.3, 97.2 and near-miss 95.2, 19.6, 88.4, 88.5, 89.7
-  = subsets.all.kinds.<kind>.strict.mean x 100; abstention items opened with the sentence 94.4, 33.8, 93.1, 92.8,
-  93.6, citation precision 96.0, 95.9, 97.8, 97.9, 97.7 and recall 91.9, 91.4, 93.1, 92.8, 93.0 =
-  subsets.all.summary.<abstain_exact, citation_precision, citation_recall>.mean x 100; output tokens 476.6, 41.9,
-  37.6, 37.5, 37.4 = mean_output_tokens; wrongful abstentions 5, 6, 12, 12 and 9 of 1,302 = false_abstain.mean x
-  1,302; seconds per reply 2.04, 0.25, 0.28, 0.27, 0.30 = <run>/metrics.json run.latency.mean_seconds; on the fresh
-  items, grounded 96.6, 96.5, 96.2, 96.8 and output tokens 474.5, 37.0, 36.6, 36.3 = fresh/{base,tuned}.summary.json
-  and fresh/job-grpo-r3/{shipped,grpo}.summary.json, the same fields
+  99.0, 98.5, 98.7, 98.9, 98.5, 98.6, multi 98.4, 95.8, 93.5, 94.6, 94.7, 95.0, bridge 93.4, 97.1, 83.9, 97.1, 95.3,
+  97.1, conflict 98.4, 99.1, 100.0, 97.5, 98.4, 99.1, unanswerable 92.6, 97.6, 48.7, 97.2, 96.3, 97.2 and near-miss
+  95.2, 90.2, 19.6, 88.4, 88.5, 89.7 = subsets.all.kinds.<kind>.strict.mean x 100; abstention items opened with the
+  sentence 94.4, 93.8, 33.8, 93.1, 92.8, 93.6, citation precision 96.0, 97.6, 95.9, 97.8, 97.9, 97.7 and recall 91.9,
+  93.2, 91.4, 93.1, 92.8, 93.0 = subsets.all.summary.<abstain_exact, citation_precision, citation_recall>.mean x 100;
+  output tokens 476.6, 37.4, 41.9, 37.6, 37.5, 37.4 = mean_output_tokens; wrongful abstentions 5, 9, 6, 12, 12 and 9
+  of 1,302 = false_abstain.mean x 1,302; seconds per reply 2.04, 0.30, 0.25, 0.28, 0.27, 0.30 = <run>/metrics.json
+  run.latency.mean_seconds; on the fresh items, grounded 96.6, 96.5, 96.2, 96.8 and output tokens 474.5, 37.0, 36.6,
+  36.3 = fresh/{base,tuned}.summary.json and fresh/job-grpo-r3/{shipped,grpo}.summary.json, the same fields
 - none of the entry's 1,743 replies holds the thought channel or any reasoning, the longest runs 129 output tokens and
-  every one stopped on its own = gemma4-grpo-r3-eval/grpo/replies_seed<N>.jsonl generated, reasoning, output_tokens
-  and finish_reason; the SFT adapter's likewise = gemma4-eval-answers/tuned/replies_seed<N>.jsonl
+  every one stopped on its own, in GRPO pass 3's job and in the job of Dec 9 =
+  gemma4-grpo-r3-eval/grpo/replies_seed<N>.jsonl and gemma4-samejob-dec9/tuned/replies_seed<N>.jsonl generated,
+  reasoning, output_tokens and finish_reason; the SFT adapter's likewise = gemma4-eval-answers/tuned/replies_seed<N>.jsonl
+- the job of Dec 9 against the SFT adapter's job: the base's per-item records equal on all 1,743 replies =
+  gemma4-samejob-dec9/base/metrics.json and gemma4-eval-answers/base/metrics.json items; the entry's grounded score
+  95.6 (95.6752) in GRPO pass 3's job, 95.7 (95.7501) in the retrain check and 95.9 (95.9403) in the job of Dec 9, at
+  most 0.3 apart (0.2652, up) = gemma4-grpo-r3-eval/grpo.summary.json, retrain/shipped.summary.json and
+  gemma4-samejob-dec9/tuned.summary.json subsets.all.summary.grounded_score.mean
 - the two near-miss items the write-up quotes = gemma4-eval-answers/{base,tuned}/metrics.json and
   gemma4-grpo-r3-eval/grpo/metrics.json items at seeds 0-2 (abstained, correct, format_ok, output_tokens), with the
   replies at seed 0 from gemma4-eval-answers/tuned/replies_seed0.jsonl and
@@ -570,8 +645,10 @@ Counts the write-up derives (python3 competition/results/ft-gemma/writeup_counts
   the entry gets wrong, 13 of which the base gets right = gemma4-eval-answers/base/metrics.json and
   gemma4-grpo-r3-eval/grpo/metrics.json items at seed 0, correct and format_ok; these are the items the demo shows
 - served one request at a time, the entry answers 6.9 times as many questions as the base in the same time = the
-  base's latency over the entry's, gemma4-eval-answers/base/metrics.json and gemma4-grpo-r3-eval/grpo/metrics.json
-  run.latency.mean_seconds, 2.0438 / 0.2942 = 6.9478, rounded down
+  base's latency over the entry's in the job of Dec 9, gemma4-samejob-dec9/{base,tuned}/metrics.json
+  run.latency.mean_seconds, 2.0459 / 0.2937 = 6.9665, rounded down; across the two earlier jobs,
+  gemma4-eval-answers/base/metrics.json and gemma4-grpo-r3-eval/grpo/metrics.json, 2.0438 / 0.2942 = 6.9478 gives
+  the same
 - GRPO pass 3's 3,915 groups = rows/gemma_r3.jsonl.report.json groups; pass 2's near-miss items, 80.4 (80.4444, down)
   = grpo-attempt/r2-eval-grpo.summary.json subsets.all.kinds.near_miss.strict.mean x 100
 - fresh items against every training and eval file: 35,724 items on 1,030 documents, every overlap list empty =
@@ -580,12 +657,22 @@ Counts the write-up derives (python3 competition/results/ft-gemma/writeup_counts
   credits = fresh/set/crawl_log_eval.json queries, scraped and credits_total
 - Modal job seconds, each job on one H200: GRPO pass 3's training 634, the job that scored the SFT adapter and the
   entry 669 (their steps 340 and 317), the entry's fresh-items job 560, its general check 949, the first fresh-items
-  job 675 (the base 394, the SFT adapter 277), the retrain 2,430 and its eval 547, so 6,464 for the seven = seconds
-  and steps of train/gemma4-grpo-r3/meta.json, gemma4-grpo-r3-eval/meta.json, fresh/job-grpo-r3/meta.json,
-  general/gemma4-grpo-r3-general/meta.json, fresh/job/meta.json and retrain/{train,eval}_meta.json
-- the attribution judge on Nebius: $0.96 (0.9611) for the base and $1.11 (1.1098) for the SFT adapter, $2.07 (2.0709)
-  together = judge-nebius/{base-think-on,entry-answers}_report.json
-  runs.<run>.judges.deepseek-ai/DeepSeek-V4-Pro-0813.usd; not run on the entry
+  job 675 (the base 394, the SFT adapter 277), the retrain 2,430 and its eval 547, and the job of Dec 9 766 (766.3;
+  the base 457.0, the entry 303.0), so 7,230 for the eight (7,230.3) = seconds and steps of
+  train/gemma4-grpo-r3/meta.json, gemma4-grpo-r3-eval/meta.json, fresh/job-grpo-r3/meta.json,
+  general/gemma4-grpo-r3-general/meta.json, fresh/job/meta.json, retrain/{train,eval}_meta.json and
+  gemma4-samejob-dec9/meta.json
+- the attribution judges' estimated spend at each run's prices: DeepSeek-V4-Pro on Nebius $0.96 (0.9611) for the
+  base, $1.11 (1.1098) for the SFT adapter and $1.08 (1.0786) for the entry, $3.15 (3.1495) together =
+  judge-nebius/{base-think-on,entry-answers,entry-pass3}_report.json runs.<run>.judges.deepseek-ai/DeepSeek-V4-Pro-0813.usd;
+  Muse Spark 1.3 on Meta's API $2.93 (2.9287) for the base and $3.29 (3.2860) for the entry, $6.21 (6.2147) together
+  = judge-meta/{base,entry}_report.json runs.<run>.judges.muse-spark-1.3.usd
+- the judges' unsupported sentences as counts: DeepSeek-V4-Pro 5 of the base's 476, 6 of the SFT adapter's 465 and 8
+  of the entry's 468, Muse Spark 1.3 5 of the base's 465 and 10 of the entry's 452 = unsupported x sentences in each
+  report; every answer either judge read hashes (answer_sha256) to a staged seed-0 reply, the base's to
+  gemma4-samejob-dec9/base/replies_seed0.jsonl, the SFT adapter's to gemma4-eval-answers/tuned/ and the entry's to
+  gemma4-grpo-r3-eval/grpo/; the two judges' files hold the same (item, seed, answer_sha256) keys, 432 for the base
+  and 431 for the entry
 - the base model's revision 4d7ae498 = gemma4-eval-answers/base/metrics.json run.revision; the general check's pinned
   dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895 and
   gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py; the

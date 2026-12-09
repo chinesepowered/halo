@@ -19,14 +19,14 @@ We trained one LoRA adapter on Gemma 4 26B-A4B with Halo: self-distillation SFT,
 
 ## Result
 
-With thinking on, the entry writes 37.4 output tokens per reply on the 581-item grounded eval and scores 95.6, against 476.6 tokens and 96.1 for the base model, which ran in an earlier job: a paired bootstrap across the two jobs puts the entry 0.5 points lower (95% interval -2.3 to +1.5). In one job the entry scores 0.7 points above the SFT adapter (+0.2 to +1.5), which scored 0.8 below the base beside it (-2.9 to +1.2). On 199 fresh items written after the SFT training, the entry leads the SFT adapter by 0.7 in one job (+0.1 to +1.5). Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
+With thinking on, the entry writes 37.4 output tokens per reply on the 581-item grounded eval against 476.6 for the base model. In one job that ran both on the same requests, it scores 95.9 against 96.1: a paired bootstrap puts it 0.2 points lower (95% interval -2.0 to +1.7). Its score moves 0.3 points between jobs; in its GRPO pass's job it scored 95.6, 0.7 above the SFT adapter (+0.2 to +1.5). On 199 fresh items written after the SFT training, the entry leads the SFT adapter by 0.7 in one job (+0.1 to +1.5). Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
 
 | Point | Base / SFT | Tuned |
 |---|---:|---:|
 | Grounded score (vs SFT, same job) | 94.9 | 95.6 |
 | Output tokens per reply (vs base) | 476.6 | 37.4 |
 | Latency per reply in seconds (vs base) | 2.04 | 0.30 |
-| Near-miss items correct and well formed, % (vs base) | 95.2 | 89.7 |
+| Near-miss items correct and well formed, % (vs base, same job) | 95.2 | 90.2 |
 | Fresh items (199): grounded score (vs SFT) | 96.2 | 96.8 |
 | General check, math | 92.3 | 92.8 |
 | General check, knowledge | 86.2 | 85.6 |
@@ -50,7 +50,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-Near-miss traps remain the hardest slice without reasoning, and GRPO pass 3, which lifts every kind over the SFT adapter, does not close the gap to the base. Spreads cover three sampling seeds of one adapter; each stage trained once at seed 42. Every eval item passed a gpt-4.1-mini verifier.
+Near-miss traps remain the hardest slice without reasoning, and GRPO pass 3, which lifts every kind over the SFT adapter, does not close the gap to the base. Both attribution judges rate slightly more of the entry's sentences unsupported than the base's. Spreads cover three sampling seeds of one adapter; each stage trained once at seed 42. Every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 

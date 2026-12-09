@@ -1,0 +1,185 @@
+{
+ "label": "ft-gemma-samejob",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-5fb5e799-563e-45ea-ca17-8e3b3a604724)",
+ "job_seconds": 766.3,
+ "model_revisions": {
+  "chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain": "20d85a86192e06a1c42ef81226cdef350883ab52"
+ },
+ "items_sha256": {
+  "eval_items_v2.jsonl": "83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43",
+  "fresh_items_dec3-4.jsonl": "5289f9d443b02218c5ebf2d784fead60bff7852fd6678072e2414cb6aca13742",
+  "hard.jsonl": "6eda00ffd3e7ed595f6d7ea1abe93db5bd2ad4f1e342dcf1bd647874444d4daa",
+  "standard.jsonl": "58a25adc19f9cc516ec8c4ce02e0574c4e70785334df83060051334ffadfd18e"
+ },
+ "steps": {
+  "base": {
+   "role": "baseline",
+   "model": "google/gemma-4-26B-A4B-it",
+   "adapter": null,
+   "template_kwargs": {
+    "reasoning_effort": "low"
+   },
+   "items": [
+    "/workspace/items/eval_items_v2.jsonl"
+   ],
+   "item_count": 581,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 457.0,
+   "load_seconds": 180.126618565,
+   "generate_seconds": 212.594616696,
+   "truncated_replies": 2,
+   "grounded_score": 96.09392143954356,
+   "grounded_std": 0.7386249055683336,
+   "content_score": 96.39748372467267,
+   "mean_output_tokens": 476.6087205966724,
+   "latency_mean_seconds": 2.045925966349998,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 2.045925966349998,
+    "median_seconds": 2.1377934074999985,
+    "mean_output_tokens": 343.1,
+    "output_tokens_per_second": 167.69912775099198
+   },
+   "per_seed_grounded": {
+    "0": 96.13232389730086,
+    "1": 96.81259600614439,
+    "2": 95.33684441518542
+   },
+   "rounded": {
+    "grounded_score": 96.1,
+    "content_score": 96.4,
+    "mean_output_tokens": 476.6,
+    "latency_mean_seconds": 2.04
+   }
+  },
+  "tuned": {
+   "role": "tuned",
+   "model": "google/gemma-4-26B-A4B-it",
+   "adapter": "chinesepowered-halo/gemma4-26b-a4b-cite-or-abstain",
+   "template_kwargs": {
+    "reasoning_effort": "low"
+   },
+   "items": [
+    "/workspace/items/eval_items_v2.jsonl"
+   ],
+   "item_count": 581,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 303.0,
+   "load_seconds": 187.66233556999993,
+   "generate_seconds": 89.51092291199996,
+   "truncated_replies": 0,
+   "grounded_score": 95.94031160851438,
+   "grounded_std": 0.5588521015914858,
+   "content_score": 95.97871406627166,
+   "mean_output_tokens": 37.35570854847963,
+   "latency_mean_seconds": 0.2936786929999869,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 0.2936786929999869,
+    "median_seconds": 0.2898841745000027,
+    "mean_output_tokens": 33.95,
+    "output_tokens_per_second": 115.60253027958524
+   },
+   "per_seed_grounded": {
+    "0": 95.6769804696072,
+    "1": 95.56177309633532,
+    "2": 96.5821812596006
+   },
+   "rounded": {
+    "grounded_score": 95.9,
+    "content_score": 95.9,
+    "mean_output_tokens": 37.4,
+    "latency_mean_seconds": 0.3
+   }
+  }
+ },
+ "bootstrap": {
+  "base:tuned": {
+   "items": 581,
+   "bundles": 165,
+   "draws": 10000,
+   "seed": 0,
+   "base_seeds": [
+    0,
+    1,
+    2
+   ],
+   "ours_seeds": [
+    0,
+    1,
+    2
+   ],
+   "metrics": {
+    "grounded_score": {
+     "base": 96.09392143954356,
+     "ours": 95.94031160851438,
+     "difference": -0.15360983102918624,
+     "difference_ci": [
+      -1.9987980447698241,
+      1.7738937374215382
+     ],
+     "rounded": [
+      -0.2,
+      -2.0,
+      1.7
+     ]
+    },
+    "content_score": {
+     "base": 96.39748372467267,
+     "ours": 95.97871406627166,
+     "difference": -0.4187696584010041,
+     "difference_ci": [
+      -2.287945536231917,
+      1.5187591578144601
+     ],
+     "rounded": [
+      -0.5,
+      -2.3,
+      1.5
+     ]
+    },
+    "mean_output_tokens": {
+     "base": 476.6087205966724,
+     "ours": 37.35570854847963,
+     "difference": -439.2530120481928,
+     "difference_ci": [
+      -465.785298183886,
+      -414.3996632020649
+     ],
+     "rounded": [
+      -439.2,
+      -465.7,
+      -414.3
+     ]
+    }
+   }
+  }
+ },
+ "app_id": "ap-No95vd3MdS5hvU4CqwrJPB",
+ "app_created_at": "2026-12-09 18:16:34+00:00",
+ "app_stopped_at": "2026-12-09 18:29:57+00:00",
+ "billed_usd_through_19:00": 1.29250324
+}
