@@ -19,7 +19,7 @@ We trained one LoRA adapter on Ministral 3 8B with Halo, only on replies the mod
 
 ## Result
 
-The entry scores 93.4 on the 581-item grounded eval, against 78.4 for the base model in an earlier job (+15.0, 95% interval +11.6 to +18.3). In one job with the SFT adapter it continues, it scores 93.4 against 91.1 (+2.3, +1.1 to +3.6). On 199 fresh items from pages of Dec 3-4 it scores 91.3, against 88.3 for the SFT adapter in one job (+3.0, +0.2 to +6.2). Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
+The entry scores 93.4 on the 581-item grounded eval, against 78.4 for the base model in an earlier job (+15.0, 95% interval +11.6 to +18.3). In one job with the SFT adapter it continues, it scores 93.4 against 91.1 (+2.3, +1.1 to +3.6). On 199 fresh items from pages of Dec 3-4 it scores 91.3, against 88.3 for the SFT adapter in one job (+3.0, +0.2 to +6.2). We built them before the GRPO pass, which shipped only after it led there too. Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
 
 | Point | Base | Entry |
 |---|---:|---:|
@@ -32,7 +32,7 @@ The entry scores 93.4 on the 581-item grounded eval, against 78.4 for the base m
 | General check: GSM8K / MMLU | 93.4 / 76.7 | 92.6 / 76.1 |
 | General check: IFEval / BFCL simple | 70.3 / 91.7 | 69.1 / 91.6 |
 
-The general check ran the base and the entry in one job; no task drops by more than two paired standard errors. The manifest and `competition/results/ft-mistral/README.txt` also hold the SFT adapter's numbers, two teacher-row runs (96.9 and 95.6) and two GRPO passes that collapsed to 48.8 and 59.7.
+The general check ran the base and the entry in one job; no task drops by more than two paired standard errors. The manifest and `competition/results/ft-mistral/README.txt` also hold the SFT adapter's numbers, two teacher-row runs (96.9 and 95.6) and two GRPO passes that collapsed to 48.8 and 59.7. A pass 2 on top of the entry led it by +0.2 (-0.6 to +1.2) and did not ship.
 
 ## How to reproduce
 
@@ -48,7 +48,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-The entry scores below both teacher-row SFT runs, which each lost a general skill: 93.4 against 95.6 for run 2, in separate jobs. Each stage trained once at seed 42, and vLLM's LoRA slot makes replies slower. The attribution judge ran before the GRPO pass, on the base's and the SFT adapter's answers. General checks use one neutral system prompt, and every eval item passed a gpt-4.1-mini verifier.
+The entry scores below both teacher-row SFT runs, which each lost a general skill: 93.4 against 95.6 for run 2, in separate jobs. Each shipped stage trained once at seed 42, and vLLM's LoRA slot makes replies slower. The attribution judge ran before the GRPO pass, on the base's and the SFT adapter's answers. General checks use one neutral system prompt, and every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 

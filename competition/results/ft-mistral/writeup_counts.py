@@ -130,6 +130,42 @@ def abstentions() -> None:
         )
 
 
+def lenient() -> None:
+    """The content score with the abstention sentence anywhere in a reply counted as a decline, the base rounded as
+    the entry's baseline, and the answerable replies behind the entry's lead."""
+    replies, scores = {}, {}
+    for run in (BASE, ENTRY):
+        items = load(f"{run}/metrics.json")["items"]
+        per_seed = []
+        for rows in items.values():
+            answerable = [r for r in rows if r["answerable"]]
+            abstention = [r for r in rows if not r["answerable"]]
+            per_seed.append(
+                100
+                * 0.5
+                * (
+                    sum(bool(r["correct"]) for r in answerable) / len(answerable)
+                    + sum(bool(r["abstained_anywhere"]) for r in abstention) / len(abstention)
+                )
+            )
+        scores[run] = statistics.fmean(per_seed)
+        replies[run] = {(seed, r["item_id"]): r for seed, rows in items.items() for r in rows if r["answerable"]}
+    base, entry = replies[BASE], replies[ENTRY]
+    gained = [key for key in base if entry[key]["correct"] and not base[key]["correct"]]
+    lost = [key for key in base if base[key]["correct"] and not entry[key]["correct"]]
+    show(
+        "lenient score: the content score with the sentence anywhere counted as a decline",
+        f"base {up(scores[BASE])} ({scores[BASE]:.4f})",
+        f"entry {down(scores[ENTRY])} ({scores[ENTRY]:.4f})",
+    )
+    show(
+        f"the {len(base)} answerable replies",
+        f"the entry correct where the base is not {len(gained)}",
+        f"of them the base holding the abstention sentence {sum(bool(base[k]['abstained_anywhere']) for k in gained)}",
+        f"the base correct where the entry is not {len(lost)}",
+    )
+
+
 def judge() -> None:
     calls = usd = 0.0
     for prefix, (name, run, label) in JUDGED_RUNS.items():
@@ -231,7 +267,7 @@ def revisions() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (composition, table, abstentions, judge, general, recipe, rewards, platforms, revisions):
+    for section in (composition, table, abstentions, lenient, judge, general, recipe, rewards, platforms, revisions):
         section()
 
 

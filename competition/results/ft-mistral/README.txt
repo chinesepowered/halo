@@ -73,7 +73,8 @@ Folders
   (judge_attribution.py): per run its verdicts, log and report. The runs are the base (base_*) and the SFT adapter
   (entry_*, named when the SFT adapter was the entry: seed 0 of ministral-tuned-rft); the judge did not run on the
   entry.
-- fresh/: the fresh-items check, 199 items written after training from 39 pages of Dec 3-4, 2026 (sha256
+- fresh/: the fresh-items check, 199 items written after the SFT stage and before the GRPO pass, from 39 pages of
+  Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). One Modal
   job on one H200 ran the base and the SFT adapter (tuned) on 200 items with the headline flags; job/ keeps its
   meta.json, eval logs, eval_report.py output and 200-item bootstraps as the job and the first check wrote them. The
@@ -409,6 +410,9 @@ Numbers in notes and elsewhere with a staged source
 The entry, GRPO pass 1c (its other numbers in the description, conditions, notes, limitations and SUBMISSION.md):
 - eval job: the entry's run 184 s and the SFT adapter's 147 s = mistral-grpo-p1c-eval/meta.json, steps 'cand' and
   'shipped' seconds; the base run 120 s = ministral-fixed/meta.json, step 'base' seconds
+- Modal jobs on the write-up beyond the GRPO round: the SFT adapter's fresh-items job beside the base, 277 s =
+  fresh/job/meta.json seconds; the retrain check's eval, 353 s = retrain/eval_meta.json seconds (its training, 2,222 s,
+  is under Retrain check)
 - seed std 0.5 (base, down; 0.5169) and 0.2 (entry, up; 0.1760); unrounded means 78.3721 (base), 93.4167 (entry)
   and 91.0851 (the SFT adapter in the entry's job) = ministral-fixed/base.summary.json and
   mistral-grpo-p1c-eval/{cand,shipped}.summary.json, subsets.all.summary.grounded_score
@@ -554,6 +558,14 @@ Not staged: job counts, minutes and dollars (HF Jobs listing: the 16 jobs, 130.8
   1,968 Firecrawl credits, GLM-5.3's 10.8M tokens on Baseten, the fresh items' $1.06 on Nebius: the platforms'
   records).
 
+Not staged either: GRPO pass 2, which did not ship. Its numbers in notes, limitations, SUBMISSION.md and the write-up
+  are as recorded when the run was scored, not recomputed here; its files are in the runs dataset, and staging them
+  needs read access to it. Pass 2 (run mistral-grpo-p2) trained on pass 1c's fold after the round (train/checkpoint-6);
+  beside pass 1c in one job on eval_items_v2.jsonl (runs/mistral-grpo-p2-eval, steps p2 and p1c) it scored 93.56 against
+  93.34, a lead of +0.22 with a 95% interval of -0.60 to +1.22 by a paired bundle bootstrap over the two steps' replies
+  at seeds 0-2, which the manifest gives as +0.2, -0.6 to +1.2. It ran on Modal after the round, so the round's $12.93
+  leaves it out; its cost is not recorded here.
+
 GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT adapter ministral-sft-rft)
 - mistral-grpo-p1c-eval/: the entry and the SFT adapter in one Modal job on one H200, seeds 0, 1 and 2, with
   --latency-probe 20: points [1], [3] to [14] and [44] (the entry against a base), [2] (against the SFT adapter).
@@ -599,6 +611,13 @@ Counts the write-up derives (python3 competition/results/ft-mistral/writeup_coun
   198, 199 and none = ministral-fixed/base/metrics.json and mistral-grpo-p1c-eval/{cand,shipped}/metrics.json items
 - answerable replies that open with the abstention sentence (abstained true): the base 167 of 1,302, among them 64 of
   its 105 bridge replies; the entry 33 and 22; the SFT adapter in the entry's job 64 and 42 = the same files
+- the lenient score, the content score with the abstention sentence anywhere in a reply counted as a decline: 100 x 1/2
+  x (share of answerable replies correct + share of abstention-item replies with abstained_anywhere), the mean over
+  seeds 0-2: the base 88.6 (up, as the entry's baseline; 88.5213) and the entry 93.7 (down; 93.7221); of the 1,302
+  answerable replies, the entry is correct in 171 where the base is not, in 140 of which the base holds the abstention
+  sentence (abstained_anywhere), and the base is correct in 9 where the entry is not = ministral-fixed/base/metrics.json
+  and mistral-grpo-p1c-eval/cand/metrics.json items, correct and abstained_anywhere; with abstained in place of
+  abstained_anywhere the same sum gives each run's content score
 - attribution judge: every judged answer cites a passage, the base's 374 and the SFT adapter's 410 =
   judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of
   ministral-fixed/base/metrics.json and ministral-tuned-rft/metrics.json (cited); the two runs took 806 calls and
