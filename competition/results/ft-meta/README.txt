@@ -33,7 +33,8 @@ Folders
   and general-sft-v2 (SFT v2 alone), each with eval metrics.json; v2-grpo.compare.txt and sft-v2.compare.txt are
   general_check.py compare outputs against the base.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0, seeds 0-2 per side.
-- judge/: judge_attribution.py panel reports, seed 0: the entry (v2grpo), the base at low and at high.
+- judge/: judge_attribution.py panel reports, seed 0: the entry (v2grpo), the base at low and at high, and SFT v1
+  (sftv1) and SFT v2 (sftv2), the two other runs the panel judged.
 - rows/: up to 20 rows of each kind, verbatim and drawn with seed 0, from the two training files the dataset
   publishes as glimmer_sft (SFT v2, 2,641 rows) and glimmer_grpo (GRPO, 317 groups of 4); each .index.jsonl gives a
   sampled row's line in the full file, its item id and kind; the .report.json files are the builders' reports of
@@ -164,9 +165,10 @@ Numbers in notes and elsewhere with a staged source
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
 
-Not staged: costs (Modal billing, data/usage.jsonl token and call counts, Firecrawl credits, White Circle request
-  counts), SFT v2's train_runtime (its Modal training log) and GRPO's job seconds (the launcher's call result) come
-  from the team's run records and are not staged here.
+Not staged: Modal's bill, the Baseten and OpenAI token and call counts (data/usage.jsonl), the training crawl's
+  Firecrawl credits, White Circle's request count, SFT v2's train_runtime (its Modal training log) and GRPO's job
+  seconds (the launcher's call result) come from the team's run records and are not staged here. The attribution
+  judges' costs are staged in their reports (judge/, judge-nebius/).
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
@@ -216,8 +218,12 @@ Counts the write-up derives (python3 competition/results/ft-meta/writeup_counts.
 - judge agreement 94.4% to 99.8% of answers, Cohen's kappa 0.32 to 0.92 = judge-nebius/<run>_with_panel_report.json
   runs.<run>.agreement, fully_supported_agreement and fully_supported_kappa, least and most over the six pairs of four
   judges in the three runs
-- at most 28 unparsed answers in a run, and OpenRouter $1.37 to $3.08 per run = judge/<run>_panel_report.json unparsed
-  over all judges, and usd of mistral-large-4-0 and gemini-4-hydrogen
+- at most 28 unparsed answers in a run of the table = judge/{low,high,v2grpo}_panel_report.json unparsed over all
+  judges
+- the judge panel's five runs, the base at low and high, SFT v1, SFT v2 and the entry: OpenRouter's two judges
+  $1.37 to $3.18 per judge and run and $23.11 in all; Muse Spark on Meta's API 2,273 calls, 5,185,837 tokens and
+  $16.72 = judge/{low,high,sftv1,sftv2,v2grpo}_panel_report.json, usd of mistral-large-4-0 and gemini-4-hydrogen, and
+  calls, prompt_tokens, completion_tokens and usd of muse-spark-1.3
 - 3,021 SFT-pool items, 2,735 with a qualifying reply (3,021 less the 286 with none), 2,730 picks checked by White
   Circle, picks of 618 characters on average against 665 for all replies = rows/sft_train_v2.jsonl.report.json items,
   qualifying_replies_per_item, whitecircle.chosen and mean_characters
@@ -228,6 +234,9 @@ Counts the write-up derives (python3 competition/results/ft-meta/writeup_counts.
   (general check, base and tuned), 1,008 (fresh items), 852 (retrain eval) = the outcome.json function_seconds of
   base-eval, base-eval-medium, sft-v2-eval, v2-grpo-eval, general/general-base and general/general-v2-grpo, and the
   seconds of fresh/job/meta.json and retrain/eval_meta.json
+- Modal's recorded times before the retrain check, about 2.7 hours = 9,796.1 s: those job seconds without the retrain
+  eval, 3,647.1 s, plus SFT v2's train_runtime 3,921 s and the GRPO job's 2,228 s, which the manifest's notes give;
+  the retrain check about 2.1 hours = 7,407 s, retrain/train_meta.json and retrain/eval_meta.json seconds
 - fresh pass: 47 Firecrawl searches, 100 scrapes, 40 pages kept, 349 credits = fresh/set/crawl_log_eval.json queries,
   scraped, documents and credits_total; GLM-5.3 on Nebius wrote the fresh items in 98 calls and 498,763 tokens =
   fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed

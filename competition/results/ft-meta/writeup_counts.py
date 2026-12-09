@@ -13,6 +13,16 @@ logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).resolve().parent
 GROUNDED = HERE.parent.parent / "grounded"
+MUSE_JUDGE = "muse-spark-1.3"
+PANEL_RUNS = {
+    "low": "low/Muse-Glimmer-30B",
+    "high": "high/Muse-Glimmer-30B",
+    "sftv1": "low/checkpoint-36",
+    "sftv2": "ours/checkpoint-81",
+    "v2grpo": "ours/v2-grpo",
+}
+# SFT v2's train_runtime and the GRPO job's seconds come from the team's run records, as the manifest's notes give them.
+UNSTAGED_MODAL_SECONDS = {"SFT v2 training": 3921, "GRPO job": 2228}
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -218,6 +228,25 @@ def judges() -> None:
     )
 
 
+def judge_costs() -> None:
+    openrouter, muse = [], []
+    for name, run in PANEL_RUNS.items():
+        for judge, verdicts in load(f"judge/{name}_panel_report.json")["runs"][run]["judges"].items():
+            (muse if judge == MUSE_JUDGE else openrouter).append(verdicts)
+    prices = [verdicts["usd"] for verdicts in openrouter]
+    show(
+        f"OpenRouter's two judges over the {len(PANEL_RUNS)} panel runs ({', '.join(PANEL_RUNS)})",
+        f"${min(prices):.2f} to ${max(prices):.2f} per judge and run",
+        f"${sum(prices):.2f} in all",
+    )
+    show(
+        "Muse Spark on Meta's API over the same runs",
+        f"{sum(v['calls'] for v in muse)} calls",
+        f"{sum(v['prompt_tokens'] + v['completion_tokens'] for v in muse)} tokens",
+        f"${sum(v['usd'] for v in muse):.2f}",
+    )
+
+
 def training_rows() -> None:
     sft = load("rows/sft_train_v2.jsonl.report.json")
     grpo = load("rows/grpo_train_v2.jsonl.report.json")
@@ -250,6 +279,16 @@ def platforms() -> None:
         "retrain/eval_meta.json": "seconds",
     }
     show("Modal job seconds, one H200 each", *(f"{path} {load(path)[field]}" for path, field in jobs.items()))
+    staged = sum(load(path)[field] for path, field in jobs.items() if not path.startswith("retrain/"))
+    recorded = staged + sum(UNSTAGED_MODAL_SECONDS.values())
+    retrain = load("retrain/train_meta.json")["seconds"] + load("retrain/eval_meta.json")["seconds"]
+    show(
+        "Modal recorded times before the retrain check",
+        f"staged jobs {staged:.1f} s",
+        *(f"{name} {seconds} s" for name, seconds in UNSTAGED_MODAL_SECONDS.items()),
+        f"{recorded:.1f} s, {recorded / 3600:.2f} hours",
+        f"the retrain check {retrain} s, {retrain / 3600:.2f} hours",
+    )
     crawl = load("fresh/set/crawl_log_eval.json")
     show(
         "Firecrawl, fresh pass",
@@ -275,7 +314,7 @@ def platforms() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (composition, shares, fresh, general, judges, training_rows, platforms):
+    for section in (composition, shares, fresh, general, judges, judge_costs, training_rows, platforms):
         section()
 
 
