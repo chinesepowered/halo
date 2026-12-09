@@ -1,0 +1,54 @@
+{
+ "train_items": 3968,
+ "heldout_items": 687,
+ "train_documents": 431,
+ "heldout_documents": 95,
+ "shared_doc_ids": [],
+ "shared_urls": [],
+ "near_duplicates": [],
+ "same_story_pairs": [],
+ "max_tfidf_cosine": 0.437,
+ "repeated_questions": [],
+ "similar_questions": [
+  {
+   "train": "train-r2-0101-q4",
+   "heldout": "hard_eval-0002-q5",
+   "cosine": 0.889
+  },
+  {
+   "train": "hard_train-0002-q5",
+   "heldout": "hard_eval-0002-q5",
+   "cosine": 0.889
+  },
+  {
+   "train": "train-r2-0487-q2",
+   "heldout": "eval-r2-0085-q1",
+   "cosine": 0.712
+  },
+  {
+   "train": "hard_train-0389-q6",
+   "heldout": "hard_eval-0057-q5",
+   "cosine": 0.691
+  },
+  {
+   "train": "hard_train-0131-q4",
+   "heldout": "hard_eval-0001-q1",
+   "cosine": 0.689
+  },
+  {
+   "train": "hard_train-0426-q5",
+   "heldout": "hard_eval-0002-q5",
+   "cosine": 0.686
+  },
+  {
+   "train": "train-r1-0319-q4",
+   "heldout": "hard_eval-0002-q5",
+   "cosine": 0.683
+  },
+  {
+   "train": "hard_train-0131-q4",
+   "heldout": "hard_eval-0001-q3",
+   "cosine": 0.624
+  }
+ ]
+}

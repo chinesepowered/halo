@@ -1,7 +1,8 @@
 """Print the numbers the write-up takes from this folder beyond those README.txt already lists, rounded as its
 Rounding paragraph says; its section "Counts the write-up derives" names the file and computation behind each.
-Standard library only: python3 competition/results/ft-hf/writeup_counts.py"""
+Standard library and competition/grounded's scorer only: python3 competition/results/ft-hf/writeup_counts.py"""
 
+import hashlib
 import json
 import logging
 import math
@@ -11,10 +12,15 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
-
 HERE = Path(__file__).resolve().parent
 GROUNDED = HERE.parent.parent / "grounded"
+sys.path.insert(0, str(GROUNDED))
+
+import scoring  # noqa: E402  (competition/grounded's scorer, standard library only)
+from prompts import ABSTENTION  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
 BASES = {"4B base": "qwen-base-4b", "9B base": "qwen-base-9b", "27B base": "qwen-base-27b"}
 ENTRY = "qwen4b-tuned-replay"
 TEACHER_ONLY = "qwen4b-tuned"
@@ -24,6 +30,35 @@ TASKS = ("math", "knowledge", "instruction_following", "tool_use")
 JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
 JUDGED_RUNS = {"base-think-off": "off/Qwen3.5-4B", "entry": "tuned/adapter"}
 GENERAL_CHECKS = {"the entry's check": "qwen4b-general-replay", "the teacher-only run's check": "qwen3.5-4b-general"}
+SEEDS = (0, 1, 2)
+# The staged replies, thinking off: the base's and the entry's, each read as replies_seed<N>.jsonl.
+REPLIES = {"4B base": "qwen-base-4b/off", "4B tuned": ENTRY}
+JUDGED_REPLIES = {"base-think-off": "qwen-base-4b/off", "entry": ENTRY}
+# The keyword check ft-inkling's README states: a reply to an abstention item that does not open with the sentence
+# declines in its own words when its first sentence holds one of these, and answers otherwise.
+NEGATIONS = (
+    "do not",
+    "does not",
+    "don't",
+    "doesn't",
+    "did not",
+    "not state",
+    "not provide",
+    "not specify",
+    "not mention",
+    "not say",
+    "not give",
+    "not include",
+    "no information",
+    "cannot",
+    "can't",
+    "not available",
+    "unclear",
+)
+# The marker scoring.sentences puts in place of each citation.
+CITATION_MARK = "\x00"
+# The replies the write-up quotes, at seed 0: a near-miss trap and a single-passage question.
+QUOTED = ("hard_eval-0057-q5", "eval-r2-0076-q2")
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -75,6 +110,24 @@ def replies_of(block: dict, kinds: tuple[str, ...]) -> int:
 def records(run: str) -> list[dict]:
     """Every per-item record of a run's metrics.json, all seeds."""
     return [record for seed in load(f"{run}/metrics.json")["items"].values() for record in seed]
+
+
+def answers(folder: str) -> dict[tuple[str, int], str]:
+    """Each staged reply's answer by item and seed, split from the raw generation as scoring.py's rescore splits it
+    ("" when the model wrote none)."""
+    found = {}
+    for seed in SEEDS:
+        for line in (HERE / folder / f"replies_seed{seed}.jsonl").read_text(encoding="utf-8").splitlines():
+            reply = json.loads(line)
+            turn = reply.get("turn_prefix", "") + reply["generated"]
+            found[reply["id"], seed] = scoring.split_reply(turn, reply["reply_format"])[1] or ""
+    return found
+
+
+def is_own_words(answer: str) -> bool:
+    """The keyword check: whether the first sentence of a reply without the abstention sentence holds a negation."""
+    first = (scoring.sentences(answer) or [answer])[0].replace(CITATION_MARK, "").lower()
+    return any(word in first for word in NEGATIONS)
 
 
 def show(label: str, *values: str) -> None:
@@ -188,16 +241,68 @@ def counts() -> None:
     )
 
 
+def declines() -> None:
+    kinds = {r["item_id"]: (r["kind"], r["answerable"]) for r in records(ENTRY)}
+    for name, folder in REPLIES.items():
+        ways = Counter()
+        for (item, _), answer in answers(folder).items():
+            kind, answerable = kinds[item]
+            if answerable:
+                continue
+            ways["replies"] += 1
+            if answer.startswith(ABSTENTION):
+                ways["open with the sentence"] += 1
+                continue
+            way = "decline in own words" if is_own_words(answer) else "answer"
+            ways[way] += 1
+            ways[f"{way}, {kind}"] += 1
+        show(
+            f"{name}, the keyword check on its {ways['replies']} replies to abstention items",
+            f"{ways['open with the sentence']} open with the sentence",
+            f"{ways['decline in own words']} decline in own words "
+            f"({ways['decline in own words, near_miss']} near-miss, {ways['decline in own words, unanswerable']} "
+            "unanswerable)",
+            f"{ways['answer']} answer ({ways['answer, near_miss']} near-miss, {ways['answer, unanswerable']} "
+            "unanswerable)",
+            f"declining in any wording {ways['open with the sentence'] + ways['decline in own words']}",
+        )
+
+
+def quotes() -> None:
+    scored = {r["item_id"]: r for r in load(f"{ENTRY}/metrics.json")["items"]["0"]}
+    base, tuned = answers(REPLIES["4B base"]), answers(ENTRY)
+    for item in QUOTED:
+        record, reply = scored[item], base[item, 0]
+        show(f"{item} ({record['kind']}), seed 0, the 4B base", reply)
+        show(
+            f"{item}, seed 0, the 4B base by the keyword check",
+            f"opens with the sentence {reply.startswith(ABSTENTION)}",
+            f"declines in own words {not reply.startswith(ABSTENTION) and is_own_words(reply)}",
+            f"cites {list(scoring.cited_ids(reply))}",
+        )
+        show(f"{item}, seed 0, the 4B tuned", tuned[item, 0])
+        show(
+            f"{item}, seed 0, the 4B tuned as metrics.json scores it",
+            f"abstained {record['abstained']}",
+            f"correct {record['correct']}",
+            f"well formed {record['format_ok']}",
+            f"cites {record['cited']}",
+        )
+
+
 def thinking_on() -> None:
     for name, run in BASES.items():
         loaded = load(summary_path(run, "on-low"))
         tokens = loaded["subsets"]["all"]["summary"]["mean_output_tokens"]["mean"]
         seconds = loaded["run"]["latency"]["mean_seconds"]
+        replies = len(loaded["subsets"]["all"]["per_seed"]) * loaded["run"]["item_count"]
+        answered = count(loaded["subsets"]["all"]["summary"]["answered"]["mean"] * replies)
         show(
             f"{name}, thinking on at low effort",
             f"grounded {up(loaded['subsets']['all']['summary']['grounded_score']['mean'])}",
             f"{math.floor(tokens):,} output tokens per reply ({tokens:.4f})",
             f"{loaded['run']['truncated_replies']} replies cut at 4,096 tokens",
+            f"{replies - answered} of {replies:,} replies with no answer",
             f"{down(seconds, 2):.2f} s per reply ({seconds:.4f})",
         )
 
@@ -219,6 +324,30 @@ def judge() -> None:
     show("DeepSeek-V4-Pro on Nebius, this entry's two runs", f"{int(calls)} calls", f"${usd:.2f} ({usd:.4f})")
 
 
+def judge_citations() -> None:
+    """The judged answers that cite no passage, read from the staged replies the judge read (by answer digest)."""
+    for name, folder in JUDGED_REPLIES.items():
+        lines = (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
+        verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
+        seed_0 = {item: answer for (item, seed), answer in answers(folder).items() if seed == 0}
+        for verdict in verdicts:
+            if hashlib.sha256(seed_0[verdict["id"]].encode()).hexdigest() != verdict["answer_sha256"]:
+                raise ValueError(f"{folder}'s seed-0 answer to {verdict['id']} is not the one the judge read")
+        uncited = [v for v in verdicts if not scoring.cited_ids(seed_0[v["id"]])]
+        sentences = sum(len(v["verdicts"]) for v in verdicts)
+        unsupported = sum(v["verdicts"].count("unsupported") for v in verdicts)
+        uncited_sentences = sum(len(v["verdicts"]) for v in uncited)
+        uncited_unsupported = sum(v["verdicts"].count("unsupported") for v in uncited)
+        rest = 100 * (unsupported - uncited_unsupported) / (sentences - uncited_sentences)
+        show(
+            f"judge, {name}, judged answers that cite no passage",
+            f"{len(uncited)} of {len(verdicts)} answers",
+            f"their {uncited_sentences} sentences, {uncited_unsupported} unsupported, of all {unsupported} unsupported",
+            f"without them {up(rest) if name == 'entry' else down(rest)}% of {sentences - uncited_sentences} sentences "
+            f"unsupported ({rest:.4f})",
+        )
+
+
 def probe() -> None:
     entry = load(summary_path(ENTRY))["run"]["latency"]["output_tokens_per_second"]
     base = load(summary_path("qwen-base-4b"))["run"]["latency"]["output_tokens_per_second"]
@@ -226,6 +355,14 @@ def probe() -> None:
         "latency probe, output tokens per second",
         f"4B tuned {math.floor(entry)} ({entry:.4f})",
         f"4B base {math.ceil(base)} ({base:.4f})",
+    )
+    tuned = load(summary_path(ENTRY))["run"]["latency"]["mean_seconds"]
+    large = load(summary_path("qwen-base-27b"))["run"]
+    show(
+        "the tuned 4B against the untuned 27B",
+        f"{large['model']} has {27 / 4:.2f} times the 4B's parameters by name",
+        f"seconds per reply {tuned:.4f} against {large['latency']['mean_seconds']:.4f}, "
+        f"{tuned / large['latency']['mean_seconds']:.2f} of the 27B's",
     )
 
 
@@ -337,6 +474,21 @@ def revisions() -> None:
     show("general check, pinned dataset revisions", *(f"{repo} {sha[:8]}" for repo, sha in pins))
 
 
+def overlap() -> None:
+    report = load("heldout/overlap_final.json")
+    similar = {pair["train"] for pair in report["similar_questions"]}
+    show(
+        "check_overlap.py, training items against held-out items",
+        f"{report['train_items']:,} training items on {report['train_documents']} pages",
+        f"{report['heldout_items']} held-out items on {report['heldout_documents']} pages",
+        *(f"{len(report[key])} {key}" for key in ("shared_doc_ids", "shared_urls", "near_duplicates")),
+        f"{len(report['same_story_pairs'])} same_story_pairs",
+        f"highest TF-IDF cosine {report['max_tfidf_cosine']}",
+        f"{len(report['repeated_questions'])} repeated_questions",
+        f"{len(report['similar_questions'])} similar question pairs from {len(similar)} training items",
+    )
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     for section in (
@@ -344,14 +496,18 @@ def main() -> None:
         score_bounds,
         table,
         counts,
+        declines,
+        quotes,
         thinking_on,
         judge,
+        judge_citations,
         probe,
         general,
         runs,
         fresh,
         platforms,
         revisions,
+        overlap,
     ):
         section()
 
