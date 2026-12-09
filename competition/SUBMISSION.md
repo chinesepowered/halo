@@ -15,23 +15,22 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We trained one LoRA adapter on Inkling-2-Mini with Halo, only on the model's own replies. At low thinking effort, which the eval pins, the tuned model answers only from 1 to 5 web documents from November and December 2026, cites a passage after every sentence, and replies exactly "The documents do not answer this question." when they do not hold the answer. Rounds 1 and 2 self-distill it with Halo's SFT trainer; round 3 adds two passes of Halo's offline GRPO, rewarded by the eval's scoring rules, each folded in with `concat_lora.py`. The eval runs in vLLM's nightly image, which loads the looped model, and `engine_adapter.py` renames the adapter's keys for its LoRA loader.
+We trained one LoRA adapter on Inkling-2-Mini with Halo, only on the model's own replies. At low thinking effort, which the eval pins, the tuned model answers only from 1 to 5 web documents from November and December 2026, cites a passage after every sentence, and replies exactly "The documents do not answer this question." when they do not hold the answer. Rounds 1 and 2 self-distill it with Halo's SFT trainer; round 3 adds two passes of Halo's offline GRPO, rewarded by the eval's scoring rules and folded in with `concat_lora.py`. The eval runs in vLLM's nightly image, which loads the looped model, and `engine_adapter.py` renames the adapter's keys for its LoRA loader.
 
 ## Result
 
-The tuned model scores 95.4 on the 581-item grounded eval against 85.3 for the base at low effort, +10.1 by a paired bundle bootstrap (95% interval +8.0 to +12.5). Means over seeds 0, 1 and 2 on one H200, rounded against the tuned model.
+In one job that ran both on the same requests, the tuned model scores 95.0 on the 581-item grounded eval against 86.0 for the base at low effort, +9.1 by a paired bootstrap (95% interval +6.9 to +11.4), and +7.7 (+5.7 to +9.8) over the base at default effort. In separate jobs it scored 95.4 against 85.3, +10.1 (+8.0 to +12.5); scores move up to 0.7 points between jobs. Means over seeds 0-2 on one H200, rounded against the tuned model.
 
 | Point | Base | Tuned |
 |---|---:|---:|
 | Grounded / content score | 85.3 / 88.2 | 95.4 / 96.6 |
 | Near-miss / unanswerable items correct and well formed, % | 69.8 / 80.1 | 92.8 / 93.5 |
 | Output tokens per reply / latency in seconds | 194.2 / 0.96 | 186.0 / 1.52 |
-| Base at default effort: grounded / output tokens | 88.0 / 288.1 | 95.4 / 186.0 |
 | Fresh items (199): grounded, base (earlier job) / round 2 (entry's job) | 86.5 / 93.0 | 94.6 |
 | General check: math / knowledge, % | 96.3 / 87.4 | 96.2 / 88.6 |
 | General check: instruction following / tool use, % | 90.6 / 94.5 | 92.5 / 93.8 |
 
-The entry leads the base at default effort by +7.5 (+5.5 to +9.4) at 102.2 fewer output tokens, and round 2 by +5.6 (+3.5 to +7.7). No general-check task drops by over 2 paired standard errors. On fresh items it is level with round 2 in one job, +1.7 (-0.4 to +3.9); the base's fresh replies come from an earlier job, in which round 2 scored 89.7.
+The entry leads round 2 by +5.6 (+3.5 to +7.7). No general-check task drops by over 2 paired standard errors. On fresh items it is level with round 2 in one job, +1.7 (-0.4 to +3.9); the base's fresh replies come from an earlier job, in which round 2 scored 89.7.
 
 ## How to reproduce
 
@@ -47,7 +46,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-Most of the lead is the reply form: in some wording the base already declines in 432 of 441 replies to abstention items and the entry in 434. Pass 1 came out 1.6 above round 2 (-0.4 to +3.7), so the eval items decided that pass 2 ran; on the fresh items, which no training decision saw, the entry is level with round 2. Each pass trained once, at seed 42. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
+Most of the lead is the reply form: in some wording the base already declines in 432 of 441 replies to abstention items and the entry in 434. Pass 1 came out 1.6 above round 2 (-0.4 to +3.7), so the eval items decided that pass 2 ran; on the fresh items, which no training decision saw, the entry is level with round 2. Each pass trained once, at seed 42. Every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 

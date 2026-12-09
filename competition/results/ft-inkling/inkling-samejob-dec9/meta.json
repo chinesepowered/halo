@@ -1,0 +1,54 @@
+{
+ "label": "ft-inkling-samejob",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-ee9b6362-2140-1572-e7c2-ec28daf7d525)",
+ "items_sha256": {
+  "eval_items_v2.jsonl": "83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43",
+  "fresh_items_dec3-4.jsonl": "5289f9d443b02218c5ebf2d784fead60bff7852fd6678072e2414cb6aca13742",
+  "hard.jsonl": "6eda00ffd3e7ed595f6d7ea1abe93db5bd2ad4f1e342dcf1bd647874444d4daa",
+  "standard.jsonl": "58a25adc19f9cc516ec8c4ce02e0574c4e70785334df83060051334ffadfd18e"
+ },
+ "model_revisions": {
+  "chinesepowered-halo/inkling-2-mini-cite-or-abstain": "6178eb067d14a3add8c02271c5f67b931b7d9138"
+ },
+ "steps": [
+  {
+   "name": "low",
+   "command": "bash competition/grounded/run_eval.sh --model thinkingmachines/Inkling-2-Mini --latency-probe 20 --items /workspace/items/eval_items_v2.jsonl --out '{out}/low'",
+   "exit_code": 0,
+   "seconds": 309.6
+  },
+  {
+   "name": "low.report",
+   "command": "python3 competition/grounded/eval_report.py --run '{out}/low/Inkling-2-Mini' --items standard=/workspace/items/standard.jsonl hard=/workspace/items/hard.jsonl --json '{out}/low.summary.json'",
+   "exit_code": 0,
+   "seconds": 0.6
+  },
+  {
+   "name": "default",
+   "command": "bash competition/grounded/run_eval.sh --model thinkingmachines/Inkling-2-Mini --latency-probe 20 --template-kwargs reasoning_effort=null --items /workspace/items/eval_items_v2.jsonl --out '{out}/default'",
+   "exit_code": 0,
+   "seconds": 272.5
+  },
+  {
+   "name": "default.report",
+   "command": "python3 competition/grounded/eval_report.py --run '{out}/default/Inkling-2-Mini' --items standard=/workspace/items/standard.jsonl hard=/workspace/items/hard.jsonl --json '{out}/default.summary.json'",
+   "exit_code": 0,
+   "seconds": 0.6
+  },
+  {
+   "name": "tuned",
+   "command": "bash competition/grounded/run_eval.sh --model thinkingmachines/Inkling-2-Mini --latency-probe 20 --adapter chinesepowered-halo/inkling-2-mini-cite-or-abstain --items /workspace/items/eval_items_v2.jsonl --out '{out}/tuned'",
+   "exit_code": 0,
+   "seconds": 313.9
+  },
+  {
+   "name": "tuned.report",
+   "command": "python3 competition/grounded/eval_report.py --run '{out}/tuned/inkling-2-mini-cite-or-abstain' --items standard=/workspace/items/standard.jsonl hard=/workspace/items/hard.jsonl --json '{out}/tuned.summary.json'",
+   "exit_code": 0,
+   "seconds": 0.6
+  }
+ ],
+ "seconds": 904.4,
+ "failed": false
+}

@@ -1,0 +1,574 @@
+19:08:19 low/Inkling-2-Mini seed 0: 581 replies, not judged {'abstained': 118, 'answered_unanswerable': 29}; 434 to judge, 0 of them judged by muse-spark-1.3 already
+19:08:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:55 20/434 replies done, 0 unparsed, $0.1036 estimated
+19:08:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:08:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:26 40/434 replies done, 0 unparsed, $0.2081 estimated
+19:09:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:56 60/434 replies done, 0 unparsed, $0.2991 estimated
+19:09:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:09:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:26 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:10:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:32 80/434 replies done, 0 unparsed, $0.4257 estimated
+19:10:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:10:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:04 100/434 replies done, 0 unparsed, $0.5382 estimated
+19:11:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:46 120/434 replies done, 0 unparsed, $0.6687 estimated
+19:11:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:11:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:23 140/434 replies done, 0 unparsed, $0.7898 estimated
+19:12:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:12:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:00 160/434 replies done, 0 unparsed, $0.8934 estimated
+19:13:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:00 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:13:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:21 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:13:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:32 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:13:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:43 180/434 replies done, 1 unparsed, $1.0466 estimated
+19:13:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:13:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:02 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:14:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:24 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:14:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:29 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:14:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:35 200/434 replies done, 2 unparsed, $1.1994 estimated
+19:14:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:51 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:14:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:54 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:14:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:14:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:12 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:15:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:21 220/434 replies done, 4 unparsed, $1.3437 estimated
+19:15:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:41 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:50 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:55 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:56 240/434 replies done, 4 unparsed, $1.4462 estimated
+19:15:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:15:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:35 260/434 replies done, 4 unparsed, $1.5678 estimated
+19:16:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:36 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:16:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:16:54 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:16:57 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:05 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:17:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:15 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:17:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:39 280/434 replies done, 6 unparsed, $1.7655 estimated
+19:17:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:17:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:08 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:18:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:14 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:30 300/434 replies done, 6 unparsed, $1.9268 estimated
+19:18:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:39 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:18:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:49 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:53 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:58 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:18:59 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:04 320/434 replies done, 7 unparsed, $2.0480 estimated
+19:19:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:10 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:11 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:15 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:20 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:21 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:28 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:37 340/434 replies done, 7 unparsed, $2.1701 estimated
+19:19:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:19:56 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:19:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:03 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:20:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:19 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:20:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:22 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:37 360/434 replies done, 8 unparsed, $2.3449 estimated
+19:20:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:46 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:20:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:03 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:07 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:21:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:13 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:30 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:21:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:33 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:33 380/434 replies done, 9 unparsed, $2.5099 estimated
+19:21:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:36 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:38 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:21:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:51 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:21:54 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:02 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:06 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:07 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:22:07 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:07 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:22:08 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:12 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:16 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:17 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:19 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:24 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:29 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:29 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:22:29 400/434 replies done, 10 unparsed, $2.6731 estimated
+19:22:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:39 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:22:39 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:42 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:43 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:44 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:47 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:52 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:22:56 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:00 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:01 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:04 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:04 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:23:05 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:09 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:18 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:18 420/434 replies done, 11 unparsed, $2.8153 estimated
+19:23:23 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:25 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:26 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:26 muse-spark-1.3: judge:low/Inkling-2-Mini reply cut at 4000 tokens
+19:23:27 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:30 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:31 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:32 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:34 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:35 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:37 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:38 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:40 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:45 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:48 HTTP Request: POST https://api.meta.ai/v1/chat/completions "HTTP/1.1 200 OK"
+19:23:48 422 judged, 12 unparsed, 0 failed; estimated spend $2.9290 of the $6 cap
+19:23:49 {
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "low/Inkling-2-Mini": {
+   "judges": {
+    "muse-spark-1.3": {
+     "replies": 434,
+     "judged": 422,
+     "unparsed": 12,
+     "fully_supported": 0.966824644549763,
+     "sentences": 443,
+     "supported": 0.9683972911963883,
+     "partial": 0.009029345372460496,
+     "unsupported": 0.022573363431151242,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 12
+     },
+     "calls": 450,
+     "prompt_tokens": 342757,
+     "completion_tokens": 588360,
+     "reasoning_tokens": 574353,
+     "usd": 2.929,
+     "by_kind": {
+      "bridge": {
+       "replies": 35,
+       "judged": 31,
+       "unparsed": 4,
+       "fully_supported": 0.9032258064516129,
+       "sentences": 41,
+       "supported": 0.926829268292683,
+       "partial": 0.024390243902439025,
+       "unsupported": 0.04878048780487805
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 39,
+       "unparsed": 1,
+       "fully_supported": 0.9743589743589743,
+       "sentences": 41,
+       "supported": 0.975609756097561,
+       "partial": 0.0,
+       "unsupported": 0.024390243902439025
+      },
+      "multi": {
+       "replies": 81,
+       "judged": 77,
+       "unparsed": 4,
+       "fully_supported": 0.948051948051948,
+       "sentences": 86,
+       "supported": 0.9534883720930233,
+       "partial": 0.011627906976744186,
+       "unsupported": 0.03488372093023256
+      },
+      "single": {
+       "replies": 278,
+       "judged": 275,
+       "unparsed": 3,
+       "fully_supported": 0.9781818181818182,
+       "sentences": 275,
+       "supported": 0.9781818181818182,
+       "partial": 0.007272727272727273,
+       "unsupported": 0.014545454545454545
+      }
+     }
+    }
+   },
+   "agreement": []
+  }
+ }
+}

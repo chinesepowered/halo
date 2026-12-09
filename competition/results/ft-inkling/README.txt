@@ -53,7 +53,8 @@ Rounding (AGENTS.md: never round a result in the participant's favour): the entr
   tokens down; a general-check delta rounds down, with its paired SE down for a drop or no change and up for a gain. On
   the fresh items, round 2's score in the entry's job rounds up where it is the entry's baseline (93.0) and down where
   it is round 2's own result beside its bootstrap (92.9). A seed standard deviation rounds up for the entry and down
-  for a baseline. Float noise below 1e-9 is cleared before rounding.
+  for a baseline. An attribution judge's share of unsupported sentences, where lower is better, rounds up for a
+  tuned run and down for the base. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - inkling-base/: the base model's job on Modal: at low effort (low.*, low/metrics.json and its replies
@@ -92,6 +93,15 @@ Folders
   (judge_attribution.py): per run its verdicts, log and report. entry-r3 is the entry, entry-r2 round 2 and base-low
   the base at low effort. The entry's pass wrote its token ledger beside its verdicts, the earlier passes to a shared
   ledger, not staged.
+- judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (judge_attribution.py judge --base-url
+  https://api.meta.ai/v1 --model muse-spark-1.3 --price-in 1.25 --price-out 4.25, the same code and rubric, sha256
+  862f3c05441ece73...), on Dec 9, over the same seed-0 answers as judge-nebius/'s base-low and entry-r3: the base at
+  low effort (base_*, inkling-base/low/replies_seed0.jsonl) and the entry (entry_*,
+  inkling2-tuned-r3p2/replies_seed0.jsonl), per run its verdicts, log and report. Each verdict file holds the same
+  (item, seed, answer_sha256) keys as the DeepSeek-V4-Pro file of the same run.
+- inkling-samejob-dec9/: one Modal job on one H200 on Dec 9 that ran the eval command on the base at low effort
+  (low.*, low/), on the base at its template's default effort (default.*, default/) and on the published adapter, the
+  entry (tuned.*, tuned/), with each run's replies at seeds 0-2; section "Same-job check" below.
 - fresh/: the fresh-items check, 199 items written after round 2's training from 39 pages of Dec 3-4, 2026 (sha256
   5289f9d443b02218...; the dataset publishes the file as fresh/fresh_items_dec3-4.jsonl, config fresh_eval). Two
   Modal jobs on one H200 answered them with the headline flags. job-base-r2/ is the first, the base and round 2 on
@@ -657,6 +667,33 @@ Numbers in notes and elsewhere with a staged source
   purpose generate:eval, completion_tokens 6000); 200 items run in the first job and 199 scored, 86 bundles =
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+- the job of Dec 9, grounded score: the entry 95.0 (95.0644, down), the base at low effort 86.0 (85.9484, up) and at
+  default effort 87.4 (87.3382, up); seed std 1.1 (1.0537, up), 2.0 (2.0836, down) and 1.8 (1.8321, down) =
+  inkling-samejob-dec9/{tuned,low,default}.summary.json subsets.all.summary.grounded_score; content score 96.5
+  (96.5493, down), 89.8 (89.7136, up) and 91.6 (91.5624, up) = content_score.mean; abstention items opened with the
+  sentence 94.5 (94.5578, down), 80.3 (80.2721, up) and 84.4 (84.3537, up) = abstain_exact.mean x 100; near-miss
+  items correct and well formed 90.2 (90.2222, down), 70.7 (70.6667, up) and 76.5 (76.4444, up) =
+  subsets.all.kinds.near_miss.strict.mean x 100; output tokens 186.3 (186.2014, up), 197.1 (197.1383, down) and
+  290.2 (290.2697, down) = mean_output_tokens.mean
+- the job of Dec 9, latency per reply: 1.41 s (1.4092, up) for the entry, 0.95 s (0.9568, down) and 1.16 s (1.1675,
+  down) for the base at low and default effort = inkling-samejob-dec9/{tuned,low,default}/metrics.json
+  run.latency.mean_seconds; probe replies of 139.05 output tokens (the entry) and 136.75 (the base at low effort) =
+  run.latency.mean_output_tokens; decoding 98 tokens per second (98.6731, down) against 143 (142.9286, up) =
+  run.latency.output_tokens_per_second; replies at the 4,096-token cap, 0 in each run = run.truncated_replies
+- bootstrap, the entry against the base at low effort in the job of Dec 9, grounded score: +9.1, +6.9, +11.4 =
+  inkling-samejob-dec9/bootstrap_low_vs_tuned.json metrics.grounded_score.difference and difference_ci = 9.1160,
+  6.9476, 11.4083, each rounded down; output tokens: -10.9, -15.1, -6.9 = metrics.mean_output_tokens.difference and
+  difference_ci = -10.9369, -15.1538, -6.9642, each rounded up
+- bootstrap, the entry against the base at default effort in the job of Dec 9, grounded score: +7.7, +5.7, +9.8 =
+  inkling-samejob-dec9/bootstrap_default_vs_tuned.json metrics.grounded_score.difference and difference_ci = 7.7262,
+  5.7710, 9.8380, each rounded down; output tokens: -104.0, -119.0, -90.2 = metrics.mean_output_tokens.difference and
+  difference_ci = -104.0683, -119.0608, -90.2191, each rounded up
+- attribution judge, Muse Spark 1.3 on Meta's API: the base at low effort 2.2% of 443 judged sentences unsupported
+  (2.2573, down), 422 of 434 answers judged, 12 unparsed, $2.93 (2.9290); the entry 2.3% of 436 (2.2936, up), 426 of
+  433 judged, 7 unparsed, $2.86 (2.8646) = judge-meta/{base,entry}_report.json runs.<run>.judges.muse-spark-1.3
+  (unsupported, sentences, judged, replies, unparsed, usd), at the run's --price-in 1.25 and --price-out 4.25; an
+  unparsed answer is one whose two judge calls both ran to the 4,000-token cap with no verdict (its verdict record:
+  unparsed no_content, calls 2, completion_tokens 8000), for either judge
 
 Not staged: run minutes and dollars (Modal app start and stop times, Modal's billing report and our spend log: rounds 1
   and 2 15 GPU runs, about 305 minutes, $25.45; round 3 13 GPU runs, three of them smoke tests, $17.61 (17.6040 up) by
@@ -696,6 +733,41 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
   done with it: the second merge starts from the folded adapter, not from that copy. A retrain then holds one
   merged model on disk at a time, not two, and nothing it writes changes.
 
+Same-job check (Dec 9: the base at both efforts and the entry in one job)
+- inkling-samejob-dec9/meta.json: one Modal job on one H200, 904.4 s, in vLLM's nightly image
+  vllm/vllm-openai@sha256:4d062f862c8e905f99e5a0927d2833d042982e39e0ae2287b50e2500d0532cca. meta.json's image field
+  names the runner's default, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0, which is what the code inside the
+  container read; the job ran the nightly image, as every run block's vllm, 0.35.0rc1.dev111+g3d7020db2, shows, and
+  gpu-dec9-summary.json names it. Its three steps are finetune.eval_command without --adapter (the base at low
+  effort), without --adapter and with --template-kwargs reasoning_effort=null (the base at default effort) and as it
+  stands (the entry), each with --items pointing at a copy of eval_items_v2.jsonl (meta.json items_sha256:
+  83c309803d66dd6a...) and --out, and each followed by eval_report.py on the standard and hard items, as
+  hfjobs_eval.py lays out a job. The adapter is chinesepowered-halo/inkling-2-mini-cite-or-abstain at Hub revision
+  6178eb067d14a3add8c02271c5f67b931b7d9138 (meta.json model_revisions).
+- How it was launched: runner/gpu_dec9_eval.py, a Modal app of its own, run as GPU_DEC9_SRC=<git archive of this
+  branch at 6d2ec492> GPU_DEC9_ITEMS=<the items files> GPU_DEC9_TOKEN_FILE=<a file holding a Hugging Face token that
+  can read the private adapter> GPU_DEC9_IMAGE=<the nightly image above> modal run --detach gpu_dec9_eval.py --plan
+  runner/plan.json. It builds the image from GPU_DEC9_IMAGE, mounts the archive's competition/grounded and
+  jinja-templates at /workspace with the items, and runs the plan's steps in order; the token reaches the container
+  only as the call's Modal secret. competition/grounded at 6d2ec492 is the same as at this commit. runner/summarize.py
+  wrote gpu-dec9-summary.json from the job's files: each step's scores rounded as this README rounds them, and each
+  bootstrap's differences (a score down, output tokens up). The launch log, Modal's console output, is not staged. The
+  job's label is ft-inkling-samejob, and it wrote its output to a Modal volume, under
+  runs/gpu-dec9/ft-inkling-samejob/.
+- low.*, low/, default.*, default/ and tuned.*, tuned/: each run's summary, report, log, metrics.json and
+  replies_seed<N>.jsonl. The job wrote the runs under low/Inkling-2-Mini/, default/Inkling-2-Mini/ and
+  tuned/inkling-2-mini-cite-or-abstain/; that last level is dropped here, as in the other run folders. eval_report.py
+  rerun on CPU over the staged replies reproduces the three summaries' subsets.
+- bootstrap_low_vs_tuned.json, bootstrap_default_vs_tuned.json and their .txt: paired_bootstrap.py over the two runs'
+  replies, 581 items in 165 bundles, 10,000 draws, seed 0, seeds 0-2 per side; rerun on CPU over the staged replies,
+  each reproduces every metric. Their items_file, base_run and ours_run fields name the eval file's published address
+  and the staged folders in place of the machine paths the run wrote.
+- How far a score moves from job to job: the base at low effort 85.2644 in its own job and 85.9484 here, at default
+  effort 87.9453 and 87.3382, and the entry 95.4466 in its own job, 95.7501 in the retrain check
+  (retrain/shipped.summary.json) and 95.0644 here; the widest spread of one model is 0.6858, 0.7 rounded up. The
+  sampled replies differ between jobs as well: on the near-miss item hard_eval-0014-q6 the base at low effort opens
+  none of its three replies with the abstention sentence in its own job and all three here.
+
 Counts the write-up derives (python3 competition/results/ft-inkling/writeup_counts.py prints each, rounded as above)
 - always answering or always abstaining scores at most 50 = result.metric's formula, 100 x 1/2 x (1 + 0); a lead,
   taken from unrounded scores and rounded down, can sit 0.1 above the gap between two scores rounded the other ways:
@@ -708,29 +780,44 @@ Counts the write-up derives (python3 competition/results/ft-inkling/writeup_coun
   sentence and the entry all three, and every one of the six cites D2.P1 and D2.P2 = inkling-base/low/metrics.json
   and inkling2-tuned-r3p2/metrics.json items.<seed> (abstained, cited); the base's first sentence at each seed, which
   the keyword check above reads as a decline, and the one the write-up quotes from seed 2 =
-  inkling-base/low/replies_seed<N>.jsonl, answer
+  inkling-base/low/replies_seed<N>.jsonl, answer; in the job of Dec 9 the base at low effort opens all three of its
+  replies to the item with the sentence, and so does the entry = inkling-samejob-dec9/{low,tuned}/metrics.json
+  items.<seed> (abstained)
 - pass 2's first draw alone: 667 groups whose 8 rewards are equal, 117 kept =
   rows/grpo_inkling2_r3p2.jsonl.report.json fates (all_alike, kept)
 - attribution judge: every judged answer of the three runs cites a passage (434, 433 and 433 answers) =
   judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of the run's
   metrics.json (cited); the three runs took 1,304 calls and $2.67 (2.6677) = calls and usd summed over
-  judge-nebius/{base-low,entry-r2,entry-r3}_report.json
+  judge-nebius/{base-low,entry-r2,entry-r3}_report.json; as counts, 10 of the base's 457 judged sentences, 9 of round
+  2's 454 and 7 of the entry's 444 unsupported = unsupported x sentences in each report
+- the second judge: Muse Spark 1.3 rates 10 of the base's 443 judged sentences and 10 of the entry's 436 unsupported =
+  unsupported x sentences in judge-meta/{base,entry}_report.json; each of its verdict files holds the same (item,
+  seed, answer_sha256) keys as judge-nebius/{base-low,entry-r3}, 434 and 433, and every answer hashes to seed 0 of
+  inkling-base/low/replies_seed0.jsonl and inkling2-tuned-r3p2/replies_seed0.jsonl; its two runs' estimated spend
+  $5.79 (5.7936) = usd summed over judge-meta/{base,entry}_report.json
 - fresh pass: Firecrawl ran 47 searches and 100 scrapes, kept 40 pages and used 349 credits =
   fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
   calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
 - Modal job seconds on one H200: the fresh jobs 415 (the base and round 2) and 439 (round 2 and the entry) =
   fresh/job-base-r2/meta.json and fresh/job-r2r3/meta.json seconds; the retrain eval 687 = retrain/eval_meta.json
-  seconds
+  seconds; the job of Dec 9 904 (904.4) = inkling-samejob-dec9/meta.json seconds
 - the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
   and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
 - the keyword check above, on the 441 replies to abstention items of each staged run: replies that open with the
   sentence, decline in their own words and answer, 342, 90 and 9 for the base at low effort, 370, 61 and 10 at
-  default effort, 380, 54 and 7 for round 2, 393, 43 and 5 for pass 1 and 417, 17 and 7 for the entry = each run's
-  replies_seed<N>.jsonl with answerable from its metrics.json items.<seed>, each answer split from turn_prefix +
-  generated by scoring.split_reply at this commit
+  default effort, 380, 54 and 7 for round 2, 393, 43 and 5 for pass 1 and 417, 17 and 7 for the entry, and in the
+  job of Dec 9 354, 77 and 10 for the base at low effort, 372, 54 and 15 at default effort and 417, 18 and 6 for the
+  entry, so 431, 426 and 435 of 441 decline in some wording = each run's replies_seed<N>.jsonl with answerable from
+  its metrics.json items.<seed>, each answer split from turn_prefix + generated by scoring.split_reply at this commit
 - answerable replies of the base at low effort and of the entry: 1,286 and 1,285 of 1,302 correct, 1,246 and 1,272
   correct and well formed = inkling-base/low/metrics.json and inkling2-tuned-r3p2/metrics.json items over seeds 0-2
-  (answerable, correct, format_ok)
+  (answerable, correct, format_ok); in the job of Dec 9 1,291 and 1,283 correct, 1,252 and 1,265 correct and well
+  formed, and 1,286 correct and 1,238 correct and well formed for the base at default effort =
+  inkling-samejob-dec9/{low,tuned,default}/metrics.json, the same fields
+- how far a model's grounded score moves from job to job, rounded up: 0.7 for the base at low effort (0.6839), 0.7
+  at default effort (0.6071) and 0.7 for the entry over three jobs (0.6858) = the largest minus the smallest of
+  inkling-base/{low,default}.summary.json, inkling2-tuned-r3p2/tuned.summary.json, retrain/shipped.summary.json and
+  inkling-samejob-dec9/{low,default,tuned}.summary.json subsets.all.summary.grounded_score.mean
 - training and held-out pages: 3,968 training items on 431 pages against 687 held-out items on 95 pages, no shared
   document id or URL, no near-duplicate and no same-story pair, the highest TF-IDF cosine between a training and a
   held-out page 0.437, no repeated question, and 8 similar question pairs from 7 training items =
@@ -739,9 +826,10 @@ Counts the write-up derives (python3 competition/results/ft-inkling/writeup_coun
   at which check_overlap.py counts two pages as one story = its --cosine default; the configs inkling_sft,
   inkling_grpo and inkling_grpo_pass2 = the dataset line of competition/grounded/sft-inkling2-mini-grounded-lora.yaml,
   offline-grpo-inkling2-mini-grounded.yaml and offline-grpo-inkling2-mini-grounded-pass2.yaml
-- the headline's 102 fewer output tokens per reply than the base at default effort = the same bootstrap difference as
-  the description's 102.2 (bootstrap/bootstrap_inkling-base-default_vs_r3p2.json, -102.2289), in whole tokens and
-  rounded toward fewer tokens saved
+- 102 fewer output tokens per reply than the base at default effort in separate jobs = the same bootstrap difference
+  as the description's 102.2 (bootstrap/bootstrap_inkling-base-default_vs_r3p2.json, -102.2289), and the headline's
+  104 fewer in the job of Dec 9 = inkling-samejob-dec9/bootstrap_default_vs_tuned.json, -104.0683, each in whole
+  tokens and rounded toward fewer tokens saved
 - page dates: the eval pass searched 2026-11-24 to 2026-12-03 and dropped every page dated before 2026-11-22, and the
   fresh pass searched 2026-12-03 to 2026-12-04 and dropped every page dated before 2026-12-03, so every eval and
   fresh page postdates the weights' upload of 2026-11-20 = heldout/crawl_log_eval.json and

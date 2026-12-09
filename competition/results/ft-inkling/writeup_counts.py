@@ -2,6 +2,7 @@
 Rounding paragraph says; its section "Counts the write-up derives" names the file and computation behind each.
 Standard library and competition/grounded's scorer only: python3 competition/results/ft-inkling/writeup_counts.py"""
 
+import hashlib
 import json
 import logging
 import math
@@ -21,12 +22,39 @@ logger = logging.getLogger(__name__)
 
 BASE_LOW = "inkling-base/low"
 ENTRY = "inkling2-tuned-r3p2"
+# The job of Dec 9, which ran the base at both efforts and the entry on the same requests and seeds.
+SAMEJOB = "inkling-samejob-dec9"
+SAMEJOB_RUNS = {
+    "the base at low effort": (f"{SAMEJOB}/low", False),
+    "the base at default effort": (f"{SAMEJOB}/default", False),
+    "the entry": (f"{SAMEJOB}/tuned", True),
+}
+# Every run of the same model or adapter on the 581 items, job by job, by its summary.json.
+JOBS = {
+    "the base at low effort": {
+        "its own job": "inkling-base/low.summary.json",
+        "the job of Dec 9": f"{SAMEJOB}/low.summary.json",
+    },
+    "the base at default effort": {
+        "its own job": "inkling-base/default.summary.json",
+        "the job of Dec 9": f"{SAMEJOB}/default.summary.json",
+    },
+    "the entry": {
+        "its own job": f"{ENTRY}/tuned.summary.json",
+        "the retrain check": "retrain/shipped.summary.json",
+        "the job of Dec 9": f"{SAMEJOB}/tuned.summary.json",
+    },
+}
 JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
 JUDGED_RUNS = {
     "base-low": (BASE_LOW, "low/Inkling-2-Mini"),
     "entry-r2": ("inkling2-tuned-r2", "tuned/adapter"),
     "entry-r3": (ENTRY, "tuned/adapter"),
 }
+# The second judge's verdict files, each with the staged run whose seed-0 answers it read and the first judge's files
+# for the same run.
+MUSE = "muse-spark-1.3"
+MUSE_RUNS = {"base": (BASE_LOW, "base-low"), "entry": (ENTRY, "entry-r3")}
 AIRWAVE = "hard_eval-0014-q6"
 SEEDS = ("0", "1", "2")
 # The runs whose replies are staged, each with its replies_seed<N>.jsonl and metrics.json.
@@ -36,6 +64,9 @@ REPLY_RUNS = {
     "round 2": "inkling2-tuned-r2",
     "pass 1": "inkling2-tuned-r3",
     "the entry": ENTRY,
+    "the base at low effort, Dec 9": f"{SAMEJOB}/low",
+    "the base at default effort, Dec 9": f"{SAMEJOB}/default",
+    "the entry, Dec 9": f"{SAMEJOB}/tuned",
 }
 # The keyword check: a reply to an abstention item that does not open with the sentence declines in its own words
 # when its first sentence holds one of these, and answers otherwise.
@@ -116,12 +147,69 @@ def score_bounds() -> None:
 
 
 def headline() -> None:
-    metrics = load("bootstrap/bootstrap_inkling-base-default_vs_r3p2.json")["metrics"]
-    saved = -metrics["mean_output_tokens"]["difference"]
-    show(
-        "the entry against the base at default effort, output tokens per reply saved",
-        f"{math.floor(saved)} in whole tokens, rounded toward fewer saved ({saved:.4f})",
+    for name, path in (
+        ("in separate jobs", "bootstrap/bootstrap_inkling-base-default_vs_r3p2.json"),
+        ("in the job of Dec 9", f"{SAMEJOB}/bootstrap_default_vs_tuned.json"),
+    ):
+        saved = -load(path)["metrics"]["mean_output_tokens"]["difference"]
+        show(
+            f"the entry against the base at default effort {name}, output tokens per reply saved",
+            f"{math.floor(saved)} in whole tokens, rounded toward fewer saved ({saved:.4f})",
+        )
+
+
+def _cell(value: float, higher_is_better: bool, trained: bool, digits: int = 1) -> str:
+    rounded = down(value, digits) if higher_is_better == trained else up(value, digits)
+    return f"{rounded:.{digits}f} ({value:.4f})"
+
+
+def samejob() -> None:
+    """The job of Dec 9: its table's cells, each rounded as a trained run or a baseline, and how far each model's
+    grounded score moves from job to job."""
+    rows = (
+        ("grounded score", lambda b: b["summary"]["grounded_score"]["mean"], True),
+        ("content score", lambda b: b["summary"]["content_score"]["mean"], True),
+        ("abstention items opened with the sentence, %", lambda b: 100 * b["summary"]["abstain_exact"]["mean"], True),
+        (
+            "near-miss items correct and well formed, %",
+            lambda b: 100 * b["kinds"]["near_miss"]["strict"]["mean"],
+            True,
+        ),
+        ("output tokens per reply", lambda b: b["summary"]["mean_output_tokens"]["mean"], False),
     )
+    blocks = {name: load(f"{run}.summary.json")["subsets"]["all"] for name, (run, _) in SAMEJOB_RUNS.items()}
+    show(
+        "the job of Dec 9, grounded score seed std",
+        *(
+            f"{name} {up(spread) if trained else down(spread)} ({spread:.4f})"
+            for name, (_, trained) in SAMEJOB_RUNS.items()
+            for spread in [blocks[name]["summary"]["grounded_score"]["std"]]
+        ),
+    )
+    for label, read, higher in rows:
+        show(
+            f"the job of Dec 9, {label}",
+            *(f"{name} {_cell(read(blocks[name]), higher, trained)}" for name, (_, trained) in SAMEJOB_RUNS.items()),
+        )
+    for name, (run, trained) in SAMEJOB_RUNS.items():
+        latency = load(f"{run}/metrics.json")["run"]["latency"]
+        answerable = [r for seed in SEEDS for r in records(run, seed) if r["answerable"]]
+        show(
+            f"the job of Dec 9, {name}",
+            f"{sum(r['correct'] for r in answerable):,} of {len(answerable):,} answerable replies correct",
+            f"{sum(r['correct'] and r['format_ok'] for r in answerable):,} correct and well formed",
+            f"seconds per reply {_cell(latency['mean_seconds'], False, trained, 2)}",
+            f"probe output tokens per request {latency['mean_output_tokens']}",
+            f"probe output tokens per second {_cell(latency['output_tokens_per_second'], True, trained, 0)}",
+        )
+    for name, jobs in JOBS.items():
+        scores = {job: grounded(path)["mean"] for job, path in jobs.items()}
+        spread = max(scores.values()) - min(scores.values())
+        show(
+            f"{name}, grounded score in each job",
+            *(f"{job} {score:.4f}" for job, score in scores.items()),
+            f"spread {up(spread)} ({spread:.4f})",
+        )
 
 
 def seed_spread() -> None:
@@ -135,7 +223,12 @@ def seed_spread() -> None:
 
 
 def example() -> None:
-    for run, name in ((BASE_LOW, "the base at low effort"), (ENTRY, "the entry")):
+    for run, name in (
+        (BASE_LOW, "the base at low effort"),
+        (ENTRY, "the entry"),
+        (f"{SAMEJOB}/low", "the base at low effort, Dec 9"),
+        (f"{SAMEJOB}/tuned", "the entry, Dec 9"),
+    ):
         rows = [next(r for r in records(run, seed) if r["item_id"] == AIRWAVE) for seed in SEEDS]
         show(
             f"{AIRWAVE} ({rows[0]['kind']}), {name}, seeds 0-2",
@@ -173,7 +266,7 @@ def declines() -> None:
 
 
 def answerable_replies() -> None:
-    for name in ("the base at low effort", "the entry"):
+    for name in ("the base at low effort", "the entry", "the base at low effort, Dec 9", "the entry, Dec 9"):
         rows = [r for seed in SEEDS for r in records(REPLY_RUNS[name], seed) if r["answerable"]]
         show(
             f"answerable replies, {name}",
@@ -191,6 +284,12 @@ def grpo_groups() -> None:
     )
 
 
+def _verdict_keys(path: str) -> set[tuple[str, int, str]]:
+    """The (item, seed, answer_sha256) of every reply a verdict file holds."""
+    lines = (HERE / path).read_text(encoding="utf-8").splitlines()
+    return {(v["id"], v["seed"], v["answer_sha256"]) for v in map(json.loads, lines)}
+
+
 def judge() -> None:
     calls = usd = 0.0
     for name, (run, label) in JUDGED_RUNS.items():
@@ -200,12 +299,36 @@ def judge() -> None:
         cited = {r["item_id"]: bool(r["cited"]) for r in records(run, "0")}
         lines = (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
         verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
+        unsupported = round(report["unsupported"] * report["sentences"])
         show(
             f"judge, {name}",
             f"{len(verdicts)} answers judged",
             f"{sum(not cited[v['id']] for v in verdicts)} cite no passage",
+            f"{unsupported} of {report['sentences']} judged sentences unsupported",
         )
     show("DeepSeek-V4-Pro on Nebius, this entry's three runs", f"{int(calls)} calls", f"${usd:.2f} ({usd:.4f})")
+    spent = 0.0
+    for side, (run, first) in MUSE_RUNS.items():
+        (stats,) = (run_stats["judges"][MUSE] for run_stats in load(f"judge-meta/{side}_report.json")["runs"].values())
+        spent += stats["usd"]
+        share = 100 * stats["unsupported"]
+        keys = _verdict_keys(f"judge-meta/{side}_seed0_{MUSE}.jsonl")
+        first_keys = _verdict_keys(f"judge-nebius/{first}_seed0_{JUDGE.replace('/', '_')}.jsonl")
+        answers = {
+            item: hashlib.sha256(reply["answer"].encode()).hexdigest()
+            for item, reply in replies(run, "0").items()
+            if reply["answer"] is not None
+        }
+        show(
+            f"Muse Spark 1.3 on Meta's API, the {side}",
+            f"{round(stats['unsupported'] * stats['sentences'])} of {stats['sentences']} judged sentences unsupported",
+            f"{down(share) if side == 'base' else up(share)}% ({share:.4f})",
+            f"{stats['judged']} of {stats['replies']} answers judged, {stats['unparsed']} unparsed",
+            f"{sum(answers.get(item) == digest for item, _, digest in keys)} of {len(keys)} answers hash to "
+            f"{run}/replies_seed0.jsonl",
+            f"the same answers as judge-nebius/{first}: {keys == first_keys}",
+        )
+    show("Muse Spark 1.3 on Meta's API, both runs, estimated at the run's prices", f"${spent:.2f} ({spent:.4f})")
 
 
 def platforms() -> None:
@@ -229,6 +352,7 @@ def platforms() -> None:
         f"fresh items, the base and round 2 {load('fresh/job-base-r2/meta.json')['seconds']}",
         f"fresh items, round 2 and the entry {load('fresh/job-r2r3/meta.json')['seconds']}",
         f"retrain eval {load('retrain/eval_meta.json')['seconds']}",
+        f"the base at both efforts and the entry, Dec 9 {round(load(f'{SAMEJOB}/meta.json')['seconds'])}",
     )
 
 
@@ -269,6 +393,7 @@ def main() -> None:
     for section in (
         score_bounds,
         headline,
+        samejob,
         seed_spread,
         declines,
         answerable_replies,

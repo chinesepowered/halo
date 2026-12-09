@@ -1,0 +1,106 @@
+{
+ "label": "ft-inkling-samejob",
+ "timeout_seconds": 2250,
+ "record_models": [
+  "chinesepowered-halo/inkling-2-mini-cite-or-abstain"
+ ],
+ "steps": [
+  {
+   "name": "low",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "thinkingmachines/Inkling-2-Mini",
+    "--latency-probe",
+    "20",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/low"
+   ],
+   "env": {}
+  },
+  {
+   "name": "low.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/low/Inkling-2-Mini",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/low.summary.json"
+   ],
+   "continue_on_error": true
+  },
+  {
+   "name": "default",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "thinkingmachines/Inkling-2-Mini",
+    "--latency-probe",
+    "20",
+    "--template-kwargs",
+    "reasoning_effort=null",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/default"
+   ],
+   "env": {}
+  },
+  {
+   "name": "default.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/default/Inkling-2-Mini",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/default.summary.json"
+   ],
+   "continue_on_error": true
+  },
+  {
+   "name": "tuned",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "thinkingmachines/Inkling-2-Mini",
+    "--latency-probe",
+    "20",
+    "--adapter",
+    "chinesepowered-halo/inkling-2-mini-cite-or-abstain",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/tuned"
+   ],
+   "env": {}
+  },
+  {
+   "name": "tuned.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/tuned/inkling-2-mini-cite-or-abstain",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/tuned.summary.json"
+   ],
+   "continue_on_error": true
+  }
+ ]
+}
