@@ -19,7 +19,7 @@ We trained one LoRA adapter on Gemma 4 26B-A4B with Halo: self-distillation SFT,
 
 ## Result
 
-With thinking on, the entry writes 37.4 output tokens per reply on the 581-item grounded eval and scores 95.6, against 476.6 tokens and 96.1 for the base model, which ran in an earlier job, so no interval compares the two. In one job the entry scores 0.7 points above the SFT adapter (95% interval +0.2 to +1.5), which scored 0.8 below the base beside it (-2.9 to +1.2). On 199 fresh items written after training, the entry leads the SFT adapter by 0.7 in one job (+0.1 to +1.5). Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
+With thinking on, the entry writes 37.4 output tokens per reply on the 581-item grounded eval and scores 95.6, against 476.6 tokens and 96.1 for the base model, which ran in an earlier job: a paired bootstrap across the two jobs puts the entry 0.5 points lower (95% interval -2.3 to +1.5). In one job the entry scores 0.7 points above the SFT adapter (+0.2 to +1.5), which scored 0.8 below the base beside it (-2.9 to +1.2). On 199 fresh items written after the SFT training, the entry leads the SFT adapter by 0.7 in one job (+0.1 to +1.5). Scores are means over seeds 0, 1 and 2 on one H200, rounded against the trained models.
 
 | Point | Base / SFT | Tuned |
 |---|---:|---:|
