@@ -1,0 +1,147 @@
+{
+ "rubric": "862f3c05441ece73b9e8e85c16a128b892259891695b6b4c8c063e4423594389",
+ "runs": {
+  "cand/cand": {
+   "judges": {
+    "deepseek-ai/DeepSeek-V4-Pro-0813": {
+     "replies": 429,
+     "judged": 429,
+     "unparsed": 0,
+     "fully_supported": 0.8251748251748252,
+     "sentences": 430,
+     "supported": 0.8255813953488372,
+     "partial": 0.06976744186046512,
+     "unsupported": 0.10465116279069768,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {},
+     "calls": 433,
+     "prompt_tokens": 343727,
+     "completion_tokens": 199539,
+     "reasoning_tokens": 187001,
+     "usd": 1.2439,
+     "by_kind": {
+      "bridge": {
+       "replies": 33,
+       "judged": 33,
+       "unparsed": 0,
+       "fully_supported": 0.42424242424242425,
+       "sentences": 33,
+       "supported": 0.42424242424242425,
+       "partial": 0.30303030303030304,
+       "unsupported": 0.2727272727272727
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.85,
+       "sentences": 40,
+       "supported": 0.85,
+       "partial": 0.05,
+       "unsupported": 0.1
+      },
+      "multi": {
+       "replies": 80,
+       "judged": 80,
+       "unparsed": 0,
+       "fully_supported": 0.7375,
+       "sentences": 81,
+       "supported": 0.7407407407407407,
+       "partial": 0.12345679012345678,
+       "unsupported": 0.13580246913580246
+      },
+      "single": {
+       "replies": 276,
+       "judged": 276,
+       "unparsed": 0,
+       "fully_supported": 0.894927536231884,
+       "sentences": 276,
+       "supported": 0.894927536231884,
+       "partial": 0.028985507246376812,
+       "unsupported": 0.07608695652173914
+      }
+     }
+    },
+    "muse-spark-1.3": {
+     "replies": 429,
+     "judged": 412,
+     "unparsed": 17,
+     "fully_supported": 0.8495145631067961,
+     "sentences": 413,
+     "supported": 0.8498789346246973,
+     "partial": 0.053268765133171914,
+     "unsupported": 0.09685230024213075,
+     "seeds": [
+      0
+     ],
+     "unparsed_reasons": {
+      "no_content": 17
+     },
+     "calls": 457,
+     "prompt_tokens": 331528,
+     "completion_tokens": 753605,
+     "reasoning_tokens": 739872,
+     "usd": 3.6172,
+     "by_kind": {
+      "bridge": {
+       "replies": 33,
+       "judged": 29,
+       "unparsed": 4,
+       "fully_supported": 0.4482758620689655,
+       "sentences": 29,
+       "supported": 0.4482758620689655,
+       "partial": 0.27586206896551724,
+       "unsupported": 0.27586206896551724
+      },
+      "conflict": {
+       "replies": 40,
+       "judged": 40,
+       "unparsed": 0,
+       "fully_supported": 0.85,
+       "sentences": 40,
+       "supported": 0.85,
+       "partial": 0.05,
+       "unsupported": 0.1
+      },
+      "multi": {
+       "replies": 80,
+       "judged": 75,
+       "unparsed": 5,
+       "fully_supported": 0.8133333333333334,
+       "sentences": 76,
+       "supported": 0.8157894736842105,
+       "partial": 0.05263157894736842,
+       "unsupported": 0.13157894736842105
+      },
+      "single": {
+       "replies": 276,
+       "judged": 268,
+       "unparsed": 8,
+       "fully_supported": 0.9029850746268657,
+       "sentences": 268,
+       "supported": 0.9029850746268657,
+       "partial": 0.029850746268656716,
+       "unsupported": 0.06716417910447761
+      }
+     }
+    }
+   },
+   "agreement": [
+    {
+     "judges": [
+      "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "muse-spark-1.3"
+     ],
+     "replies": 412,
+     "fully_supported_agreement": 0.970873786407767,
+     "fully_supported_kappa": 0.8875750409314171,
+     "sentences": 413,
+     "sentence_agreement": 0.9661016949152542,
+     "sentence_kappa": 0.8741949521322889
+    }
+   ]
+  }
+ }
+}

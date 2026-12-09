@@ -7,6 +7,7 @@ import logging
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -16,13 +17,21 @@ GROUNDED = HERE.parent.parent / "grounded"
 BASE = "partner-base-gpt-oss-20b"
 SFT_SAME_JOB = "gptoss-grpo-p2-eval/shipped"
 ENTRY = "gptoss-grpo-p2-eval/cand"
-JUDGE = "deepseek-ai/DeepSeek-V4-Pro-0813"
+# The two attribution judges, each by its folder here, its model name in the verdict records and the runs it rated;
+# both rated the same answers under one rubric.
+JUDGES = {
+    "judge-nebius": ("deepseek-ai/DeepSeek-V4-Pro-0813", ("base", "entry-r2s", "entry-grpo")),
+    "judge-meta": ("muse-spark-1.3", ("base", "entry-grpo")),
+}
 JUDGED_RUNS = {
     "base": (BASE, BASE, "default/gpt-oss-20b"),
     "entry-r2s": ("gptoss-r2s-tuned", "gptoss-r2s-tuned", "tuned/adapter"),
     "entry-grpo": (ENTRY, ENTRY, "cand/cand"),
 }
 CARTHAGE = "hard_eval-0025-q6"
+# The Dec 9 job: the base at medium and high reasoning effort, the eval's other settings unchanged.
+EFFORTS = "gptoss-base-efforts"
+OUTPUT_BUDGET = 4096
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -89,31 +98,177 @@ def examples() -> None:
     show(f"{CARTHAGE}, the entry's answer at seed 0", replies(ENTRY, 0)[CARTHAGE]["answer"])
 
 
+def verdict_records(folder: str, name: str) -> list[dict]:
+    """Every verdict record a judge wrote for one run, unparsed ones included."""
+    path = HERE / f"{folder}/{name}_seed0_{JUDGES[folder][0].replace('/', '_')}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
 def judge() -> None:
-    calls = usd = 0.0
-    for name, (run, reply_run, label) in JUDGED_RUNS.items():
-        report = load(f"judge-nebius/{name}_report.json")["runs"][label]["judges"][JUDGE]
-        calls += report["calls"]
-        usd += report["usd"]
-        cited = {r["item_id"]: bool(r["cited"]) for r in records(run, "0")}
-        answers = replies(reply_run, 0)
-        lines = (HERE / f"judge-nebius/{name}_seed0_{JUDGE.replace('/', '_')}.jsonl").read_text().splitlines()
-        verdicts = [v for v in map(json.loads, lines) if v["verdicts"]]
-        uncited = [v for v in verdicts if not cited[v["id"]]]
-        citing = [v for v in verdicts if cited[v["id"]]]
-        brackets = sum("【" in answers[v["id"]]["answer"] for v in uncited)
-        unsupported = sum(x == "unsupported" for v in verdicts for x in v["verdicts"])
-        in_uncited = sum(x == "unsupported" for v in uncited for x in v["verdicts"])
-        sentences = sum(len(v["verdicts"]) for v in citing)
-        share = 100 * sum(x == "unsupported" for v in citing for x in v["verdicts"]) / sentences
+    for folder, (model, runs) in JUDGES.items():
+        calls = usd = 0.0
+        sent = unverdicted = 0
+        for name in runs:
+            run, reply_run, label = JUDGED_RUNS[name]
+            report = load(f"{folder}/{name}_report.json")["runs"][label]["judges"][model]
+            calls += report["calls"]
+            sent += report["replies"]
+            unverdicted += report["unparsed"]
+            usd += report["usd"]
+            cited = {r["item_id"]: bool(r["cited"]) for r in records(run, "0")}
+            answers = replies(reply_run, 0)
+            every = verdict_records(folder, name)
+            verdicts = [v for v in every if v["verdicts"]]
+            uncited = [v for v in verdicts if not cited[v["id"]]]
+            citing = [v for v in verdicts if cited[v["id"]]]
+            brackets = sum("【" in answers[v["id"]]["answer"] for v in uncited)
+            unsupported = sum(x == "unsupported" for v in verdicts for x in v["verdicts"])
+            in_uncited = sum(x == "unsupported" for v in uncited for x in v["verdicts"])
+            sentences = sum(len(v["verdicts"]) for v in citing)
+            share = 100 * sum(x == "unsupported" for v in citing for x in v["verdicts"]) / sentences
+            overall = 100 * report["unsupported"]
+            entry = name != "base"
+            unparsed = [v for v in every if v["unparsed"]]
+            spent = sum(v["completion_tokens"] == 4000 * v["calls"] for v in unparsed)
+            reasoning = min((v["reasoning_tokens"] / v["completion_tokens"] for v in unparsed), default=None)
+            show(
+                f"judge {model}, {name}",
+                f"{len(verdicts)} of {len(every)} answers judged, {report['sentences']} sentences, "
+                f"{up(overall) if entry else down(overall)}% unsupported ({overall:.4f})",
+                f"{len(uncited)} cite no passage the scorer reads, {brackets} of them in full-width brackets",
+                f"{in_uncited} of its {unsupported} unsupported sentences are in those",
+                f"in answers that cite, {up(share) if name == 'entry-grpo' else down(share)}% unsupported ({share:.4f})",
+                f"{len(unparsed)} without a verdict {dict(Counter(v['unparsed'] for v in unparsed))}, {spent} of "
+                f"them after every call ran to the 4,000-token output budget, reasoning at least {reasoning} of each "
+                "one's completion tokens",
+            )
         show(
-            f"judge, {name}",
-            f"{len(verdicts)} answers judged",
-            f"{len(uncited)} cite no passage the scorer reads, {brackets} of them in full-width brackets",
-            f"{in_uncited} of its {unsupported} unsupported sentences are in those",
-            f"in answers that cite, {up(share) if name == 'entry-grpo' else down(share)}% unsupported ({share:.4f})",
+            f"judge {model}, this entry's {len(runs)} runs",
+            f"{int(calls)} calls",
+            f"{unverdicted} of the {sent} answers sent without a verdict",
+            f"${up(usd, 2):.2f} ({usd:.4f})",
         )
-    show("DeepSeek-V4-Pro on Nebius, this entry's three runs", f"{int(calls)} calls", f"${usd:.2f} ({usd:.4f})")
+
+
+def judge_agreement() -> None:
+    """The two judges on the answers both rated (the same item, seed and answer digest, a verdict from each): the
+    sentences they rate alike, and those one of them calls unsupported and the other does not."""
+    (first, (first_model, _)), (second, (second_model, runs)) = JUDGES.items()
+    totals = Counter()
+    for name in runs:
+        keyed = [
+            {(r["id"], r["seed"], r["answer_sha256"]): r["verdicts"] for r in verdict_records(folder, name)}
+            for folder in (first, second)
+        ]
+        both = [key for key in keyed[0] if keyed[0][key] and keyed[1].get(key)]
+        pairs = [pair for key in both for pair in zip(keyed[0][key], keyed[1][key], strict=True)]
+        counts = Counter(
+            answers=len(both),
+            sentences=len(pairs),
+            same=sum(a == b for a, b in pairs),
+            only_second=sum(b == "unsupported" != a for a, b in pairs),
+            only_first=sum(a == "unsupported" != b for a, b in pairs),
+        )
+        totals.update(counts)
+        reported = load(f"{second}/{name}_both_report.json")["runs"][JUDGED_RUNS[name][2]]["agreement"][0]
+        show(
+            f"judges on the answers both rated, {name}",
+            f"{counts['answers']} answers, {counts['sentences']} sentences, the same verdict on {counts['same']}",
+            f"unsupported by {second_model} alone {counts['only_second']}, by {first_model} alone {counts['only_first']}",
+            f"{name}_both_report.json agrees: {reported['sentences'] == counts['sentences']} "
+            f"(sentence agreement {reported['sentence_agreement']:.4f}, kappa {reported['sentence_kappa']:.4f})",
+        )
+    show(
+        "judges on the answers both rated, both runs",
+        f"{totals['answers']} answers, {totals['sentences']} sentences, the same verdict on {totals['same']}",
+        f"unsupported by {second_model} alone {totals['only_second']}, by {first_model} alone {totals['only_first']}",
+    )
+
+
+def _grounded(scores: list[dict], counted: set[int]) -> float:
+    """One seed's grounded score with the replies at the positions in ``counted`` taken as correct and well formed."""
+    halves = []
+    for answerable in (True, False):
+        kept = [(i, s) for i, s in enumerate(scores) if s["answerable"] is answerable]
+        halves.append(sum((s["correct"] and s["format_ok"]) or i in counted for i, s in kept) / len(kept))
+    return 50 * sum(halves)
+
+
+def efforts() -> None:
+    """The base at low (the headline run), medium and high effort (the Dec 9 job, baselines) beside the entry: the
+    write-up's table, the entry's across-jobs lead over the base at high effort, and where that lead comes from."""
+    sides = {
+        "base low": f"{BASE}/default.summary.json",
+        "base medium": f"{EFFORTS}/medium.summary.json",
+        "base high": f"{EFFORTS}/high.summary.json",
+        "entry low": f"{ENTRY.split('/')[0]}/cand.summary.json",
+    }
+    rows = (
+        ("grounded score", lambda s: s["grounded_score"]["mean"], True, 1),
+        ("grounded score seed std", lambda s: s["grounded_score"]["std"], False, 1),
+        ("content score", lambda s: s["content_score"]["mean"], True, 1),
+        ("format compliance, %", lambda s: 100 * s["format_ok"]["mean"], True, 1),
+        ("abstention items opened with the sentence, %", lambda s: 100 * s["abstain_exact"]["mean"], True, 1),
+        ("answerable items correct, %", lambda s: 100 * s["answerable_correct"]["mean"], True, 1),
+        ("output tokens per reply", lambda s: s["mean_output_tokens"]["mean"], False, 1),
+    )
+    for label, read, higher, digits in rows:
+        cells = []
+        for name, path in sides.items():
+            value = read(load(path)["subsets"]["all"]["summary"])
+            ours = name.startswith("entry")
+            rounded = down(value, digits) if higher == ours else up(value, digits)
+            cells.append(f"{name} {rounded:.{digits}f} ({value:.4f})")
+        show(f"efforts, {label}", *cells)
+    cells = []
+    for name, path in sides.items():
+        run = load(path)["run"]
+        seconds, ours = run["latency"]["mean_seconds"], name.startswith("entry")
+        cells.append(
+            f"{name} {(up if ours else down)(seconds, 2):.2f} s per reply ({seconds:.4f}), "
+            f"{run['truncated_replies']} replies cut at {OUTPUT_BUDGET:,} tokens, effort {run['template_kwargs']}"
+        )
+    show("efforts, latency and cut replies", *cells)
+    high, entry = (load(f"{run}/metrics.json")["items"] for run in (f"{EFFORTS}/high", ENTRY))
+    for name, items in (("base high", high), ("entry low", entry)):
+        scores = [s for seed in items.values() for s in seed]
+        show(
+            f"efforts, {name}, replies correct and well formed",
+            *(
+                f"{sum(s['correct'] and s['format_ok'] for s in scores if s['answerable'] is a)} of "
+                f"{sum(s['answerable'] is a for s in scores)} {'answerable' if a else 'abstention'} replies"
+                for a in (True, False)
+            ),
+        )
+    cut = {
+        seed: {i for i, s in enumerate(scores) if (s["output_tokens"] or 0) >= OUTPUT_BUDGET}
+        for seed, scores in high.items()
+    }
+    bound = sum(_grounded(high[seed], cut[seed]) for seed in high) / len(high)
+    show(
+        "efforts, base high with its cut replies counted correct and well formed",
+        f"{sum(map(len, cut.values()))} replies, grounded at most {up(bound)} ({bound:.4f})",
+    )
+    tokens = [load(path)["subsets"]["all"]["summary"]["mean_output_tokens"]["mean"] for path in sides.values()]
+    show(
+        "efforts, base high's output tokens over the entry's",
+        f"{down(tokens[2] / tokens[3])} ({tokens[2] / tokens[3]:.4f})",
+    )
+    lead = load("bootstrap/bootstrap_gptoss-high_vs_grpo.json")["metrics"]
+    for metric in ("grounded_score", "content_score"):
+        low, top = lead[metric]["difference_ci"]
+        show(
+            f"efforts, bootstrap of the entry over the base at high effort, across jobs, {metric}",
+            f"+{down(lead[metric]['difference'])} ({lead[metric]['difference']:.4f}), 95% interval {down(low)} to "
+            f"{down(top)} ({low:.4f}, {top:.4f})",
+        )
+    meta, digest = load(f"{EFFORTS}/meta.json"), load(f"{EFFORTS}/gpu-dec9-summary.json")
+    usd = digest["billed_usd_through_19:00"]
+    show(
+        "efforts, the Dec 9 Modal job",
+        f"{math.ceil(meta['seconds'])} s ({meta['seconds']})",
+        f"${up(usd, 2):.2f} by Modal's billing report ({usd:.4f})",
+    )
 
 
 def platforms() -> None:
@@ -149,7 +304,17 @@ def revisions() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (score_bounds, same_job, examples, judge, platforms, unshipped_jobs, revisions):
+    for section in (
+        score_bounds,
+        same_job,
+        examples,
+        judge,
+        judge_agreement,
+        efforts,
+        platforms,
+        unshipped_jobs,
+        revisions,
+    ):
         section()
 
 

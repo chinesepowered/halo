@@ -24,6 +24,7 @@ The tuned model scores 89.7 on the 581-item grounded eval against 59.0 for the b
 | Point | Baseline | Tuned |
 |---|---:|---:|
 | Grounded / content score, base | 59.0 / 80.4 | 89.7 / 91.6 |
+| Grounded / output tokens, base at high effort, later job (lead +5.1, +2.8 to +7.5) | 84.6 / 701.4 | 89.7 / 81.1 |
 | Grounded, SFT adapter in the same job | 87.6 | 89.7 |
 | Near-miss / unanswerable correct and well formed, SFT adapter, % | 76.9 / 95.0 | 86.2 / 93.5 |
 | Fresh items (199): grounded, base / SFT adapter in the same job | 62.9 / 87.2 | 91.9 |
@@ -31,7 +32,7 @@ The tuned model scores 89.7 on the 581-item grounded eval against 59.0 for the b
 | General check: math / knowledge, % | 93.2 / 80.9 | 94.0 / 81.1 |
 | General check: instruction following / tool use, % | 68.9 / 97.3 | 75.8 / 97.7 |
 
-Over the SFT adapter in one job the gain is +2.1 (+0.1 to +4.2), a thin lower bound, mostly in trap decisions. Of the 441 replies to the 147 abstention items, answers fall from 42 to 30 and declines in other words from 14 to 0, though 7 unanswerable replies add an uncited sentence, against 1. On the fresh items it is +4.7 (+1.3 to +8.6). A third pass led pass 2 by +1.8 (+0.5 to +3.2) on our eval but trailed it by 1.2 on the fresh items, so it did not ship. No general-check task drops by over 2 paired SEs.
+Over the SFT adapter in one job the gain is +2.1 (+0.1 to +4.2), a thin lower bound, mostly in trap decisions. Of the 441 replies to the 147 abstention items, answers fall from 42 to 30, though 7 unanswerable replies add an uncited sentence, against 1. On the fresh items it is +4.7 (+1.3 to +8.6). A third pass led pass 2 on our eval but trailed it on the fresh items, so it did not ship. No general-check task drops by over 2 paired SEs.
 
 ## How to reproduce
 
@@ -43,7 +44,7 @@ Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hoppe
 
 ## What it builds on
 
-Published datasets, the same entries as `builds_on`: the general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard).
+The general check draws on [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MMLU](https://huggingface.co/datasets/cais/mmlu), [IFEval](https://huggingface.co/datasets/google/IFEval) and [BFCL](https://huggingface.co/datasets/gorilla-llm/Berkeley-Function-Calling-Leaderboard), as `builds_on` lists.
 
 ## Limits
 

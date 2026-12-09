@@ -1,0 +1,122 @@
+{
+ "label": "ft-gpt-oss-efforts",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-a86b0ad1-c5a5-c2fe-0d65-ae19dcaa490f)",
+ "job_seconds": 453.1,
+ "model_revisions": {},
+ "items_sha256": {
+  "eval_items_v2.jsonl": "83c309803d66dd6a1e63781f8c7b612579470e2445e3eca1330c2621cbaa1d43",
+  "fresh_items_dec3-4.jsonl": "5289f9d443b02218c5ebf2d784fead60bff7852fd6678072e2414cb6aca13742",
+  "hard.jsonl": "6eda00ffd3e7ed595f6d7ea1abe93db5bd2ad4f1e342dcf1bd647874444d4daa",
+  "standard.jsonl": "58a25adc19f9cc516ec8c4ce02e0574c4e70785334df83060051334ffadfd18e"
+ },
+ "steps": {
+  "medium": {
+   "role": "baseline",
+   "model": "openai/gpt-oss-20b",
+   "adapter": null,
+   "template_kwargs": {
+    "reasoning_effort": "medium"
+   },
+   "items": [
+    "/workspace/items/eval_items_v2.jsonl"
+   ],
+   "item_count": 581,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 229.8,
+   "load_seconds": 123.61426019599999,
+   "generate_seconds": 63.33472320199999,
+   "truncated_replies": 1,
+   "grounded_score": 76.94755321483431,
+   "grounded_std": 1.8725734161237957,
+   "content_score": 83.23458415624314,
+   "mean_output_tokens": 238.99541021227768,
+   "latency_mean_seconds": 0.5408866883000044,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 0.5408866883000044,
+    "median_seconds": 0.4503979459999954,
+    "mean_output_tokens": 180.4,
+    "output_tokens_per_second": 333.5264185683575
+   },
+   "per_seed_grounded": {
+    "0": 79.10906298003071,
+    "1": 75.81742374369102,
+    "2": 75.91617292078121
+   },
+   "rounded": {
+    "grounded_score": 77.0,
+    "content_score": 83.3,
+    "mean_output_tokens": 238.9,
+    "latency_mean_seconds": 0.54
+   }
+  },
+  "high": {
+   "role": "baseline",
+   "model": "openai/gpt-oss-20b",
+   "adapter": null,
+   "template_kwargs": {
+    "reasoning_effort": "high"
+   },
+   "items": [
+    "/workspace/items/eval_items_v2.jsonl"
+   ],
+   "item_count": 581,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "max_tokens": 4096
+   },
+   "vllm": "0.32.0",
+   "step_seconds": 217.1,
+   "load_seconds": 60.74149281700002,
+   "generate_seconds": 106.371448553,
+   "truncated_replies": 16,
+   "grounded_score": 84.55123985077903,
+   "grounded_std": 0.85630082549892,
+   "content_score": 86.25740618828176,
+   "mean_output_tokens": 701.4624211130235,
+   "latency_mean_seconds": 1.4920822268999985,
+   "latency": {
+    "requests": 20,
+    "mean_seconds": 1.4920822268999985,
+    "median_seconds": 1.2369518724999864,
+    "mean_output_tokens": 502.65,
+    "output_tokens_per_second": 336.87821685559715
+   },
+   "per_seed_grounded": {
+    "0": 84.58415624314242,
+    "1": 83.678955453149,
+    "2": 85.39060785604565
+   },
+   "rounded": {
+    "grounded_score": 84.6,
+    "content_score": 86.3,
+    "mean_output_tokens": 701.4,
+    "latency_mean_seconds": 1.49
+   }
+  }
+ },
+ "bootstrap": {},
+ "app_id": "ap-zuEhCgvUtdoFzOFerpgALt",
+ "app_created_at": "2026-12-09 18:30:50+00:00",
+ "app_stopped_at": "2026-12-09 18:38:41+00:00",
+ "billed_usd_through_19:00": 0.74901455
+}

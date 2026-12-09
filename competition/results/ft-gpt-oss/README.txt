@@ -2,7 +2,8 @@ competition/results/ft-gpt-oss/README.txt
 
 Where each number of competition/submission.yaml comes from. Paths are relative to this folder. Every eval score is
   on eval_items_v2.jsonl (581 items, sha256 83c309803d66dd6a...), the mean over sampling seeds 0, 1 and 2, at low
-  reasoning effort, in vLLM 0.32.0 (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0) on one H200.
+  reasoning effort (but gptoss-base-efforts/, the base at medium and high), in vLLM 0.32.0
+  (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0) on one H200.
 
 Runs: each folder carries its job's label in our runs dataset, as its meta.json does. The entry is GRPO pass 2's folded
   adapter (training run gptoss-grpo-p2), scored as cand in gptoss-grpo-p2-eval/, where the SFT adapter both passes
@@ -10,7 +11,8 @@ Runs: each folder carries its job's label in our runs dataset, as its meta.json 
   (training run gptoss-grpo-p1) is cand in gptoss-grpo-p1-eval/, again beside the SFT adapter as shipped.
   gptoss-r2s-tuned/ is the SFT adapter's own eval run, an earlier job; gptoss-r2-tuned/ is round 2 and gptoss-tuned/
   round 1. In file names grpo is the entry, grpo-p1 pass 1, r2s the SFT adapter (r2s-samejob in the entry's job,
-  r2s-p1job in pass 1's), plainbase the base without an adapter and basezero the control.
+  r2s-p1job in pass 1's), plainbase the base without an adapter, basezero the control and high the base at
+  high reasoning effort.
 
 Scorer: every grounded number is the runs' saved replies rescored on CPU with competition/grounded at 5713b61, whose
   scorer counts an abstention as well formed only when its optional second sentence cites a passage the documents
@@ -78,7 +80,9 @@ Folders
   the SFT adapter's own run, the base and the control; the _vs_grpo-p1 files set pass 1 against the SFT adapter in
   pass 1's job, the SFT adapter's own run and the base; the _vs_r2s files set the SFT adapter against the base, the
   control and round 2. bootstrap_gptoss-basezero_vs_grpo.json was run for this staging, on the control's replies in
-  our runs dataset and the entry's.
+  our runs dataset and the entry's. bootstrap_gptoss-high_vs_grpo.json sets the entry against the base at high
+  reasoning effort, whose replies come from a later job (gptoss-base-efforts/), so its interval spans two jobs; its
+  path fields name the staged copies.
 - rows/: up to 20 rows of each kind, verbatim and drawn with seed 0, from the SFT adapter's 2,425 rows the dataset
   publishes as gpt-oss_sft, with an index of each row's line in the full file, its item id and kind; the samplers'
   reports of the SFT rounds' rollouts (rollouts_round1.jsonl, rollouts_round2.jsonl) and of the GRPO passes'
@@ -93,6 +97,34 @@ Folders
   (judge_attribution.py): per run its verdicts, log and report. entry-grpo is the entry, entry-r2s the SFT adapter's
   own run and base the base. The entry's pass wrote its token ledger beside its verdicts and the earlier passes to a
   shared ledger; neither is staged.
+- judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3),
+  run on Dec 9 with the same judge_attribution.py and rubric (digest 862f3c05...) over the same seed-0 answers of
+  the base and the entry (base, entry-grpo): per run its verdicts (<run>_seed0_muse-spark-1.3.jsonl), log, report
+  and token ledger (<run>_ledger.jsonl, one line per call, summing to the report's calls and tokens). Each verdict
+  record names the same item, seed and answer sha256 as judge-nebius/'s record of that answer. The judge ran at the
+  script's defaults, a 4,000-token output budget per call and a second call after an unusable reply, and its USD is
+  an estimate at --price-in 1.25 and --price-out 4.25 per million prompt and completion tokens. The entry's pass
+  ran in two parts: the first sent 97 answers, and the second, which sends only the answers without a record, the
+  other 332. entry-grpo.log is the second part's log; the ledger and the verdicts hold both parts' calls.
+  <run>_both_report.json is judge_attribution.py report over both judges' verdict files for the run: each judge's
+  shares and their agreement on the answers both rated, Cohen's kappa included.
+- gptoss-base-efforts/: the base without an adapter at medium and at high reasoning effort, the eval's other flags
+  unchanged, in one Modal job on one H200 on Dec 9 (job ft-gpt-oss-efforts, which is not in our runs dataset; its
+  files are the ones staged here): run_eval.sh --model openai/gpt-oss-20b --latency-probe 20 --template-kwargs
+  reasoning_effort=<medium or high> --items eval_items_v2.jsonl. The template writes that level into the system
+  message's "Reasoning:" line, where the eval pins low; medium is the level it writes when none is set. Staged: each
+  step's eval log (<step>.log), eval_report.py report and summary and its metrics.json (<step>/), the high step's
+  replies at seeds 0-2 (high/replies_seed<N>.jsonl; the medium step's, 3.9 MB, are not staged, and its metrics.json
+  holds every reply's scores), the job's meta.json (step seconds, GPU, image, the items files' sha256) and plan.json,
+  its steps. eval_report.py rerun on CPU over both steps' replies reproduced both summaries and reports byte for byte.
+  gpu_dec9_eval.py is the small Modal runner the job ran: it mounts this branch's competition/grounded and
+  jinja-templates, as at commit ed2bbbbf and unchanged since (the job's meta.json names no code tree, and the copy it
+  mounted, which equals git archive ed2bbbbf of those two folders, is not staged), and the items files, and runs
+  plan.json's run_eval.sh and eval_report.py steps in order in public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 on
+  one H200. From 4b1168c, the code of the entry's eval job, to ed2bbbbf, competition/grounded changes only recipes,
+  tests, the README, hf_runs.py and published.py's dataset name, so the base and the entry ran the same eval code.
+  gpu-dec9-summary.json is summarize.py's digest of the job, with the Modal app's id, its start and stop times and its
+  cost in Modal's billing report for 18:00 to 19:00 UTC, fetched at 19:07 UTC, added.
 - fresh/: the fresh-items check, 199 items written after the SFT adapter's training and before the GRPO passes, from
   39 pages of Dec 3-4, 2026 (sha256 5289f9d443b02218...; the dataset publishes the file as
   fresh/fresh_items_dec3-4.jsonl, config fresh_eval). Two Modal jobs on one H200 answered them with the headline
@@ -583,7 +615,8 @@ Numbers in notes and elsewhere with a staged source
 - the eval's engine and sampling: vLLM 0.32.0, temperature 1.0, top_p 1.0, top_k 0, max_tokens 4096 =
   <run>/metrics.json run.vllm and run.sampling; max_model_len 16,384 = gptoss-grpo-p2-eval/{cand,shipped}.log,
   vLLM's non-default args, eval.py's --max-model-len default
-- replies at the 4,096-token cap: 0 of 1,743 in every run here = run.truncated_replies of each metrics.json
+- replies at the 4,096-token cap: 0 of 1,743 in every run here at low effort = run.truncated_replies of each
+  metrics.json; at medium and high effort the base's reach it in 1 and 16 of 1,743 (gptoss-base-efforts/)
 - 434 answerable and 147 abstention items = gptoss-grpo-p2-eval/cand/metrics.json, items at seed 0, answerable
 - the 441 replies to the 147 abstention items over seeds 0-2, from <run>/metrics.json items.<seed> with answerable
   false: replies that open with the abstention sentence (abstained true): the base 344, the SFT adapter's own run
@@ -718,6 +751,28 @@ Numbers in notes and elsewhere with a staged source
   fresh/set/fresh_items.report.json selected, final; 199 run in the second = fresh/job-grpo/cand/metrics.json
   run.item_count; no overlap = fresh/overlap_check.json, every count 0 (shared_doc_ids, shared_urls,
   near_duplicates, same_story_pairs, repeated_questions, similar_questions)
+- the base at medium and high reasoning effort, Dec 9 job (baselines, rounded up for scores and down for tokens and
+  seconds): grounded 77.0 (76.9476) and 84.6 (84.5512), output tokens per reply 238.9 (238.9954) and 701.4 (701.4624),
+  seconds per reply 0.54 (0.5409) and 1.49 (1.4921), replies cut at 4,096 tokens 1 and 16 of 1,743 =
+  gptoss-base-efforts/{medium,high}.summary.json subsets.all.summary.grounded_score.mean,
+  mean_output_tokens.mean, run.latency.mean_seconds and run.truncated_replies
+- bootstrap, the entry at low effort against the base at high effort, across the two jobs: grounded score +5.1, 95%
+  interval 2.8 to 7.5 = bootstrap/bootstrap_gptoss-high_vs_grpo.json metrics.grounded_score.difference and
+  difference_ci = 5.1624, [2.8171, 7.5061], each rounded down; content score +5.3, 3.2 to 7.4 = metrics.content_score
+  = 5.3489, [3.2718, 7.4097], each rounded down
+- the Dec 9 job: 454 s (up; 453.1) = gptoss-base-efforts/meta.json seconds; $0.75 (up; 0.7490) =
+  gptoss-base-efforts/gpu-dec9-summary.json billed_usd_through_19:00
+- attribution judge, Muse Spark 1.3 on Meta's API: 9.7% of the entry's 413 judged sentences unsupported (up;
+  9.6852) and 18.5% of the base's 414 (down; 18.5990) = judge-meta/{entry-grpo,base}_report.json
+  runs.<run>.judges.muse-spark-1.3 (unsupported, sentences); 412 of the entry's 429 answers judged and 410 of the
+  base's 430, the other 17 and 20 unparsed (the entry's 17 and 19 of the base's no_content, one of the base's no_json)
+  = the same reports (replies, judged, unparsed, unparsed_reasons); 923 calls, $7.56 estimated (up; 7.5518) = calls
+  and usd summed over the two reports, at --price-in 1.25 and --price-out 4.25, which with each ledger's prompt and
+  completion tokens give its report's usd
+- agreement of the two judges on the answers both rated: sentence agreement 0.9734 (base) and 0.9661 (entry), Cohen's
+  kappa 0.9258 and 0.8742 = judge-meta/{base,entry-grpo}_both_report.json runs.<run>.agreement
+- DeepSeek-V4-Pro's three runs, $3.87 in all (up; 3.8604) = usd summed over judge-nebius/{base,entry-r2s,
+  entry-grpo}_report.json
 
 GRPO passes 3 and 3b, which did not ship (grpo-attempt/; ablations set against pass 2, rounded as above):
 - pass 3 on top of pass 2, with pass 2's recipe: grpo-attempt/train/gptoss-grpo-p3/recipe.yaml holds every key and value
@@ -820,3 +875,32 @@ Counts the write-up derives (python3 competition/results/ft-gpt-oss/writeup_coun
   and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
 - the GRPO passes that did not ship: their 9 staged jobs took 6,468 s = the seconds of every meta.json under
   grpo-attempt/, summed
+- the base at low (the headline run), medium and high effort beside the entry at low effort, each base rounded as a
+  baseline and the entry as the entry = partner-base-gpt-oss-20b/default.summary.json,
+  gptoss-base-efforts/{medium,high}.summary.json and gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary:
+  grounded score seed std 1.9, 1.8, 0.8 and 0.9 (grounded_score.std; 1.9568, 1.8726, 0.8563, 0.8201); content score
+  80.4, 83.3, 86.3 and 91.6 (80.3233, 83.2346, 86.2574, 91.6063); format compliance 77.7, 86.7, 94.0 and 97.9
+  (format_ok x 100; 77.6248, 86.6322, 93.9185, 97.9920); abstention items opened with the sentence 78.1, 83.7, 85.1
+  and 93.1 (abstain_exact x 100; 78.0045, 83.6735, 85.0340, 93.1973); answerable items correct 82.7, 82.8, 87.5 and
+  90.0 (answerable_correct x 100; 82.6421, 82.7957, 87.4808, 90.0154)
+- where the entry's lead over the base at high effort sits: of the 441 replies to the 147 abstention items, 396
+  correct and well formed for the entry against 363, and of the 1,302 answerable replies 1,167 against 1,130 =
+  gptoss-grpo-p2-eval/cand/metrics.json and gptoss-base-efforts/high/metrics.json items.<seed>, correct and
+  format_ok, counted over seeds 0-2
+- the base at high effort writes 8.6 times the entry's output tokens (down; 701.4624 / 81.0671 = 8.6529); its 16
+  replies cut at 4,096 tokens (output_tokens 4,096 in gptoss-base-efforts/high/metrics.json: 9 bridge, 3 near-miss, 2
+  single, 1 multi and 1 unanswerable, none answered) put its grounded score at most at 85.5 (up; 85.4656) when each
+  is counted correct and well formed, every seed rescored that way
+- the second judge, Muse Spark 1.3, the same way as the first: the base's 40 judged answers that cite no passage the
+  scorer reads, all in full-width brackets, hold 40 of its 77 unsupported sentences; in answers that cite a passage,
+  10.0% of the base's sentences are unsupported (down; 10.0000) and 9.3% of the entry's (up; 9.2457) =
+  judge-meta/<run>_seed0_muse-spark-1.3.jsonl joined as the first judge's are; every answer it left without a verdict,
+  20 of the base's and 17 of the entry's (37 of the 859 sent), took two calls that each ran to the 4,000-token output
+  budget, reasoning taking at least 99.7% of each one's completion tokens = the unparsed records' calls 2,
+  completion_tokens 8,000 and reasoning_tokens
+- the two judges on the answers both rated (the same item, seed and answer sha256, a verdict from each): 410 of the
+  base's answers with 414 sentences, the same verdict on 403, and 412 of the entry's with 413 sentences, the same
+  verdict on 399: 822 answers, 827 sentences and 802 alike; Muse Spark alone calls 5 sentences unsupported, 3 of the
+  base's and 2 of the entry's, and DeepSeek-V4-Pro alone 2, one on each side = the verdicts of
+  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl and judge-meta/<run>_seed0_muse-spark-1.3.jsonl,
+  paired sentence by sentence; judge-meta/<run>_both_report.json agreement.sentences counts the same sentences

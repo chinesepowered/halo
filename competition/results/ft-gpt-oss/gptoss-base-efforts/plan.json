@@ -1,0 +1,73 @@
+{
+ "label": "ft-gpt-oss-efforts",
+ "timeout_seconds": 1620,
+ "record_models": [],
+ "steps": [
+  {
+   "name": "medium",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "openai/gpt-oss-20b",
+    "--latency-probe",
+    "20",
+    "--template-kwargs",
+    "reasoning_effort=medium",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/medium"
+   ],
+   "env": {}
+  },
+  {
+   "name": "medium.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/medium/gpt-oss-20b",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/medium.summary.json"
+   ],
+   "continue_on_error": true
+  },
+  {
+   "name": "high",
+   "command": [
+    "bash",
+    "competition/grounded/run_eval.sh",
+    "--model",
+    "openai/gpt-oss-20b",
+    "--latency-probe",
+    "20",
+    "--template-kwargs",
+    "reasoning_effort=high",
+    "--items",
+    "/workspace/items/eval_items_v2.jsonl",
+    "--out",
+    "{out}/high"
+   ],
+   "env": {}
+  },
+  {
+   "name": "high.report",
+   "command": [
+    "python3",
+    "competition/grounded/eval_report.py",
+    "--run",
+    "{out}/high/gpt-oss-20b",
+    "--items",
+    "standard=/workspace/items/standard.jsonl",
+    "hard=/workspace/items/hard.jsonl",
+    "--json",
+    "{out}/high.summary.json"
+   ],
+   "continue_on_error": true
+  }
+ ]
+}
