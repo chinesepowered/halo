@@ -192,7 +192,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: for GRPO pass 1c, the shipped adapter, its sampling, training, eval, fresh-items eval and general check, and the two earlier passes that collapsed (about $12.93 for the round); a later pass 2 that did not ship, not in that figure; the SFT adapter's fresh-items job beside the base, round 2 of self-distillation (an ablation) and the retrain check of the whole training command; each on one H200. Baseten Model APIs: GLM-5.3 as the teacher that wrote every question, gold answer, variant and reference reply (10.8M tokens). Firecrawl: search and scrape of every document in the data (431 training and 94 eval pages, 1,968 credits) and of the fresh items' pages (349 credits). Nebius Token Factory: GLM-5.3 wrote the fresh items ($1.06 for all seven entries), and DeepSeek-V4-Pro judged attribution on the base's and the SFT adapter's answers ($2.67) and on the shipped adapter's ($1.37)."
-  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-ftmistral/"           # where to look at what you built, for example a demo
+  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-ftmistral/index.html"           # where to look at what you built, for example a demo
   video: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-ftmistral/demo-ftmistral.mp4"
 
 # ------------------------------------------------------------------------------------------------------------
