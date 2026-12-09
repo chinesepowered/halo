@@ -1,0 +1,94 @@
+{
+ "items": 581,
+ "bundles": 165,
+ "draws": 10000,
+ "seed": 0,
+ "confidence": 0.95,
+ "base_seeds": [
+  0,
+  1,
+  2
+ ],
+ "ours_seeds": [
+  0,
+  1,
+  2
+ ],
+ "metrics": {
+  "grounded_score": {
+   "base": 94.92538951064297,
+   "ours": 95.3898763806598,
+   "difference": 0.4644868700168274,
+   "difference_ci": [
+    -0.3212559847450961,
+    1.2478027934227898
+   ],
+   "base_ci": [
+    93.21222333402405,
+    96.43127257676099
+   ],
+   "ours_ci": [
+    93.8152783064203,
+    96.7794793978363
+   ],
+   "draws": 10000
+  },
+  "content_score": {
+   "base": 95.04059688391486,
+   "ours": 95.80864603906078,
+   "difference": 0.768049155145917,
+   "difference_ci": [
+    0.0593570606992724,
+    1.4782385048451248
+   ],
+   "base_ci": [
+    93.33722529935783,
+    96.53840291738885
+   ],
+   "ours_ci": [
+    94.25144780508946,
+    97.1694140752797
+   ],
+   "draws": 10000
+  },
+  "citation_precision": {
+   "base": 0.9468766001024065,
+   "ours": 0.9395801331285202,
+   "difference": -0.007296466973886306,
+   "difference_ci": [
+    -0.01625366373567794,
+    0.0015541835213966212
+   ],
+   "base_ci": [
+    0.9319194554032852,
+    0.9607463448132463
+   ],
+   "ours_ci": [
+    0.9238964084233316,
+    0.9538713497631469
+   ],
+   "draws": 10000
+  },
+  "mean_output_tokens": {
+   "base": 39.46643717728055,
+   "ours": 41.26448651749857,
+   "difference": 1.7980493402180215,
+   "difference_ci": [
+    1.3448389734117696,
+    2.256249248816133
+   ],
+   "base_ci": [
+    38.546503727880804,
+    40.40343434343435
+   ],
+   "ours_ci": [
+    40.304276304374895,
+    42.249607655845224
+   ],
+   "draws": 10000
+  }
+ },
+ "items_file": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/ftmeta/data/eval_items_v2.jsonl",
+ "base_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/nemotron-grpo/runs/nemotron-grpo-p1b-eval/shipped/shipped",
+ "ours_run": "/tmp/claude-0/-home-user/d6c69a98-7284-5799-802f-b60637a61aa2/scratchpad/nemotron-grpo/runs/nemotron-grpo-p1b-eval/cand/cand"
+}

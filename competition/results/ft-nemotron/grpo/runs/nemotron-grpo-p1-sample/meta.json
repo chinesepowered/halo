@@ -1,0 +1,14 @@
+{
+ "label": "nemotron-grpo-p1-sample",
+ "tree": "trees/grounded-6200fcb31da3687a.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-2c14d71d-106e-7ccc-8154-8f4e515aaa5a)",
+ "steps": [
+  {
+   "name": "sample",
+   "exit_code": 0,
+   "seconds": 1426
+  }
+ ],
+ "seconds": 1432,
+ "failed": false
+}

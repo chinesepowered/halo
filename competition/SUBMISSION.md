@@ -15,13 +15,13 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We trained one LoRA adapter on nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 with Halo's SFT trainer, on one H200. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The recipe, `sft-nemotron-3.5-lightning-grounded-lora.yaml`, trains two epochs on 4,184 rows: 3,016 reference replies by GLM-5.3 and 1,168 replay rows, the base model's own thinking-off replies to general prompts. The reference replies alone cut MMLU by more than two paired standard errors; the replay rows removed that drop, and the second epoch restored the abstentions that one epoch missed.
+We trained one LoRA adapter on nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 with Halo's SFT trainer, on one H200. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The recipe, `sft-nemotron-3.5-lightning-grounded-lora.yaml`, trains two epochs on 4,184 rows: 3,016 reference replies by GLM-5.3 and 1,168 replay rows, the base model's own thinking-off replies to general prompts. The reference replies alone cut MMLU by more than two paired standard errors; the replay rows removed that drop, and the second epoch restored the abstentions that one epoch missed. Two offline GRPO passes on top of the entry, run on Modal, did not ship; the second led the entry by 0.5 points, 95% interval -0.4 to 1.4.
 
 ## Result
 
-The tuned model scores 94.6 on the 581-item grounded eval against 11.4 for the base model with thinking off, the setting the eval pins. With thinking on, the base scores 75.8 and writes 1,029 output tokens per reply, against 39.4 for the tuned model: a lead of 18.8 points, 95% interval 15.4 to 22.3. All are means over seeds 0, 1 and 2 on one H200, rounded against the tuned model. On 199 fresh items from pages of Dec 3-4 both leads hold: 80.6 over thinking off (76.3 to 84.7) and 18.0 over thinking on (12.8 to 23.5).
+With thinking off, the tuned model scores 94.6 on the 581-item grounded eval against 75.8 for the base with thinking on, a lead of 18.8 points (95% interval 15.4 to 22.3), and writes 39.4 output tokens per reply against 1,029. With thinking off, the setting the eval pins, the base scores 11.4. All are means over seeds 0, 1 and 2 on one H200, rounded against the tuned model. On 199 fresh items from pages of Dec 3-4 both leads hold: 18.0 over thinking on (12.8 to 23.5) and 80.6 over thinking off (76.3 to 84.7).
 
-| Point | Base | Tuned |
+| Point | Base, thinking off | Tuned |
 |---|---:|---:|
 | Content score | 16.7 | 94.8 |
 | Exact abstention, % | 21.8 | 96.3 |
@@ -48,7 +48,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-Spreads cover three sampling seeds of one adapter. We chose the second epoch after seeing the first one's score on this eval. The tuned model runs with thinking off only, and the general check uses one neutral system prompt. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
+Spreads cover three sampling seeds of one adapter. We chose the second epoch after seeing the first one's score on this eval; the fresh items came after that choice. The tuned model runs with thinking off only, and the general check uses one neutral system prompt. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
 
 ## Acknowledgment
 

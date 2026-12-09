@@ -21,11 +21,14 @@ Rounding (AGENTS.md: never round a result in the participant's favour): the tune
 
 Folders
 - partner-base-nemotron/: the base with thinking off, the headline baseline: report, summary, eval.py metrics.json,
-  meta.json (step seconds).
-- partner-base-nemotron-think/: the base with thinking on, same layout.
+  meta.json (step seconds), and the job's saved replies, replies_seed0.jsonl to replies_seed2.jsonl.
+- partner-base-nemotron-think/: the base with thinking on, same layout without the replies. job/on.summary.json is
+  the job's own summary, scored before 5713b61.
 - nemotron-tuned/: first run, teacher rows only, one epoch (ablation).
 - nemotron-tuned-replay/: teacher and replay rows, one epoch (ablation).
-- nemotron-tuned-replay-2ep/: the entry: the same rows, two epochs.
+- nemotron-tuned-replay-2ep/: the entry: the same rows, two epochs, with the job's saved replies (replies_seed0.jsonl
+  to replies_seed2.jsonl).
+- grpo/: two offline GRPO passes on top of the entry, which did not ship (section "GRPO round" below).
 - nemotron-general/, nemotron-general-replay/, nemotron-general-replay-2ep/: general check of each run: base and
   tuned metrics.json from one job and general_check.py compare's output.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
@@ -260,12 +263,23 @@ Numbers in notes and elsewhere with a staged source
   fresh/set/fresh_items.report.json selected, final; no overlap = fresh/overlap_check.json, every count 0
   (shared_doc_ids, shared_urls, near_duplicates, same_story_pairs, repeated_questions, similar_questions)
 
-Not staged: job counts, minutes and dollars (HF Jobs listing), replay row counts and the zero-adapter check come
-  from the team's run records and the dataset's report files, not staged here. The keyword check on the first
-  sentence of the 441 replies to the 147 abstention items (the base: 96 with the sentence, 118 declining in its own
-  words, 214 in all, 227 answering; the entry: 425 with the sentence, 1 declining in other words, 426 in all, 15
-  answering) reads the runs' replies, which are not staged here; the 96 and the 425 are the replies to those items
-  that metrics.json marks abstained.
+Not staged: the HuggingFace Jobs counts, minutes and dollars (its job listing), replay row counts and the
+  zero-adapter check come from the team's run records and the dataset's report files, not staged here.
+
+GRPO round (Dec 4, after the fresh items: two offline GRPO passes on top of the entry, on Modal; neither shipped)
+- grpo/modal_billing.json: the round's ten jobs in Modal's billing report for Dec 4 (modal billing report --for today
+  --json), each with its run label, what it ran and its cost, $13.91 in all. They are the two samplings, a smoke
+  test, a first launch of pass 1 stopped before any checkpoint when the runs dataset's storage filled
+  (nemotron-grpo-p1), pass 1 (nemotron-grpo-p1b), pass 2 on top of it (nemotron-grpo-p2), each pass's eval beside the
+  shipped adapter in one job, and pass 2's general check and fresh-items job. grpo/runs/<label>/meta.json holds each
+  job's steps and seconds. The round's recipe, offline-grpo-nemotron-3.5-lightning-grounded.yaml, is not on this
+  branch.
+- grpo/bootstrap/: paired_bootstrap.py, 10,000 draws, seed 0, seeds 0-2 per side; base is the shipped adapter and ours
+  the pass, scored in the same job. p1b_vs_shipped-samejob.json: pass 1 minus the entry +0.4645, 95% interval
+  [-0.3213, 1.2478]; p2_vs_shipped-samejob.json: pass 2 minus the entry +0.4663, [-0.4482, 1.3995]; on the 199 fresh
+  items, p2_vs_fresh-shipped-samejob.json: +1.5488, [-0.1671, 3.3810]. These are leads over the entry, so the
+  write-up and the manifest round them and their bounds up: +0.5 (-0.3 to 1.3), +0.5 (-0.4 to 1.4) and +1.6 (-0.1 to
+  3.4). A pass ships only when the lower bound on the eval is above zero, and neither's is.
 
 Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - retrain/train_meta.json: finetune.command as committed on Dec 7, from a clean checkout of this branch on one H200 on
@@ -320,3 +334,20 @@ Counts the write-up derives (python3 competition/results/ft-nemotron/writeup_cou
   retrain/eval_meta.json seconds
 - GLM-5.3 on Nebius wrote the fresh items in 98 calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with
   service nebius, prompt and completion tokens summed
+- the keyword check on the 441 replies to the 147 abstention items: a reply that metrics.json does not mark abstained
+  declines in its own words when its first sentence, up to the first . ! or ?, matches writeup_counts.py's DECLINE
+  pattern, and answers otherwise. The thinking-off base: 96 open with the sentence, 118 decline in their own words,
+  214 decline in any wording, 227 answer; the entry: 425, 1, 426 and 15 = <run>/replies_seed<N>.jsonl joined by item
+  id and seed to <run>/metrics.json items
+- the thinking-on base's 38 replies cut at 4,096 tokens counted correct and well formed: grounded score 78.9 at most
+  (78.8914, up) = partner-base-nemotron-think/metrics.json items whose output_tokens equal the run's max_tokens, each
+  seed's two halves taken as scoring.summarize takes them, then the mean over seeds
+- the thinking-on base's content score with its replies to abstention items counted as declines: 88.2 (88.1976, up)
+  when the 4 that give the sentence later and the 39 that cite nothing count, 92.2 (92.1659, up) when all 78 that do
+  not open with it count, against the tuned model's 94.8 = the same records (abstained_anywhere, cited), as above
+- the scorer before 5713b61: grounded score 80.3 for the thinking-on base (80.2044, up) =
+  partner-base-nemotron-think/job/on.summary.json subsets.all.summary.grounded_score.mean, and 94.6 for the entry
+  (94.6163, down), whose job's own summary is nemotron-tuned-replay-2ep/tuned.summary.json unchanged
+- Modal, one H200 a job: the GRPO round's 10 jobs took 7,662 s and $13.91, and with the fresh-items job and the
+  retrain check's two jobs Modal ran 13 jobs in 12,865 s, about 3.6 hours = grpo/runs/<label>/meta.json seconds,
+  grpo/modal_billing.json cost, fresh/job/meta.json and retrain/{train,eval}_meta.json seconds

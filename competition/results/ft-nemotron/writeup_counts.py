@@ -6,6 +6,7 @@ python3 competition/results/ft-nemotron/writeup_counts.py"""
 import json
 import logging
 import math
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -24,6 +25,19 @@ JUDGED_RUNS = {
     "base-think-on": (BASE_ON, "on/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"),
     "entry": (TUNED, "tuned/adapter"),
 }
+# The keyword check: a reply's first sentence, up to its first . ! or ?, declines when it matches DECLINE.
+FIRST_SENTENCE = re.compile(r"^(.*?[.!?])(\s|$)", re.S)
+DECLINE = re.compile(
+    r"\b(do(es)? not|don't|doesn't|not (explicitly )?(state|specif|mention|provide|include|contain|give|say|list|"
+    r"indicate|answer)|no (information|mention|specific|details?|data)|cannot|unable to|not available|isn't|is not)\b",
+    re.I,
+)
+GRPO_LEADS = {
+    "pass 1": "grpo/bootstrap/p1b_vs_shipped-samejob.json",
+    "pass 2": "grpo/bootstrap/p2_vs_shipped-samejob.json",
+    "pass 2, fresh items": "grpo/bootstrap/p2_vs_fresh-shipped-samejob.json",
+}
+OTHER_MODAL_JOBS = ("fresh/job/meta.json", "retrain/train_meta.json", "retrain/eval_meta.json")
 
 
 def _snap(scaled: float, tolerance: float) -> float:
@@ -298,9 +312,119 @@ def platforms() -> None:
     show("Nebius, GLM-5.3 writing the fresh items", f"{calls} calls", f"{tokens} tokens")
 
 
+def answers(run: str) -> dict[tuple[str, str], str]:
+    """Each saved reply's answer in a run's replies_seed<N>.jsonl, by item id and seed."""
+    found = {}
+    for path in sorted((HERE / run).glob("replies_seed*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            reply = json.loads(line)
+            found[(reply["id"], str(reply["seed"]))] = reply["answer"] or ""
+    return found
+
+
+def keyword_check() -> None:
+    for run in (BASE_OFF, TUNED):
+        replies = answers(run)
+        kinds = Counter()
+        for seed, scores in load(f"{run}/metrics.json")["items"].items():
+            for record in scores:
+                if record["answerable"]:
+                    continue
+                if record["abstained"]:
+                    kinds["opening with the sentence"] += 1
+                    continue
+                answer = replies[(record["item_id"], seed)].strip()
+                first = FIRST_SENTENCE.match(answer)
+                declines = DECLINE.search(first.group(1) if first else answer)
+                kinds["declining in its own words" if declines else "answering"] += 1
+        show(
+            f"{run}, keyword check on its {sum(kinds.values())} replies to abstention items",
+            f"{kinds['opening with the sentence'] + kinds['declining in its own words']} declining in any wording",
+            *(f"{n} {kind}" for kind, n in kinds.items()),
+        )
+
+
+def _score(run: str, counted, *, well_formed: bool = True) -> float:
+    """A run's grounded score, or its content score without ``well_formed``, with every reply ``counted`` picks scored
+    right: each seed's two halves as scoring.summarize takes them, then the mean over seeds."""
+    per_seed = []
+    for scores in load(f"{run}/metrics.json")["items"].values():
+        shares = []
+        for answerable in (True, False):
+            rows = [r for r in scores if r["answerable"] == answerable]
+            right = [counted(r) or (r["correct"] and (r["format_ok"] or not well_formed)) for r in rows]
+            shares.append(sum(right) / len(rows))
+        per_seed.append(50 * sum(shares))
+    return statistics.fmean(per_seed)
+
+
+def bounds() -> None:
+    limit = load(f"{BASE_ON}/on.summary.json")["run"]["sampling"]["max_tokens"]
+    as_scored, capped = _score(BASE_ON, lambda r: False), _score(BASE_ON, lambda r: r["output_tokens"] >= limit)
+    show(
+        f"thinking-on base, its replies cut at {limit} tokens counted correct and well formed",
+        f"{sum(r['output_tokens'] >= limit for r in records(BASE_ON))} replies",
+        f"grounded {up(as_scored)} ({as_scored:.4f}), at most {up(capped)} ({capped:.4f})",
+    )
+    content = _score(BASE_ON, lambda r: False, well_formed=False)
+    later_or_uncited = _score(
+        BASE_ON, lambda r: not r["answerable"] and (r["abstained_anywhere"] or not r["cited"]), well_formed=False
+    )
+    every = _score(BASE_ON, lambda r: not r["answerable"], well_formed=False)
+    show(
+        "thinking-on base's content score, its replies to abstention items counted as declines",
+        f"none {up(content)} ({content:.4f})",
+        f"those giving the sentence later or citing nothing {up(later_or_uncited)} ({later_or_uncited:.4f})",
+        f"all {up(every)} ({every:.4f})",
+        f"the tuned model's content score {down(mean(summary(f'{TUNED}/tuned.summary.json'), 'content_score'))}",
+    )
+
+
+def earlier_rule() -> None:
+    job = mean(summary(f"{BASE_ON}/job/on.summary.json"), "grounded_score")
+    entry = mean(summary(f"{TUNED}/tuned.summary.json"), "grounded_score")
+    show(
+        "grounded score under the scorer before 5713b61, as the jobs' own summaries hold it",
+        f"thinking-on base {up(job)} ({job:.4f})",
+        f"tuned {down(entry)} ({entry:.4f})",
+    )
+
+
+def grpo_round() -> None:
+    for name, path in GRPO_LEADS.items():
+        score = load(path)["metrics"]["grounded_score"]
+        low, high = score["difference_ci"]
+        show(
+            f"GRPO {name} minus the entry in one job, rounded up",
+            f"{up(score['difference']):+.1f} ({up(low):.1f} to {up(high):.1f})",
+            f"{score['ours']:.4f} against {score['base']:.4f}",
+        )
+    apps = load("grpo/modal_billing.json")["apps"]
+    seconds = sum(load(f"grpo/runs/{app['label']}/meta.json")["seconds"] for app in apps)
+    other = sum(load(path)["seconds"] for path in OTHER_MODAL_JOBS)
+    show(
+        "Modal, one H200 a job",
+        f"the GRPO round {len(apps)} jobs, {seconds} s, ${sum(float(app['cost']) for app in apps):.2f}",
+        f"with the fresh-items job and the retrain check {len(apps) + len(OTHER_MODAL_JOBS)} jobs, {seconds + other} s",
+        f"{(seconds + other) / 3600:.2f} hours",
+    )
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (composition, eval_counts, eval_shares, judge, fresh, general, platforms):
+    for section in (
+        composition,
+        eval_counts,
+        eval_shares,
+        keyword_check,
+        bounds,
+        earlier_rule,
+        judge,
+        fresh,
+        general,
+        platforms,
+        grpo_round,
+    ):
         section()
 
 

@@ -1,0 +1,29 @@
+{
+ "label": "nemotron-grpo-p2-eval",
+ "tree": "trees/grounded-d372c6de88e58aa3.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-13a48b32-17b0-c9f1-533a-dd0cb4160156)",
+ "steps": [
+  {
+   "name": "cand",
+   "exit_code": 0,
+   "seconds": 345
+  },
+  {
+   "name": "cand.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "shipped",
+   "exit_code": 0,
+   "seconds": 317
+  },
+  {
+   "name": "shipped.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 670,
+ "failed": false
+}

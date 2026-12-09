@@ -1,0 +1,95 @@
+{
+ "source": "modal billing report --for today --json, Dec 4 2026, the rows of this round's ten apps",
+ "apps": [
+  {
+   "label": "nemotron-grpo-p1-sample",
+   "app_id": "ap-z7nXbIfPfeDB74hjWOwwoh",
+   "started_utc": "16:50",
+   "what": "shipped adapter (nemotron-sft-replay-2ep), 8 x 2,694 train items, seed 2, max 1500",
+   "cost": "2.55438095",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-smoke",
+   "app_id": "ap-DlC5YCUgbLQGrV3q1h5DDm",
+   "started_utc": "16:52",
+   "what": "merge + 2 GRPO steps (16 synthetic long-prompt groups, 64 rows) + fold",
+   "cost": "0.45249329",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p1",
+   "app_id": "ap-sHMk3UhbiubYyPau3q8luh",
+   "started_utc": "17:18",
+   "what": "pass 1 (STOPPED 17:25 at epoch 0.32, no checkpoint; HF private storage full): merge + GRPO on 465 groups",
+   "cost": "0.71939922",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p1b",
+   "app_id": "ap-kTolHlA1Fv7G4BGIrPc8R4",
+   "started_utc": "18:38",
+   "what": "pass 1 relaunch: merge shipped + GRPO 1 epoch on the same 465 groups (1,860 rows), save_total_limit 1 + fold",
+   "cost": "2.05813682",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p1b-eval",
+   "app_id": "ap-iVmH02bRHgP6LHczyTRvE5",
+   "started_utc": "18:59",
+   "what": "p1b fold (cand) and shipped adapter, 581 x 3 seeds, thinking off, latency probe, one job",
+   "cost": "1.10476139",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p2-sample",
+   "app_id": "ap-54O0cMHPElwls5NPXWWpUR",
+   "started_utc": "18:59",
+   "what": "p1b fold, 8 x 1,500 items (items_p2.jsonl), seed 3 (speculative: pass 2 likely)",
+   "cost": "2.04989356",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p2",
+   "app_id": "ap-Yb899KxnAk4tYxTGERgzAO",
+   "started_utc": "19:21",
+   "what": "pass 2: merge p1b fold + GRPO 1 epoch on 272 groups (1,088 rows; guard 38, trap 51, bridge 51, answer 111, form 21) + fold",
+   "cost": "1.32793231",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p2-eval",
+   "app_id": "ap-32KZmWzPBXNcjiX66j4d52",
+   "started_utc": "19:34",
+   "what": "p2 fold (cand) and shipped adapter, 581 x 3 seeds, thinking off, latency probe, one job",
+   "cost": "1.17230699",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p2-general",
+   "app_id": "ap-57rktNpyX9RIY447Aa2Qci",
+   "started_utc": "19:34",
+   "what": "general check, base and p2 fold in one job, 530 items x 3 seeds",
+   "cost": "1.59611255",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  },
+  {
+   "label": "nemotron-grpo-p2-fresh",
+   "app_id": "ap-ao8NgdRegxzoyUvFl1EGsz",
+   "started_utc": "19:34",
+   "what": "p2 fold (cand) and shipped adapter, 199 fresh items x 3 seeds, one job",
+   "cost": "0.87650474",
+   "interval_start": "2026-12-04T00:00:00",
+   "description": "grounded-jobs"
+  }
+ ]
+}

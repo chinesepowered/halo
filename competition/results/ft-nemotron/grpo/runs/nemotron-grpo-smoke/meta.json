@@ -1,0 +1,25 @@
+{
+ "label": "nemotron-grpo-smoke",
+ "tree": "trees/grounded-6200fcb31da3687a.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-70c2c7cc-9611-cf04-c70e-b81bf2679266)",
+ "steps": [
+  {
+   "name": "merge",
+   "exit_code": 0,
+   "seconds": 70
+  },
+  {
+   "name": "train",
+   "exit_code": 0,
+   "seconds": 100
+  },
+  {
+   "name": "fold",
+   "exit_code": 0,
+   "seconds": 3
+  }
+ ],
+ "adapter": "checkpoint-0",
+ "seconds": 174,
+ "failed": false
+}
