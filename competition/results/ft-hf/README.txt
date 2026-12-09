@@ -143,6 +143,9 @@ result.points (manifest value = unrounded source value, rounded as stated)
     value 2.5 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 2.4096, rounded up
 
 Numbers in notes and elsewhere with a staged source
+- the tuned model's lead over its own base with thinking off, +50.2, 95% interval +48.1 to +52.2 =
+  bootstrap/base4b-vs-replay.json metrics.grounded_score difference and difference_ci = 50.2743, [48.1327,
+  52.2701], each rounded down
 - bootstrap lead over the 9B: +25.6, 95% interval 22.0 to 29.1 = bootstrap/base9b-vs-replay.json
   metrics.grounded_score.difference 25.6291, difference_ci [22.0249, 29.1660], each rounded down
 - bootstrap lead over the 27B: +9.4, 95% interval 6.7 to 12.3 = bootstrap/base27b-vs-replay.json
