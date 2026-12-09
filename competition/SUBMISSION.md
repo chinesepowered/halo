@@ -25,16 +25,7 @@ two adapters fold into one exact adapter on the base. The code is in `competitio
 
 ## Result
 
-On the 581-item eval at low reasoning, 3 sampling seeds each, the grounded score rises from 89.4 for the base
-model to 98.7. The tuned model writes 163.9 output tokens per reply against the base's 166.8. The base at high
-reasoning scores 97.2 with 425.8, so on our eval the tuned model beats high reasoning at 61% fewer tokens. The
-content score, which ignores format, goes from 98.7 to 99.2.
-Citation precision goes from 95.3 to 96.6 and recall from 94.0 to 94.4. General
-skills hold: math, knowledge, instruction following and tool use each score a little above the base.
-On 199 fresh items written after training from pages of Dec 3-4, the tuned model leads the base at low by
-11.2 points (95% interval 8.1 to 14.5) but is only level with the base at high (+1.0, interval -0.6 to 2.9).
-An independent judge, DeepSeek-V4-Pro on Nebius, rates 1.4% of the tuned model's cited sentences unsupported by
-their passages, against 2.4% for the base at low and 1.4% at high.
+On the 581-item eval at low reasoning, 3 sampling seeds each, the grounded score rises from 89.4 for the base model to 98.7, +9.3 by a paired bundle bootstrap (95% interval 7.9 to 10.9). The tuned model writes 163.9 output tokens per reply against the base's 166.8. The base at high reasoning scores 97.2 with 425.8, so on our eval the tuned model beats high reasoning by 1.6 points (0.9 to 2.4) at 61% fewer tokens. The content score, which ignores format, goes from 98.7 to 99.2. Citation precision goes from 95.3 to 96.6 and recall from 94.0 to 94.4. General skills hold: math, knowledge, instruction following and tool use each score a little above the base. On 199 fresh items written after training from pages of Dec 3-4, the tuned model leads the base at low by 11.2 points (95% interval 8.1 to 14.5) but is only level with the base at high (+1.0, interval -0.6 to 2.9). An independent judge, DeepSeek-V4-Pro on Nebius, rates 1.4% of the tuned model's cited sentences unsupported by their passages, against 2.4% for the base at low and 1.4% at high.
 
 ## How to reproduce
 
@@ -42,10 +33,7 @@ their passages, against 2.4% for the base at low and 1.4% at high.
 export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=/tmp/grounded-train/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/grounded-train/sft-v2/checkpoint-81 --output_dir /tmp/grounded-train/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=/tmp/grounded-train/grpo-v2 --model_name_or_path=/tmp/grounded-train/merged && python competition/grounded/concat_lora.py --first /tmp/grounded-train/sft-v2/checkpoint-81 --second /tmp/grounded-train/grpo-v2/checkpoint-39 --out /tmp/grounded-train/v2-grpo
 ```
 
-Fine-tuning runs on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). Eval (`finetune.eval_command`): `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`.
-It runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, with no key; in our jobs the adapter run
-took 504 s and the base run 305 s, model load included. Run it again without `--adapter` for the base model.
-Train with `finetune.command` in `halo:hopper-1.3.0` from the branch's root. It writes only under `/tmp/grounded-train`, and its `export PYTHONPATH=$PWD` runs this branch's Halo rather than the image's copy in `/workspace`. The adapter lands in `/tmp/grounded-train/v2-grpo`, which `--adapter /tmp/grounded-train/v2-grpo` scores.
+Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, not the image's copy, and the adapter lands in `/tmp/grounded-train/v2-grpo`. The eval (`finetune.eval_command`) runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` with no key, 504 s for the adapter and 305 s for the base in our jobs, model load included: `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`. Without `--adapter` it scores the base model.
 
 ## What it builds on
 
