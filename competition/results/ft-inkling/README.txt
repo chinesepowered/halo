@@ -52,7 +52,8 @@ Rounding (AGENTS.md: never round a result in the participant's favour): the entr
   the base at default effort against the base at low effort, two baselines, rounds the default's gain up and its extra
   tokens down; a general-check delta rounds down, with its paired SE down for a drop or no change and up for a gain. On
   the fresh items, round 2's score in the entry's job rounds up where it is the entry's baseline (93.0) and down where
-  it is round 2's own result beside its bootstrap (92.9). Float noise below 1e-9 is cleared before rounding.
+  it is round 2's own result beside its bootstrap (92.9). A seed standard deviation rounds up for the entry and down
+  for a baseline. Float noise below 1e-9 is cleared before rounding.
 
 Folders
 - inkling-base/: the base model's job on Modal: at low effort (low.*, low/metrics.json and its replies
@@ -686,3 +687,31 @@ Retrain check (Dec 7: the fine-tuning command, run again from a clean checkout)
 - Since Dec 8 the command deletes the first merged copy (/tmp/grounded-train/merged) once the first GRPO pass is
   done with it: the second merge starts from the folded adapter, not from that copy. A retrain then holds one
   merged model on disk at a time, not two, and nothing it writes changes.
+
+Counts the write-up derives (python3 competition/results/ft-inkling/writeup_counts.py prints each, rounded as above)
+- always answering or always abstaining scores at most 50 = result.metric's formula, 100 x 1/2 x (1 + 0); a lead,
+  taken from unrounded scores and rounded down, can sit 0.1 above the gap between two scores rounded the other ways:
+  on the fresh items the entry's 94.6 and round 2's 93.0 are 1.6 apart and the lead is 1.7 =
+  fresh/job-r2r3/{r3,r2}.summary.json and fresh/bootstrap_r2-job2_vs_r3p2.json metrics.grounded_score.difference
+- grounded score seed std of the entry's baselines, rounded down: the base at default effort 2.4 (2.4957) =
+  inkling-base/default.summary.json subsets.all.summary.grounded_score.std; round 2 1.1 (1.1118) =
+  inkling2-tuned-r2/tuned.summary.json, the same field
+- the near-miss item hard_eval-0014-q6: the base at low effort opens none of its three replies with the abstention
+  sentence and the entry all three, and every one of the six cites D2.P1 and D2.P2 = inkling-base/low/metrics.json
+  and inkling2-tuned-r3p2/metrics.json items.<seed> (abstained, cited); the base's first sentence at each seed, which
+  the keyword check above reads as a decline, and the one the write-up quotes from seed 2 =
+  inkling-base/low/replies_seed<N>.jsonl, answer
+- pass 2's first draw alone: 667 groups whose 8 rewards are equal, 117 kept =
+  rows/grpo_inkling2_r3p2.jsonl.report.json fates (all_alike, kept)
+- attribution judge: every judged answer of the three runs cites a passage (434, 433 and 433 answers) =
+  judge-nebius/<run>_seed0_deepseek-ai_DeepSeek-V4-Pro-0813.jsonl verdicts joined by item id to seed 0 of the run's
+  metrics.json (cited); the three runs took 1,304 calls and $2.67 (2.6677) = calls and usd summed over
+  judge-nebius/{base-low,entry-r2,entry-r3}_report.json
+- fresh pass: Firecrawl ran 47 searches and 100 scrapes, kept 40 pages and used 349 credits =
+  fresh/set/crawl_log_eval.json queries, scraped, documents and credits_total; GLM-5.3 on Nebius wrote the items in 98
+  calls and 498,763 tokens = fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
+- Modal job seconds on one H200: the fresh jobs 415 (the base and round 2) and 439 (round 2 and the entry) =
+  fresh/job-base-r2/meta.json and fresh/job-r2r3/meta.json seconds; the retrain eval 687 = retrain/eval_meta.json
+  seconds
+- the general check's pinned dataset revisions, openai/gsm8k 740312ad, cais/mmlu c30699e8, google/IFEval 966cd895
+  and gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py
