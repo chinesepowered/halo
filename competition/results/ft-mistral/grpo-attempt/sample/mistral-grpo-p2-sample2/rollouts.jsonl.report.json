@@ -1,0 +1,34 @@
+{
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "profile": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+ "adapter": "/tmp/run/in/adapter",
+ "template_kwargs": {},
+ "answer_only": false,
+ "items": 2490,
+ "rows": 2490,
+ "samples": 19920,
+ "kept_samples": 19920,
+ "distinct_completions": 8099,
+ "dropped": {},
+ "with_reasoning": 0,
+ "sampling": {
+  "temperature": 0.15,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 1500,
+  "seed": 1
+ },
+ "prompt_tokens": {
+  "median": 3398.0,
+  "max": 6854
+ },
+ "output_tokens": {
+  "mean": 42.67299196787149,
+  "max": 148
+ },
+ "gpu": "NVIDIA H200",
+ "load_seconds": 126.4,
+ "generate_seconds": 399.7,
+ "output_tokens_per_second": 2126.9
+}

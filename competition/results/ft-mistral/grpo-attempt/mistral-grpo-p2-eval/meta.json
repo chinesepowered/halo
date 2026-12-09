@@ -1,0 +1,29 @@
+{
+ "label": "mistral-grpo-p2-eval",
+ "tree": "trees/grounded-d7ae765aa79a1593.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-05fd4ec9-d956-41e9-6be2-7c758cfb527d)",
+ "steps": [
+  {
+   "name": "p1c",
+   "exit_code": 0,
+   "seconds": 188
+  },
+  {
+   "name": "p1c.report",
+   "exit_code": 0,
+   "seconds": 1
+  },
+  {
+   "name": "p2",
+   "exit_code": 0,
+   "seconds": 132
+  },
+  {
+   "name": "p2.report",
+   "exit_code": 0,
+   "seconds": 1
+  }
+ ],
+ "seconds": 334,
+ "failed": false
+}

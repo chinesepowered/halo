@@ -252,6 +252,13 @@ def platforms() -> None:
     show("Nebius, GLM-5.3 writing the fresh items", f"{calls} calls", f"{tokens} tokens")
 
 
+def unshipped_jobs() -> None:
+    """The staged jobs of the GRPO passes that did not ship: their count and the seconds their meta.json files total."""
+    metas = sorted((HERE / "grpo-attempt").glob("**/meta.json"))
+    seconds = sum(load(str(path.relative_to(HERE)))["seconds"] for path in metas)
+    show("GRPO passes that did not ship, staged jobs", f"{len(metas)} jobs", f"{seconds:,} s")
+
+
 def revisions() -> None:
     pins = []
     for script in ("build_general_items.py", "build_replay_prompts.py"):
@@ -267,7 +274,19 @@ def revisions() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    for section in (composition, table, abstentions, lenient, judge, general, recipe, rewards, platforms, revisions):
+    for section in (
+        composition,
+        table,
+        abstentions,
+        lenient,
+        judge,
+        general,
+        recipe,
+        rewards,
+        platforms,
+        unshipped_jobs,
+        revisions,
+    ):
         section()
 
 

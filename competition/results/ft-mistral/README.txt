@@ -88,6 +88,15 @@ Folders
   file (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's
   report and the generation's usage ledger.
 - retrain/: the retrain check of the whole training command (its own section, below).
+- grpo-attempt/: GRPO pass 2, which did not ship. sample/mistral-grpo-p2-sample2/: the sampling run's meta.json and the
+  sampler's report. train/mistral-grpo-p2/: the training run's meta.json, recipe.yaml (the recipe the job ran), final
+  trainer_state.json and the folded adapter's adapter_config.json (fold_adapter_config.json). mistral-grpo-p2-eval/:
+  pass 2 as step p2 beside pass 1c, the entry, as step p1c, in one job on eval_items_v2.jsonl: meta.json and, per step,
+  its report, summary and metrics.json as the job wrote them; the steps' replies are not staged.
+  bootstrap/bootstrap_p1c_vs_p2.json: paired_bootstrap.bootstrap over the two steps' item scores, rebuilt from their
+  metrics.json, 10,000 draws, seed 0, seeds 0-2 per side; bootstrap_from_metrics.py recomputes it from the staged files
+  and checks it, given the eval item file. scoring.py has not changed since 5713b61 in this branch's history; the jobs'
+  code trees are not staged. No meta.json names a platform.
 
 result.baseline and result.value
 - result.baseline 78.4: the baseline of point [1].
@@ -499,6 +508,22 @@ The SFT adapter before GRPO pass 1c (the notes label each of these as its number
 - attribution judge, sentences judged unsupported at seed 0: the SFT adapter 28 of 452, the base 39 of 425 =
   judge-nebius/entry_report.json and base_report.json runs.<run>.judges.deepseek-ai/DeepSeek-V4-Pro-0813
   sentences x unsupported; the judge did not run on the entry
+GRPO pass 2, which did not ship (grpo-attempt/; pass 1c, the entry, is its baseline in the same job):
+- pass 2 on top of pass 1c, with its recipe: grpo-attempt/train/mistral-grpo-p2/recipe.yaml holds every key and value of
+  competition/grounded/offline-grpo-ministral3-8b-grounded.yaml but dataset, the rows of its own job; its fold's rank,
+  128 (fold_adapter_config.json r and lora_alpha), is the pass's rank 32 (recipe lora_r) stacked by concat_lora.py on a
+  rank-96 adapter, the rank of pass 1c's fold (train/mistral-grpo-p1c/fold_adapter_config.json r). No file names that
+  adapter; the other rank-96 folds, passes 1 and 1b, scored 48.8 and 59.7 (points [42] and [43]), and pass 2 scores
+  93.5630 beside pass 1c's 93.3399. 6 steps in one epoch = trainer_state.json global_step and epoch; its sampling run
+  drew 8 samples on each of 2,490 items, all kept, at temperature 0.15 and seed 1 =
+  grpo-attempt/sample/mistral-grpo-p2-sample2/rollouts.jsonl.report.json
+- pass 2 against pass 1c on our eval, one job: +0.2, 95% interval -0.6 to +1.2 =
+  grpo-attempt/bootstrap/bootstrap_p1c_vs_p2.json metrics.grounded_score.difference and difference_ci = 0.2231,
+  [-0.5995, 1.2171]: the lead down, the shortfall to the larger magnitude, the upper bound down; the steps score 93.5630
+  (pass 2) and 93.3399 (pass 1c) = grpo-attempt/mistral-grpo-p2-eval/{p2,p1c}.summary.json
+  subsets.all.summary.grounded_score.mean
+- the jobs' seconds = each meta.json seconds: sampling 577, training 302 (merge 96, train 198, fold 5) and the eval 334,
+  1,213 in all, under Counts the write-up derives
 Both stages and the ablations:
 - bootstrap difference of the fixed base from the malformed-prompt base (interval +2.0 to +9.3): 5.6, 95% interval
   2.0 to 9.3 = bootstrap/bootstrap_ministral-malformed_vs_fixed_base.json metrics.grounded_score.difference
@@ -558,13 +583,11 @@ Not staged: job counts, minutes and dollars (HF Jobs listing: the 16 jobs, 130.8
   1,968 Firecrawl credits, GLM-5.3's 10.8M tokens on Baseten, the fresh items' $1.06 on Nebius: the platforms'
   records).
 
-Not staged either: GRPO pass 2, which did not ship. Its numbers in notes, limitations, SUBMISSION.md and the write-up
-  are as recorded when the run was scored, not recomputed here; its files are in the runs dataset, and staging them
-  needs read access to it. Pass 2 (run mistral-grpo-p2) trained on pass 1c's fold after the round (train/checkpoint-6);
-  beside pass 1c in one job on eval_items_v2.jsonl (runs/mistral-grpo-p2-eval, steps p2 and p1c) it scored 93.56 against
-  93.34, a lead of +0.22 with a 95% interval of -0.60 to +1.22 by a paired bundle bootstrap over the two steps' replies
-  at seeds 0-2, which the manifest gives as +0.2, -0.6 to +1.2. It ran on Modal after the round, so the round's $12.93
-  leaves it out; its cost is not recorded here.
+Not staged either, for pass 2: the rows it trained on and their build report (inputs/grpo.jsonl of run mistral-grpo-p2
+  in the runs dataset); a first sampling launch, mistral-grpo-p2-sample, which holds only its inputs there and no
+  meta.json, so the 1,213 s leave it out; the steps' replies; the adapter's weights; and the platform: no meta.json
+  names one, and Modal is inferred, since every job from Dec 4 on ran through --backend modal, so the round's $12.93
+  leaves this run out.
 
 GRPO pass 1c (the entry, run mistral-grpo-p1c, rank-96 fold on top of the SFT adapter ministral-sft-rft)
 - mistral-grpo-p1c-eval/: the entry and the SFT adapter in one Modal job on one H200, seeds 0, 1 and 2, with
@@ -638,3 +661,5 @@ Counts the write-up derives (python3 competition/results/ft-mistral/writeup_coun
   gorilla-llm/Berkeley-Function-Calling-Leaderboard 61fc0608 = competition/grounded/build_general_items.py;
   NousResearch/hermes-function-calling-v1 dae3e1d2 and allenai/tulu-3-sft-mixture b14afda6 =
   competition/grounded/build_replay_prompts.py
+- the GRPO pass that did not ship: its 3 staged jobs took 1,213 s = the seconds of every meta.json under grpo-attempt/,
+  summed
