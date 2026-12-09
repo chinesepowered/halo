@@ -22,6 +22,49 @@ cite what the documents do cover, as the prompt asks. `eval_report.py` prints th
 `paired_bootstrap.py` compares two runs item by item, and `general_eval.py` with `general_check.py` checks that a
 fine-tune keeps its base model's math, knowledge, instruction following and tool use.
 
+## Make fresh items
+
+```bash
+python competition/grounded/fresh_items.py --from 2026-12-14 --to 2026-12-15 --out <dir>
+bash competition/grounded/run_eval.sh --items <dir>/fresh_items.jsonl \
+    [--model <hub id>] [--adapter <hub id or directory>]
+```
+
+`fresh_items.py` makes eval items of the kinds the published eval holds from pages published between `--from` and
+`--to`, with the scripts of [How the data was made](#how-the-data-was-made) and the settings of our own fresh set.
+Firecrawl searches the 47 queries of the eval pass over the window and scrapes up to 100 pages (`--max-scrapes`), none
+of them a page the published dataset uses. Pages that repeat or retell a published document are dropped. GLM-5.3 on
+Nebius writes the questions at low reasoning, and gpt-4.1-mini on OpenAI verifies them. `--service baseten` runs
+GLM-5.3 on Baseten at its default reasoning, as for the published data. Items whose question or document resembles a
+published one are dropped, and up to 110 standard and 90 hard items are kept (`--standard-items`, `--hard-items`).
+`check_overlap.py` then audits them against every published train and eval file, and the run stops on any overlap.
+
+The run needs three keys, each from a file or an environment variable: `--firecrawl-key-file` or
+`FIRECRAWL_API_KEY`, `--teacher-key-file` or `NEBIUS_API_KEY` (`BASETEN_API_KEY` with `--service baseten`), and
+`--openai-key-file` or `OPENAI_API_KEY`. It prints and writes no key. `--dry-run` prints every command and calls no
+service, and a run that stops resumes when it starts again with the same `--out`. It runs in the Halo image, or on
+Python 3.12 with `requests`, `pyyaml`, `numpy`, `scikit-learn`, `python-dateutil`, `tokenizers`, `openai` and
+`huggingface_hub`.
+
+We ran these steps one at a time for our own fresh set, on pages of Dec 3-4, 2026. They kept 200 items from 39 pages,
+and we removed one more by hand after scoring, a conflict item whose fact a training item teaches. The run cost 349
+Firecrawl credits (232 for the 47 searches and 117 for 100 scrapes), 0.50 million tokens of GLM-5.3 and 0.33 million
+of gpt-4.1-mini. It writes these files under `<dir>`:
+
+- `fresh_items.jsonl`, the items, standard first, then hard;
+- `crawl/crawl_log_eval.json`, the searches, scrapes and Firecrawl credits;
+- `items_eval.report.json` and `items_hard_eval.report.json`, the outcome of every check of every generated item;
+- `fresh_items.report.json`, the items the overlap audit and repeated questions removed, and the kinds kept;
+- `overlap_report.json` and `qa_report.json`, the final audits;
+- `usage.jsonl`, the tokens of every model call.
+
+`python competition/grounded/validate_items.py <file>` checks an items file, generated or written by hand, against
+what `eval.py` loads and `scoring.py` reads. Each item needs a unique `id`, a `question`, `documents` whose passages
+carry the `pid` of their position (`D1.P1`, `D1.P2`, then `D2.P1`), and `answerable` as true or false. An answerable
+item also needs `gold_passages` from its documents and a `gold_answer` or `accepted_answers`. The script prints each
+problem with the item's id, exits non-zero on any, and needs only `huggingface_hub`. `paired_bootstrap.py` also reads
+each item's `bundle_id`, which groups the items written on the same documents.
+
 ## Train
 
 The recipe of each entry names its published rows, so `python scripts/training/sft.py <recipe>` trains it as it stands.
