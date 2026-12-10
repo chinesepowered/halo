@@ -81,7 +81,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 47.3 = qwen-base-4b/off.v2.summary.json subsets.all.summary.grounded_score.mean = 47.2076, rounded up
     value 97.4 = qwen4b-tuned-replay/tuned.summary.json subsets.all.summary.grounded_score.mean = 97.4819, rounded
       down
-[2] content score (grounded without the format requirement)
+[2] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 50.2 = qwen-base-4b/off.v2.summary.json subsets.all.summary.content_score.mean = 50.1061, rounded up
     value 97.5 = qwen4b-tuned-replay/tuned.summary.json subsets.all.summary.content_score.mean = 97.5971, rounded
       down
