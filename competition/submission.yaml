@@ -3,8 +3,8 @@ schema: 1
 # 1. What this is
 track: "opt-meta"
 partner_tracks: ["modal"]
-title: "Fused head cross-entropy, continuous auto layer checkpointing, fused LoRA, and fast tokenization for SFT"
-description: "Speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on Muse-Glimmer-30B without altering training semantics, batch order, token IDs, or loss. For SFT step time: (1) `install_fused_head_loss_forward` (`halo/model_loading/liger/cross_entropy.py`, `scripts/training/sft.py`) routes text-only SFT forwards on composite and softcapped models through Halo's `fused_head_ce_sum` (Liger fused linear cross-entropy with `logit_scale` folded onto hidden states and `final_logit_softcapping` inside the Triton kernel, skipping frozen `lm_head` weight gradients), eliminating `[B, S, 202048]` logits materialization; (2) `halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, and `halo/entrypoints/script.py` enable automatic continuous layer-count checkpointing (`-m` exact checkpointed layers) for packed or uniform-length single-GPU SFT runs, including text-only runs on VLM wrappers; (3) `halo/model_loading/parallel/fast_lora.py` (`peft_setup.py`) fuses eligible frozen-base single-adapter LoRA linear forward/backward passes via `torch.addmm_`. For tokenization: combines gigatoken/fast Rust tokenization, fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`)."
+title: "Fused head cross-entropy, continuous auto layer checkpointing, and fast tokenization for SFT"
+description: "Speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on Muse-Glimmer-30B without altering training semantics, batch order, token IDs, or loss. For SFT step time: (1) `install_fused_head_loss_forward` (`halo/model_loading/liger/cross_entropy.py`, `scripts/training/sft.py`) routes text-only SFT forwards on composite and softcapped models through Halo's `fused_head_ce_sum` (Liger fused linear cross-entropy with `logit_scale` folded onto hidden states and `final_logit_softcapping` inside the Triton kernel, skipping frozen `lm_head` weight gradients), eliminating `[B, S, 202048]` logits materialization; (2) `halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, and `halo/entrypoints/script.py` enable automatic continuous layer-count checkpointing (`-m` exact checkpointed layers, bounded by the 85% device-memory budget) when `gradient_checkpointing_plan` is omitted on packed or uniform-length single-GPU SFT runs (checking every row), including text-only runs on VLM wrappers, while keeping explicit `gradient_checkpointing_plan: off` and `HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0` off. For tokenization: combines gigatoken/fast Rust tokenization, fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`)."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
@@ -85,7 +85,7 @@ partner:
 # 7. Which submission is judged, and the rest
 final_review: false
 trajectories: []
-builds_on: []
+builds_on: ["https://github.com/linkedin/Liger-Kernel", "https://github.com/marcelroed/gigatoken"]
 writeup: ""
 artifacts:
 - "competition/results/muse-glimmer-30b-sft-lora-1gpu/part_0_result.json"
@@ -100,7 +100,7 @@ agents:
 - name: "Devin"
   model: "Devin"
 notes: "Full 12-point, 3-repeat SFT sweep and 3-repeat tokenization sweep were measured on combined commit e7f8722d3f19a619d5c015efc101d103c1470b18 against base 70cd62be9e925056afac9b8fa005bb72573079f8. Final code commit 460ddee1daffa500b0565181a895570b52b14f63 differs only by behavior-preserving fixes (getattr guards for stubbed parallelism_config in SFT tests, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention compliance) verified on 1x H200 at 1k x 1 and 4k x 1 (verify_460ddee1_result.json). On seq 32k batch 1, base OOMed on 141 GiB H200 (recorded as baseline 0.0 in points) while head ran at 2477.4 tokens/s/GPU and 110.3 GiB peak allocated memory."
-limitations: "Fused head loss and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers overrides, and PEFT-wrapped output embeddings. Fast LoRA falls back to stock PEFT on DTensor/tensor subclasses or mismatched dtypes."
+limitations: "Fused head loss and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers or gradient_checkpointing_plan: off overrides, non-uniform row lengths, and PEFT-wrapped output embeddings."
 extra:
   model: "meta-models/Muse-Glimmer-30B"
   reference_row: "muse-glimmer-30b-sft-lora-1gpu"

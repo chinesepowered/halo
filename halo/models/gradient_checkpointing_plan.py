@@ -164,7 +164,7 @@ def resolve_policy(
     for k in candidate_policies(num_layers)[floor_index:]:
         predicted = predict_peak(step, num_layers, k)
         if predicted <= budget_bytes or k == 1:
-            if fine_grained and floor_index == 0 and k != CHECKPOINTING_OFF:
+            if fine_grained and floor_index == 0 and k != CHECKPOINTING_OFF and predicted <= budget_bytes:
                 coarse_count = checkpointed_layer_count(num_layers, k)
                 for m in range(1, coarse_count):
                     pred_m = predict_peak(step, num_layers, -m)

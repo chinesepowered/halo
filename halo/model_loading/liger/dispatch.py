@@ -10,7 +10,7 @@ from collections.abc import Callable
 
 import torch
 from liger_kernel.transformers.auto_model import MODEL_TYPE_TO_APPLY_LIGER_FN
-from transformers import AutoConfig
+from transformers import AutoConfig, AutoModelForCausalLM
 
 from halo.kernels.jit_cache import pin_liger_impls
 from halo.model_loading.liger.applier import LigerApplier, build_liger_appliers
@@ -18,6 +18,7 @@ from halo.model_loading.liger.cross_entropy import patch_loss_utils_cross_entrop
 from halo.model_loading.liger.family_specs import LIGER_FAMILY_SPECS
 from halo.model_loading.liger.upstream_outputs import ensure_folded_output_classes
 from halo.models.attention.prefix_lm import has_prefix_lm_attention
+from halo.models.head_transform import IDENTITY_HEAD_TRANSFORM, resolve_head_transform_spec
 from halo.models.introspection.config_access import set_config_field_run_scoped, text_config
 from halo.models.introspection.model_classes import is_remote_code_class
 from halo.models.moe.config_fields import has_routed_experts
@@ -267,6 +268,33 @@ def _resolves_fused_loss(model_type: str | None, fallback_type: str | None, user
     if apply_fn is None or "fused_linear_cross_entropy" not in inspect.signature(apply_fn).parameters:
         return False
     return bool(_layered_liger_config(resolved_type, user_overrides)["fused_linear_cross_entropy"])
+
+
+def supports_auto_fused_loss(model_config) -> bool:
+    """Whether single-GPU SFT may enable ``fused_linear_cross_entropy`` automatically for ``model_config``, derived
+    from the Liger applier registry, prefix-LM check, toolkit family spec and head-transform contract."""
+    model_type, fallback_type = _liger_model_types(model_config)
+    resolved_type, apply_fn = _resolve_applier(model_type, fallback_type)
+    if apply_fn is None or resolved_type != model_type:
+        return False
+    if "fused_linear_cross_entropy" not in inspect.signature(apply_fn).parameters:
+        return False
+    if has_prefix_lm_attention(model_config):
+        return False
+    toolkit = _toolkit_applier(resolved_type, apply_fn)
+    if toolkit is not None and toolkit.spec.router_aux_loss_in_head:
+        return False
+    causal_lm_cls = AutoModelForCausalLM._model_mapping.get(type(model_config), None)
+    if causal_lm_cls is not None and resolve_head_transform_spec(causal_lm_cls).transform(model_config) != IDENTITY_HEAD_TRANSFORM:
+        return False
+    text = text_config(model_config)
+    if getattr(text, "final_logit_softcapping", None) is not None:
+        return False
+    if getattr(text, "logits_scaling", None) not in (None, 1, 1.0):
+        return False
+    if getattr(text, "logit_scale", None) not in (None, 1, 1.0):
+        return False
+    return _resolves_fused_loss(model_type, fallback_type, {"fused_linear_cross_entropy": True})
 
 
 def _build_liger_config(

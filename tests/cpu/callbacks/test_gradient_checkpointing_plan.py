@@ -965,5 +965,110 @@ def test_sft_hands_the_plan_the_rows_its_collator_builds(tmp_path, yaml_body, pr
     assert captured == {"packed_rows": packed_rows, "multimodal_rows": vlm}
 
 
+def test_negative_every_n_layers_count_apply_and_floor():
+    assert checkpointed_layer_count(16, -3) == 3
+    assert checkpointed_layer_count(16, -99) == 16
+    model = _tiny("dense", 10)
+    assert apply_checkpointing_policy(model, -3) == 3
+    flags = [layer.gradient_checkpointing for layer in model.model.layers]
+    assert sum(flags) == 3
+    assert apply_checkpointing_policy(model, -99) == 10
+    unfinished = GradientCheckpointingPlan(every_n_layers=-3, fingerprint={"k": 1}, finished=False)
+    assert recompute_floor_index(unfinished, {"k": 1}, 16) == len(candidate_policies(16)) - 1
+
+
+def test_resolve_policy_fine_grained_respects_budget_headroom():
+    step = _memory(
+        peak=50,
+        head_phase_peak=50,
+        backward_peak=50,
+        layer_recompute_bytes=2,
+        layer_input_bytes=0,
+        reserved_peak=50,
+    )
+    # 16 layers: k=0 needs 82, k=4 (4 ckpt) needs 74, k=3 (6 ckpt) needs 70, k=1 (16 ckpt) needs 50.
+    # With budget = 72, coarse picks k=3 (6 ckpt), fine-grained picks -5 (5 ckpt, 72 <= budget).
+    k_coarse, _ = resolve_policy(step, 16, 72, fine_grained=False)
+    k_fine, pred_fine = resolve_policy(step, 16, 72, fine_grained=True)
+    assert k_coarse == 3
+    assert k_fine == -5
+    assert pred_fine <= 72
+    # When even full checkpointing exceeds budget, fine-grained falls back to full checkpointing (k=1).
+    k_tight, _ = resolve_policy(step, 16, 40, fine_grained=True)
+    assert k_tight == 1
+
+
+def test_explicit_off_and_env_switch_disable_implicit_fine_grained_plan(caplog):
+    context = ScriptContext(
+        parallelism_config=ParallelismConfig(),
+        local_rank=0,
+        resume_checkpoint=None,
+        model_source="model",
+        trainer_cls=_PlainTrainer,
+    )
+    training_config = SimpleNamespace(
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={},
+        torch_compile=False,
+        auto_find_batch_size=False,
+    )
+    model = _tiny("dense", 8)
+    with (
+        mock.patch.object(script_entry, "configure_moe_balancing", return_value="none"),
+        mock.patch.object(script_entry, "build_run_callbacks", side_effect=lambda *_args, **_kwargs: []),
+        mock.patch.object(script_entry, "build_gradient_checkpointing_plan_callback", return_value="plan") as build,
+        mock.patch.object(script_entry.torch.cuda, "is_available", return_value=True),
+    ):
+        # Explicit off (default _halo_explicit_gc_plan=True) must never attach the callback.
+        explicit_off = SimpleNamespace(gradient_checkpointing_plan="off", _halo_explicit_gc_plan=True)
+        assert (
+            configure_balancing_and_build_callbacks(
+                explicit_off, training_config, model, context, packed_rows=True, multimodal_rows=False
+            )
+            == []
+        )
+        assert build.call_count == 0
+
+        # Omitted plan attaches fine-grained callback when eligible and env switch is on.
+        omitted = SimpleNamespace(gradient_checkpointing_plan="off", _halo_explicit_gc_plan=False)
+        assert configure_balancing_and_build_callbacks(
+            omitted, training_config, model, context, packed_rows=True, multimodal_rows=False
+        ) == ["plan"]
+        assert build.call_args.kwargs == {"packed_rows": True, "multimodal_rows": False, "fine_grained": True}
+
+        # HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0 disables the implicit plan.
+        with mock.patch.dict("os.environ", {"HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN": "0"}):
+            assert (
+                configure_balancing_and_build_callbacks(
+                    omitted, training_config, model, context, packed_rows=True, multimodal_rows=False
+                )
+                == []
+            )
+        assert build.call_count == 1
+
+        # Unplannable implicit run (unpacked rows) skips cleanly and logs the reason.
+        with caplog.at_level("INFO", logger="halo.entrypoints.script"):
+            assert (
+                configure_balancing_and_build_callbacks(
+                    omitted, training_config, model, context, packed_rows=False, multimodal_rows=False
+                )
+                == []
+            )
+        assert any("Skipping implicit fine-grained gradient checkpointing plan" in r.message for r in caplog.records)
+
+
+def test_all_rows_equal_length_checks_beyond_first_32_rows():
+    module = load_script_module("scripts/training/sft.py", "halo_test_sft_equal_len")
+    uniform = Dataset.from_dict({"input_ids": [[1, 2, 3, 4]] * 50})
+    assert module._all_rows_equal_length(uniform) is True
+
+    late_short = Dataset.from_dict({"input_ids": [[1, 2, 3, 4]] * 40 + [[1, 2]]})
+    assert module._all_rows_equal_length(late_short) is False
+
+    # Plain sequence fallback without an Arrow table also checks past row 32.
+    plain_late_short = [{"input_ids": [1, 2, 3, 4]}] * 40 + [{"input_ids": [1, 2]}]
+    assert module._all_rows_equal_length(plain_late_short) is False
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

@@ -123,6 +123,12 @@ def weight_sync_gather_ahead() -> int:
     return env_non_negative_int("HALO_WEIGHT_SYNC_GATHER_AHEAD", 1)
 
 
+def auto_gradient_checkpointing_plan() -> bool:
+    """Whether single-GPU SFT runs may attach the fine-grained checkpointing plan when ``gradient_checkpointing_plan``
+    is omitted; set ``HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0`` to force it off."""
+    return env_flag("HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN", True)
+
+
 def watchdog_bounded_seconds() -> float:
     """Longest a rank may block in one rollout call, since every peer waits at the next collective."""
     return nccl_timeout().total_seconds() * WATCHDOG_WARN_FRACTION
