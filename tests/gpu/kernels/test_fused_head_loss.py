@@ -56,11 +56,14 @@ def _check_equivalence(seq_len: int, hidden: int, vocab: int) -> None:
     )
 
 
-def main() -> None:
+def run(_args=None) -> dict:
     # Short sequence (< 2048 tokens) exercises the fallback path; long sequence (>= 2048) exercises chunked CE.
     _check_equivalence(seq_len=256, hidden=256, vocab=4096)
     _check_equivalence(seq_len=2560, hidden=256, vocab=4096)
+    return {"checks": {"short_fallback": True, "long_chunked": True}, "metrics": {}}
 
+
+main = gpu_test_main(exact_world_size=1, prefix="fused_head_loss", partial_state=False)(run)
 
 if __name__ == "__main__":
-    gpu_test_main(main, exact_world_size=1)
+    main()
