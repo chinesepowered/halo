@@ -111,20 +111,31 @@ def system_prompt(reasoning_strength: str | None) -> str:
     return f"{SYSTEM_PROMPT}\n\nReasoning strength: {reasoning_strength}."
 
 
-def render_prompt(tokenizer, profile: ModelProfile, item: dict) -> str:
+def render_prompt(
+    tokenizer,
+    profile: ModelProfile,
+    item: dict,
+    system: bool = True,
+    reasoning_strength: str | None = None,
+    template_kwargs: dict[str, object] | None = None,
+) -> str:
     """The item's prompt text, ending on the generation prompt: the neutral system prompt at the profile's reasoning
-    strength, the item's question and tools, under the profile's template and eval template variables."""
-    messages = [
-        {"role": "system", "content": system_prompt(profile.reasoning_strength)},
-        {"role": "user", "content": item["prompt"]},
-    ]
+    strength, the item's question and tools, under the profile's template and eval template variables. For analysis,
+    ``system=False`` renders no system prompt, ``reasoning_strength`` states another level in it, and
+    ``template_kwargs`` replace the eval template variables, ``{}`` leaving the template's own defaults."""
+    messages = [{"role": "user", "content": item["prompt"]}]
+    if system:
+        messages.insert(
+            0, {"role": "system", "content": system_prompt(reasoning_strength or profile.reasoning_strength)}
+        )
+    variables = profile.eval_template_kwargs if template_kwargs is None else template_kwargs
     return tokenizer.apply_chat_template(
         messages,
         tools=item.get("tools"),
         chat_template=profile.template_text,
         add_generation_prompt=True,
         tokenize=False,
-        **profile.eval_template_kwargs,
+        **variables,
     )
 
 
