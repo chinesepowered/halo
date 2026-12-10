@@ -169,7 +169,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
     baseline 59.0 = partner-base-gpt-oss-20b/default.summary.json subsets.all.summary.grounded_score.mean = 58.9533,
       rounded up
     value 89.7 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 89.7136, rounded down
-[2] content score (grounded without the format requirement)
+[2] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 80.4 = partner-base-gpt-oss-20b/default.summary.json subsets.all.summary.content_score.mean = 80.3233,
       rounded up
     value 91.6 = gptoss-grpo-p2-eval/cand.summary.json subsets.all.summary.content_score.mean = 91.6063, rounded down
