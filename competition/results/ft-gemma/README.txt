@@ -79,8 +79,8 @@ result.baseline and result.value
 - result.value 37.4: point [G3] below.
 
 result.points (manifest value = unrounded source value, rounded as stated)
-Each header copies its point's manifest label. The manifest lists [G1] to [G12], the entry (GRPO pass 3), first, then
-  [1] to [53] in this order: [G<n>] is manifest point n and [<n>] is point n + 12. [1] to [24] and [51] to [53]
+Each header copies its point's manifest label. The manifest lists [G1] to [G13], the entry (GRPO pass 3), first, then
+  [1] to [53] in this order: [G<n>] is manifest point n and [<n>] is point n + 13. [1] to [24] and [51] to [53]
   measure the SFT adapter before GRPO pass 3, and their labels start with "SFT adapter (before GRPO pass 3): "; [25]
   to [50] are the SFT ablations. [G1], [G3] and [G5] set the entry against the base run of the SFT adapter's job; a
   later job, on Dec 9, ran the entry beside the base (section "Same-job check" below).
@@ -142,6 +142,22 @@ Each header copies its point's manifest label. The manifest lists [G1] to [G12],
       other side) = 1119.9358, rounded up
     value 1064.7 = general/gemma4-grpo-r3-general/tuned/metrics.json summary.mean_output_tokens.mean (away from the
       other side) = 1064.7138, rounded down
+[G13] grounded score across two jobs: the entry on Dec 9 against the base with thinking off, the release template's default, in the SFT adapter's job (bootstrap +30.7, 95% interval +26.9 to +34.4)
+    baseline 65.3 = gemma4-eval-answers/nothink.summary.json subsets.all.summary.grounded_score.mean = 65.2037,
+      rounded up
+    value 95.9 = gemma4-samejob-dec9/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.9403, rounded
+      down
+    bootstrap +30.7, +26.9, +34.4 = bootstrap/gemma_r3-dec9_vs_nothink-twojobs.json metrics.grounded_score.difference
+      and difference_ci = 30.7366, 26.9331, 34.4617, each rounded down. It is paired_bootstrap.py's bootstrap() over
+      eval_items_v2.jsonl: 165 bundles, 10,000 draws, seed 0, seeds 0-2 per side. The base's per-item scores come
+      from gemma4-eval-answers/nothink/metrics.json, since its replies are not staged. The entry's come from its
+      replies in gemma4-samejob-dec9/tuned/ as load_run reads them, and its metrics.json in their place gives the
+      same report to every digit. The base's thinking-off run and the entry ran in different jobs, so the difference
+      holds whatever a change of job moves. Between two jobs the base's own thinking-on score moved +0.0, interval
+      -0.8 to +0.8: bootstrap/bootstrap_gemma4-first-base_vs_base.json, under "Numbers in notes and elsewhere with a
+      staged source". Output tokens per reply are 41.9 for the base, 41.9994 rounded down, and 37.4 for the entry,
+      37.3557 rounded up. Their difference is -4.6, interval -5.5 to -3.7 = metrics.mean_output_tokens.difference and
+      difference_ci = -4.6437, -5.5287, -3.7898, each rounded up
 [1] SFT adapter (before GRPO pass 3): grounded score vs base (bootstrap -0.8, 95% interval -2.9 to +1.2)
     baseline 96.1 = gemma4-eval-answers/base.summary.json subsets.all.summary.grounded_score.mean = 96.0939, rounded
       up
@@ -155,7 +171,7 @@ Each header copies its point's manifest label. The manifest lists [G1] to [G12],
 [3] SFT adapter (before GRPO pass 3): latency per reply in seconds (lower is better)
     baseline 2.04 = gemma4-eval-answers/base/metrics.json run.latency.mean_seconds = 2.0438, rounded down
     value 0.28 = gemma4-eval-answers/tuned/metrics.json run.latency.mean_seconds = 0.2776, rounded up
-[4] SFT adapter (before GRPO pass 3): content score (grounded without the format requirement)
+[4] SFT adapter (before GRPO pass 3): content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 96.4 = gemma4-eval-answers/base.summary.json subsets.all.summary.content_score.mean = 96.3975, rounded up
     value 95.5 = gemma4-eval-answers/tuned.summary.json subsets.all.summary.content_score.mean = 95.5618, rounded down
 [5] SFT adapter (before GRPO pass 3): exact abstention on the 147 unanswerable and near-miss items, %
@@ -545,7 +561,7 @@ GRPO pass 3 (the entry, run gemma4-grpo-r3, rank-96 fold on top of the SFT adapt
   - bootstrap/gemma_r3_fresh_vs_shipped-samejob.json: fresh 96.8813 vs 96.1153 (+0.7660, 95% CI [+0.1199, +1.5828]); tokens 36.2161 vs 36.6918 (-0.4757, CI [-0.8667, -0.1002]).
   - Both bootstraps rerun on CPU from the two runs' per-item scores in their metrics.json, with paired_bootstrap.py's own bootstrap() over eval_items_v2.jsonl and fresh_items_dec3-4.jsonl, reproduce these files to every digit.
   - grpo-attempt/: the two earlier passes, kept in full: r1 (95.7794 vs 95.2198, +0.5596, CI [-0.2385, +1.4948], did not clear 0) and r2 (92.5060 vs 94.8010, -2.2950, CI [-3.9147, -0.8813], near-miss 80.4444%).
-- Points [G1] to [G12] (result.points) map the manifest's points of GRPO pass 3. Its other numbers in the description,
+- Points [G1] to [G13] (result.points) map the manifest's points of GRPO pass 3. Its other numbers in the description,
   notes, limitations and SUBMISSION.md, rounded against the entry (the SFT adapter beside it is its baseline):
   - Title: 37.4 output tokens ([G3]), 95.6 grounded ([G1]), +0.7 over SFT ([G2]); 12.7x shorter than base = 476.6087 / 37.3907 = 12.7467, rounded down.
   - Latency: 0.30 s (0.2942 up) vs SFT same-job 0.27 s (0.2773 down) = {grpo,shipped}/metrics.json run.latency.mean_seconds.

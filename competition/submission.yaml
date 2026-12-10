@@ -92,10 +92,11 @@ result:
     - {label: "GRPO pass 3 general check, instruction following (IFEval, 120 items), thinking on, %", baseline: 85.9, value: 85.2}
     - {label: "GRPO pass 3 general check, tool use (BFCL simple, 60 items), thinking on, %", baseline: 93.9, value: 94.4}
     - {label: "GRPO pass 3 general check, output tokens per reply, thinking on", baseline: 1120.0, value: 1064.7}
+    - {label: "grounded score across two jobs: the entry on Dec 9 against the base with thinking off, the release template's default, in the SFT adapter's job (bootstrap +30.7, 95% interval +26.9 to +34.4)", baseline: 65.3, value: 95.9}
     - {label: "SFT adapter (before GRPO pass 3): grounded score vs base (bootstrap -0.8, 95% interval -2.9 to +1.2)", baseline: 96.1, value: 95.2}
     - {label: "SFT adapter (before GRPO pass 3): output tokens per reply (lower is better)", baseline: 476.6, value: 37.6}
     - {label: "SFT adapter (before GRPO pass 3): latency per reply in seconds (lower is better)", baseline: 2.04, value: 0.28}
-    - {label: "SFT adapter (before GRPO pass 3): content score (grounded without the format requirement)", baseline: 96.4, value: 95.5}
+    - {label: "SFT adapter (before GRPO pass 3): content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)", baseline: 96.4, value: 95.5}
     - {label: "SFT adapter (before GRPO pass 3): exact abstention on the 147 unanswerable and near-miss items, %", baseline: 94.4, value: 93.1}
     - {label: "SFT adapter (before GRPO pass 3): near-miss items (75) correct and well formed, %", baseline: 95.2, value: 88.4}
     - {label: "SFT adapter (before GRPO pass 3): unanswerable items (72) correct and well formed, %", baseline: 92.6, value: 97.2}
@@ -186,7 +187,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: the SFT stage's sampling and replay sampling, its trainings, evals and general checks (11 runs on one H200); two samplings of the SFT adapter, which GRPO pass 3 also trains on, and two earlier offline GRPO passes that did not ship (about $13.30 together); the first fresh-items job, the base beside the SFT adapter; and for GRPO pass 3, the shipped adapter, its eval, fresh-items and general-check jobs, a retrain of the whole training command and a job of Dec 9 that scored the base and the shipped adapter together, each on one H200. Baseten Model APIs: GLM-5.3 as the teacher that wrote every question, gold answer, variant and reference reply (10.8M tokens). Firecrawl: search and scrape of every document in the data (431 training and 94 eval pages, 1,968 credits) and of the fresh items' pages (349 credits). Nebius Token Factory: GLM-5.3 wrote the fresh items ($1.06 for all seven entries), and DeepSeek-V4-Pro judged attribution on the base's, the SFT adapter's and the entry's answers ($3.15)."          # which partner platforms you used, and for what
-  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-ftgemma/index.html"           # where to look at what you built, for example a demo
+  url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-gemma.html#platforms"           # where to look at what you built, for example a demo
   video: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo-ftgemma/demo-ftgemma.mp4"
 
 # ------------------------------------------------------------------------------------------------------------
