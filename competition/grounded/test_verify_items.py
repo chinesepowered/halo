@@ -1,12 +1,18 @@
-"""The deterministic checks and selection of generated items.
+"""The deterministic checks and selection of generated items, and the service and key the verifier calls.
 
 Run: python -m pytest competition/grounded/test_verify_items.py
 """
 
+import json
+import logging
 import re
+import sys
 from types import SimpleNamespace
 
 import pytest
+import teacher_client
+import verify_items
+from jsonl import read_jsonl, write_jsonl
 from prompts import ABSTENTION, passage_id
 from verify_items import accepted_answers, answer_passages, answers_agree, check_item, select, verify_bundle
 
@@ -272,3 +278,55 @@ def test_gold_passages_gain_every_cited_passage_that_holds_the_answer():
         "verifier": {"passages": ["D1.P1", "D1.P3"]},
     }
     assert answer_passages(item, documents) == ["D1.P1", "D1.P2"]
+
+
+@pytest.mark.parametrize(
+    ("service", "model", "base_url", "limit"),
+    [
+        ("openrouter", "openai/gpt-4.1-mini", "https://openrouter.ai/api/v1", "max_tokens"),
+        ("openai", "gpt-4.1-mini", "https://api.openai.com/v1", "max_completion_tokens"),
+    ],
+)
+def test_the_verifier_calls_its_service_with_its_key_and_writes_no_key(
+    tmp_path, monkeypatch, capsys, caplog, service, model, base_url, limit
+):
+    clients = []
+
+    class FakeOpenAI:
+        """openai.OpenAI as TeacherClient builds it: keeps its settings and requests, and the verifier answers Q1."""
+
+        def __init__(self, **settings):
+            self.settings, self.requests = settings, []
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+            clients.append(self)
+
+        def create(self, model, messages, **request):
+            self.requests.append({"model": model, **request})
+            answer = {"id": "Q1", "answerable": True, "answer": "25 October 2021", "passages": ["D1.P3"]}
+            message = SimpleNamespace(content=json.dumps({"answers": [answer]}))
+            usage = SimpleNamespace(prompt_tokens=900, completion_tokens=40, completion_tokens_details=None)
+            return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")], usage=usage)
+
+    monkeypatch.setattr(teacher_client, "OpenAI", FakeOpenAI)
+    write_jsonl(tmp_path / "bundles_eval.jsonl", [{"bundle_id": "b", "split": "eval", "documents": DOCUMENTS}])
+    raw = {"bundle_id": "b", "split": "eval", "service": "nebius", "teacher": "t", "items": [_single()]}
+    write_jsonl(tmp_path / "raw_items_eval.jsonl", [raw])
+    key, key_file, ledger = "verifier-key-71", tmp_path / "key", tmp_path / "usage.jsonl"
+    key_file.write_text(f"{key}\n")
+    argv = ["verify_items.py", "--data-dir", str(tmp_path), "--split", "eval", "--ledger", str(ledger)]
+    argv += ["--verifier-service", service, "--verifier", model, "--key-file", str(key_file)]
+    monkeypatch.setattr(sys, "argv", argv)
+    caplog.set_level(logging.DEBUG)
+
+    verify_items.main()
+
+    (client,) = clients
+    assert (client.settings["base_url"], client.settings["api_key"]) == (base_url, key)
+    assert client.settings["default_headers"] == {"Authorization": f"Bearer {key}"}
+    assert client.requests == [{"model": model, "temperature": 0.0, limit: 4000}]
+    (record,) = read_jsonl(ledger)
+    assert (record["service"], record["model"], record["prompt_tokens"]) == (service, model, 900)
+    (item,) = read_jsonl(tmp_path / "items_eval.jsonl")
+    assert (item["teacher"]["verifier_service"], item["teacher"]["verifier"]) == (service, model)
+    assert not any(key in path.read_text() for path in tmp_path.iterdir() if path != key_file)
+    assert key not in capsys.readouterr().out + caplog.text
