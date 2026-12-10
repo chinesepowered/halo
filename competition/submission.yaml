@@ -114,14 +114,14 @@ finetune:
 # 6. Best-use tracks
 partner:
   used: "Modal H200 and 16-CPU containers running public.ecr.aws/whitecircle/halo:hopper-1.3.0 executed all development previews, CPU test/convention suites, the 3-repeat tokenization benchmark, and the full 12-point, 3-repeat SFT reference sweep."
-  url: ""
+  url: "https://chinesepowered-halo-halo-tokenization.static.hf.space/opt-hf-combined.html"
   video: ""
 
 # 7. Which submission is judged, and the rest
 final_review: false
 trajectories: []
 builds_on: ["https://github.com/linkedin/Liger-Kernel", "https://github.com/marcelroed/gigatoken"]
-writeup: ""
+writeup: "https://chinesepowered-halo-halo-tokenization.static.hf.space/opt-hf-combined.html"
 artifacts:
 - "competition/results/qwen3-4b-sft-lora-1gpu/result.json"
 - "competition/results/qwen3-4b-sft-lora-1gpu/report.txt"
@@ -138,10 +138,10 @@ agents:
   model: "claude-opus-5-5"
 - name: "Devin"
   model: "Devin"
-notes: "The SFT result block is the compare.py report of one full 12-point, 3-repeat run of head 283c1a9c96ca03bc7bff7fee26b5b14b66591f14 against base 70cd62be9e925056afac9b8fa005bb72573079f8 on 1x NVIDIA H200 (141 GiB) on Modal, run as six concurrent compare.py run jobs (one H200 each, one per sequence length, each with its own warm-ups) whose result.json files (s1k..s32k_result.json) were concatenated in row order and re-judged with the kit's judge_row into result.json; report.txt is compare.py report of that file. Commits after 283c1a9c change only competition/."
+notes: "The SFT result block is the compare.py report of one full 12-point, 3-repeat run of head 283c1a9c96ca03bc7bff7fee26b5b14b66591f14 against base 70cd62be9e925056afac9b8fa005bb72573079f8 on 1x NVIDIA H200 (141 GiB) on Modal, run as six concurrent compare.py run jobs (one H200 each, one per sequence length, each with its own warm-ups) whose result.json files (s1k..s32k_result.json) were concatenated in row order and re-judged with the kit's judge_row into result.json; report.txt is compare.py report of that file. Commits after 283c1a9c change only competition/. Rounded against this change (base up, head and gain down from result.json): gain 1.2567 (+25.67%); per-point base/head tokens/s/GPU: 1k x 1 2441.6/3755.1, 1k x 32 15737.2/19121.1, 2k x 1 5144.7/8342.5, 2k x 32 15488.4/16902.1, 4k x 1 10243.3/15857.2, 4k x 16 14849.2/16129.5, 8k x 1 11855.0/16581.4, 8k x 8 12898.3/13978.5, 16k x 1 10480.9/14377.0, 16k x 4 10832.9/11662.6, 32k x 1 7710.8/9031.9, 32k x 2 7796.3/8303.1."
 limitations: "Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers or gradient_checkpointing_plan: off overrides, non-uniform row lengths, and families rejected by supports_auto_fused_loss."
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
   reference_row: "qwen3-4b-sft-lora-1gpu"
   extra_reference_row: "qwen3-4b-tokenization-cpu16"
-  extra_tokenization_speedup: "2.3957x (2920561.7 -> 6996702.2 text-tokens/s, head 283c1a9c, 3 repeats, 16 CPU on Modal)"
+  extra_tokenization_speedup: "2.3956x (2920561.7 -> 6996702.2 text-tokens/s, head 283c1a9c, 3 repeats, 16 CPU on Modal)"
