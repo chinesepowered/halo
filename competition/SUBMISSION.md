@@ -25,22 +25,22 @@ This combined optimization speeds up both single-GPU LoRA SFT step time (main ro
 
 Measured with `compare.py run muse-glimmer-30b-sft-lora-1gpu --repeats 3` over all 12 row points (25 steps per launch, seed 42, one discarded warm-up per side) on 1x NVIDIA H200 (141 GiB) on Modal, head `9ff443b4bf61e205d1d9c08cbbbe2522f3569c20` against base `70cd62be9e925056afac9b8fa005bb72573079f8`. The six sequence lengths ran as concurrent jobs; their results were concatenated and re-judged with the kit's `judge_row` (`competition/results/muse-glimmer-30b-sft-lora-1gpu/`). Later commits change only `competition/`.
 
-Geometric-mean gain over the 9 points both sides fit: 1.1403 (+14.03%), all 9 outside noise, no slowdown, every check passing on every repeat. `seq 32k, batch 1` does not fit on the base; the head runs it at 2412.9 tokens/s/GPU.
+Geometric-mean gain over the 9 points both sides fit: 1.1402 (+14.02%), all 9 outside noise, no slowdown, every check passing on every repeat. `seq 32k, batch 1` does not fit on the base; the head runs it at 2412.9 tokens/s/GPU.
 
 | Point | Base (tokens/s/GPU) | Head (tokens/s/GPU) |
 |---|---:|---:|
-| seq 1k, batch 1 | 1671.4 | 2488.9 |
-| seq 1k, largest batch that fits (16) | 2582.1 | 2680.5 |
-| seq 2k, batch 1 | 2157.8 | 2964.3 |
+| seq 1k, batch 1 | 1671.5 | 2488.8 |
+| seq 1k, largest batch that fits (16) | 2582.2 | 2680.5 |
+| seq 2k, batch 1 | 2157.8 | 2964.2 |
 | seq 2k, largest batch that fits (8) | 2590.2 | 2683.8 |
-| seq 4k, batch 1 | 2339.9 | 2877.9 |
+| seq 4k, batch 1 | 2340.0 | 2877.8 |
 | seq 4k, largest batch that fits (5) | 2481.9 | 2546.6 |
-| seq 8k, batch 1 | 2450.5 | 2673.2 |
-| seq 8k, largest batch that fits (2) | 2496.2 | 2589.3 |
-| seq 16k, batch 1 | 2461.2 | 2552.6 |
-| seq 16k, largest batch that fits (1) | 2461.2 | 2552.6 |
+| seq 8k, batch 1 | 2450.5 | 2673.1 |
+| seq 8k, largest batch that fits (2) | 2496.3 | 2589.3 |
+| seq 16k, batch 1 | 2461.2 | 2552.5 |
+| seq 16k, largest batch that fits (1) | 2461.2 | 2552.5 |
 
-Extra measured row `muse-glimmer-30b-tokenization-cpu16` (`compare.py run --repeats 3` on 16 CPUs on Modal, same head and base, every check passing): 3367837.2 to 6889532.1 text-tokens/s, gain 2.0457.
+Extra measured row `muse-glimmer-30b-tokenization-cpu16` (`compare.py run --repeats 3` on 16 CPUs on Modal, same head and base, every check passing): 3367837.3 to 6889532.1 text-tokens/s, gain 2.0456.
 
 ## How to reproduce
 
