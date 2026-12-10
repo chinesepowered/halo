@@ -137,7 +137,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [1] grounded score at low effort, baseline the base without an adapter (paired bundle bootstrap +10.1, 95% interval +8.0 to +12.5)
     baseline 85.3 = inkling-base/low.summary.json subsets.all.summary.grounded_score.mean = 85.2644, rounded up
     value 95.4 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.grounded_score.mean = 95.4466, rounded down
-[2] content score (grounded without the format requirement)
+[2] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 88.2 = inkling-base/low.summary.json subsets.all.summary.content_score.mean = 88.1611, rounded up
     value 96.6 = inkling2-tuned-r3p2/tuned.summary.json subsets.all.summary.content_score.mean = 96.6261, rounded down
 [3] exact abstention on the 147 unanswerable and near-miss items, %
