@@ -131,7 +131,7 @@ Each header copies its point's manifest label. [1] to [21] and [44] measure the 
       rounded up
     value 93.4 = mistral-grpo-p1c-eval/cand.summary.json subsets.all.summary.grounded_score.mean = 93.4167, rounded
       down
-[3] content score (grounded without the format requirement)
+[3] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 82.6 = ministral-fixed/base.summary.json subsets.all.summary.content_score.mean = 82.5123, rounded up
     value 93.6 = mistral-grpo-p1c-eval/cand.summary.json subsets.all.summary.content_score.mean = 93.6087, rounded
       down
