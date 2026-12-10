@@ -15,9 +15,10 @@ import fresh_items
 import pytest
 from documents import normalize_url
 from jsonl import read_jsonl, write_jsonl
+from teacher_client import SERVICES
 
 WINDOW = ["--from", "2026-12-14", "--to", "2026-12-15"]
-KEY_VARIABLES = ("FIRECRAWL_API_KEY", "NEBIUS_API_KEY", "BASETEN_API_KEY", "OPENAI_API_KEY")
+KEY_VARIABLES = ("FIRECRAWL_API_KEY", "NEBIUS_API_KEY", "BASETEN_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY")
 CHAIN = [
     "crawl.py",
     "split.py",
@@ -107,7 +108,8 @@ def test_the_dry_run_plans_the_recorded_chain_and_touches_nothing(tmp_path, monk
         assert json.loads(_after(make, "--params")[0]) == {"reasoning_effort": "low"}
     for (_, verify), split, share in zip(runs["verify_items.py"], ["eval", "hard_eval"], ["0.25", "0.3"], strict=True):
         assert _after(verify, "--split") == [split] and _after(verify, "--unanswerable-share") == [share]
-        assert _after(verify, "--verifier-service") == ["openai"] and _after(verify, "--verifier") == ["gpt-4.1-mini"]
+        assert _after(verify, "--verifier-service") == ["openrouter"]
+        assert _after(verify, "--verifier") == ["openai/gpt-4.1-mini"]
     for _, add in runs["add_answer_variants.py"]:
         assert _after(add, "--service") == ["nebius"] and _after(add, "--teacher") == ["zai-org/GLM-5.3"]
     published_items = [str(published / name) for name in fresh_items.PUBLISHED_ITEMS]
@@ -138,7 +140,7 @@ def test_keys_from_the_environment_reach_the_scripts_unshown(tmp_path, monkeypat
     for script, variable in [
         ("make_items.py", "BASETEN_API_KEY"),
         ("add_answer_variants.py", "BASETEN_API_KEY"),
-        ("verify_items.py", "OPENAI_API_KEY"),
+        ("verify_items.py", "OPENROUTER_API_KEY"),
     ]:
         for feed, words in runs[script]:
             assert feed == f"printenv {variable}" and _after(words, "--key-file") == ["/dev/stdin"]
@@ -149,10 +151,11 @@ def test_keys_from_the_environment_reach_the_scripts_unshown(tmp_path, monkeypat
 
 
 def test_key_files_win_over_the_environment(tmp_path, monkeypatch, capsys, offline):
-    files = {flag: tmp_path / flag for flag in ("firecrawl", "teacher", "openai")}
+    files = {flag: tmp_path / flag for flag in ("firecrawl", "teacher", "verifier")}
     for path in files.values():
         path.write_text("not read by a dry run\n")
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "firecrawl-value-71")
+    for name in KEY_VARIABLES:
+        monkeypatch.setenv(name, f"{name.lower()}-value-71")
     flags = [arg for flag, path in files.items() for arg in (f"--{flag}-key-file", str(path))]
 
     runs = _by_script(_plan(monkeypatch, capsys, tmp_path / "fresh", *flags))
@@ -163,27 +166,60 @@ def test_key_files_win_over_the_environment(tmp_path, monkeypatch, capsys, offli
     for script, key in [
         ("make_items.py", "teacher"),
         ("add_answer_variants.py", "teacher"),
-        ("verify_items.py", "openai"),
+        ("verify_items.py", "verifier"),
     ]:
         assert all(feed == "" and _after(words, "--key-file") == [str(files[key])] for feed, words in runs[script])
 
 
-def test_a_missing_key_is_named_in_the_plan_and_stops_a_run(tmp_path, monkeypatch, capsys, offline):
+@pytest.mark.parametrize(
+    ("flags", "variable", "other"),
+    [
+        ([], "OPENROUTER_API_KEY", "OPENAI_API_KEY"),
+        (["--verifier-service", "openai"], "OPENAI_API_KEY", "OPENROUTER_API_KEY"),
+    ],
+)
+def test_a_missing_key_is_named_in_the_plan_and_stops_a_run(
+    tmp_path, monkeypatch, capsys, offline, flags, variable, other
+):
     out = tmp_path / "fresh"
-    lines = _plan(monkeypatch, capsys, out)
+    lines = _plan(monkeypatch, capsys, out, *flags)
     assert lines[:3] == [
         "# no key yet: pass --firecrawl-key-file or set FIRECRAWL_API_KEY",
         "# no key yet: pass --teacher-key-file or set NEBIUS_API_KEY",
-        "# no key yet: pass --openai-key-file or set OPENAI_API_KEY",
+        f"# no key yet: pass --verifier-key-file or set {variable}",
     ]
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "firecrawl-value-71")
-    monkeypatch.setenv("NEBIUS_API_KEY", "nebius-value-71")
-    monkeypatch.setattr(sys, "argv", ["fresh_items.py", *WINDOW, "--out", str(out)])
+    # The other verifier service's key is never sent in its place.
+    for name in ("FIRECRAWL_API_KEY", "NEBIUS_API_KEY", other):
+        monkeypatch.setenv(name, f"{name.lower()}-value-71")
+    monkeypatch.setattr(sys, "argv", ["fresh_items.py", *WINDOW, "--out", str(out), *flags])
 
-    with pytest.raises(SystemExit, match="no key: pass --openai-key-file or set OPENAI_API_KEY"):
+    with pytest.raises(SystemExit, match=f"no key: pass --verifier-key-file or set {variable}"):
         fresh_items.main()
 
     assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    ("flags", "service", "model", "variable"),
+    [
+        ([], "openrouter", "openai/gpt-4.1-mini", "OPENROUTER_API_KEY"),
+        (["--verifier-service", "openai"], "openai", "gpt-4.1-mini", "OPENAI_API_KEY"),
+    ],
+)
+def test_the_verifier_runs_gpt_4_1_mini_on_its_service_with_that_service_key(
+    tmp_path, monkeypatch, capsys, offline, flags, service, model, variable
+):
+    for name in KEY_VARIABLES:
+        monkeypatch.setenv(name, f"{name.lower()}-value-71")
+
+    runs = _by_script(_plan(monkeypatch, capsys, tmp_path / "fresh", *flags))
+
+    assert len(runs["verify_items.py"]) == 2
+    for feed, verify in runs["verify_items.py"]:
+        assert _after(verify, "--verifier-service") == [service] and _after(verify, "--verifier") == [model]
+        assert feed == f"printenv {variable}" and _after(verify, "--key-file") == ["/dev/stdin"]
+    assert all(feed == "printenv NEBIUS_API_KEY" for feed, _ in runs["make_items.py"])
+    assert set(fresh_items.VERIFIERS) <= set(SERVICES)
 
 
 def test_a_key_file_that_is_not_there_is_refused(tmp_path, monkeypatch, capsys, offline):
@@ -199,6 +235,7 @@ def test_a_key_file_that_is_not_there_is_refused(tmp_path, monkeypatch, capsys, 
         [*WINDOW, "--max-scrapes", "0"],
         [*WINDOW, "--hard-items", "-5"],
         [*WINDOW, "--service", "anthropic"],
+        [*WINDOW, "--verifier-service", "baseten"],
         [*WINDOW, "--teacher-params", "low"],
         [*WINDOW, "--teacher-params", "[1]"],
         ["--to", "2026-12-15"],
