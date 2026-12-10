@@ -17,50 +17,79 @@ run:
 
 # 3. What you measured
 result:
-  metric: "tokens per second per GPU over 100 measured SFT steps on 1x H200"
-  unit: "tokens/s/GPU"
+  metric: tokens per second per GPU, geometric mean over the reference row's points
+  unit: tokens/s/GPU
   repeats: 3
-  baseline: 10353.7
-  value: 16075.5
   seed: 42
-  conditions: "reference row qwen3-4b-sft-lora-1gpu (scripts/benchmarks/reference/rows.yaml), 1x NVIDIA H200 (141 GiB) on Modal, 100 steps per launch, 3 interleaved repeats per side + discarded warm-ups, base 70cd62be9e925056afac9b8fa005bb72573079f8 vs combined code commit e7f8722d3f19a619d5c015efc101d103c1470b18. Final code commit 460ddee1daffa500b0565181a895570b52b14f63 differs only by behavior-preserving review fixes (SFT test-stub world_size guards, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention fixes), confirmed on 460ddee1 at seq 1k batch 1 (2736.3 -> 4305.2, 1.573x) and seq 4k batch 1 (10837.7 -> 16258.6, 1.500x) with 3 repeats and 7/7 checks passing. Geometric mean gain over all 12 points: 1.2567 (+25.67%, 12 of 12 points outside noise, zero slowdowns). Extra measured row qwen3-4b-tokenization-cpu16 (16 CPU, 3 repeats, 4/4 checks OK): 3950634.9 -> 9716972.0 text-tokens/s (2.4596x, +145.96%)."
+  baseline: 9416.4
+  value: 11834.5
+  conditions: 'reference row qwen3-4b-sft-lora-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded warm-up
+    launch per side, 3 interleaved repeats per side, base 70cd62be9e925056afac9b8fa005bb72573079f8, gain 1.2568 (+25.68%):
+    the geometric mean of the speedups of the 12 points both sides fit, a point within noise counted as 1.0 (none). Not measured:
+    none. Checks passed on every repeat: finite_loss, batch_digests, order, data, step1_loss, loss_band, loss_mean. Peak allocated
+    GiB, base/head: seq 1k, batch 1 9.3/13.9; seq 1k, largest batch that fits (32) 42.1/115.0; seq 2k, batch 1 10.4/19.4;
+    seq 2k, largest batch that fits (32) 75.8/107.6; seq 4k, batch 1 12.5/30.5; seq 4k, largest batch that fits (16) 75.8/107.6;
+    seq 8k, batch 1 16.7/52.8; seq 8k, largest batch that fits (8) 75.8/107.6; seq 16k, batch 1 25.2/97.3; seq 16k, largest
+    batch that fits (4) 75.8/107.6; seq 32k, batch 1 42.1/115.0; seq 32k, largest batch that fits (2) 75.8/107.6. Median seconds
+    from launch to the end of step 1, base/head: seq 1k, batch 1 36.3/36.5; seq 1k, largest batch that fits (32) 38.7/39.1;
+    seq 2k, batch 1 34.9/35.8; seq 2k, largest batch that fits (32) 38.1/38.3; seq 4k, batch 1 36.9/36.1; seq 4k, largest
+    batch that fits (16) 43.1/42.1; seq 8k, batch 1 35.8/37.1; seq 8k, largest batch that fits (8) 43.4/41.8; seq 16k, batch
+    1 37.8/36.6; seq 16k, largest batch that fits (4) 40.5/42.5; seq 32k, batch 1 43.5/43.7; seq 32k, largest batch that fits
+    (2) 43.2/46.4. Median seconds from launch to the start of the measured window, base/head: seq 1k, batch 1 38.0/38.0; seq
+    1k, largest batch that fits (32) 47.0/47.9; seq 2k, batch 1 36.5/37.5; seq 2k, largest batch that fits (32) 54.8/54.1;
+    seq 4k, batch 1 38.6/38.1; seq 4k, largest batch that fits (16) 60.8/59.4; seq 8k, batch 1 38.5/40.4; seq 8k, largest
+    batch that fits (8) 63.7/61.4; seq 16k, batch 1 44.0/42.6; seq 16k, largest batch that fits (4) 64.7/66.2; seq 32k, batch
+    1 60.4/58.9; seq 32k, largest batch that fits (2) 76.7/78.3. Step-1 gradient norm, the base''s median and range and the
+    head''s median, printed and not judged: seq 1k, batch 1 7.7 (7.7 to 7.7)/7.7; seq 1k, largest batch that fits (32) 4.4
+    (4.4 to 4.4)/4.4; seq 2k, batch 1 6.3 (6.3 to 6.3)/6.3; seq 2k, largest batch that fits (32) 4.2 (4.2 to 4.2)/4.2; seq
+    4k, batch 1 4.0 (4.0 to 4.0)/4.0; seq 4k, largest batch that fits (16) 3.8 (3.8 to 3.8)/3.8; seq 8k, batch 1 3.0 (3.0
+    to 3.0)/3.0; seq 8k, largest batch that fits (8) 3.5 (3.5 to 3.5)/3.5; seq 16k, batch 1 2.9 (2.9 to 2.9)/2.9; seq 16k,
+    largest batch that fits (4) 3.6 (3.6 to 3.6)/3.6; seq 32k, batch 1 3.0 (3.0 to 3.0)/3.0; seq 32k, largest batch that fits
+    (2) 4.7 (4.7 to 4.8)/4.8. The update record, printed and not judged: the fewest parameters an optimizer step ran over
+    while they held a gradient, base/head, and whether every repeat''s optimizer steps matched the first base repeat''s: seq
+    1k, batch 1 504/504, as the first base repeat; seq 1k, largest batch that fits (32) 504/504, as the first base repeat;
+    seq 2k, batch 1 504/504, as the first base repeat; seq 2k, largest batch that fits (32) 504/504, as the first base repeat;
+    seq 4k, batch 1 504/504, as the first base repeat; seq 4k, largest batch that fits (16) 504/504, as the first base repeat;
+    seq 8k, batch 1 504/504, as the first base repeat; seq 8k, largest batch that fits (8) 504/504, as the first base repeat;
+    seq 16k, batch 1 504/504, as the first base repeat; seq 16k, largest batch that fits (4) 504/504, as the first base repeat;
+    seq 32k, batch 1 504/504, as the first base repeat; seq 32k, largest batch that fits (2) 504/504, as the first base repeat.'
   points:
-  - label: "seq 1k, batch 1"
-    baseline: 2415.2
-    value: 3743.6
-  - label: "seq 1k, batch 32"
-    baseline: 15728.6
-    value: 19181.8
-  - label: "seq 2k, batch 1"
-    baseline: 4892.5
-    value: 7763.9
-  - label: "seq 2k, batch 32"
-    baseline: 15927.0
-    value: 17379.4
-  - label: "seq 4k, batch 1"
-    baseline: 10353.7
-    value: 16075.5
-  - label: "seq 4k, batch 16"
-    baseline: 14708.2
-    value: 16005.2
-  - label: "seq 8k, batch 1"
-    baseline: 12010.6
-    value: 16837.7
-  - label: "seq 8k, batch 8"
-    baseline: 13236.6
-    value: 14325.3
-  - label: "seq 16k, batch 1"
-    baseline: 10410.7
-    value: 14268.0
-  - label: "seq 16k, batch 4"
-    baseline: 10363.7
-    value: 11161.6
-  - label: "seq 32k, batch 1"
-    baseline: 7665.1
-    value: 8979.1
-  - label: "seq 32k, batch 2"
-    baseline: 7767.7
-    value: 8311.0
+  - label: seq 1k, batch 1
+    baseline: 2441.6
+    value: 3755.2
+  - label: seq 1k, largest batch that fits (32)
+    baseline: 15737.1
+    value: 19121.2
+  - label: seq 2k, batch 1
+    baseline: 5144.6
+    value: 8342.6
+  - label: seq 2k, largest batch that fits (32)
+    baseline: 15488.3
+    value: 16902.1
+  - label: seq 4k, batch 1
+    baseline: 10243.2
+    value: 15857.3
+  - label: seq 4k, largest batch that fits (16)
+    baseline: 14849.1
+    value: 16129.6
+  - label: seq 8k, batch 1
+    baseline: 11854.9
+    value: 16581.4
+  - label: seq 8k, largest batch that fits (8)
+    baseline: 12898.2
+    value: 13978.6
+  - label: seq 16k, batch 1
+    baseline: 10480.9
+    value: 14377.0
+  - label: seq 16k, largest batch that fits (4)
+    baseline: 10832.9
+    value: 11662.6
+  - label: seq 32k, batch 1
+    baseline: 7710.7
+    value: 9031.9
+  - label: seq 32k, largest batch that fits (2)
+    baseline: 7796.3
+    value: 8303.1
 
 # 4. Optimization tracks
 optimization:
@@ -94,25 +123,25 @@ trajectories: []
 builds_on: ["https://github.com/linkedin/Liger-Kernel", "https://github.com/marcelroed/gigatoken"]
 writeup: ""
 artifacts:
-- "competition/results/qwen3-4b-sft-lora-1gpu/part_0_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/part_2_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_2048xmax_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_4096x1_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_4096xmax_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_16384xmax_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_32768x1_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/pt_32768xmax_result.json"
-- "competition/results/qwen3-4b-sft-lora-1gpu/verify_460ddee1_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/report.txt"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s1k_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s2k_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s4k_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s8k_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s16k_result.json"
+- "competition/results/qwen3-4b-sft-lora-1gpu/s32k_result.json"
 - "competition/results/qwen3-4b-tokenization-cpu16/result.json"
+- "competition/results/qwen3-4b-tokenization-cpu16/report.txt"
 agents:
 - name: "Claude Code"
   model: "claude-opus-5-5"
 - name: "Devin"
   model: "Devin"
-notes: "Full 12-point, 3-repeat SFT sweep and 3-repeat tokenization sweep were measured on combined commit e7f8722d3f19a619d5c015efc101d103c1470b18 against base 70cd62be9e925056afac9b8fa005bb72573079f8. Final code commit 460ddee1daffa500b0565181a895570b52b14f63 differs only by behavior-preserving fixes (getattr guards for stubbed parallelism_config in SFT tests, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention compliance) verified on 1x H200 at 1k x 1 and 4k x 1 (verify_460ddee1_result.json)."
+notes: "The SFT result block is the compare.py report of one full 12-point, 3-repeat run of head 283c1a9c96ca03bc7bff7fee26b5b14b66591f14 against base 70cd62be9e925056afac9b8fa005bb72573079f8 on 1x NVIDIA H200 (141 GiB) on Modal, run as six concurrent compare.py run jobs (one H200 each, one per sequence length, each with its own warm-ups) whose result.json files (s1k..s32k_result.json) were concatenated in row order and re-judged with the kit's judge_row into result.json; report.txt is compare.py report of that file. Commits after 283c1a9c change only competition/."
 limitations: "Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers or gradient_checkpointing_plan: off overrides, non-uniform row lengths, and families rejected by supports_auto_fused_loss."
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
   reference_row: "qwen3-4b-sft-lora-1gpu"
   extra_reference_row: "qwen3-4b-tokenization-cpu16"
-  extra_tokenization_speedup: "2.4596x (3950634.9 -> 9716972.0 text-tokens/s)"
+  extra_tokenization_speedup: "2.3957x (2920561.7 -> 6996702.2 text-tokens/s, head 283c1a9c, 3 repeats, 16 CPU on Modal)"

@@ -23,24 +23,26 @@ This combined optimization speeds up both single-GPU LoRA SFT step time (main ro
 
 ## Result
 
-Measured on `qwen3-4b-sft-lora-1gpu` across all 12 required points with 3 interleaved repeats per side (100 steps per launch, seed 42) on 1x NVIDIA H200 (141 GiB) on Modal, comparing base `70cd62be9e925056afac9b8fa005bb72573079f8` against combined code commit `e7f8722d3f19a619d5c015efc101d103c1470b18`. Final code commit `460ddee1daffa500b0565181a895570b52b14f63` differs only by behavior-preserving review fixes (SFT test-stub `world_size` guards, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention fixes), confirmed on `460ddee1` at `seq 1k, batch 1` (2736.3 to 4305.2, 1.573x) and `seq 4k, batch 1` (10837.7 to 16258.6, 1.500x) with 3 repeats and 7/7 checks passing.
+Measured with `compare.py run qwen3-4b-sft-lora-1gpu --repeats 3` over all 12 row points (100 steps per launch, seed 42, one discarded warm-up per side) on 1x NVIDIA H200 (141 GiB) on Modal, head `283c1a9c96ca03bc7bff7fee26b5b14b66591f14` against base `70cd62be9e925056afac9b8fa005bb72573079f8`. The six sequence lengths ran as concurrent jobs; their results were concatenated and re-judged with the kit's `judge_row` (`competition/results/qwen3-4b-sft-lora-1gpu/`). Later commits change only `competition/`.
 
-Geometric mean gain over all 12 points: 1.2567 (+25.67%, 12 of 12 points outside noise, zero slowdowns). Headline `seq 4k, batch 1`: 10353.7 to 16075.5 tokens/s/GPU. Extra measured row `qwen3-4b-tokenization-cpu16` (16 CPU, 3 repeats, 4/4 checks OK): 3950634.9 to 9716972.0 text-tokens/s (2.4596x, +145.96%).
+Geometric-mean gain over the 12 points: 1.2568 (+25.68%), all 12 outside noise, no slowdown, every check passing on every repeat.
 
 | Point | Base (tokens/s/GPU) | Head (tokens/s/GPU) |
 |---|---:|---:|
-| `seq 1k, batch 1` | 2415.2 | 3743.6 |
-| `seq 1k, batch 32` | 15728.6 | 19181.8 |
-| `seq 2k, batch 1` | 4892.5 | 7763.9 |
-| `seq 2k, batch 32` | 15927.0 | 17379.4 |
-| `seq 4k, batch 1` | 10353.7 | 16075.5 |
-| `seq 4k, batch 16` | 14708.2 | 16005.2 |
-| `seq 8k, batch 1` | 12010.6 | 16837.7 |
-| `seq 8k, batch 8` | 13236.6 | 14325.3 |
-| `seq 16k, batch 1` | 10410.7 | 14268.0 |
-| `seq 16k, batch 4` | 10363.7 | 11161.6 |
-| `seq 32k, batch 1` | 7665.1 | 8979.1 |
-| `seq 32k, batch 2` | 7767.7 | 8311.0 |
+| seq 1k, batch 1 | 2441.6 | 3755.2 |
+| seq 1k, largest batch that fits (32) | 15737.1 | 19121.2 |
+| seq 2k, batch 1 | 5144.6 | 8342.6 |
+| seq 2k, largest batch that fits (32) | 15488.3 | 16902.1 |
+| seq 4k, batch 1 | 10243.2 | 15857.3 |
+| seq 4k, largest batch that fits (16) | 14849.1 | 16129.6 |
+| seq 8k, batch 1 | 11854.9 | 16581.4 |
+| seq 8k, largest batch that fits (8) | 12898.2 | 13978.6 |
+| seq 16k, batch 1 | 10480.9 | 14377.0 |
+| seq 16k, largest batch that fits (4) | 10832.9 | 11662.6 |
+| seq 32k, batch 1 | 7710.7 | 9031.9 |
+| seq 32k, largest batch that fits (2) | 7796.3 | 8303.1 |
+
+Extra measured row `qwen3-4b-tokenization-cpu16` (`compare.py run --repeats 3` on 16 CPUs on Modal, same head and base, every check passing): 2920561.7 to 6996702.2 text-tokens/s, gain 2.3957.
 
 ## How to reproduce
 
