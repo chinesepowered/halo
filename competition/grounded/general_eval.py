@@ -13,7 +13,7 @@ import time
 
 import general_check
 import torch
-from eval import SEED_STRIDE, build_engine, load_items, resolve_adapter, sampling
+from eval import SEED_STRIDE, build_engine, load_items, resolve_adapter, sampling, template_variable
 from model_profiles import GLIMMER, load_tokenizer, prompt_token_ids, require_profile
 from published import dataset_file
 from scoring import format_table
@@ -45,6 +45,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-model-len", type=int, default=16384)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument(
+        "--no-system-prompt", action="store_true", help="render no system prompt, as a user would (analysis only)"
+    )
+    parser.add_argument(
+        "--reasoning-strength",
+        help="state this level in the neutral system prompt instead of the pinned one (analysis only)",
+    )
+    parser.add_argument(
+        "--template-kwargs",
+        nargs="*",
+        type=template_variable,
+        help="chat-template variables (name=value) to render under instead of the pinned ones; the flag with none "
+        "renders under the template's own defaults, such as thinking on (analysis only)",
+    )
     parser.add_argument("--limit", type=int, help="score only the first N items (smoke tests; the tasks interleave)")
     parser.add_argument("--out", default=str(pathlib.Path(tempfile.gettempdir()) / "general-check"))
     return parser.parse_args()
@@ -65,7 +79,12 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     tokenizer = load_tokenizer(args.model, revision)
-    texts = [general_check.render_prompt(tokenizer, profile, item) for item in items]
+    template_kwargs = None if args.template_kwargs is None else dict(args.template_kwargs)
+    system = not args.no_system_prompt
+    texts = [
+        general_check.render_prompt(tokenizer, profile, item, system, args.reasoning_strength, template_kwargs)
+        for item in items
+    ]
     prompts = [TokensPrompt(prompt_token_ids=prompt_token_ids(tokenizer, text)) for text in texts]
     longest = max(len(p["prompt_token_ids"]) for p in prompts)
     if longest + args.max_tokens > args.max_model_len:
@@ -122,8 +141,10 @@ def main() -> None:
         "item_count": len(items),
         "seeds": seeds,
         "sampling": {k: getattr(args, k) for k in ("temperature", "top_p", "top_k", "max_tokens")},
-        "system_prompt": general_check.system_prompt(profile.reasoning_strength),
-        "template_kwargs": profile.eval_template_kwargs,
+        "system_prompt": general_check.system_prompt(args.reasoning_strength or profile.reasoning_strength)
+        if system
+        else None,
+        "template_kwargs": profile.eval_template_kwargs if template_kwargs is None else template_kwargs,
         "reply_format": profile.reply_format,
         "vllm": vllm_version,
         "gpu": torch.cuda.get_device_name(),
