@@ -34,6 +34,7 @@ SERVICES = {
     "baseten": Service("https://inference.baseten.co/v1", "Api-Key", "max_tokens"),
     "nebius": Service("https://api.tokenfactory.nebius.com/v1", "Bearer", "max_tokens"),
     "openai": Service("https://api.openai.com/v1", "Bearer", "max_completion_tokens"),
+    "openrouter": Service("https://openrouter.ai/api/v1", "Bearer", "max_tokens"),
 }
 
 

@@ -412,9 +412,10 @@ def test_report_refuses_mixed_rubrics_repeated_verdicts_and_different_sentences(
 
 def test_resolve_service_keeps_known_services_and_names_others_by_host():
     assert resolve_service("https://inference.baseten.co/v1/") == ("baseten", teacher_client.SERVICES["baseten"])
-    assert resolve_service("https://openrouter.ai/api/v1") == (
-        "openrouter.ai",
-        Service("https://openrouter.ai/api/v1", "Bearer", "max_tokens"),
+    assert resolve_service("https://openrouter.ai/api/v1") == ("openrouter", teacher_client.SERVICES["openrouter"])
+    assert resolve_service("https://api.meta.ai/v1") == (
+        "api.meta.ai",
+        Service("https://api.meta.ai/v1", "Bearer", "max_tokens"),
     )
     with pytest.raises(ValueError, match="not a URL"):
         resolve_service("api.meta.ai/v1")
