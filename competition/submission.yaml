@@ -3,8 +3,8 @@ schema: 1
 # 1. What this is
 track: "opt-hf"
 partner_tracks: ["modal"]
-title: "Auto FLCE, continuous auto layer checkpointing, fused LoRA, and fast tokenization for SFT"
-description: "Speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on Qwen3-4B-Instruct-2507 without altering training semantics, batch order, token IDs, or loss. For SFT step time: (1) `scripts/training/sft.py` enables Liger `fused_linear_cross_entropy` by default for verified model types (`qwen2`, `qwen3`, `qwen3_moe`, `llama`) on single-GPU gradient-checkpointed SFT runs, eliminating `[B, S, 151936]` logits materialization; (2) `halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, and `halo/entrypoints/script.py` enable automatic continuous layer-count checkpointing (`-m` exact checkpointed layers) for packed or uniform-length single-GPU SFT runs, converting saved VRAM directly into uncheckpointed decoder layers; (3) `halo/model_loading/parallel/fast_lora.py` (`peft_setup.py`) fuses eligible frozen-base single-adapter LoRA linear forward/backward passes via `torch.addmm_`. For tokenization: combines gigatoken/fast Rust tokenization, fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`)."
+title: "Auto FLCE, continuous auto layer checkpointing, and fast tokenization for SFT"
+description: "Speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on Qwen3-4B-Instruct-2507 without altering training semantics, batch order, token IDs, or loss. For SFT step time: (1) `scripts/training/sft.py` enables Liger `fused_linear_cross_entropy` by default on single-GPU gradient-checkpointed SFT runs when `supports_auto_fused_loss` (`halo/model_loading/liger/dispatch.py`) verifies the model family from Liger's applier registry and head-transform contract, eliminating `[B, S, 151936]` logits materialization; (2) `halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, and `halo/entrypoints/script.py` enable automatic continuous layer-count checkpointing (`-m` exact checkpointed layers, bounded by the 85% device-memory budget) when `gradient_checkpointing_plan` is omitted on packed or uniform-length single-GPU SFT runs (checking every row), converting saved VRAM directly into uncheckpointed decoder layers while keeping explicit `gradient_checkpointing_plan: off` and `HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0` off. For tokenization: combines gigatoken/fast Rust tokenization, fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`)."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
@@ -91,7 +91,7 @@ partner:
 # 7. Which submission is judged, and the rest
 final_review: false
 trajectories: []
-builds_on: []
+builds_on: ["https://github.com/linkedin/Liger-Kernel", "https://github.com/marcelroed/gigatoken"]
 writeup: ""
 artifacts:
 - "competition/results/qwen3-4b-sft-lora-1gpu/part_0_result.json"
@@ -110,7 +110,7 @@ agents:
 - name: "Devin"
   model: "Devin"
 notes: "Full 12-point, 3-repeat SFT sweep and 3-repeat tokenization sweep were measured on combined commit e7f8722d3f19a619d5c015efc101d103c1470b18 against base 70cd62be9e925056afac9b8fa005bb72573079f8. Final code commit 460ddee1daffa500b0565181a895570b52b14f63 differs only by behavior-preserving fixes (getattr guards for stubbed parallelism_config in SFT tests, auto-FLCE verified model-type allowlist, removing unused debug env vars, ruff/convention compliance) verified on 1x H200 at 1k x 1 and 4k x 1 (verify_460ddee1_result.json)."
-limitations: "Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers overrides, and unverified model types. Fast LoRA falls back to stock PEFT on DTensor/tensor subclasses or mismatched dtypes."
+limitations: "Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (world_size == 1) text-only SFT runs with gradient_checkpointing enabled, skipping multimodal batches, TP/PP/CP modes, explicit every_n_layers or gradient_checkpointing_plan: off overrides, non-uniform row lengths, and families rejected by supports_auto_fused_loss."
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
   reference_row: "qwen3-4b-sft-lora-1gpu"

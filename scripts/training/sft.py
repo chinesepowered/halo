@@ -3,6 +3,7 @@
 
 import logging
 
+import pyarrow.compute as pc
 from trl import SFTConfig
 
 from halo.callbacks.generate_examples import GenerateExamplesCallback
@@ -62,9 +63,10 @@ from halo.entrypoints.script import (
     run_trainer,
     with_distributed_teardown,
 )
+from halo.env import auto_gradient_checkpointing_plan
 from halo.model_loading.dtype import resolve_quantization_config, resolve_training_dtype
 from halo.model_loading.liger.cross_entropy import install_fused_head_loss_forward
-from halo.model_loading.liger.dispatch import _liger_model_types, _resolves_fused_loss
+from halo.model_loading.liger.dispatch import supports_auto_fused_loss
 from halo.model_loading.parallel.loader import resolve_policy_attn_implementation
 from halo.model_loading.parallel.model_source import probe_checkpoint
 from halo.model_loading.parallel.peft_setup import configure_adapter_training
@@ -101,6 +103,22 @@ def _reject_empty_split(dataset, split: str, max_length: int) -> None:
             f"every conversation exceeded max_length={max_length}. Increase max_length (e.g. for long "
             f"agent/tool traces) or use a dataset with shorter conversations."
         )
+
+
+def _all_rows_equal_length(dataset) -> bool:
+    """Whether every row in ``dataset`` carries the exact same ``input_ids`` length."""
+    n = len(dataset)
+    if n == 0:
+        return False
+    arrow_table = getattr(dataset, "data", None)
+    if arrow_table is not None and hasattr(arrow_table, "column_names") and "input_ids" in arrow_table.column_names:
+        col = arrow_table.column("input_ids")
+        lengths = pc.list_value_length(col)
+        if lengths.null_count == 0 and len(lengths) == n:
+            bounds = pc.min_max(lengths).as_py()
+            return bounds["min"] is not None and bounds["min"] == bounds["max"]
+    first_len = len(dataset[0]["input_ids"])
+    return all(len(dataset[i]["input_ids"]) == first_len for i in range(1, n))
 
 
 def _prepare_tree_rows(ds, args, sft_config, tokenizer, hf_config, generation_config, **processor_kwargs):
@@ -428,8 +446,6 @@ def main():
             model_config, sft_config, packing=_packs_rows(sft_config, metadata), **rows_plan
         ).attn_default
 
-    # Verified causal-LM families where Liger fused_linear_cross_entropy loads and matches stock loss cleanly.
-    auto_flce_model_types = frozenset({"qwen2", "qwen3", "qwen3_moe", "llama"})
     if (
         getattr(sft_config, "use_liger_kernel", False)
         and getattr(sft_config, "liger_kernel_config", None) is None
@@ -440,10 +456,9 @@ def main():
         and not getattr(parallelism_config, "is_tp_mode", False)
         and not getattr(parallelism_config, "is_pp_mode", False)
         and not getattr(parallelism_config, "is_cp_mode", False)
+        and supports_auto_fused_loss(checkpoint_config)
     ):
-        mt, ft = _liger_model_types(checkpoint_config)
-        if mt in auto_flce_model_types and _resolves_fused_loss(mt, ft, {"fused_linear_cross_entropy": True}):
-            sft_config.liger_kernel_config = {"fused_linear_cross_entropy": True, "cross_entropy": False}
+        sft_config.liger_kernel_config = {"fused_linear_cross_entropy": True, "cross_entropy": False}
 
     policy = load_policy_model(
         context,
@@ -526,6 +541,8 @@ def main():
     multimodal_for_plan = is_vlm
     if (
         args.gradient_checkpointing_plan == "off"
+        and not getattr(args, "_halo_explicit_gc_plan", True)
+        and auto_gradient_checkpointing_plan()
         and getattr(parallelism_config, "world_size", 1) == 1
         and train_dataset is not None
         and len(train_dataset) > 0
@@ -535,11 +552,8 @@ def main():
             multimodal_for_plan = any(
                 c in cols for c in ("images", "image", "pixel_values", "videos", "pixel_values_videos")
             )
-        if not packed_for_plan and "input_ids" in cols:
-            sample_n = min(len(train_dataset), 32)
-            lengths = {len(train_dataset[i]["input_ids"]) for i in range(sample_n)}
-            if len(lengths) == 1:
-                packed_for_plan = True
+        if not packed_for_plan and "input_ids" in cols and _all_rows_equal_length(train_dataset):
+            packed_for_plan = True
     callbacks = configure_balancing_and_build_callbacks(
         args,
         sft_config,

@@ -22,7 +22,6 @@ from halo.distributed.expert_parallel.moe_layer.expert_lora import model_has_exp
 from halo.distributed.expert_parallel.moe_layer.layer import named_ep_layers
 from halo.log import KEY_PREVIEW_COUNT
 from halo.model_loading.dtype import is_kbit_quantized
-from halo.model_loading.parallel.fast_lora import install_fast_lora_forwards
 from halo.model_loading.parallel.freeze_patterns import freeze_parameters_by_patterns, unfreeze_modules_by_patterns
 from halo.model_loading.parallel.model_source import fetch_checkpoint_config
 from halo.models.attention.gpt_oss_sinks import SinksPolicy, stamped_sinks_policy
@@ -499,7 +498,6 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
     casted = bool(getattr(args, "bf16", False) and getattr(model, "is_loaded_in_4bit", False))
     if casted:
         _peft_module_casting_to_bf16(model)
-    install_fast_lora_forwards(model)
     return model, casted
 
 

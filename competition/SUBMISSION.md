@@ -17,9 +17,8 @@ update this file in the same commit as the manifest, and state no number here th
 
 This combined optimization speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on `Qwen/Qwen3-4B-Instruct-2507` without changing training semantics, batch order, token IDs, or loss.
 
-- Auto fused linear cross-entropy (`scripts/training/sft.py`) enables Liger `fused_linear_cross_entropy` by default for verified model types (`qwen2`, `qwen3`, `qwen3_moe`, `llama`) on single-GPU gradient-checkpointed SFT runs, eliminating `[B, S, 151936]` logits materialization.
-- Fine-grained continuous auto layer checkpointing (`halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, `halo/entrypoints/script.py`) selects exact checkpointed layer counts (`-m`) for packed or uniform-length single-GPU SFT runs, converting saved VRAM directly into uncheckpointed decoder layers.
-- Fused frozen-base LoRA linear autograd (`halo/model_loading/parallel/fast_lora.py`, `halo/model_loading/parallel/peft_setup.py`) fuses eligible single-adapter frozen-base LoRA forward/backward passes via `torch.addmm_` without changing outputs or gradients.
+- Auto fused linear cross-entropy (`scripts/training/sft.py`, `halo/model_loading/liger/dispatch.py`) enables Liger `fused_linear_cross_entropy` by default on single-GPU gradient-checkpointed SFT runs when `supports_auto_fused_loss` verifies the model family from Liger's applier registry and head-transform contract, eliminating `[B, S, 151936]` logits materialization.
+- Fine-grained continuous auto layer checkpointing (`halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, `halo/entrypoints/script.py`, `halo/env.py`) selects exact checkpointed layer counts (`-m`, bounded by the 85% device-memory budget) when `gradient_checkpointing_plan` is omitted on packed or uniform-length single-GPU SFT runs (checking every row), while keeping explicit `gradient_checkpointing_plan: off` and `HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0` off.
 - Fast tokenization (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`) combines fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines.
 
 ## Result
@@ -53,11 +52,11 @@ Run on 1x H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on the base com
 
 ## What it builds on
 
-Halo's `competition` branch (`70cd62be9e925056afac9b8fa005bb72573079f8`) and its bundled Liger Kernel (`LigerFusedLinearCrossEntropyFunction`).
+Halo's `competition` branch (`70cd62be9e925056afac9b8fa005bb72573079f8`), [Liger Kernel](https://github.com/linkedin/Liger-Kernel), and [gigatoken](https://github.com/marcelroed/gigatoken).
 
 ## Limits
 
-Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (`world_size == 1`) text-only SFT runs with `gradient_checkpointing` enabled, skipping multimodal batches, TP/PP/CP modes, explicit `every_n_layers` overrides, and unverified model types. Fast LoRA falls back to stock PEFT on `DTensor`/tensor subclasses or mismatched dtypes.
+Auto FLCE and automatic continuous checkpointing are scoped to single-GPU (`world_size == 1`) text-only SFT runs with `gradient_checkpointing` enabled, skipping multimodal batches, TP/PP/CP modes, explicit `every_n_layers` or `gradient_checkpointing_plan: off` overrides, non-uniform row lengths, and families rejected by `supports_auto_fused_loss`.
 
 ## Acknowledgment
 
