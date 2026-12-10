@@ -694,6 +694,24 @@ def test_a_thinking_off_profile_renders_no_level_line():
     assert SYSTEM_PROMPT in prompt and "Reasoning strength" not in prompt
 
 
+def test_analysis_renders_without_the_system_prompt_or_at_the_templates_defaults():
+    tokenizer, item = _tokenizer(), _math_item()
+    pinned = render_prompt(tokenizer, QWEN3_5_4B, item)
+    bare = render_prompt(tokenizer, QWEN3_5_4B, item, system=False)
+    assert SYSTEM_PROMPT in pinned and SYSTEM_PROMPT not in bare
+    assert bare.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    # {} leaves the template's defaults: Qwen3.5 then thinks, so no empty think block closes the prompt.
+    thinking = render_prompt(tokenizer, QWEN3_5_4B, item, system=False, template_kwargs={})
+    assert not thinking.endswith("</think>\n\n") and thinking.endswith("<|im_start|>assistant\n<think>\n")
+    # None keeps the pinned variables.
+    assert render_prompt(tokenizer, QWEN3_5_4B, item, template_kwargs=None) == pinned
+
+
+def test_analysis_states_another_reasoning_level():
+    prompt = render_prompt(_tokenizer(), GLIMMER, _math_item(), reasoning_strength="high")
+    assert f"{SYSTEM_PROMPT}\n\nReasoning strength: high." in prompt and "Reasoning strength: low" not in prompt
+
+
 def test_gpt_oss_and_gemma4_prompts_declare_the_items_tools():
     tokenizer, item = _tokenizer(), _tool_item()
     oss = render_prompt(tokenizer, GPT_OSS_20B, item)
