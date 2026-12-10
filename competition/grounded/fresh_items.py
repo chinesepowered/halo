@@ -16,6 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Self
 
 from documents import normalize_url
 from huggingface_hub import HfApi, hf_hub_download
@@ -49,7 +50,8 @@ PUBLISHED_ITEMS = (
 TEACHER = "zai-org/GLM-5.3"
 # GLM-5.3 on Nebius at its default reasoning spends the whole output budget reasoning and writes no items.
 TEACHER_PARAMS = {"nebius": {"reasoning_effort": "low"}}
-VERIFIER_SERVICE, VERIFIER = "openai", "gpt-4.1-mini"
+# The verifier, gpt-4.1-mini, by its model id on each service that serves it.
+VERIFIERS = {"openrouter": "openai/gpt-4.1-mini", "openai": "gpt-4.1-mini"}
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,11 @@ class Key:
 
     file: str | None
     env: str
+
+    @classmethod
+    def for_service(cls, file: str | None, service: str) -> Self:
+        """A model service's key: the file given, else $<SERVICE>_API_KEY."""
+        return cls(file, f"{service.upper()}_API_KEY")
 
     @property
     def missing(self) -> bool:
@@ -258,7 +265,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--teacher-key-file", help="file holding the teacher service's key (default: $<SERVICE>_API_KEY, e.g. NEBIUS)"
     )
-    parser.add_argument("--openai-key-file", help="file holding the verifier's OpenAI key (default: $OPENAI_API_KEY)")
+    parser.add_argument(
+        "--verifier-service",
+        choices=sorted(VERIFIERS),
+        default="openrouter",
+        help="the verifier's service (our run: openai)",
+    )
+    parser.add_argument(
+        "--verifier-key-file",
+        help="file holding the verifier service's key (default: $<SERVICE>_API_KEY, e.g. OPENROUTER)",
+    )
     parser.add_argument("--token-cap", type=_positive, help="tokens per model service in the run's ledger")
     parser.add_argument("--standard-items", type=_positive, default=110, help="standard items to keep")
     parser.add_argument("--hard-items", type=_positive, default=90, help="hard items to keep")
@@ -278,12 +294,12 @@ def main() -> None:
     published, crawl, kept = out / "published", out / "crawl", out / "crawl_filtered"
     ledger, dry_run = out / "usage.jsonl", args.dry_run
     firecrawl = Key(args.firecrawl_key_file, "FIRECRAWL_API_KEY")
-    teacher = Key(args.teacher_key_file, f"{args.service.upper()}_API_KEY")
-    verifier = Key(args.openai_key_file, "OPENAI_API_KEY")
+    teacher = Key.for_service(args.teacher_key_file, args.service)
+    verifier = Key.for_service(args.verifier_key_file, args.verifier_service)
     for key, flag in (
         (firecrawl, "--firecrawl-key-file"),
         (teacher, "--teacher-key-file"),
-        (verifier, "--openai-key-file"),
+        (verifier, "--verifier-key-file"),
     ):
         if key.file and not Path(key.file).is_file():
             raise SystemExit(f"{flag} {key.file} is not a file")
@@ -329,7 +345,7 @@ def main() -> None:
         run_script(keyed(make, teacher), dry_run)
     for split, setting in SPLITS.items():
         verify = [python, SCRIPTS / "verify_items.py", "--data-dir", out, "--split", split, "--ledger", ledger]
-        verify += ["--verifier-service", VERIFIER_SERVICE, "--verifier", VERIFIER]
+        verify += ["--verifier-service", args.verifier_service, "--verifier", VERIFIERS[args.verifier_service]]
         verify += ["--unanswerable-share", setting.abstaining_share, *cap]
         run_script(keyed(verify, verifier), dry_run)
     review = out / "freshness_review.json"
