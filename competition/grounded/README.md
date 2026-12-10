@@ -34,14 +34,16 @@ bash competition/grounded/run_eval.sh --items <dir>/fresh_items.jsonl \
 `--to`, with the scripts of [How the data was made](#how-the-data-was-made) and the settings of our own fresh set.
 Firecrawl searches the 47 queries of the eval pass over the window and scrapes up to 100 pages (`--max-scrapes`), none
 of them a page the published dataset uses. Pages that repeat or retell a published document are dropped. GLM-5.3 on
-Nebius writes the questions at low reasoning, and gpt-4.1-mini on OpenAI verifies them. `--service baseten` runs
-GLM-5.3 on Baseten at its default reasoning, as for the published data. Items whose question or document resembles a
-published one are dropped, and up to 110 standard and 90 hard items are kept (`--standard-items`, `--hard-items`).
+Nebius writes the questions at low reasoning, and gpt-4.1-mini verifies them through OpenRouter. `--service baseten`
+runs GLM-5.3 on Baseten at its default reasoning, as for the published data, and `--verifier-service openai` calls
+gpt-4.1-mini on OpenAI, as for our fresh set. Items whose question or document resembles a published one are dropped,
+and up to 110 standard and 90 hard items are kept (`--standard-items`, `--hard-items`).
 `check_overlap.py` then audits them against every published train and eval file, and the run stops on any overlap.
 
 The run needs three keys, each from a file or an environment variable: `--firecrawl-key-file` or
-`FIRECRAWL_API_KEY`, `--teacher-key-file` or `NEBIUS_API_KEY` (`BASETEN_API_KEY` with `--service baseten`), and
-`--openai-key-file` or `OPENAI_API_KEY`. It prints and writes no key. `--dry-run` prints every command and calls no
+`FIRECRAWL_API_KEY`, `--teacher-key-file` or `NEBIUS_API_KEY`, and `--verifier-key-file` or `OPENROUTER_API_KEY`.
+The teacher's variable is `BASETEN_API_KEY` with `--service baseten`, and the verifier's is `OPENAI_API_KEY` with
+`--verifier-service openai`. The run prints and writes no key. `--dry-run` prints every command and calls no
 service, and a run that stops resumes when it starts again with the same `--out`. It runs in the Halo image, or on
 Python 3.12 with `requests`, `pyyaml`, `numpy`, `scikit-learn`, `python-dateutil`, `tokenizers`, `openai` and
 `huggingface_hub`.
@@ -57,6 +59,10 @@ of gpt-4.1-mini. It writes these files under `<dir>`:
 - `fresh_items.report.json`, the items the overlap audit and repeated questions removed, and the kinds kept;
 - `overlap_report.json` and `qa_report.json`, the final audits;
 - `usage.jsonl`, the tokens of every model call.
+
+By our run's logs, a run takes about 18 minutes. The 47 searches run one after another and took 5 minutes, the 100
+scrapes took 9 because Firecrawl let our account make 10 scrapes a minute, and the model calls took 4. At that rate
+`--max-scrapes 50` saves about 5 minutes of scraping and keeps about half the pages.
 
 `python competition/grounded/validate_items.py <file>` checks an items file, generated or written by hand, against
 what `eval.py` loads and `scoring.py` reads. Each item needs a unique `id`, a `question`, `documents` whose passages
