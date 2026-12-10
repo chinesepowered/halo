@@ -67,7 +67,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
       rounded up
     value 94.6 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.grounded_score.mean = 94.6163,
       rounded down
-[2] content score (grounded without the format requirement)
+[2] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 16.7 = partner-base-nemotron/default.summary.json subsets.all.summary.content_score.mean = 16.6831,
       rounded up
     value 94.8 = nemotron-tuned-replay-2ep/tuned.summary.json subsets.all.summary.content_score.mean = 94.8833,
