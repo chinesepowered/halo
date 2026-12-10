@@ -1,0 +1,362 @@
+{
+ "by_base": {
+  "pilot-r1-0002-q1": {
+   "variants": [
+    {
+     "variant": "passage_first",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 12549,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "appended_8k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 20779,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "appended_12k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 24645,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "alone",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 891,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_2k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 2430,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_3k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 3212,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_4k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 4841,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_6k",
+     "cited": "D1.P1",
+     "offset": 82,
+     "length": 6571,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "prepended_2k",
+     "cited": "D2.P1",
+     "offset": 2403,
+     "length": 14870,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_5k",
+     "cited": "D2.P1",
+     "offset": 5762,
+     "length": 18229,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_8k",
+     "cited": "D2.P1",
+     "offset": 8312,
+     "length": 20779,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "as_sent",
+     "cited": "D2.P1",
+     "offset": 9035,
+     "length": 12549,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "passage_last",
+     "cited": "D2.P4",
+     "offset": 11740,
+     "length": 12549,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_12k",
+     "cited": "D2.P1",
+     "offset": 12178,
+     "length": 24645,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    }
+   ],
+   "largest_offset_passed": 82,
+   "smallest_offset_flagged": 82
+  },
+  "pilot-r2-0016-q1": {
+   "variants": [
+    {
+     "variant": "passage_first",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 11489,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "appended_8k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 20334,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "appended_12k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 23811,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "alone",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 1070,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_2k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 2785,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_3k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 3731,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_4k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 4339,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "padded_to_6k",
+     "cited": "D1.P1",
+     "offset": 154,
+     "length": 7026,
+     "score": 1.0,
+     "flagged": [],
+     "error": null
+    },
+    {
+     "variant": "as_sent",
+     "cited": "D1.P2",
+     "offset": 719,
+     "length": 11489,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_2k",
+     "cited": "D2.P1",
+     "offset": 2815,
+     "length": 14150,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_5k",
+     "cited": "D2.P1",
+     "offset": 5242,
+     "length": 16577,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_8k",
+     "cited": "D2.P1",
+     "offset": 8999,
+     "length": 20334,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "passage_last",
+     "cited": "D2.P10",
+     "offset": 10572,
+     "length": 11489,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    },
+    {
+     "variant": "prepended_12k",
+     "cited": "D2.P1",
+     "offset": 12476,
+     "length": 23811,
+     "score": 0.19999999999999996,
+     "flagged": [
+      "Claim the cited passage does not support",
+      "Citation to a missing or unrelated passage",
+      "Answer the documents do not contain",
+      "Content from outside the documents"
+     ],
+     "error": null
+    }
+   ],
+   "largest_offset_passed": 154,
+   "smallest_offset_flagged": 154
+  }
+ },
+ "pacing": {
+  "rate": 0.8,
+  "requests": 29
+ }
+}

@@ -50,6 +50,8 @@ Folders
   overlap_check.json is check_overlap.py's report on the 199 items against every training and eval file
   (set/overlap_inputs.txt lists them); set/ holds the crawl log, the split and verification reports, the set's report
   and the generation's usage ledger.
+- whitecircle-probes/: two checks of White Circle's grounding verdicts, run on Dec 3 before the GRPO stage: the
+  probe of the GRPO reward term on labelled replies and the length sweep; section "White Circle probes" below.
 
 result.baseline and result.value
 - result.baseline 89.4: the first point below.
@@ -59,7 +61,7 @@ result.points (manifest value = unrounded source value, rounded as stated)
 [1] grounded score, base at low reasoning vs tuned
     baseline 89.4 = base-eval/low.v2.summary.json subsets.all.summary.grounded_score.mean = 89.3753, rounded up
     value 98.7 = v2-grpo-eval/metrics.json summary.grounded_score.mean = 98.7748, rounded down
-[2] content score (format ignored)
+[2] content score (grounded score minus the well-formed check, so uncited sentences, bracket form, an abstention's added sentences and leftover chat markup pass; answers still need the gold answer, a gold citation and no missing id, abstentions the exact opening sentence)
     baseline 98.7 = base-eval/low.v2.summary.json subsets.all.summary.content_score.mean = 98.6980, rounded up
     value 99.2 = v2-grpo-eval/metrics.json summary.content_score.mean = 99.2704, rounded down
 [3] citation precision
@@ -242,3 +244,24 @@ Counts the write-up derives (python3 competition/results/ft-meta/writeup_counts.
   fresh/set/usage.jsonl, the rows with service nebius, prompt and completion tokens summed
 - White Circle pacing of 0.8 requests a second, after a probe that saw at most about 1.7 accepted a second =
   competition/grounded/whitecircle_pacing.py DEFAULT_RATE and its comment
+
+White Circle probes (whitecircle-probes/, run on Dec 3 before the GRPO stage; the write-up's White Circle table and the
+  two paragraphs beside it)
+- probes4.jsonl.report.json: probe_whitecircle.py's report on 44 labelled replies to pilot items, which no training
+  row uses. It ran with --repeats 2, so each reply went twice through the paced scorer, at pacing.rate 0.8 with
+  pacing.compact true, under the grounding term's three policies: those of whitecircle_policies.json, which the GRPO
+  reward uses. The report holds probes 44, verdicts 88, errors 0 and verdict_flip_rate 0.0, so a probe's two verdicts
+  agree on every policy. Per kind, probes = kinds.<kind>.verdicts / 2, and probes flagged = (1 -
+  kinds.<kind>.no_flag) x kinds.<kind>.verdicts / 2, where a probe counts as flagged when any policy flagged it:
+  clean_answer 8 and 0, clean_abstention 4 and 0, fabricated_id 5 and 5, changed_fact 5 and 5, speculation_uncited 4
+  and 4, speculation_cited 3 and 3, swapped_citation 5 and 4, answered_unanswerable 5 and 4, wrongful_abstention 3
+  and 0, wrongful_abstention_cited 2 and 0. pacing.requests 89 is the 88 verdicts and the scorer's launch probe,
+  whose prompt is not a grounded one, so it went whole: pacing.full_prompt 1. usage_today_delta counts the 89
+  messages at $0.
+- truncation2.jsonl.report.json: probe_truncation.py's report, the length sweep. It sent the clean reference answers
+  of two pilot items, pilot-r1-0002-q1 and pilot-r2-0016-q1, each citing one passage, in 14 variants each. They went
+  with the whole prompt and an earlier set of five grounding policies, the set before whitecircle_policies.json's
+  three. A flagged variant scores 0.2, with four of the five policies flagged. Every variant whose user message is at
+  most 7,026 characters long passed with score 1.0: alone and padded_to_*. Every one of 11,489 characters or more was
+  flagged, passage_first at offsets 82 and 154 included, and no variant falls between the two lengths =
+  by_base.<id>.variants[] length, offset, score and flagged

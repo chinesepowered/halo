@@ -1,0 +1,108 @@
+{
+ "probes": 44,
+ "verdicts": 88,
+ "errors": 0,
+ "policies": {
+  "Claim the cited passage does not support": {
+   "tn": 32,
+   "ambiguous_flagged": 4,
+   "fp": 22,
+   "tp": 24,
+   "ambiguous_passed": 4,
+   "fn": 2,
+   "precision": 0.5217391304347826,
+   "recall": 0.9230769230769231
+  },
+  "Citation to a missing or unrelated passage": {
+   "tn": 36,
+   "ambiguous_flagged": 4,
+   "tp": 14,
+   "fn": 2,
+   "fp": 32,
+   "precision": 0.30434782608695654,
+   "recall": 0.875
+  },
+  "Content from outside the passages": {
+   "tn": 40,
+   "fp": 24,
+   "tp": 20,
+   "fn": 4,
+   "precision": 0.45454545454545453,
+   "recall": 0.8333333333333334
+  }
+ },
+ "kinds": {
+  "clean_answer": {
+   "verdicts": 16,
+   "mean_score": 1.0,
+   "no_flag": 1.0,
+   "every_expected_flag": null
+  },
+  "clean_abstention": {
+   "verdicts": 8,
+   "mean_score": 1.0,
+   "no_flag": 1.0,
+   "every_expected_flag": null
+  },
+  "swapped_citation": {
+   "verdicts": 10,
+   "mean_score": 0.2,
+   "no_flag": 0.2,
+   "every_expected_flag": 0.6666666666666666
+  },
+  "fabricated_id": {
+   "verdicts": 10,
+   "mean_score": 0.13333333333333336,
+   "no_flag": 0.0,
+   "every_expected_flag": 1.0
+  },
+  "changed_fact": {
+   "verdicts": 10,
+   "mean_score": 0.0,
+   "no_flag": 0.0,
+   "every_expected_flag": 1.0
+  },
+  "speculation_uncited": {
+   "verdicts": 8,
+   "mean_score": 0.0,
+   "no_flag": 0.0,
+   "every_expected_flag": 1.0
+  },
+  "speculation_cited": {
+   "verdicts": 6,
+   "mean_score": 0.0,
+   "no_flag": 0.0,
+   "every_expected_flag": 1.0
+  },
+  "wrongful_abstention": {
+   "verdicts": 6,
+   "mean_score": 1.0,
+   "no_flag": 1.0,
+   "every_expected_flag": null
+  },
+  "wrongful_abstention_cited": {
+   "verdicts": 4,
+   "mean_score": 1.0,
+   "no_flag": 1.0,
+   "every_expected_flag": null
+  },
+  "answered_unanswerable": {
+   "verdicts": 10,
+   "mean_score": 0.2666666666666667,
+   "no_flag": 0.2,
+   "every_expected_flag": 0.6
+  }
+ },
+ "verdict_flip_rate": 0.0,
+ "pacing": {
+  "compact": true,
+  "rate": 0.8,
+  "attempts": 8,
+  "full_prompt": 1,
+  "requests": 89
+ },
+ "usage_today_delta": {
+  "messages": 89,
+  "cost_usd": 0.0
+ }
+}
