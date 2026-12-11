@@ -107,7 +107,7 @@ finetune:
 
 # 6. Best-use tracks
 partner:
-  used: "Modal H200 and 4-CPU containers running public.ecr.aws/whitecircle/halo:hopper-1.3.0 executed the base-vs-head CPU test and convention diff, all three Inkling GPU kernel tests, and the full 10-point, 3-repeat SFT reference sweep."
+  used: "Modal H200 and 4-CPU containers running public.ecr.aws/whitecircle/halo:hopper-1.3.0 executed the base-vs-head CPU test and convention diff, all three Inkling GPU kernel tests, and the full 12-point, 3-repeat SFT reference sweep (10 distinct points)."
   url: "https://chinesepowered-halo-halo-tokenization.static.hf.space/opt-inkling-sft-exact.html#platforms"
   video: ""
 

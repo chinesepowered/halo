@@ -22,7 +22,7 @@ All three GPU kernel tests (`tests/gpu/kernels/test_weightless_rms_norm.py`, `te
 
 ## Result
 
-Measured with the official reference kit (`inkling2-mini-sft-lora-1gpu`, `1x NVIDIA H200`, 3 interleaved repeats per side, seed 42, 25 steps, 1 discarded warm-up per side, head `1c59c770` vs base `70cd62be`), run as six concurrent per-length H200 shards merged and re-judged with the kit's `judge_row`. Numbers below are rounded against this change (base up, head and gain down from `result.json`):
+Measured with the official reference kit (`inkling2-mini-sft-lora-1gpu`, `1x NVIDIA H200`, 3 interleaved repeats per side, seed 42, 25 steps, 1 discarded warm-up per side, head `1c59c770` vs base `70cd62be`), run as six concurrent per-length H200 shards merged and re-judged with the kit's `judge_row`. The per-point rates, the speedups and the gain below are rounded against this change (base up, head and gain down from `result.json`). The geometric-mean rates and the peak memory are as the kit prints them:
 
 - **Headline geometric mean (9 of 10 points fitting on both sides):** `2430.7` -> `2918.7` tokens/s/GPU (**`1.2007x` / `+20.07%`** conservative; `9/9` outside noise, `0` slowdowns, all 7 correctness checks passing on every repeat).
 - `seq 1k, batch 1`: `1146.7` -> `1198.3` tokens/s/GPU (`1.045x`, peak mem `53.6` -> `52.7` GiB)
