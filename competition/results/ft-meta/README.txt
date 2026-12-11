@@ -52,6 +52,10 @@ Folders
   and the generation's usage ledger.
 - whitecircle-probes/: two checks of White Circle's grounding verdicts, run on Dec 3 before the GRPO stage: the
   probe of the GRPO reward term on labelled replies and the length sweep; section "White Circle probes" below.
+- whitecircle-grpo/: what White Circle's reward term changed in the GRPO data (Dec 11): the GRPO set's groups file
+  and build report as build_grpo.py wrote them on Dec 3, whitecircle_counterfactual.py's report, the paired replies
+  it wrote for the attribution judge (runs/) and DeepSeek-V4-Pro's verdicts on them (judge/); section "White Circle
+  in the GRPO data" below.
 
 result.baseline and result.value
 - result.baseline 89.4: the first point below.
@@ -265,3 +269,47 @@ White Circle probes (whitecircle-probes/, run on Dec 3 before the GRPO stage; th
   most 7,026 characters long passed with score 1.0: alone and padded_to_*. Every one of 11,489 characters or more was
   flagged, passage_first at offsets 82 and 154 included, and no variant falls between the two lengths =
   by_base.<id>.variants[] length, offset, score and flagged
+
+White Circle in the GRPO data (whitecircle-grpo/, Dec 11; the write-up's "What the White Circle term changed" and
+the White Circle and Nebius rows of its Platforms table)
+- grpo_train_v2.groups.jsonl and grpo_train_v2.report.json: build_grpo.py's groups file and report for the GRPO set,
+  as written on Dec 3 (data/grpo_train_v2.jsonl.groups.jsonl and .report.json there). Each of the 899 groups holds
+  its item's 8 rollouts (7 for two items with one reply White Circle could not score), each with its correctness
+  term, its White Circle reward (0.3 times the share of the three policies it passes) and its answer, and the run's
+  selection: fate and chosen replies.
+- counterfactual.json = python competition/grounded/whitecircle_counterfactual.py report
+  competition/results/ft-meta/whitecircle-grpo/grpo_train_v2.groups.jsonl --out <file>, run from the branch's root
+  with halo importable. It selects the groups again at the build report's settings (keep 4, min_spread 0.05,
+  max_groups 500, seed 0), first with the White Circle term, which gives every group the run's own fate and replies
+  (the tool raises otherwise), then with the correctness term alone. Each kept reply's advantage comes from Halo's
+  compute_group_advantages with z_norm and no best-completion emphasis, as offline-grpo-glimmer-grounded.yaml trains.
+  A reply is flagged when its White Circle reward is under 0.3, fully correct when its correctness term is 1.
+    rollouts 7,190, flagged 454; fully correct 5,931, of them flagged 261 =
+      rollouts, flagged, fully_correct, fully_correct_flagged
+    with the term (as run): 317 groups and 1,268 rows, 228 flagged rows, 32 pushed up and 195 pushed
+      down, 25 of 114 fully correct flagged rows pushed up, 23 with their group's top advantage =
+      with_whitecircle.groups, rows, flagged_rows, flagged_pushed_up, flagged_pushed_down,
+      flagged_fully_correct_pushed_up, flagged_fully_correct_rows, flagged_on_top
+    correctness alone: 261 groups and 1,044 rows, 145 flagged rows, 71 pushed up and 74 pushed down,
+      57 of 57 fully correct flagged rows pushed up, 68 with their group's top advantage = the same
+      fields of correctness_only
+    groups that train only with the term: 57 = kept_only_with_whitecircle (1 trains only without it)
+  The flagged rows' advantages sum to -181.5653 with the term and -22.9489 without it
+  (flagged_advantage_net); the write-up quotes counts only.
+- runs/wc-flagged/ and runs/wc-passing/ = whitecircle_counterfactual.py pairs <groups file> --out <dir>: on each
+  answerable item with a fully correct reply White Circle flagged and another fully correct reply, with a different
+  answer, that it passed, the first of each in rollout order, as eval.py replies at seed 0. 64 items qualify.
+- judge/: judge_attribution.py judge on each runs/ folder with --items train/items_rl_v2_clean.jsonl from the
+  dataset at revision 11d474a15920cdbffaded1210d307641687a37c3 (sha256 c7d94ceeed967184...), --model
+  deepseek-ai/DeepSeek-V4-Pro-0813 on https://api.tokenfactory.nebius.com/v1, --price-in 1.32 --price-out 3.96,
+  --rate 1.0 --concurrency 8: the verdicts, judge_attribution.py report on each side, the token ledger, and
+  paired.json = whitecircle_counterfactual.py verdicts <flagged verdicts> <passing verdicts> --out <file>.
+    64 pairs; 17 flagged and 4 passed replies not fully supported; only the flagged reply short in 14
+      pairs, only the passed one in 1; sign test p 0.00098, written 0.001 = paired.json
+    the other 47 flagged replies fully supported = wc-flagged_report.json fully_supported 0.734375 x 64
+    132 calls and $0.58 = usage.jsonl: 132 records, 119,788 prompt and 107,028 completion tokens at the prices above,
+      $0.5820; four replies took a second call (records with calls 2: three flagged, one passed)
+- Unsupported sentences over the GRPO stage, from the panel reports staged in judge/ (seed 0): SFT v2
+  (sftv2_panel_report.json) against the entry (v2grpo_panel_report.json), each judge's unsupported x 100, SFT v2
+  rounded down and the entry up: Gemini 4 Hydrogen 3.4 (3.4483) and 1.6 (1.5936), Muse Spark 2.6 (2.6119) and 1.5
+  (1.4113), Mistral Large 4 1.1 (1.1628) and 1.1 (1.0121).

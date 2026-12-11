@@ -1,0 +1,53 @@
+{
+ "rollouts": 7190,
+ "flagged": 454,
+ "fully_correct": 5931,
+ "fully_correct_flagged": 261,
+ "settings": {
+  "keep": 4,
+  "min_spread": 0.05,
+  "max_groups": 500,
+  "seed": 0
+ },
+ "whitecircle_weight": 0.3,
+ "advantages": {
+  "method": "z_norm",
+  "best_completion_emphasis": 0.0
+ },
+ "with_whitecircle": {
+  "groups": 317,
+  "rows": 1268,
+  "flagged_rows": 228,
+  "flagged_pushed_down": 195,
+  "flagged_fully_correct_rows": 114,
+  "flagged_fully_correct_pushed_up": 25,
+  "flagged_pushed_up": 32,
+  "flagged_on_top": 23,
+  "flagged_advantage_up": 20.8369,
+  "flagged_advantage_down": -202.4022,
+  "flagged_advantage_net": -181.5653,
+  "fates": {
+   "all_alike": 582,
+   "kept": 317
+  }
+ },
+ "correctness_only": {
+  "groups": 261,
+  "rows": 1044,
+  "flagged_rows": 145,
+  "flagged_pushed_up": 71,
+  "flagged_on_top": 68,
+  "flagged_fully_correct_rows": 57,
+  "flagged_fully_correct_pushed_up": 57,
+  "flagged_pushed_down": 74,
+  "flagged_advantage_up": 50.7648,
+  "flagged_advantage_down": -73.7137,
+  "flagged_advantage_net": -22.9489,
+  "fates": {
+   "all_alike": 638,
+   "kept": 261
+  }
+ },
+ "kept_only_with_whitecircle": 57,
+ "kept_only_without_whitecircle": 1
+}

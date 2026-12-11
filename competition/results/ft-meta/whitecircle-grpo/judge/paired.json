@@ -1,0 +1,8 @@
+{
+ "pairs": 64,
+ "flagged_not_fully_supported": 17,
+ "passing_not_fully_supported": 4,
+ "only_flagged_short": 14,
+ "only_passing_short": 1,
+ "sign_test_p": 0.0009765625
+}
