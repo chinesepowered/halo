@@ -17,9 +17,9 @@ update this file in the same commit as the manifest, and state no number here th
 
 This combined optimization speeds up both single-GPU LoRA SFT step time (main row) and CPU tokenization (extra row) on `meta-models/Muse-Glimmer-30B` without changing training semantics, batch order, token IDs, or loss.
 
-- Fused head cross-entropy (`halo/model_loading/liger/cross_entropy.py`, `scripts/training/sft.py`) routes text-only single-GPU SFT forwards with gradient checkpointing on composite and softcapped models through Halo's `fused_head_ce_sum` (Liger fused linear cross-entropy with `logit_scale` folded onto hidden states and `final_logit_softcapping` inside the Triton kernel, skipping frozen `lm_head` weight gradients), avoiding `[B, S, 202048]` logits materialization.
+- Fused head cross-entropy (`halo/model_loading/liger/cross_entropy.py`, `scripts/training/sft.py`) routes text-only single-GPU SFT forwards with gradient checkpointing on composite and softcapped models through Halo's `fused_head_ce_sum` (Liger fused linear cross-entropy with `logit_scale` folded onto hidden states and `final_logit_softcapping` inside the Triton kernel, skipping frozen `lm_head` weight gradients), avoiding `[B, S, 202048]` logits materialization on forwards of 2,048 tokens or more; shorter forwards keep the stock head.
 - Fine-grained continuous auto layer checkpointing (`halo/models/gradient_checkpointing_plan.py`, `halo/callbacks/gradient_checkpointing_plan.py`, `halo/entrypoints/script.py`, `halo/env.py`) selects exact checkpointed layer counts (`-m`, bounded by the 85% device-memory budget) when `gradient_checkpointing_plan` is omitted on packed or uniform-length single-GPU SFT runs (checking every row), including text-only runs on VLM wrappers, while keeping explicit `gradient_checkpointing_plan: off` and `HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0` off.
-- Fast tokenization (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/model_loading/tokenizer_backend.py`) combines fork-tree weighted sharding, batched text rendering, and zero-copy Arrow/Parquet pipelines.
+- Fast tokenization (`halo/data/pipeline/`, `halo/data/preprocessed/`, `halo/data/sources/`, `halo/model_loading/tokenizer_backend.py`) combines fork-tree weighted sharding, batched raw-text tokenization, ids filled into Arrow columns through one masked copy, and a pipelined Parquet-to-Arrow sample load.
 
 ## Result
 
@@ -56,7 +56,7 @@ Halo's `competition` branch (`70cd62be9e925056afac9b8fa005bb72573079f8`), [Liger
 
 ## Limits
 
-Fused head loss and automatic continuous checkpointing are scoped to single-GPU (`world_size == 1`) text-only SFT runs with `gradient_checkpointing` enabled, skipping multimodal batches, TP/PP/CP modes, explicit `every_n_layers` or `gradient_checkpointing_plan: off` overrides, non-uniform row lengths, and PEFT-wrapped output embeddings.
+Fused head loss and automatic continuous checkpointing are scoped to single-GPU (`world_size == 1`) text-only SFT runs with `gradient_checkpointing` enabled, skipping multimodal batches and TP/PP/CP modes. The fused head loss also skips PEFT-wrapped output embeddings and forwards under 2,048 tokens, which keep the stock head and build the full logits. It follows gradient checkpointing and has no switch of its own. The checkpointing plan also skips non-uniform row lengths and turns off with an explicit `every_n_layers`, `gradient_checkpointing_plan: off` or `HALO_AUTO_GRADIENT_CHECKPOINTING_PLAN=0`.
 
 ## Acknowledgment
 
