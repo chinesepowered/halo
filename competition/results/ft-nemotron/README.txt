@@ -390,9 +390,9 @@ Counts the write-up derives (python3 competition/results/ft-nemotron/writeup_cou
 - the scorer before 5713b61: grounded score 80.3 for the thinking-on base (80.2044, up) =
   partner-base-nemotron-think/job/on.summary.json subsets.all.summary.grounded_score.mean, and 94.6 for the entry
   (94.6163, down), whose job's own summary is nemotron-tuned-replay-2ep/tuned.summary.json unchanged
-- Modal, one H200 a job: the GRPO round's 10 jobs took 7,662 s and $13.91, and with the fresh-items job and the
-  retrain check's two jobs Modal ran 13 jobs in 12,865 s, about 3.6 hours = grpo/runs/<label>/meta.json seconds,
-  grpo/modal_billing.json cost, fresh/job/meta.json and retrain/{train,eval}_meta.json seconds
+- Modal, one H200 a job: the GRPO round's 10 jobs took 7,662 s and $13.91, and with the fresh-items job, the retrain check's two jobs and the Dec 11 trial's job Modal ran 14 jobs in
+  13,341 s, about 3.7 hours = grpo/runs/<label>/meta.json seconds, grpo/modal_billing.json cost, fresh/job/meta.json,
+  retrain/{train,eval}_meta.json and real-applications-more/runs/realapp-ftnemotron-20261211/meta.json seconds
 
 Real-application trial (real-applications/ and real-applications-more/, Dec 11; the write-up's "Tried on this week's news")
 - The questions and bundles are the first trial's, committed in our working repository at 2026-12-11 03:03:42 UTC
@@ -400,7 +400,8 @@ Real-application trial (real-applications/ and real-applications-more/, Dec 11; 
   rules were committed at 04:04:47 UTC, before any reply was fetched (real-applications-more/README.md, which also
   lists the conventions set after reading). The replies were read by Claude Code, an AI agent, beside the judge.
   This copy of real-applications/ is that repository's commit 215580a, with results.md's Spend section no longer
-  naming our Modal workspace; real-applications-more/ is its commit 59730ff.
+  naming our Modal workspace; real-applications-more/ is its commit 59730ff. In both folders, README.md and
+  results.md open with a note that Claude Code, an AI agent, read the replies; no person did.
 - 16 registered bundles, 8 holding an answer and 8 none = real-applications/bundle_assessment.jsonl
 - the entry: 7 answered, 8 with the fixed sentence, 1 declined in its own words; 7 of 7 answers with every sentence cited,
   6 supported; 16 right calls. The base: 11 answered, 3 with the fixed sentence, 2 in its own words; 6 of 11
