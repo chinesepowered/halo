@@ -82,7 +82,7 @@ Folders
   items_similar_to_heldout.jsonl, the 7 training items build_sft.py excludes.
 
 - real-applications/: a trial of the entry, and of ft-meta, on twenty questions about events of Dec 5-10, 2026,
-  written down before any search (Dec 11): the protocol, searches, pages and bundles, all 80 replies, the hand
+  written down before any search (Dec 11): the protocol, searches, pages and bundles, all 80 replies, Claude Code's
   assessment of every sentence, the judge's second opinion and the tools; results.md first. Section "Real-application
   trial" below.
 result.baseline and result.value
@@ -410,7 +410,7 @@ Real-application trial (real-applications/, Dec 11; the write-up's "Tried on thi
   holds_answer over the ids whose bundle is "registered"
 - 4 questions left with no page by the eval's page filters, q02, q09, q17 and q20, whose fallback bundles are reported
   apart = README.md, Addendum 1, and fallback_pages.jsonl
-- DeepSeek-V4-Pro agreed with 46 of the 48 hand verdicts it gave = results.md, "Second opinion"; its verdicts in judge/
+- DeepSeek-V4-Pro agreed with 46 of Claude Code's 48 verdicts on replies it judged = results.md, "Second opinion"; its verdicts in judge/
 - the entry answered 8 and abstained with the fixed sentence on 8; every answer fully cited, 6 of the 8 supported =
   assessment.jsonl, entry ft-hf, side tuned, bundle registered: reply_type, and each sentence's cites and verdict;
   the two unsupported answers are q06 and q13
