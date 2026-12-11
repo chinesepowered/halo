@@ -81,6 +81,10 @@ Folders
   added) and the pilot's 106 (items_pilot_final.jsonl and items_hard_pilot.jsonl). Its similar-question list is
   items_similar_to_heldout.jsonl, the 7 training items build_sft.py excludes.
 
+- real-applications/: a trial of the entry, and of ft-meta, on twenty questions about events of Dec 5-10, 2026,
+  written down before any search (Dec 11): the protocol, searches, pages and bundles, all 80 replies, the hand
+  assessment of every sentence, the judge's second opinion and the tools; results.md first. Section "Real-application
+  trial" below.
 result.baseline and result.value
 - result.baseline 47.3: the first point below.
 - result.value 97.4: the first point below.
@@ -396,3 +400,21 @@ General check with thinking on at 32,768 tokens (general-default-32k/ and genera
   replies' finish_reason "length" in each side's replies_seed0.jsonl.gz
 - 50 items both finish, 48 correct for the tuned model and 49 for the base = items with finish_reason "stop" on both
   sides, counted with each metrics.json's items.0[].correct
+
+Real-application trial (real-applications/, Dec 11; the write-up's "Tried on this week's news")
+- The protocol (README.md, questions.jsonl) was committed in our working repository at 2026-12-11 03:03:42 UTC,
+  before the searches (03:05-03:14) and the model runs (03:17-03:28); results.md says how the trial ran and what went
+  wrong. This copy is that repository's commit 215580a, with one change: results.md's Spend section no longer names
+  our Modal workspace.
+- 16 registered bundles, 8 holding an answer (q12's partial one counted) and 8 none = bundle_assessment.jsonl
+  holds_answer over the ids whose bundle is "registered"
+- 4 questions left with no page by the eval's page filters, q02, q09, q17 and q20, whose fallback bundles are reported
+  apart = README.md, Addendum 1, and fallback_pages.jsonl
+- DeepSeek-V4-Pro agreed with 46 of the 48 hand verdicts it gave = results.md, "Second opinion"; its verdicts in judge/
+- the entry answered 8 and abstained with the fixed sentence on 8; every answer fully cited, 6 of the 8 supported =
+  assessment.jsonl, entry ft-hf, side tuned, bundle registered: reply_type, and each sentence's cites and verdict;
+  the two unsupported answers are q06 and q13
+- the Bank of Japan answer = replies.jsonl, q13, ft-hf tuned; the Fed vote = q06; the Nasdaq-100 abstention = q12
+- the base declined in its own words on all 8 bundles that hold no answer, each reply with a sentence uncited, and
+  answered the other 8 with every sentence cited and supported = the same for side base, reply_type "declined in own
+  words"
