@@ -105,7 +105,7 @@ optimization:
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample-10BT"
   dataset_reason: "The reference kit's tokenization rows read this sample (scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml), FineWeb's educational subset, so the measurement uses the row's own data."
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: "https://x.com/ChinesePowered/status/2131303197532905800"          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
