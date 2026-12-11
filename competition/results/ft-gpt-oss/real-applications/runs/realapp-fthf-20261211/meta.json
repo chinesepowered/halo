@@ -1,0 +1,29 @@
+{
+ "label": "realapp-fthf-20261211",
+ "tree": "trees/grounded-ae2475bf92299f5d.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-d059a649-faa7-5295-3252-269885f9ac28)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 146
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 139
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 286,
+ "failed": false
+}
