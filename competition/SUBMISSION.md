@@ -8,7 +8,7 @@
 - Reference row (optimization tracks): `inkling2-mini-sft-lora-1gpu`
 - Best-use tracks: `modal`
 - Team lead: `@chinesepowered`
-- Branch of the public fork that holds the final code: `opt-inkling-sft-exact`
+- Branch of the public fork that holds the final code: opt-inkling-sft-exact
 
 ## What changed and why
 
