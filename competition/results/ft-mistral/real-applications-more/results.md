@@ -1,3 +1,7 @@
+> Note added Dec 11, 2026, after the trial: "by hand", "hand reading", "hand verdict" and "one reader" in this
+> folder mean that Claude Code, an AI agent, read the replies against their passages. No person read them. Nothing
+> below this note changed.
+
 # Real-application trial, five more entries: results
 
 The first trial (`../real-applications/`) tried ft-meta and ft-hf in the application they were built for: a user asks

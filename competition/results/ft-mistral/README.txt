@@ -425,13 +425,13 @@ Each header copies its point's manifest label. [1] to [21] and [44] measure the 
       rounded down (away from the other side)
     value 317.4 = general/ministral-general-r2-s345/tuned/metrics.json summary.mean_output_tokens.mean = 317.3792,
       rounded up (away from the other side)
-[71] SFT adapter (before GRPO pass 1c): attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base (lower is better; not measured on the shipped adapter)
+[71] SFT adapter (before GRPO pass 1c): attribution judge, DeepSeek-V4-Pro on Nebius: % of judged sentences unsupported by their cited passages, seed 0, baseline the base (lower is better)
     baseline 9.1 = judge-nebius/base_report.json
       runs.base/Ministral-3-8B-Instruct-2512-BF16.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported x 100 = 9.1765,
       rounded down
     value 6.2 = judge-nebius/entry_report.json runs.tuned/adapter.judges.deepseek-ai/DeepSeek-V4-Pro-0813.unsupported
       x 100 = 6.1947, rounded up
-    The label predates the judge's run on the shipped adapter, which Numbers in notes lists under the entry.
+    The judge's run on the shipped adapter is listed under Numbers in notes.
 
 Numbers in notes and elsewhere with a staged source
 The entry, GRPO pass 1c (its other numbers in the description, conditions, notes, limitations and SUBMISSION.md):
@@ -715,7 +715,8 @@ Real-application trial (real-applications/ and real-applications-more/, Dec 11; 
   rules were committed at 04:04:47 UTC, before any reply was fetched (real-applications-more/README.md, which also
   lists the conventions set after reading). The replies were read by Claude Code, an AI agent, beside the judge.
   This copy of real-applications/ is that repository's commit 215580a, with results.md's Spend section no longer
-  naming our Modal workspace; real-applications-more/ is its commit 59730ff.
+  naming our Modal workspace; real-applications-more/ is its commit 59730ff. In both folders, README.md and
+  results.md open with a note that Claude Code, an AI agent, read the replies; no person did.
 - 16 registered bundles, 8 holding an answer and 8 none = real-applications/bundle_assessment.jsonl
 - the entry: 9 answered, 7 with the fixed sentence, 0 declined in its own words; 9 of 9 answers with every sentence cited,
   8 supported; 15 right calls. The base: 9 answered, 7 with the fixed sentence, 0 in its own words; 9 of 9
