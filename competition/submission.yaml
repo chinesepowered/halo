@@ -55,7 +55,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
   command: "export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-ministral3-8b-grounded-lora.yaml --tools_field=tools --output_dir=/tmp/grounded-train/sft && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/grounded-train/sft/checkpoint-100 --output_dir /tmp/grounded-train/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-ministral3-8b-grounded.yaml --output_dir=/tmp/grounded-train/grpo-p1c --model_name_or_path=/tmp/grounded-train/merged && python3 competition/grounded/concat_lora.py --first /tmp/grounded-train/sft/checkpoint-100 --second /tmp/grounded-train/grpo-p1c --out /tmp/grounded-train/fold-p1c"       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  config: "competition/grounded/sft-ministral3-8b-grounded-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: 38     # how long the command takes on that hardware
