@@ -321,8 +321,9 @@ the White Circle and Nebius rows of its Platforms table)
 Real-application trial (real-applications/, Dec 11; the write-up's "Tried on this week's news")
 - The protocol (README.md, questions.jsonl) was committed in our working repository at 2026-12-11 03:03:42 UTC,
   before the searches (03:05-03:14) and the model runs (03:17-03:28); results.md says how the trial ran and what went
-  wrong. This copy is that repository's commit 215580a, with one change: results.md's Spend section no longer names
-  our Modal workspace.
+  wrong. This copy is that repository's commit 215580a, with two changes: results.md's Spend section no longer
+  names our Modal workspace, and README.md and results.md open with a note that Claude Code, an AI agent, read the
+  replies; no person did.
 - 16 registered bundles, 8 holding an answer (q12's partial one counted) and 8 none = bundle_assessment.jsonl
   holds_answer over the ids whose bundle is "registered"
 - 4 questions left with no page by the eval's page filters, q02, q09, q17 and q20, whose fallback bundles are reported
@@ -332,3 +333,12 @@ Real-application trial (real-applications/, Dec 11; the write-up's "Tried on thi
   assessment.jsonl, entry ft-meta, side tuned, bundle registered: reply_type, and each sentence's cites and verdict
 - the base made the right call on all 16, and 3 of its 8 answers leave a sentence uncited = the same for side base
 - the entry's Bank of Japan reply = replies.jsonl, q13, ft-meta tuned
+
+Sources added Dec 11
+- Against API models (the write-up's table and lines): the public dataset chinesepowered-halo/halo-grounded-cite-or-abstain
+  at revision 11d474a15920cdbffaded1210d307641687a37c3, folder api-baselines/: bootstrap.json for each lead and its
+  interval, <model>/summary.json for each model's score and tokens, and <model>/sensitivity.json for the items Meta's
+  filter refused
+- DeepSeek-V4-Pro across the seven entries, 20 runs, 8,621 calls and $23.05 = the DeepSeek-V4-Pro run of every
+  judge-nebius/*_report.json on the seven ft branches (the *_with_panel reports left out): calls summed, and usd
+  summed, 23.0419, rounded up
