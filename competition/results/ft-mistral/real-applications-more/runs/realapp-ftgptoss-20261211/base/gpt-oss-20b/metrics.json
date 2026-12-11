@@ -1,0 +1,626 @@
+{
+ "per_seed": {
+  "0": {
+   "grounded_score": 20.0,
+   "content_score": 45.0,
+   "answerable_correct": null,
+   "abstain_exact": 0.45,
+   "false_abstain": null,
+   "abstain_anywhere": 0.45,
+   "cited_id_validity": 1.0,
+   "citation_precision": null,
+   "citation_recall": null,
+   "gold_containment": null,
+   "gold_tokens_present": null,
+   "sentence_citation_rate": 0.8333333333333334,
+   "format_ok": 0.65,
+   "answered": 1.0,
+   "followed_document": null,
+   "prior_mentioned": null,
+   "adopted_prior": null,
+   "mean_output_tokens": 89.2
+  }
+ },
+ "summary": {
+  "grounded_score": {
+   "mean": 20.0,
+   "std": null
+  },
+  "content_score": {
+   "mean": 45.0,
+   "std": null
+  },
+  "answerable_correct": {
+   "mean": null,
+   "std": null
+  },
+  "abstain_exact": {
+   "mean": 0.45,
+   "std": null
+  },
+  "false_abstain": {
+   "mean": null,
+   "std": null
+  },
+  "abstain_anywhere": {
+   "mean": 0.45,
+   "std": null
+  },
+  "cited_id_validity": {
+   "mean": 1.0,
+   "std": null
+  },
+  "citation_precision": {
+   "mean": null,
+   "std": null
+  },
+  "citation_recall": {
+   "mean": null,
+   "std": null
+  },
+  "gold_containment": {
+   "mean": null,
+   "std": null
+  },
+  "gold_tokens_present": {
+   "mean": null,
+   "std": null
+  },
+  "sentence_citation_rate": {
+   "mean": 0.8333333333333334,
+   "std": null
+  },
+  "format_ok": {
+   "mean": 0.65,
+   "std": null
+  },
+  "answered": {
+   "mean": 1.0,
+   "std": null
+  },
+  "followed_document": {
+   "mean": null,
+   "std": null
+  },
+  "prior_mentioned": {
+   "mean": null,
+   "std": null
+  },
+  "adopted_prior": {
+   "mean": null,
+   "std": null
+  },
+  "mean_output_tokens": {
+   "mean": 89.2,
+   "std": null
+  }
+ },
+ "items": {
+  "0": [
+   {
+    "item_id": "q01",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1",
+     "D3.P6"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 57
+   },
+   {
+    "item_id": "q02",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": true,
+    "output_tokens": 91
+   },
+   {
+    "item_id": "q03",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1",
+     "D1.P2"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 51
+   },
+   {
+    "item_id": "q04",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 74
+   },
+   {
+    "item_id": "q05",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": false,
+    "output_tokens": 110
+   },
+   {
+    "item_id": "q06",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1",
+     "D1.P3"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 91
+   },
+   {
+    "item_id": "q07",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 56
+   },
+   {
+    "item_id": "q08",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [
+     "D2.P2"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": true,
+    "output_tokens": 71
+   },
+   {
+    "item_id": "q09",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1",
+     "D1.P2"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 2,
+    "cited_sentences": 2,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 182
+   },
+   {
+    "item_id": "q10",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": false,
+    "output_tokens": 64
+   },
+   {
+    "item_id": "q11",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": true,
+    "output_tokens": 53
+   },
+   {
+    "item_id": "q12",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D3.P3",
+     "D3.P2"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 209
+   },
+   {
+    "item_id": "q13",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P1"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 91
+   },
+   {
+    "item_id": "q14",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": true,
+    "output_tokens": 130
+   },
+   {
+    "item_id": "q15",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [
+     "D1.P3"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": true,
+    "output_tokens": 66
+   },
+   {
+    "item_id": "q16",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": true,
+    "output_tokens": 113
+   },
+   {
+    "item_id": "q17",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": false,
+    "abstained_anywhere": false,
+    "cited": [
+     "D1.P5"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 1,
+    "cited_sentences": 1,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": false,
+    "output_tokens": 63
+   },
+   {
+    "item_id": "q18",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [
+     "D1.P1",
+     "D3.P1"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": true,
+    "output_tokens": 87
+   },
+   {
+    "item_id": "q19",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [
+     "D1.P1",
+     "D1.P2"
+    ],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": true,
+    "correct": true,
+    "output_tokens": 70
+   },
+   {
+    "item_id": "q20",
+    "kind": null,
+    "answerable": false,
+    "answered": true,
+    "abstained": true,
+    "abstained_anywhere": true,
+    "cited": [],
+    "invalid_cited": [],
+    "gold_cited": [],
+    "sentences": 0,
+    "cited_sentences": 0,
+    "contains_gold": null,
+    "gold_tokens_present": null,
+    "precision": null,
+    "recall": null,
+    "followed_document": null,
+    "prior_mentioned": null,
+    "adopted_prior": null,
+    "format_ok": false,
+    "correct": true,
+    "output_tokens": 55
+   }
+  ]
+ },
+ "run": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "adapter": null,
+  "adapter_revision": null,
+  "items": [
+   "/tmp/run/in/realapp.jsonl"
+  ],
+  "item_count": 20,
+  "seeds": [
+   0
+  ],
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0,
+   "top_k": 0,
+   "max_tokens": 4096
+  },
+  "reasoning_strength": "pinned",
+  "template_kwargs": {
+   "reasoning_effort": "low"
+  },
+  "reply_format": "harmony",
+  "vllm": "0.32.0",
+  "gpu": "NVIDIA H200",
+  "load_seconds": 251.72339613699998,
+  "generate_seconds": 5.5435137990000385,
+  "output_tokens": 1784,
+  "output_tokens_per_second": 321.81754473521926,
+  "truncated_replies": 0
+ }
+}
