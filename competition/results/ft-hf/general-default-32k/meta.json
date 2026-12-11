@@ -1,0 +1,19 @@
+{
+ "label": "ft-hf-general-default-32k",
+ "tree": "trees/grounded-8c1a2835743fc09e.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-6bb56406-2781-4ab0-277a-7b9457f6511a)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 683
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 867
+  }
+ ],
+ "seconds": 1551,
+ "failed": false
+}

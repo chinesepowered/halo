@@ -35,6 +35,12 @@ Folders
 - general-default/: general check of the entry at the template's own defaults, same layout: no system prompt,
   thinking on, --max-tokens 8192, seed 0 (run.system_prompt null and run.template_kwargs {} in each metrics.json),
   with each side's replies.
+- general-default-32k/: the same at --max-tokens 32768 and --max-model-len 40960, one Modal job
+  (meta.json, label ft-hf-general-default-32k), with each side's replies and compare.txt.
+- general-card-32k/: the same at the model card's thinking settings, --temperature 1.0 --top-p 0.95 --top-k 20
+  --presence-penalty 1.5 (run.sampling in each metrics.json), --max-tokens 32768, one Modal job (label
+  ft-hf-general-card-32k), with each side's replies and compare.txt. --presence-penalty is the general eval's flag
+  from this branch's commit 70884741; it defaults to 0, as every other run here used.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
 - judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3),
@@ -377,3 +383,16 @@ General check at the template's defaults (general-default/, the limitations' num
 - 43 items both finish, 42 correct on each side = items with finish_reason "stop" on both sides, counted with each
   metrics.json's items.0[].correct
 - no clear drop in math, knowledge or tool use = compare.txt, general_check.py compare's output
+General check with thinking on at 32,768 tokens (general-default-32k/ and general-card-32k/, the limitations' numbers)
+- the card's thinking settings: instruction following 92.5 for the tuned model and 95.0 for the base = summary
+  .instruction_following.mean x 100 of each general-card-32k metrics.json, 0.9250 and 0.9500: 111 and 114 of 120
+  items correct; paired standard error 2.7 = the standard error of the per-item differences over the 120 items,
+  2.7660, rounded down; no clear drop in any task = general-card-32k/compare.txt
+- 4 and 2 of 530 replies reaching the budget = run.truncated_replies of the tuned and the base metrics.json there
+- the thinking-off sampling, no presence penalty: instruction following 50.0 for the tuned model and 63.4 for the
+  base = general-default-32k's summary.instruction_following.mean x 100, 0.5000 and 0.6333, the tuned rounded down and
+  the base up: 60 and 76 of 120 items correct
+- the budget reached on 58 of the 120 instruction-following items by the tuned model and on 42 by the base = those
+  replies' finish_reason "length" in each side's replies_seed0.jsonl.gz
+- 50 items both finish, 48 correct for the tuned model and 49 for the base = items with finish_reason "stop" on both
+  sides, counted with each metrics.json's items.0[].correct

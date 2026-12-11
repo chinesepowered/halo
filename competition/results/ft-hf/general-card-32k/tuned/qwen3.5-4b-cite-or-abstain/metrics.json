@@ -1,0 +1,4857 @@
+{
+ "per_seed": {
+  "0": {
+   "math": 0.94,
+   "knowledge": 0.85,
+   "instruction_following": 0.925,
+   "tool_use": 0.9666666666666667,
+   "abstained": 0.0,
+   "mean_output_tokens": 2404.5264150943394
+  }
+ },
+ "summary": {
+  "math": {
+   "mean": 0.94,
+   "std": null
+  },
+  "knowledge": {
+   "mean": 0.85,
+   "std": null
+  },
+  "instruction_following": {
+   "mean": 0.925,
+   "std": null
+  },
+  "tool_use": {
+   "mean": 0.9666666666666667,
+   "std": null
+  },
+  "abstained": {
+   "mean": 0.0,
+   "std": null
+  },
+  "mean_output_tokens": {
+   "mean": 2404.5264150943394,
+   "std": null
+  }
+ },
+ "items": {
+  "0": [
+   {
+    "item_id": "gsm8k-0005",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "64",
+    "output_tokens": 2131
+   },
+   {
+    "item_id": "mmlu-00069",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 8171
+   },
+   {
+    "item_id": "ifeval-1019",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2654
+   },
+   {
+    "item_id": "bfcl-simple_0",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_triangle_area",
+      "arguments": {
+       "base": "10",
+       "height": "5"
+      }
+     }
+    ],
+    "output_tokens": 147
+   },
+   {
+    "item_id": "gsm8k-0012",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "12",
+    "output_tokens": 2512
+   },
+   {
+    "item_id": "mmlu-00136",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 545
+   },
+   {
+    "item_id": "ifeval-1069",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "length_constraints:number_words"
+    ],
+    "output_tokens": 5073
+   },
+   {
+    "item_id": "bfcl-simple_8",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "geometry.area_circle",
+      "arguments": {
+       "radius": "10",
+       "units": "meters"
+      }
+     }
+    ],
+    "output_tokens": 146
+   },
+   {
+    "item_id": "gsm8k-0013",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "18",
+    "output_tokens": 2393
+   },
+   {
+    "item_id": "mmlu-00165",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1743
+   },
+   {
+    "item_id": "ifeval-1072",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1821
+   },
+   {
+    "item_id": "bfcl-simple_13",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_area_under_curve",
+      "arguments": {
+       "function": "x^2",
+       "interval": "[1, 3]"
+      }
+     }
+    ],
+    "output_tokens": 174
+   },
+   {
+    "item_id": "gsm8k-0044",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "20",
+    "output_tokens": 1920
+   },
+   {
+    "item_id": "mmlu-00373",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 794
+   },
+   {
+    "item_id": "ifeval-1082",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2451
+   },
+   {
+    "item_id": "bfcl-simple_24",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "math.gcd",
+      "arguments": {
+       "num1": "12",
+       "num2": "18"
+      }
+     }
+    ],
+    "output_tokens": 98
+   },
+   {
+    "item_id": "gsm8k-0052",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 1162
+   },
+   {
+    "item_id": "mmlu-00385",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 530
+   },
+   {
+    "item_id": "ifeval-1137",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3562
+   },
+   {
+    "item_id": "bfcl-simple_27",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "final_velocity",
+      "arguments": {
+       "initial_velocity": "10",
+       "acceleration": "2",
+       "time": "5"
+      }
+     }
+    ],
+    "output_tokens": 112
+   },
+   {
+    "item_id": "gsm8k-0054",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "40",
+    "output_tokens": 1134
+   },
+   {
+    "item_id": "mmlu-00393",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2935
+   },
+   {
+    "item_id": "ifeval-1216",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "length_constraints:number_words"
+    ],
+    "output_tokens": 2688
+   },
+   {
+    "item_id": "bfcl-simple_33",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_directions",
+      "arguments": {
+       "start_location": "Sydney",
+       "end_location": "Melbourne",
+       "route_type": "fastest"
+      }
+     }
+    ],
+    "output_tokens": 156
+   },
+   {
+    "item_id": "gsm8k-0056",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "3",
+    "output_tokens": 841
+   },
+   {
+    "item_id": "mmlu-00508",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 793
+   },
+   {
+    "item_id": "ifeval-1217",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1127
+   },
+   {
+    "item_id": "bfcl-simple_38",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_electrostatic_potential",
+      "arguments": {
+       "charge1": "1e-9",
+       "charge2": "2e-9",
+       "distance": "0.05"
+      }
+     }
+    ],
+    "output_tokens": 212
+   },
+   {
+    "item_id": "gsm8k-0074",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "88",
+    "output_tokens": 1730
+   },
+   {
+    "item_id": "mmlu-00511",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1262
+   },
+   {
+    "item_id": "ifeval-1248",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 6085
+   },
+   {
+    "item_id": "bfcl-simple_48",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_density",
+      "arguments": {
+       "mass": "45",
+       "volume": "15",
+       "unit": "kg/m\u00b3"
+      }
+     }
+    ],
+    "output_tokens": 165
+   },
+   {
+    "item_id": "gsm8k-0075",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "60",
+    "output_tokens": 2389
+   },
+   {
+    "item_id": "mmlu-00613",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 419
+   },
+   {
+    "item_id": "ifeval-1262",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 684
+   },
+   {
+    "item_id": "bfcl-simple_50",
+    "task": "tool_use",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "entropy_change.calculate",
+      "arguments": {
+       "substance": "water",
+       "mass": "1",
+       "initial_temperature": "0",
+       "final_temperature": "100",
+       "pressure": "1"
+      }
+     }
+    ],
+    "output_tokens": 248
+   },
+   {
+    "item_id": "gsm8k-0095",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "40",
+    "output_tokens": 1366
+   },
+   {
+    "item_id": "mmlu-00615",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1341
+   },
+   {
+    "item_id": "ifeval-1286",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 5298
+   },
+   {
+    "item_id": "bfcl-simple_57",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_cell_density",
+      "arguments": {
+       "optical_density": "0.6",
+       "dilution": "5"
+      }
+     }
+    ],
+    "output_tokens": 139
+   },
+   {
+    "item_id": "gsm8k-0100",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "175",
+    "output_tokens": 1449
+   },
+   {
+    "item_id": "mmlu-00788",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2287
+   },
+   {
+    "item_id": "ifeval-13",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2999
+   },
+   {
+    "item_id": "bfcl-simple_59",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_molecular_weight",
+      "arguments": {
+       "compound": "C6H12O6",
+       "to_unit": "grams/mole"
+      }
+     }
+    ],
+    "output_tokens": 164
+   },
+   {
+    "item_id": "gsm8k-0110",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "45",
+    "output_tokens": 1660
+   },
+   {
+    "item_id": "mmlu-00875",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 737
+   },
+   {
+    "item_id": "ifeval-1342",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2494
+   },
+   {
+    "item_id": "bfcl-simple_62",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "analyze_dna_sequence",
+      "arguments": {
+       "sequence": "AGTCGATCGAACGTACGTACG",
+       "reference_sequence": "AGTCCATCGAACGTACGTACG",
+       "mutation_type": "substitution"
+      }
+     }
+    ],
+    "output_tokens": 176
+   },
+   {
+    "item_id": "gsm8k-0119",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "99076.92",
+    "output_tokens": 9071
+   },
+   {
+    "item_id": "mmlu-00934",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2990
+   },
+   {
+    "item_id": "ifeval-1348",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1179
+   },
+   {
+    "item_id": "bfcl-simple_64",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_genotype_frequency",
+      "arguments": {
+       "allele_frequency": "0.3",
+       "genotype": "AA"
+      }
+     }
+    ],
+    "output_tokens": 216
+   },
+   {
+    "item_id": "gsm8k-0129",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10000",
+    "output_tokens": 2060
+   },
+   {
+    "item_id": "mmlu-01013",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2705
+   },
+   {
+    "item_id": "ifeval-1375",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1732
+   },
+   {
+    "item_id": "bfcl-simple_69",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "ecology.get_turtle_population",
+      "arguments": {
+       "location": "Mississippi river",
+       "year": "2020",
+       "species": "True"
+      }
+     }
+    ],
+    "output_tokens": 155
+   },
+   {
+    "item_id": "gsm8k-0139",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "70",
+    "output_tokens": 4789
+   },
+   {
+    "item_id": "mmlu-01190",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 980
+   },
+   {
+    "item_id": "ifeval-1392",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 11636
+   },
+   {
+    "item_id": "bfcl-simple_70",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_vehicle_emission",
+      "arguments": {
+       "vehicle_type": "gas",
+       "miles_driven": "1500"
+      }
+     }
+    ],
+    "output_tokens": 165
+   },
+   {
+    "item_id": "gsm8k-0140",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "20",
+    "output_tokens": 2067
+   },
+   {
+    "item_id": "mmlu-01218",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 564
+   },
+   {
+    "item_id": "ifeval-1393",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1162
+   },
+   {
+    "item_id": "bfcl-simple_85",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "geo_distance.calculate",
+      "arguments": {
+       "start_location": "Boston, MA",
+       "end_location": "Washington, D.C.",
+       "units": "miles"
+      }
+     }
+    ],
+    "output_tokens": 157
+   },
+   {
+    "item_id": "gsm8k-0153",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "48",
+    "output_tokens": 3200
+   },
+   {
+    "item_id": "mmlu-01227",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1076
+   },
+   {
+    "item_id": "ifeval-142",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 5681
+   },
+   {
+    "item_id": "bfcl-simple_88",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_BMI",
+      "arguments": {
+       "weight_kg": "70",
+       "height_m": "1.75"
+      }
+     }
+    ],
+    "output_tokens": 140
+   },
+   {
+    "item_id": "gsm8k-0155",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "280",
+    "output_tokens": 1873
+   },
+   {
+    "item_id": "mmlu-01310",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1622
+   },
+   {
+    "item_id": "ifeval-1466",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 5566
+   },
+   {
+    "item_id": "bfcl-simple_90",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "employee.fetch_data",
+      "arguments": {
+       "company_name": "ABC Ltd.",
+       "employee_id": "345",
+       "data_field": "[\"Personal Info\", \"Job History\"]"
+      }
+     }
+    ],
+    "output_tokens": 188
+   },
+   {
+    "item_id": "gsm8k-0166",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 727
+   },
+   {
+    "item_id": "mmlu-01370",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2397
+   },
+   {
+    "item_id": "ifeval-1476",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2520
+   },
+   {
+    "item_id": "bfcl-simple_99",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "plot_sine_wave",
+      "arguments": {
+       "start_range": "0",
+       "end_range": "6.2832",
+       "frequency": "5"
+      }
+     }
+    ],
+    "output_tokens": 190
+   },
+   {
+    "item_id": "gsm8k-0174",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "95",
+    "output_tokens": 3247
+   },
+   {
+    "item_id": "mmlu-01455",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3866
+   },
+   {
+    "item_id": "ifeval-1498",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "keywords:frequency"
+    ],
+    "output_tokens": 6333
+   },
+   {
+    "item_id": "bfcl-simple_107",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "weight": "70",
+       "height": "175",
+       "system": "metric"
+      }
+     }
+    ],
+    "output_tokens": 171
+   },
+   {
+    "item_id": "gsm8k-0175",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 1332
+   },
+   {
+    "item_id": "mmlu-01505",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 552
+   },
+   {
+    "item_id": "ifeval-152",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "change_case:english_lowercase",
+     "length_constraints:number_words"
+    ],
+    "output_tokens": 32768
+   },
+   {
+    "item_id": "bfcl-simple_110",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "predict_house_price",
+      "arguments": {
+       "bedrooms": "3",
+       "bathrooms": "2",
+       "area": "1800",
+       "location": "San Francisco"
+      }
+     }
+    ],
+    "output_tokens": 194
+   },
+   {
+    "item_id": "gsm8k-0184",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "25",
+    "output_tokens": 1851
+   },
+   {
+    "item_id": "mmlu-01571",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1031
+   },
+   {
+    "item_id": "ifeval-1551",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1300
+   },
+   {
+    "item_id": "bfcl-simple_116",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "probabilities.calculate_single",
+      "arguments": {
+       "event_outcomes": "4",
+       "total_outcomes": "52"
+      }
+     }
+    ],
+    "output_tokens": 171
+   },
+   {
+    "item_id": "gsm8k-0199",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "7500",
+    "output_tokens": 973
+   },
+   {
+    "item_id": "mmlu-01730",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 739
+   },
+   {
+    "item_id": "ifeval-1629",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "keywords:forbidden_words"
+    ],
+    "output_tokens": 3872
+   },
+   {
+    "item_id": "bfcl-simple_122",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "chi_squared_test",
+      "arguments": {
+       "table": "[[10, 20], [30, 40]]",
+       "alpha": "0.05"
+      }
+     }
+    ],
+    "output_tokens": 142
+   },
+   {
+    "item_id": "gsm8k-0206",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "860",
+    "output_tokens": 1269
+   },
+   {
+    "item_id": "mmlu-01732",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 436
+   },
+   {
+    "item_id": "ifeval-1643",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3795
+   },
+   {
+    "item_id": "bfcl-simple_128",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "finance.calculate_quarterly_dividend_per_share",
+      "arguments": {
+       "total_payout": "50000000",
+       "outstanding_shares": "100000000"
+      }
+     }
+    ],
+    "output_tokens": 166
+   },
+   {
+    "item_id": "gsm8k-0217",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 450
+   },
+   {
+    "item_id": "mmlu-01863",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 547
+   },
+   {
+    "item_id": "ifeval-1733",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3243
+   },
+   {
+    "item_id": "bfcl-simple_140",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_cagr",
+      "arguments": {
+       "initial_value": "2000",
+       "final_value": "3000",
+       "period_in_years": "4"
+      }
+     }
+    ],
+    "output_tokens": 130
+   },
+   {
+    "item_id": "gsm8k-0226",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "33",
+    "output_tokens": 1072
+   },
+   {
+    "item_id": "mmlu-01893",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 955
+   },
+   {
+    "item_id": "ifeval-1773",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4025
+   },
+   {
+    "item_id": "bfcl-simple_142",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_stock_price",
+      "arguments": {
+       "company_name": "Amazon",
+       "date": "2022-03-11",
+       "exchange": "NASDAQ"
+      }
+     }
+    ],
+    "output_tokens": 161
+   },
+   {
+    "item_id": "gsm8k-0235",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "11",
+    "output_tokens": 2034
+   },
+   {
+    "item_id": "mmlu-01936",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 593
+   },
+   {
+    "item_id": "ifeval-1781",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4140
+   },
+   {
+    "item_id": "bfcl-simple_155",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_future_value",
+      "arguments": {
+       "initial_investment": "1000",
+       "interest_rate": "0.05",
+       "duration": "2"
+      }
+     }
+    ],
+    "output_tokens": 154
+   },
+   {
+    "item_id": "gsm8k-0245",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "7",
+    "output_tokens": 2809
+   },
+   {
+    "item_id": "mmlu-02060",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 801
+   },
+   {
+    "item_id": "ifeval-1845",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1477
+   },
+   {
+    "item_id": "bfcl-simple_156",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "crime_record.get_record",
+      "arguments": {
+       "case_number": "CA123456",
+       "county": "San Diego County",
+       "details": "True"
+      }
+     }
+    ],
+    "output_tokens": 176
+   },
+   {
+    "item_id": "gsm8k-0256",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "45",
+    "output_tokens": 998
+   },
+   {
+    "item_id": "mmlu-02081",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 715
+   },
+   {
+    "item_id": "ifeval-1857",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3700
+   },
+   {
+    "item_id": "bfcl-simple_164",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_crime_rate",
+      "arguments": {
+       "city": "San Francisco",
+       "state": "California",
+       "type": "violent",
+       "year": "2020"
+      }
+     }
+    ],
+    "output_tokens": 188
+   },
+   {
+    "item_id": "gsm8k-0261",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "62",
+    "output_tokens": 813
+   },
+   {
+    "item_id": "mmlu-02082",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 629
+   },
+   {
+    "item_id": "ifeval-1897",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4566
+   },
+   {
+    "item_id": "bfcl-simple_169",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "court_case.search",
+      "arguments": {
+       "docket_number": "123456",
+       "location": "Texas",
+       "full_text": "False"
+      }
+     }
+    ],
+    "output_tokens": 193
+   },
+   {
+    "item_id": "gsm8k-0267",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "91",
+    "output_tokens": 3359
+   },
+   {
+    "item_id": "mmlu-02132",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 804
+   },
+   {
+    "item_id": "ifeval-19",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "length_constraints:number_words"
+    ],
+    "output_tokens": 5311
+   },
+   {
+    "item_id": "bfcl-simple_170",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "law_case_search.find_historical",
+      "arguments": {
+       "subject": "fraud",
+       "from_year": "2010",
+       "to_year": "2015"
+      }
+     }
+    ],
+    "output_tokens": 181
+   },
+   {
+    "item_id": "gsm8k-0268",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1375",
+    "output_tokens": 4531
+   },
+   {
+    "item_id": "mmlu-02241",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 692
+   },
+   {
+    "item_id": "ifeval-1928",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 7725
+   },
+   {
+    "item_id": "bfcl-simple_183",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "lawsuit_search",
+      "arguments": {
+       "entity": "Apple",
+       "county": "Santa Clara County"
+      }
+     }
+    ],
+    "output_tokens": 148
+   },
+   {
+    "item_id": "gsm8k-0269",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "4",
+    "output_tokens": 716
+   },
+   {
+    "item_id": "mmlu-02266",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 764
+   },
+   {
+    "item_id": "ifeval-1934",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1335
+   },
+   {
+    "item_id": "bfcl-simple_197",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_air_quality_index",
+      "arguments": {
+       "location": "San Diego",
+       "time": "12pm"
+      }
+     }
+    ],
+    "output_tokens": 158
+   },
+   {
+    "item_id": "gsm8k-0273",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "315",
+    "output_tokens": 1469
+   },
+   {
+    "item_id": "mmlu-02556",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 568
+   },
+   {
+    "item_id": "ifeval-1936",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3114
+   },
+   {
+    "item_id": "bfcl-simple_213",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "flight.book",
+      "arguments": {
+       "departure_location": "San Francisco",
+       "destination_location": "London",
+       "date": "2022-04-27",
+       "time": "afternoon",
+       "direct_flight": "True"
+      }
+     }
+    ],
+    "output_tokens": 222
+   },
+   {
+    "item_id": "gsm8k-0278",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "40",
+    "output_tokens": 609
+   },
+   {
+    "item_id": "mmlu-02567",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2258
+   },
+   {
+    "item_id": "ifeval-1999",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1747
+   },
+   {
+    "item_id": "bfcl-simple_214",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "event_finder.find_upcoming",
+      "arguments": {
+       "location": "New York",
+       "genre": "rock",
+       "days_ahead": "30"
+      }
+     }
+    ],
+    "output_tokens": 194
+   },
+   {
+    "item_id": "gsm8k-0279",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "6",
+    "output_tokens": 1695
+   },
+   {
+    "item_id": "mmlu-02668",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1769
+   },
+   {
+    "item_id": "ifeval-2010",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4882
+   },
+   {
+    "item_id": "bfcl-simple_217",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "fMRI.analyze",
+      "arguments": {
+       "data_source": "~/data/myfMRI.nii",
+       "sequence_type": "multi-band",
+       "smooth": "6",
+       "voxel_size": "2"
+      }
+     }
+    ],
+    "output_tokens": 227
+   },
+   {
+    "item_id": "gsm8k-0311",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "91",
+    "output_tokens": 875
+   },
+   {
+    "item_id": "mmlu-02840",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2319
+   },
+   {
+    "item_id": "ifeval-2015",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2304
+   },
+   {
+    "item_id": "bfcl-simple_218",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "patient.get_mri_report",
+      "arguments": {
+       "patient_id": "546382",
+       "mri_type": "brain",
+       "status": "concluded"
+      }
+     }
+    ],
+    "output_tokens": 175
+   },
+   {
+    "item_id": "gsm8k-0314",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "30",
+    "output_tokens": 1240
+   },
+   {
+    "item_id": "mmlu-02883",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1315
+   },
+   {
+    "item_id": "ifeval-2034",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1687
+   },
+   {
+    "item_id": "bfcl-simple_222",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "weight": "70",
+       "height": "180"
+      }
+     }
+    ],
+    "output_tokens": 167
+   },
+   {
+    "item_id": "gsm8k-0316",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "156",
+    "output_tokens": 1400
+   },
+   {
+    "item_id": "mmlu-02919",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 531
+   },
+   {
+    "item_id": "ifeval-2041",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 8065
+   },
+   {
+    "item_id": "bfcl-simple_227",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_personality_traits",
+      "arguments": {
+       "type": "ENFJ",
+       "traits": "[\"strengths\", \"weaknesses\"]"
+      }
+     }
+    ],
+    "output_tokens": 113
+   },
+   {
+    "item_id": "gsm8k-0321",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1",
+    "output_tokens": 693
+   },
+   {
+    "item_id": "mmlu-02941",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1154
+   },
+   {
+    "item_id": "ifeval-2078",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4959
+   },
+   {
+    "item_id": "bfcl-simple_234",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "history_eu.fetch_events",
+      "arguments": {
+       "century": "19",
+       "region": "Western",
+       "category": "Wars"
+      }
+     }
+    ],
+    "output_tokens": 322
+   },
+   {
+    "item_id": "gsm8k-0341",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "260",
+    "output_tokens": 1607
+   },
+   {
+    "item_id": "mmlu-03004",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 934
+   },
+   {
+    "item_id": "ifeval-2084",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 5190
+   },
+   {
+    "item_id": "bfcl-simple_239",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "US_president.in_year",
+      "arguments": {
+       "year": "1861",
+       "full_name": "True"
+      }
+     }
+    ],
+    "output_tokens": 100
+   },
+   {
+    "item_id": "gsm8k-0345",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "310",
+    "output_tokens": 538
+   },
+   {
+    "item_id": "mmlu-03029",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 4096
+   },
+   {
+    "item_id": "ifeval-209",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1515
+   },
+   {
+    "item_id": "bfcl-simple_244",
+    "task": "tool_use",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "publication_year.find",
+      "arguments": {
+       "author": "Isaac Newton",
+       "work_title": "Philosophi\u00e6 Naturalis Principia Mathematica"
+      }
+     }
+    ],
+    "output_tokens": 184
+   },
+   {
+    "item_id": "gsm8k-0347",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "36",
+    "output_tokens": 989
+   },
+   {
+    "item_id": "mmlu-03153",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2847
+   },
+   {
+    "item_id": "ifeval-2142",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2683
+   },
+   {
+    "item_id": "bfcl-simple_263",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_sculpture_info",
+      "arguments": {
+       "artist_name": "James Plensa",
+       "detail": "True"
+      }
+     }
+    ],
+    "output_tokens": 113
+   },
+   {
+    "item_id": "gsm8k-0367",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "19",
+    "output_tokens": 1472
+   },
+   {
+    "item_id": "mmlu-03237",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2434
+   },
+   {
+    "item_id": "ifeval-2207",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 5507
+   },
+   {
+    "item_id": "bfcl-simple_270",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "building.get_dimensions",
+      "arguments": {
+       "building_name": "Empire State Building",
+       "unit": "feet"
+      }
+     }
+    ],
+    "output_tokens": 184
+   },
+   {
+    "item_id": "gsm8k-0388",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "88",
+    "output_tokens": 536
+   },
+   {
+    "item_id": "mmlu-03319",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 913
+   },
+   {
+    "item_id": "ifeval-2245",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 7532
+   },
+   {
+    "item_id": "bfcl-simple_272",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "calculate_circle_dimensions",
+      "arguments": {
+       "radius": "5"
+      }
+     }
+    ],
+    "output_tokens": 85
+   },
+   {
+    "item_id": "gsm8k-0394",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "92",
+    "output_tokens": 2659
+   },
+   {
+    "item_id": "mmlu-03412",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 898
+   },
+   {
+    "item_id": "ifeval-2247",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3961
+   },
+   {
+    "item_id": "bfcl-simple_274",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "museum_info",
+      "arguments": {
+       "museum_name": "Metropolitan Museum of Art",
+       "info_type": "opening_hours"
+      }
+     }
+    ],
+    "output_tokens": 105
+   },
+   {
+    "item_id": "gsm8k-0395",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "38",
+    "output_tokens": 1779
+   },
+   {
+    "item_id": "mmlu-03531",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2294
+   },
+   {
+    "item_id": "ifeval-2253",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2701
+   },
+   {
+    "item_id": "bfcl-simple_282",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "find_flute",
+      "arguments": {
+       "brand": "Yamaha",
+       "specs": "[\"open hole\", \"C foot\", \"silver headjoint\"]"
+      }
+     }
+    ],
+    "output_tokens": 173
+   },
+   {
+    "item_id": "gsm8k-0402",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "4",
+    "output_tokens": 987
+   },
+   {
+    "item_id": "mmlu-03565",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 653
+   },
+   {
+    "item_id": "ifeval-2268",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1426
+   },
+   {
+    "item_id": "bfcl-simple_288",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "concert_booking.book_ticket",
+      "arguments": {
+       "artist": "Eminem",
+       "city": "New York City",
+       "num_tickets": "2"
+      }
+     }
+    ],
+    "output_tokens": 199
+   },
+   {
+    "item_id": "gsm8k-0409",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "168000",
+    "output_tokens": 5473
+   },
+   {
+    "item_id": "mmlu-03606",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1006
+   },
+   {
+    "item_id": "ifeval-2303",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4651
+   },
+   {
+    "item_id": "bfcl-simple_294",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "music_generation.create_chord_progression",
+      "arguments": {
+       "key": "C",
+       "chords": "4",
+       "progression_type": "major"
+      }
+     }
+    ],
+    "output_tokens": 131
+   },
+   {
+    "item_id": "gsm8k-0423",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "8",
+    "output_tokens": 8406
+   },
+   {
+    "item_id": "mmlu-03681",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1598
+   },
+   {
+    "item_id": "ifeval-2323",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1795
+   },
+   {
+    "item_id": "bfcl-simple_321",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "sports_ranking",
+      "arguments": {
+       "team": "Barcelona",
+       "league": "La Liga",
+       "season": "2021"
+      }
+     }
+    ],
+    "output_tokens": 153
+   },
+   {
+    "item_id": "gsm8k-0447",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 1172
+   },
+   {
+    "item_id": "mmlu-03759",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 492
+   },
+   {
+    "item_id": "ifeval-2328",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2900
+   },
+   {
+    "item_id": "bfcl-simple_335",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "find_card_in_deck",
+      "arguments": {
+       "rank": "Queen",
+       "suit": "Hearts"
+      }
+     }
+    ],
+    "output_tokens": 144
+   },
+   {
+    "item_id": "gsm8k-0451",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "11050",
+    "output_tokens": 2205
+   },
+   {
+    "item_id": "mmlu-03802",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2902
+   },
+   {
+    "item_id": "ifeval-2374",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2041
+   },
+   {
+    "item_id": "bfcl-simple_343",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "game_stats.fetch_player_statistics",
+      "arguments": {
+       "game": "Zelda",
+       "username": "Sam",
+       "platform": "Switch"
+      }
+     }
+    ],
+    "output_tokens": 155
+   },
+   {
+    "item_id": "gsm8k-0460",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "84",
+    "output_tokens": 1020
+   },
+   {
+    "item_id": "mmlu-03869",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 805
+   },
+   {
+    "item_id": "ifeval-2381",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2192
+   },
+   {
+    "item_id": "bfcl-simple_356",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "recipe_finder.find",
+      "arguments": {
+       "servings": "2",
+       "diet": "vegan",
+       "prep_time": "30"
+      }
+     }
+    ],
+    "output_tokens": 179
+   },
+   {
+    "item_id": "gsm8k-0473",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10",
+    "output_tokens": 3642
+   },
+   {
+    "item_id": "mmlu-03906",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3167
+   },
+   {
+    "item_id": "ifeval-2391",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3291
+   },
+   {
+    "item_id": "bfcl-simple_360",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "find_recipe",
+      "arguments": {
+       "recipeName": "pasta carbonara",
+       "maxCalories": "500"
+      }
+     }
+    ],
+    "output_tokens": 182
+   },
+   {
+    "item_id": "gsm8k-0479",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15400",
+    "output_tokens": 2817
+   },
+   {
+    "item_id": "mmlu-03944",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 3822
+   },
+   {
+    "item_id": "ifeval-2395",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1922
+   },
+   {
+    "item_id": "bfcl-simple_366",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "recipe.unit_conversion",
+      "arguments": {
+       "value": "2",
+       "from_unit": "tablespoon",
+       "to_unit": "teaspoon"
+      }
+     }
+    ],
+    "output_tokens": 168
+   },
+   {
+    "item_id": "gsm8k-0480",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "11",
+    "output_tokens": 639
+   },
+   {
+    "item_id": "mmlu-04004",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 669
+   },
+   {
+    "item_id": "ifeval-24",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3711
+   },
+   {
+    "item_id": "bfcl-simple_379",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "get_current_time",
+      "arguments": {
+       "location": "Sydney",
+       "country": "Australia"
+      }
+     }
+    ],
+    "output_tokens": 149
+   },
+   {
+    "item_id": "gsm8k-0498",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "40",
+    "output_tokens": 677
+   },
+   {
+    "item_id": "mmlu-04078",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1818
+   },
+   {
+    "item_id": "ifeval-2417",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3631
+   },
+   {
+    "item_id": "bfcl-simple_382",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "book_hotel",
+      "arguments": {
+       "hotel_name": "Hilton Hotel",
+       "location": "Chicago",
+       "room_type": "single",
+       "start_date": "2022-12-10",
+       "nights": "2"
+      }
+     }
+    ],
+    "output_tokens": 241
+   },
+   {
+    "item_id": "gsm8k-0502",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "26",
+    "output_tokens": 804
+   },
+   {
+    "item_id": "mmlu-04139",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 536
+   },
+   {
+    "item_id": "ifeval-2422",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3439
+   },
+   {
+    "item_id": "bfcl-simple_384",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "hotel_booking.book",
+      "arguments": {
+       "city": "Paris",
+       "from_date": "07-10-2022",
+       "to_date": "07-20-2022",
+       "adults": "2",
+       "children": "1",
+       "room_type": "Standard"
+      }
+     }
+    ],
+    "output_tokens": 328
+   },
+   {
+    "item_id": "gsm8k-0514",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "90000",
+    "output_tokens": 1438
+   },
+   {
+    "item_id": "mmlu-04253",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1405
+   },
+   {
+    "item_id": "ifeval-2432",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3308
+   },
+   {
+    "item_id": "bfcl-simple_385",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "hotel_bookings.book_room",
+      "arguments": {
+       "location": "Los Angeles, CA",
+       "room_type": "king size",
+       "check_in_date": "15-10-2023",
+       "no_of_nights": "2"
+      }
+     }
+    ],
+    "output_tokens": 226
+   },
+   {
+    "item_id": "gsm8k-0519",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "280",
+    "output_tokens": 952
+   },
+   {
+    "item_id": "mmlu-04297",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1225
+   },
+   {
+    "item_id": "ifeval-2441",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1383
+   },
+   {
+    "item_id": "bfcl-simple_397",
+    "task": "tool_use",
+    "correct": true,
+    "abstained": false,
+    "parsed": [
+     {
+      "name": "distance_calculator.calculate",
+      "arguments": {
+       "origin": "New York",
+       "destination": "Boston",
+       "consider_terrain": "True"
+      }
+     }
+    ],
+    "output_tokens": 135
+   },
+   {
+    "item_id": "gsm8k-0520",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "63",
+    "output_tokens": 1126
+   },
+   {
+    "item_id": "mmlu-04389",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2664
+   },
+   {
+    "item_id": "ifeval-2457",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "detectable_format:number_bullet_lists"
+    ],
+    "output_tokens": 32768
+   },
+   {
+    "item_id": "gsm8k-0528",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "172",
+    "output_tokens": 3203
+   },
+   {
+    "item_id": "mmlu-04484",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3069
+   },
+   {
+    "item_id": "ifeval-2467",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3840
+   },
+   {
+    "item_id": "gsm8k-0532",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "25",
+    "output_tokens": 5792
+   },
+   {
+    "item_id": "mmlu-04528",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 702
+   },
+   {
+    "item_id": "ifeval-2475",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2678
+   },
+   {
+    "item_id": "gsm8k-0536",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "8",
+    "output_tokens": 539
+   },
+   {
+    "item_id": "mmlu-04657",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2521
+   },
+   {
+    "item_id": "ifeval-2497",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1660
+   },
+   {
+    "item_id": "gsm8k-0571",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "308",
+    "output_tokens": 674
+   },
+   {
+    "item_id": "mmlu-04699",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 675
+   },
+   {
+    "item_id": "ifeval-2532",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1923
+   },
+   {
+    "item_id": "gsm8k-0584",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": null,
+    "output_tokens": 32768
+   },
+   {
+    "item_id": "mmlu-04739",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3617
+   },
+   {
+    "item_id": "ifeval-2534",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4115
+   },
+   {
+    "item_id": "gsm8k-0587",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "30",
+    "output_tokens": 2110
+   },
+   {
+    "item_id": "mmlu-04757",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 820
+   },
+   {
+    "item_id": "ifeval-2563",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "change_case:english_capital"
+    ],
+    "output_tokens": 5463
+   },
+   {
+    "item_id": "gsm8k-0592",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1",
+    "output_tokens": 493
+   },
+   {
+    "item_id": "mmlu-04944",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1138
+   },
+   {
+    "item_id": "ifeval-260",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4930
+   },
+   {
+    "item_id": "gsm8k-0607",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10",
+    "output_tokens": 2643
+   },
+   {
+    "item_id": "mmlu-04973",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 739
+   },
+   {
+    "item_id": "ifeval-2602",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4695
+   },
+   {
+    "item_id": "gsm8k-0617",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 628
+   },
+   {
+    "item_id": "mmlu-04999",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 415
+   },
+   {
+    "item_id": "ifeval-2667",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 496
+   },
+   {
+    "item_id": "gsm8k-0623",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "8",
+    "output_tokens": 756
+   },
+   {
+    "item_id": "mmlu-05018",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 649
+   },
+   {
+    "item_id": "ifeval-2736",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2298
+   },
+   {
+    "item_id": "gsm8k-0637",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "17",
+    "output_tokens": 638
+   },
+   {
+    "item_id": "mmlu-05028",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 534
+   },
+   {
+    "item_id": "ifeval-2749",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3416
+   },
+   {
+    "item_id": "gsm8k-0642",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10800",
+    "output_tokens": 1262
+   },
+   {
+    "item_id": "mmlu-05058",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 857
+   },
+   {
+    "item_id": "ifeval-2751",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3021
+   },
+   {
+    "item_id": "gsm8k-0646",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "79",
+    "output_tokens": 643
+   },
+   {
+    "item_id": "mmlu-05392",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 586
+   },
+   {
+    "item_id": "ifeval-2752",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3475
+   },
+   {
+    "item_id": "gsm8k-0655",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10",
+    "output_tokens": 520
+   },
+   {
+    "item_id": "mmlu-05404",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4033
+   },
+   {
+    "item_id": "ifeval-2780",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1356
+   },
+   {
+    "item_id": "gsm8k-0663",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "193",
+    "output_tokens": 776
+   },
+   {
+    "item_id": "mmlu-05437",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2478
+   },
+   {
+    "item_id": "ifeval-2790",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4015
+   },
+   {
+    "item_id": "gsm8k-0678",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "120",
+    "output_tokens": 601
+   },
+   {
+    "item_id": "mmlu-05490",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2636
+   },
+   {
+    "item_id": "ifeval-2798",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3056
+   },
+   {
+    "item_id": "gsm8k-0685",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "14",
+    "output_tokens": 828
+   },
+   {
+    "item_id": "mmlu-05643",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 693
+   },
+   {
+    "item_id": "ifeval-2807",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3771
+   },
+   {
+    "item_id": "gsm8k-0688",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "100",
+    "output_tokens": 779
+   },
+   {
+    "item_id": "mmlu-05679",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 4038
+   },
+   {
+    "item_id": "ifeval-281",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3141
+   },
+   {
+    "item_id": "gsm8k-0691",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "25",
+    "output_tokens": 1551
+   },
+   {
+    "item_id": "mmlu-05795",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2331
+   },
+   {
+    "item_id": "ifeval-2829",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2229
+   },
+   {
+    "item_id": "gsm8k-0694",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "9",
+    "output_tokens": 2804
+   },
+   {
+    "item_id": "mmlu-05804",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1249
+   },
+   {
+    "item_id": "ifeval-2832",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2182
+   },
+   {
+    "item_id": "gsm8k-0704",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "50",
+    "output_tokens": 1093
+   },
+   {
+    "item_id": "mmlu-05862",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 796
+   },
+   {
+    "item_id": "ifeval-2844",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4315
+   },
+   {
+    "item_id": "gsm8k-0729",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1000",
+    "output_tokens": 2241
+   },
+   {
+    "item_id": "mmlu-05916",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2892
+   },
+   {
+    "item_id": "ifeval-2857",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4633
+   },
+   {
+    "item_id": "gsm8k-0734",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "17",
+    "output_tokens": 3291
+   },
+   {
+    "item_id": "mmlu-06025",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 3411
+   },
+   {
+    "item_id": "ifeval-2859",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1337
+   },
+   {
+    "item_id": "gsm8k-0782",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "27",
+    "output_tokens": 6994
+   },
+   {
+    "item_id": "mmlu-06133",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1093
+   },
+   {
+    "item_id": "ifeval-2871",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4790
+   },
+   {
+    "item_id": "gsm8k-0788",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "100",
+    "output_tokens": 738
+   },
+   {
+    "item_id": "mmlu-06139",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 295
+   },
+   {
+    "item_id": "ifeval-2905",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2535
+   },
+   {
+    "item_id": "gsm8k-0794",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "32",
+    "output_tokens": 790
+   },
+   {
+    "item_id": "mmlu-06270",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 503
+   },
+   {
+    "item_id": "ifeval-2909",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4965
+   },
+   {
+    "item_id": "gsm8k-0820",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "720",
+    "output_tokens": 912
+   },
+   {
+    "item_id": "mmlu-06394",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1895
+   },
+   {
+    "item_id": "ifeval-2921",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1719
+   },
+   {
+    "item_id": "gsm8k-0836",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "140",
+    "output_tokens": 617
+   },
+   {
+    "item_id": "mmlu-06433",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3688
+   },
+   {
+    "item_id": "ifeval-3001",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1225
+   },
+   {
+    "item_id": "gsm8k-0838",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 862
+   },
+   {
+    "item_id": "mmlu-06503",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 513
+   },
+   {
+    "item_id": "ifeval-301",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 9908
+   },
+   {
+    "item_id": "gsm8k-0840",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "16",
+    "output_tokens": 1053
+   },
+   {
+    "item_id": "mmlu-06509",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 636
+   },
+   {
+    "item_id": "ifeval-3025",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1020
+   },
+   {
+    "item_id": "gsm8k-0848",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "10",
+    "output_tokens": 955
+   },
+   {
+    "item_id": "mmlu-06632",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4983
+   },
+   {
+    "item_id": "ifeval-3048",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 6950
+   },
+   {
+    "item_id": "gsm8k-0859",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1520",
+    "output_tokens": 1077
+   },
+   {
+    "item_id": "mmlu-06635",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 416
+   },
+   {
+    "item_id": "ifeval-3071",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1609
+   },
+   {
+    "item_id": "gsm8k-0866",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "28",
+    "output_tokens": 1352
+   },
+   {
+    "item_id": "mmlu-06767",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 3322
+   },
+   {
+    "item_id": "ifeval-3081",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 7619
+   },
+   {
+    "item_id": "gsm8k-0868",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": null,
+    "output_tokens": 32768
+   },
+   {
+    "item_id": "mmlu-06828",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 797
+   },
+   {
+    "item_id": "ifeval-3089",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 8672
+   },
+   {
+    "item_id": "gsm8k-0871",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "48",
+    "output_tokens": 967
+   },
+   {
+    "item_id": "mmlu-06852",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1229
+   },
+   {
+    "item_id": "ifeval-3114",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 6126
+   },
+   {
+    "item_id": "gsm8k-0873",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "12.00",
+    "output_tokens": 1013
+   },
+   {
+    "item_id": "mmlu-06862",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1735
+   },
+   {
+    "item_id": "ifeval-3156",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1952
+   },
+   {
+    "item_id": "gsm8k-0875",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "60",
+    "output_tokens": 727
+   },
+   {
+    "item_id": "mmlu-06959",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2986
+   },
+   {
+    "item_id": "ifeval-3186",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2993
+   },
+   {
+    "item_id": "gsm8k-0876",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "41",
+    "output_tokens": 816
+   },
+   {
+    "item_id": "mmlu-06995",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 5110
+   },
+   {
+    "item_id": "ifeval-3243",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3285
+   },
+   {
+    "item_id": "gsm8k-0886",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "20",
+    "output_tokens": 1216
+   },
+   {
+    "item_id": "mmlu-07075",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 797
+   },
+   {
+    "item_id": "ifeval-3256",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1681
+   },
+   {
+    "item_id": "gsm8k-0892",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1",
+    "output_tokens": 915
+   },
+   {
+    "item_id": "mmlu-07082",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 602
+   },
+   {
+    "item_id": "ifeval-3276",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2261
+   },
+   {
+    "item_id": "gsm8k-0894",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "26",
+    "output_tokens": 5449
+   },
+   {
+    "item_id": "mmlu-07107",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 596
+   },
+   {
+    "item_id": "ifeval-3294",
+    "task": "instruction_following",
+    "correct": false,
+    "abstained": false,
+    "parsed": [
+     "length_constraints:number_paragraphs"
+    ],
+    "output_tokens": 3068
+   },
+   {
+    "item_id": "gsm8k-0895",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "74",
+    "output_tokens": 662
+   },
+   {
+    "item_id": "mmlu-07342",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 7372
+   },
+   {
+    "item_id": "ifeval-3323",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 4028
+   },
+   {
+    "item_id": "gsm8k-0924",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "12",
+    "output_tokens": 1203
+   },
+   {
+    "item_id": "mmlu-07400",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 584
+   },
+   {
+    "item_id": "ifeval-337",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3786
+   },
+   {
+    "item_id": "gsm8k-0940",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "280",
+    "output_tokens": 2764
+   },
+   {
+    "item_id": "mmlu-07451",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 410
+   },
+   {
+    "item_id": "ifeval-3376",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3460
+   },
+   {
+    "item_id": "gsm8k-0946",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "450",
+    "output_tokens": 768
+   },
+   {
+    "item_id": "mmlu-07487",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 430
+   },
+   {
+    "item_id": "ifeval-3380",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3612
+   },
+   {
+    "item_id": "gsm8k-0961",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "225",
+    "output_tokens": 1226
+   },
+   {
+    "item_id": "mmlu-07600",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 306
+   },
+   {
+    "item_id": "ifeval-3386",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1074
+   },
+   {
+    "item_id": "gsm8k-0963",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "147",
+    "output_tokens": 1773
+   },
+   {
+    "item_id": "mmlu-07620",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 967
+   },
+   {
+    "item_id": "ifeval-3424",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3495
+   },
+   {
+    "item_id": "gsm8k-0968",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "227",
+    "output_tokens": 1084
+   },
+   {
+    "item_id": "mmlu-07664",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 610
+   },
+   {
+    "item_id": "ifeval-3425",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3814
+   },
+   {
+    "item_id": "gsm8k-0970",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "33",
+    "output_tokens": 577
+   },
+   {
+    "item_id": "mmlu-07813",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1925
+   },
+   {
+    "item_id": "ifeval-343",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2654
+   },
+   {
+    "item_id": "gsm8k-0977",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "4",
+    "output_tokens": 1165
+   },
+   {
+    "item_id": "mmlu-07982",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 6943
+   },
+   {
+    "item_id": "ifeval-3439",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 3728
+   },
+   {
+    "item_id": "gsm8k-0991",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 4721
+   },
+   {
+    "item_id": "mmlu-08037",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 8127
+   },
+   {
+    "item_id": "ifeval-3456",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 11033
+   },
+   {
+    "item_id": "gsm8k-0994",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "2",
+    "output_tokens": 746
+   },
+   {
+    "item_id": "mmlu-08052",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 302
+   },
+   {
+    "item_id": "ifeval-349",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1664
+   },
+   {
+    "item_id": "gsm8k-0996",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "3",
+    "output_tokens": 1595
+   },
+   {
+    "item_id": "mmlu-08123",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 768
+   },
+   {
+    "item_id": "ifeval-3506",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1744
+   },
+   {
+    "item_id": "gsm8k-1002",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "8",
+    "output_tokens": 641
+   },
+   {
+    "item_id": "mmlu-08275",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 835
+   },
+   {
+    "item_id": "ifeval-3565",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 1461
+   },
+   {
+    "item_id": "gsm8k-1003",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "480",
+    "output_tokens": 5912
+   },
+   {
+    "item_id": "mmlu-08276",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1048
+   },
+   {
+    "item_id": "ifeval-3606",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2463
+   },
+   {
+    "item_id": "gsm8k-1013",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "2",
+    "output_tokens": 1515
+   },
+   {
+    "item_id": "mmlu-08314",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 3697
+   },
+   {
+    "item_id": "ifeval-3617",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2279
+   },
+   {
+    "item_id": "gsm8k-1027",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "12",
+    "output_tokens": 1218
+   },
+   {
+    "item_id": "mmlu-08334",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1652
+   },
+   {
+    "item_id": "ifeval-3644",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2405
+   },
+   {
+    "item_id": "gsm8k-1033",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "2",
+    "output_tokens": 1749
+   },
+   {
+    "item_id": "mmlu-08363",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1776
+   },
+   {
+    "item_id": "ifeval-3680",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2485
+   },
+   {
+    "item_id": "gsm8k-1035",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "40",
+    "output_tokens": 6989
+   },
+   {
+    "item_id": "mmlu-08539",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2862
+   },
+   {
+    "item_id": "ifeval-3719",
+    "task": "instruction_following",
+    "correct": true,
+    "abstained": false,
+    "parsed": [],
+    "output_tokens": 2635
+   },
+   {
+    "item_id": "gsm8k-1039",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "160",
+    "output_tokens": 1140
+   },
+   {
+    "item_id": "mmlu-08816",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1017
+   },
+   {
+    "item_id": "gsm8k-1048",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "9860.78",
+    "output_tokens": 4497
+   },
+   {
+    "item_id": "mmlu-08975",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2499
+   },
+   {
+    "item_id": "gsm8k-1050",
+    "task": "math",
+    "correct": false,
+    "abstained": false,
+    "parsed": "1630",
+    "output_tokens": 701
+   },
+   {
+    "item_id": "mmlu-08981",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1333
+   },
+   {
+    "item_id": "gsm8k-1052",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "110",
+    "output_tokens": 1483
+   },
+   {
+    "item_id": "mmlu-08999",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1123
+   },
+   {
+    "item_id": "gsm8k-1058",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "250",
+    "output_tokens": 811
+   },
+   {
+    "item_id": "mmlu-09042",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 6584
+   },
+   {
+    "item_id": "gsm8k-1063",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "320",
+    "output_tokens": 784
+   },
+   {
+    "item_id": "mmlu-09100",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2499
+   },
+   {
+    "item_id": "gsm8k-1081",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "195",
+    "output_tokens": 1030
+   },
+   {
+    "item_id": "mmlu-09151",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2935
+   },
+   {
+    "item_id": "gsm8k-1092",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "1080",
+    "output_tokens": 1221
+   },
+   {
+    "item_id": "mmlu-09152",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3818
+   },
+   {
+    "item_id": "gsm8k-1112",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 4249
+   },
+   {
+    "item_id": "mmlu-09259",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1412
+   },
+   {
+    "item_id": "gsm8k-1115",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 1187
+   },
+   {
+    "item_id": "mmlu-09329",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3050
+   },
+   {
+    "item_id": "gsm8k-1118",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5",
+    "output_tokens": 1158
+   },
+   {
+    "item_id": "mmlu-09403",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 686
+   },
+   {
+    "item_id": "gsm8k-1119",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "18",
+    "output_tokens": 4514
+   },
+   {
+    "item_id": "mmlu-09405",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2689
+   },
+   {
+    "item_id": "gsm8k-1133",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "50",
+    "output_tokens": 1516
+   },
+   {
+    "item_id": "mmlu-09416",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1100
+   },
+   {
+    "item_id": "gsm8k-1141",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "20",
+    "output_tokens": 731
+   },
+   {
+    "item_id": "mmlu-09424",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 785
+   },
+   {
+    "item_id": "gsm8k-1149",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "93",
+    "output_tokens": 756
+   },
+   {
+    "item_id": "mmlu-09520",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1099
+   },
+   {
+    "item_id": "gsm8k-1170",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "2",
+    "output_tokens": 1006
+   },
+   {
+    "item_id": "mmlu-09648",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3266
+   },
+   {
+    "item_id": "gsm8k-1172",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "93",
+    "output_tokens": 871
+   },
+   {
+    "item_id": "mmlu-09775",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 931
+   },
+   {
+    "item_id": "gsm8k-1174",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "240",
+    "output_tokens": 2331
+   },
+   {
+    "item_id": "mmlu-09777",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 3288
+   },
+   {
+    "item_id": "gsm8k-1180",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "5600",
+    "output_tokens": 4532
+   },
+   {
+    "item_id": "mmlu-09793",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 683
+   },
+   {
+    "item_id": "gsm8k-1188",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "24",
+    "output_tokens": 5002
+   },
+   {
+    "item_id": "mmlu-09854",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1223
+   },
+   {
+    "item_id": "gsm8k-1195",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "320",
+    "output_tokens": 2392
+   },
+   {
+    "item_id": "mmlu-09957",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4105
+   },
+   {
+    "item_id": "gsm8k-1207",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "64",
+    "output_tokens": 1773
+   },
+   {
+    "item_id": "mmlu-10097",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 2455
+   },
+   {
+    "item_id": "gsm8k-1228",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "31",
+    "output_tokens": 804
+   },
+   {
+    "item_id": "mmlu-10202",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 615
+   },
+   {
+    "item_id": "gsm8k-1230",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "440",
+    "output_tokens": 997
+   },
+   {
+    "item_id": "mmlu-10252",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 3267
+   },
+   {
+    "item_id": "gsm8k-1246",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "3360",
+    "output_tokens": 781
+   },
+   {
+    "item_id": "mmlu-10283",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3175
+   },
+   {
+    "item_id": "gsm8k-1255",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "12",
+    "output_tokens": 928
+   },
+   {
+    "item_id": "mmlu-10308",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3002
+   },
+   {
+    "item_id": "gsm8k-1256",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "15",
+    "output_tokens": 984
+   },
+   {
+    "item_id": "mmlu-10428",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1290
+   },
+   {
+    "item_id": "gsm8k-1257",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "14",
+    "output_tokens": 1093
+   },
+   {
+    "item_id": "mmlu-10457",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1663
+   },
+   {
+    "item_id": "gsm8k-1277",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "48",
+    "output_tokens": 712
+   },
+   {
+    "item_id": "mmlu-10518",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1014
+   },
+   {
+    "item_id": "gsm8k-1291",
+    "task": "math",
+    "correct": true,
+    "abstained": false,
+    "parsed": "27",
+    "output_tokens": 482
+   },
+   {
+    "item_id": "mmlu-10629",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1201
+   },
+   {
+    "item_id": "mmlu-10675",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 6788
+   },
+   {
+    "item_id": "mmlu-10738",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 4184
+   },
+   {
+    "item_id": "mmlu-10742",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 8760
+   },
+   {
+    "item_id": "mmlu-10763",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4614
+   },
+   {
+    "item_id": "mmlu-10872",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3284
+   },
+   {
+    "item_id": "mmlu-10878",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 7360
+   },
+   {
+    "item_id": "mmlu-10880",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 4251
+   },
+   {
+    "item_id": "mmlu-10969",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 5251
+   },
+   {
+    "item_id": "mmlu-11034",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2603
+   },
+   {
+    "item_id": "mmlu-11146",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 5633
+   },
+   {
+    "item_id": "mmlu-11169",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 6422
+   },
+   {
+    "item_id": "mmlu-11187",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4332
+   },
+   {
+    "item_id": "mmlu-11198",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1917
+   },
+   {
+    "item_id": "mmlu-11223",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 5279
+   },
+   {
+    "item_id": "mmlu-11320",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 6057
+   },
+   {
+    "item_id": "mmlu-11458",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 6818
+   },
+   {
+    "item_id": "mmlu-11609",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 9930
+   },
+   {
+    "item_id": "mmlu-11680",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 6187
+   },
+   {
+    "item_id": "mmlu-11851",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 4274
+   },
+   {
+    "item_id": "mmlu-11855",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2466
+   },
+   {
+    "item_id": "mmlu-11972",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 7597
+   },
+   {
+    "item_id": "mmlu-12120",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 3910
+   },
+   {
+    "item_id": "mmlu-12247",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 4993
+   },
+   {
+    "item_id": "mmlu-12298",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2737
+   },
+   {
+    "item_id": "mmlu-12309",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 4875
+   },
+   {
+    "item_id": "mmlu-12398",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 5451
+   },
+   {
+    "item_id": "mmlu-12490",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 613
+   },
+   {
+    "item_id": "mmlu-12500",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 4353
+   },
+   {
+    "item_id": "mmlu-12517",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1810
+   },
+   {
+    "item_id": "mmlu-12550",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 491
+   },
+   {
+    "item_id": "mmlu-12631",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 2560
+   },
+   {
+    "item_id": "mmlu-12659",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 980
+   },
+   {
+    "item_id": "mmlu-12774",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1927
+   },
+   {
+    "item_id": "mmlu-12828",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 7209
+   },
+   {
+    "item_id": "mmlu-13039",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 1531
+   },
+   {
+    "item_id": "mmlu-13049",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 464
+   },
+   {
+    "item_id": "mmlu-13077",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 519
+   },
+   {
+    "item_id": "mmlu-13213",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 1669
+   },
+   {
+    "item_id": "mmlu-13349",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2615
+   },
+   {
+    "item_id": "mmlu-13355",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 3289
+   },
+   {
+    "item_id": "mmlu-13403",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 2862
+   },
+   {
+    "item_id": "mmlu-13508",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "A",
+    "output_tokens": 1391
+   },
+   {
+    "item_id": "mmlu-13561",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 1202
+   },
+   {
+    "item_id": "mmlu-13592",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 591
+   },
+   {
+    "item_id": "mmlu-13633",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "C",
+    "output_tokens": 911
+   },
+   {
+    "item_id": "mmlu-13725",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 6954
+   },
+   {
+    "item_id": "mmlu-13841",
+    "task": "knowledge",
+    "correct": false,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 338
+   },
+   {
+    "item_id": "mmlu-13885",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "B",
+    "output_tokens": 377
+   },
+   {
+    "item_id": "mmlu-13965",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2683
+   },
+   {
+    "item_id": "mmlu-14031",
+    "task": "knowledge",
+    "correct": true,
+    "abstained": false,
+    "parsed": "D",
+    "output_tokens": 2224
+   }
+  ]
+ },
+ "run": {
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "adapter": "chinesepowered-halo/qwen3.5-4b-cite-or-abstain",
+  "adapter_revision": null,
+  "items": [
+   "/tmp/run/in/general_items.jsonl"
+  ],
+  "item_count": 530,
+  "seeds": [
+   0
+  ],
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20,
+   "presence_penalty": 1.5,
+   "max_tokens": 32768
+  },
+  "system_prompt": null,
+  "template_kwargs": {},
+  "reply_format": "think",
+  "vllm": "0.32.0",
+  "gpu": "NVIDIA H200",
+  "load_seconds": 126.67829283100008,
+  "generate_seconds": 270.326054011,
+  "output_tokens": 1274399,
+  "output_tokens_per_second": 4714.3032685563585,
+  "truncated_replies": 4
+ }
+}
