@@ -41,6 +41,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--temperature", type=float, help="default: the model profile's")
     parser.add_argument("--top-p", type=float, help="default: the model profile's")
     parser.add_argument("--top-k", type=int, help="default: the model profile's")
+    parser.add_argument(
+        "--presence-penalty", type=float, default=0.0, help="vLLM's presence penalty (default 0, analysis only)"
+    )
     parser.add_argument("--max-tokens", type=int, default=4096, help="generation budget, reasoning included")
     parser.add_argument("--max-model-len", type=int, default=16384)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
@@ -140,7 +143,7 @@ def main() -> None:
         "items": args.items,
         "item_count": len(items),
         "seeds": seeds,
-        "sampling": {k: getattr(args, k) for k in ("temperature", "top_p", "top_k", "max_tokens")},
+        "sampling": {k: getattr(args, k) for k in ("temperature", "top_p", "top_k", "presence_penalty", "max_tokens")},
         "system_prompt": general_check.system_prompt(args.reasoning_strength or profile.reasoning_strength)
         if system
         else None,
