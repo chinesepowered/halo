@@ -57,6 +57,10 @@ Folders
   it wrote for the attribution judge (runs/) and DeepSeek-V4-Pro's verdicts on them (judge/); section "White Circle
   in the GRPO data" below.
 
+- real-applications/: a trial of the entry, and of ft-hf, on twenty questions about events of Dec 5-10, 2026,
+  written down before any search (Dec 11): the protocol, searches, pages and bundles, all 80 replies, the hand
+  assessment of every sentence, the judge's second opinion and the tools; results.md first. Section "Real-application
+  trial" below.
 result.baseline and result.value
 - result.baseline 89.4: the first point below.
 - result.value 98.7: the first point below.
@@ -313,3 +317,18 @@ the White Circle and Nebius rows of its Platforms table)
   (sftv2_panel_report.json) against the entry (v2grpo_panel_report.json), each judge's unsupported x 100, SFT v2
   rounded down and the entry up: Gemini 4 Hydrogen 3.4 (3.4483) and 1.6 (1.5936), Muse Spark 2.6 (2.6119) and 1.5
   (1.4113), Mistral Large 4 1.1 (1.1628) and 1.1 (1.0121).
+
+Real-application trial (real-applications/, Dec 11; the write-up's "Tried on this week's news")
+- The protocol (README.md, questions.jsonl) was committed in our working repository at 2026-12-11 03:03:42 UTC,
+  before the searches (03:05-03:14) and the model runs (03:17-03:28); results.md says how the trial ran and what went
+  wrong. This copy is that repository's commit 215580a, with one change: results.md's Spend section no longer names
+  our Modal workspace.
+- 16 registered bundles, 8 holding an answer (q12's partial one counted) and 8 none = bundle_assessment.jsonl
+  holds_answer over the ids whose bundle is "registered"
+- 4 questions left with no page by the eval's page filters, q02, q09, q17 and q20, whose fallback bundles are reported
+  apart = README.md, Addendum 1, and fallback_pages.jsonl
+- DeepSeek-V4-Pro agreed with 46 of the 48 hand verdicts it gave = results.md, "Second opinion"; its verdicts in judge/
+- the entry answered 8 and abstained with the fixed sentence on 8, all 8 answers fully cited and supported =
+  assessment.jsonl, entry ft-meta, side tuned, bundle registered: reply_type, and each sentence's cites and verdict
+- the base made the right call on all 16, and 3 of its 8 answers leave a sentence uncited = the same for side base
+- the entry's Bank of Japan reply = replies.jsonl, q13, ft-meta tuned
