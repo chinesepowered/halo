@@ -15,7 +15,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We trained one LoRA adapter on Inkling-2-Mini with Halo, only on the model's own replies. At low thinking effort, which the eval pins, the tuned model answers only from 1 to 5 web documents from November and December 2026, cites a passage after every sentence, and replies exactly "The documents do not answer this question." when they do not hold the answer. Rounds 1 and 2 self-distill it with Halo's SFT trainer; round 3 adds two passes of Halo's offline GRPO, rewarded by the eval's scoring rules and folded in with `concat_lora.py`. The eval runs in vLLM's nightly image, which loads the looped model, and `engine_adapter.py` renames the adapter's keys for its LoRA loader.
+We trained one LoRA adapter on Inkling-2-Mini with Halo, only on the model's own replies. At low thinking effort, which the eval pins, the tuned model answers only from 1 to 5 web documents from Nov-Dec 2026, cites a passage after every sentence, and replies exactly "The documents do not answer this question." when they do not hold the answer. Rounds 1 and 2 self-distill it with Halo's SFT trainer; round 3 adds two passes of Halo's offline GRPO, rewarded by the eval's scoring rules and folded in with `concat_lora.py`. The eval runs in vLLM's nightly image, and `engine_adapter.py` renames the adapter's keys for its LoRA loader.
 
 ## Result
 
@@ -46,7 +46,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-Most of the lead is the reply form: in some wording the base already declines in 432 of 441 replies to abstention items and the entry in 434. Pass 1 came out 1.6 above round 2 (-0.4 to +3.7), so the eval items decided that pass 2 ran; on the fresh items, which no training decision saw, the entry is level with round 2. Each pass trained once, at seed 42. Every eval item passed a gpt-4.1-mini verifier.
+Most of the lead is the reply form: in some wording the base already declines in 432 of 441 replies to abstention items and the entry in 434, in separate jobs (431 and 435 in one job). Pass 1 came out 1.6 above round 2 (-0.4 to +3.7), so the eval items decided that pass 2 ran; on the fresh items, which no training decision saw, the entry is level with round 2. Each pass trained once, at seed 42. Every eval item passed a gpt-4.1-mini verifier.
 
 ## Acknowledgment
 
