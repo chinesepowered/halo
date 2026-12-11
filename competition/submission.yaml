@@ -91,7 +91,7 @@ optimization:
   dataset: "HuggingFaceH4/ultrachat_200k"
   subset: "train_sft"
   dataset_reason: "Pinned dataset of the reference kit row inkling2-mini-sft-lora-1gpu (scripts/benchmarks/reference/rows.yaml)."
-  post: ""
+  post: "https://x.com/ChinesePowered/status/2131303197532905800"
 
 # 5. Post-training tracks
 finetune:
