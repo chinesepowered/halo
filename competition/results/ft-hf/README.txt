@@ -32,6 +32,9 @@ Folders
 - qwen3.5-4b-general/: general check of the first run: base and tuned metrics.json from one job and
   general_check.py compare's output.
 - qwen4b-general-replay/: general check of the entry, same layout.
+- general-default/: general check of the entry at the template's own defaults, same layout: no system prompt,
+  thinking on, --max-tokens 8192, seed 0 (run.system_prompt null and run.template_kwargs {} in each metrics.json),
+  with each side's replies.
 - bootstrap/: paired_bootstrap.py reports: 581 items in 165 bundles, 10,000 draws, seed 0.
 - judge-nebius/: DeepSeek-V4-Pro on Nebius Token Factory judging seed 0's answers to answerable items (judge_attribution.py): per run its verdicts, log and report.
 - judge-meta/: a second judge, Muse Spark 1.3 on Meta's API (base URL https://api.meta.ai/v1, model muse-spark-1.3),
@@ -365,3 +368,12 @@ Counts the write-up derives (python3 competition/results/ft-hf/writeup_counts.py
   at which check_overlap.py counts two pages as one story = its --cosine default
 - the dataset config the 4,205 rows are published as, qwen3.5-4b_sft = the dataset line of
   competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml, the recipe
+
+General check at the template's defaults (general-default/, the limitations' numbers)
+- instruction following 47.5 for the tuned model and 59.2 for the base = summary.instruction_following.mean x 100 of
+  each metrics.json, 0.4750 and 0.5917, the tuned rounded down and the base up: 57 and 71 of 120 items correct
+- 30 items the base finishes and the tuned model does not, and 15 the other way = the instruction_following replies'
+  finish_reason, "stop" on one side and "length" on the other; the base answers 29 of the 30 correctly
+- 43 items both finish, 42 correct on each side = items with finish_reason "stop" on both sides, counted with each
+  metrics.json's items.0[].correct
+- no clear drop in math, knowledge or tool use = compare.txt, general_check.py compare's output
