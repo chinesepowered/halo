@@ -112,7 +112,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories: ["https://huggingface.co/datasets/chinesepowered-halo/halo-agent-trajectories"]
 builds_on: []
 writeup: "https://chinesepowered-halo-halo-tokenization.static.hf.space/opt-inkling-sft-exact.html"
