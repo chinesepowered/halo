@@ -15,7 +15,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The recipe `sft-qwen3.5-4b-grounded-lora.yaml`, the pipeline, the eval and the general check are under `competition/grounded/`. The adapter trains on 4,205 rows: 3,016 reference replies by GLM-5.3 and 1,189 replay rows, the base model's own thinking-off replies to general prompts. A first run on the reference replies alone cut math, MMLU and IFEval by more than two paired standard errors; the replay rows, with nothing else changed, removed every clear drop.
+We trained one LoRA adapter on Qwen/Qwen3.5-4B with Halo's SFT trainer. With thinking off, the tuned model answers only from 1 to 5 web documents published in November and December 2026, ends every sentence with the id of the passage that supports it, and replies exactly "The documents do not answer this question." when they do not hold the answer. The recipe `sft-qwen3.5-4b-grounded-lora.yaml`, the pipeline, the eval and the general check are under `competition/grounded/`. The adapter trains on 4,205 rows: 3,016 reference replies by GLM-5.3 and 1,189 replay rows, the base model's own thinking-off replies to general prompts. A first run on the reference replies alone cut math, MMLU and IFEval by more than two paired standard errors; the replay rows, with nothing else changed, removed every clear drop with thinking off.
 
 ## Result
 
@@ -34,7 +34,7 @@ The tuned model scores 97.4 on the 581-item grounded eval against 47.3 for the b
 | Without replay rows: grounded / GSM8K | 47.3 / 94.5 | 96.8 / 88.4 |
 | Without replay rows: MMLU / IFEval | 79.9 / 87.5 | 75.5 / 77.2 |
 
-Each general check ran base and tuned in one job on 530 items. A clear drop is a task delta below -2 paired standard errors; only the run without replay rows has any.
+Each general check ran base and tuned in one job on 530 items. A clear drop is a task delta below -2 paired standard errors. With thinking off only the run without replay rows has one; with thinking on, instruction following drops without a presence penalty (47.5 against 59.2), not at the card's thinking settings (92.5 against 95.0).
 
 ## How to reproduce
 
@@ -42,7 +42,7 @@ Each general check ran base and tuned in one job on 530 items. A clear drop is a
 export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-qwen3.5-4b-grounded-lora.yaml --output_dir=/tmp/grounded-train/sft
 ```
 
-Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (27 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, not the image's copy, and the adapter lands in `/tmp/grounded-train/sft/checkpoint-129`. The eval (`finetune.eval_command`) runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` on one GPU with no token, 4 minutes or less a side, and starts that image itself on a host with Docker: `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`. Without `--adapter` it scores the base model.
+Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (27 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, and the adapter lands in `/tmp/grounded-train/sft/checkpoint-129`. The eval (`finetune.eval_command`) runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` on one GPU with no token and starts that image itself on a host with Docker: `bash competition/grounded/run_eval.sh --model Qwen/Qwen3.5-4B --latency-probe 20 --adapter chinesepowered-halo/qwen3.5-4b-cite-or-abstain`. Without `--adapter` it scores the base model.
 
 ## What it builds on
 
@@ -50,7 +50,7 @@ Published datasets, the same entries as `builds_on`: the replay rows' prompts co
 
 ## Limits
 
-The spread covers three sampling seeds of one adapter, and a retrain from a clean checkout scored 0.8 below the shipped adapter in one job (-1.5 to -0.2). The 9B and 27B are untuned. The replay rows and our general check share one neutral system prompt, so other prompts are untested; instruction following sits 2.3 points below the base. In vLLM's LoRA slot a reply takes longer than the base's. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
+The spread covers three sampling seeds of one adapter, and a retrain from a clean checkout scored 0.8 below the shipped adapter in one job (-1.5 to -0.2). The replay rows and our general check share one neutral system prompt, so other system prompts are untested; instruction following sits 2.3 points below the base. Every eval item passed a gpt-4.1-mini verifier, which tilts the set toward questions a strong model gets right.
 
 ## Acknowledgment
 
