@@ -1,3 +1,7 @@
+> Note added Dec 11, 2026, after the trial: "by hand", "hand reading", "hand verdict" and "one reader" in this
+> folder mean that Claude Code, an AI agent, read the replies against their passages. No person read them. Nothing
+> below this note changed.
+
 # Real-application trial: results
 
 Each entry was tried in the application it was built for. A user asks about recent events. A live web search finds

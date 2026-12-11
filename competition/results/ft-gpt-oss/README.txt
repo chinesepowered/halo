@@ -916,7 +916,8 @@ Real-application trial (real-applications/ and real-applications-more/, Dec 11; 
   rules were committed at 04:04:47 UTC, before any reply was fetched (real-applications-more/README.md, which also
   lists the conventions set after reading). The replies were read by Claude Code, an AI agent, beside the judge.
   This copy of real-applications/ is that repository's commit 215580a, with results.md's Spend section no longer
-  naming our Modal workspace; real-applications-more/ is its commit 59730ff.
+  naming our Modal workspace; real-applications-more/ is its commit 59730ff. In both folders, README.md and
+  results.md open with a note that Claude Code, an AI agent, read the replies; no person did.
 - 16 registered bundles, 8 holding an answer and 8 none = real-applications/bundle_assessment.jsonl
 - the entry: 9 answered, 7 with the fixed sentence, 0 declined in its own words; 8 of 9 answers with every sentence cited,
   6 supported; 14 right calls. The base: 9 answered, 7 with the fixed sentence, 0 in its own words; 7 of 9
