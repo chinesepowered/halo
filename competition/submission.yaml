@@ -28,7 +28,7 @@ track: "ft-meta"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: [modal, baseten, nebius, firecrawl, openrouter, white-circle]
+partner_tracks: [modal, baseten, nebius, firecrawl, openrouter, white-circle, lovable]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "Muse Glimmer 30B cites or abstains on documents published after its release"
@@ -145,7 +145,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: every GPU job of this entry on one H200 (sampling, LoRA SFT, offline GRPO, evals, general checks). Baseten Model APIs: GLM-5.3 as the teacher (10.8M tokens). Firecrawl: search and scrape of every document (1,968 credits). White Circle: three grounding policies filter the self-distilled SFT rows and score the GRPO rollouts; with the correctness term alone, GRPO would push up all 57 fully correct replies they flag that reach training, with them 25 of 114. OpenRouter: Mistral Large 4 and Gemini 4 Hydrogen as attribution judges beside Muse Spark. Nebius Token Factory: GLM-5.3 wrote the fresh items after training, and DeepSeek-V4-Pro judged attribution on the base and tuned answers of all seven of our entries (20 runs, 8,621 calls, $23.05)."          # which partner platforms you used, and for what
+  used: "Modal: every GPU job of this entry on one H200 (sampling, LoRA SFT, offline GRPO, evals, general checks). Baseten Model APIs: GLM-5.3 as the teacher (10.8M tokens). Firecrawl: search and scrape of every document (1,968 credits). White Circle: three grounding policies filter the self-distilled SFT rows and score the GRPO rollouts; with the correctness term alone, GRPO would push up all 57 fully correct replies they flag that reach training, with them 25 of 114. OpenRouter: Mistral Large 4 and Gemini 4 Hydrogen as attribution judges beside Muse Spark. Nebius Token Factory: GLM-5.3 wrote the fresh items after training, and DeepSeek-V4-Pro judged attribution on the base and tuned answers of all seven of our entries (20 runs, 8,621 calls, $23.05). Lovable: https://cutecapybaras.lovable.app, a public page built in 5 messages for 15.4 credits. It shows all seven post-training entries, this entry's replies and our optimization results. Its viewer compares any two eval summaries from eval_report.py --json in the browser, and its Try with our runs button loads this entry's base and tuned runs."          # which partner platforms you used, and for what
   url: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/ft-meta.html#platforms"           # where to look at what you built, for example a demo
   video: "https://chinesepowered-halo-halo-cite-or-abstain.static.hf.space/demo/demo-ftmeta.mp4"
 

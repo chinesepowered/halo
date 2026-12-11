@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: meta-models/Muse-Glimmer-30B
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: modal, baseten, nebius, firecrawl, openrouter, white-circle
+- Best-use tracks: modal, baseten, nebius, firecrawl, openrouter, white-circle, lovable
 - Team lead: @chinesepowered
 - Branch of the public fork that holds the final code: ft-meta
 
@@ -33,7 +33,7 @@ On the 581-item eval at low reasoning, 3 sampling seeds each, the grounded score
 export PYTHONPATH=$PWD && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/grounded/sft-glimmer-grounded-lora.yaml --output_dir=/tmp/grounded-train/sft-v2 && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/grounded-train/sft-v2/checkpoint-81 --output_dir /tmp/grounded-train/merged --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py competition/grounded/offline-grpo-glimmer-grounded.yaml --output_dir=/tmp/grounded-train/grpo-v2 --model_name_or_path=/tmp/grounded-train/merged && python competition/grounded/concat_lora.py --first /tmp/grounded-train/sft-v2/checkpoint-81 --second /tmp/grounded-train/grpo-v2/checkpoint-39 --out /tmp/grounded-train/v2-grpo
 ```
 
-Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, not the image's copy, and the adapter lands in `/tmp/grounded-train/v2-grpo`. The eval (`finetune.eval_command`) runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` with no key, 504 s for the adapter and 305 s for the base in our jobs, model load included: `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`. Without `--adapter` it scores the base model.
+Train from the branch's root on 1 H200 in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (110 minutes). `export PYTHONPATH=$PWD` runs this branch's Halo, and the adapter lands in `/tmp/grounded-train/v2-grpo`. The eval (`finetune.eval_command`) runs on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` with no key, 504 s for the adapter and 305 s for the base in our jobs, model load included: `bash competition/grounded/run_eval.sh --latency-probe 20 --adapter chinesepowered-halo/glimmer-30b-cite-or-abstain`. Without `--adapter` it scores the base model.
 
 ## What it builds on
 
