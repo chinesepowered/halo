@@ -126,6 +126,11 @@ Folders
   its search window and accept_from, the date before which the pass drops a page (its runs and credits fields are
   empty); every one of the eval's 94 pages is among its 103 kept documents.
 
+- real-applications/: the trial's protocol and inputs, which all seven entries share (Dec 11): the twenty questions
+  written down before any search, the searches, pages and bundles, and ft-meta's and ft-hf's replies; results.md first.
+- real-applications-more/: the same items answered by the five other entries, base and tuned, seed 0: the replies,
+  the assessment, the judge's verdicts, each job's launch record (runs/) and the tools; README.md gives the commands,
+  results.md the results. Section "Real-application trial" below.
 result.baseline and result.value
 - result.baseline 85.3: point [1] below.
 - result.value 95.4: point [1] below.
@@ -835,3 +840,18 @@ Counts the write-up derives (python3 competition/results/ft-inkling/writeup_coun
   fresh page postdates the weights' upload of 2026-11-20 = heldout/crawl_log_eval.json and
   fresh/set/crawl_log_eval.json (search_window, accept_from), with crawl.py's process_scrape, which drops a page whose
   date falls before accept_from
+
+Real-application trial (real-applications/ and real-applications-more/, Dec 11; the write-up's "Tried on this week's news")
+- The questions and bundles are the first trial's, committed in our working repository at 2026-12-11 03:03:42 UTC
+  (real-applications/README.md) before any search or model run. These runs started at 03:56 UTC, and their reading
+  rules were committed at 04:04:47 UTC, before any reply was fetched (real-applications-more/README.md, which also
+  lists the conventions set after reading). The replies were read by Claude Code, an AI agent, beside the judge.
+  This copy of real-applications/ is that repository's commit 215580a, with results.md's Spend section no longer
+  naming our Modal workspace; real-applications-more/ is its commit 59730ff.
+- 16 registered bundles, 8 holding an answer and 8 none = real-applications/bundle_assessment.jsonl
+- the entry: 8 answered, 8 with the fixed sentence, 0 declined in its own words; 8 of 8 answers with every sentence cited,
+  7 supported; 16 right calls. The base: 8 answered, 8 with the fixed sentence, 0 in its own words; 7 of 8
+  cited, 7 supported; 16 right calls = real-applications-more/assessment.jsonl, entry ft-inkling, bundle
+  registered: reply_type, every_sentence_cited and cited_ids_real, all_supported (the judge's verdict, or the reading's
+  where judge_and_hand_differ), right_call
+- the quoted replies = real-applications-more/replies.jsonl: the entry's q06 (the Fed's later hikes)

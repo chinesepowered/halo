@@ -1,0 +1,29 @@
+{
+ "label": "realapp-ftnemotron-20261211",
+ "tree": "trees/grounded-b8d7b04d90c8b67d.tar.gz",
+ "gpu": "GPU 0: NVIDIA H200 (UUID: GPU-fea8e515-50de-93a8-becf-13f2afe1c5fc)",
+ "steps": [
+  {
+   "name": "base",
+   "exit_code": 0,
+   "seconds": 277
+  },
+  {
+   "name": "base.report",
+   "exit_code": 0,
+   "seconds": 0
+  },
+  {
+   "name": "tuned",
+   "exit_code": 0,
+   "seconds": 199
+  },
+  {
+   "name": "tuned.report",
+   "exit_code": 0,
+   "seconds": 0
+  }
+ ],
+ "seconds": 476,
+ "failed": false
+}
