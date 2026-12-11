@@ -25,9 +25,9 @@ Halo's raw-text bake spent much of its tokenize stage on Python around the token
 
 ## Result
 
-The change raises the row's rate from 4,966,270.1 to 10,484,606.8 text-tokens/s, 2.1112 times the base. Both sides ran 3 interleaved repeats after a discarded warm-up each, on 16 pinned CPUs with the row's `tokenizer_backend: hf`. Every repeat passed the kit's checks, so the token ids match the base bit for bit.
+In the kit's result block, the change raises the row's rate from 4,966,270.1 to 10,484,606.8 text-tokens/s, 2.1112 times the base. Both sides ran 3 interleaved repeats after a discarded warm-up each, on 16 pinned CPUs with the row's `tokenizer_backend: hf`. Every repeat passed the kit's checks, so the token ids match the base bit for bit.
 
-The same code speeds up this model's data-processing row, `nemotron-3.5-lightning-data-processing-cpu16`, which bakes its chat data with packing: the kit's gain is 1.6661 at 3 interleaved repeats per side, every check passed, measured at `94e9a1fb`, whose `halo/` tree this branch shares (`competition/results/nemotron-3.5-lightning-data-processing-cpu16/`). Our own benchmark measures 5.62x with both sides on gigatoken (`gigatoken-both-sides.json`, at `0cad642929fb`). The change is entered unchanged on all seven optimization tracks.
+The same code speeds up this model's data-processing row, `nemotron-3.5-lightning-data-processing-cpu16`, which runs the whole bake of the same FineWeb-Edu raw text, packing included. There the kit's result block gives a gain of 1.6661 at 3 interleaved repeats per side, every check passed, measured at `94e9a1fb`, whose `halo/` tree this branch shares (`competition/results/nemotron-3.5-lightning-data-processing-cpu16/`). Our own benchmark measures 5.62x with both sides on gigatoken (`gigatoken-both-sides.json`, at `0cad642929fb`). The change is entered unchanged in four optimization tracks (opt-gemma, opt-gpt-oss, opt-mistral and opt-nemotron); opt-hf and opt-meta carry it inside step-time entries.
 
 ## How to reproduce
 
