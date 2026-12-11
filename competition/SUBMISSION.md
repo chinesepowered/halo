@@ -14,7 +14,7 @@
 
 This submission speeds up single-GPU LoRA SFT on `thinkingmachines/Inkling-2-Mini` by replacing three Python/PyTorch hot paths in Halo's Inkling 2 implementation (`halo/models/families/inkling2.py`) with fused Triton kernels, without changing any file under `.github/sensitive-paths`:
 
-1. **Fused attention residuals (`halo/kernels/attention_residual.py`):** runs Inkling 2's block attention residual read, softmax, and weighted mix as one Triton kernel forward and one backward, avoiding intermediate tensor materializations.
+1. **Fused attention residuals (`halo/kernels/attention_residual.py`):** runs Inkling 2's block attention residual read, softmax, and weighted mix as one Triton kernel forward and one backward, avoiding intermediate tensor materializations. It computes the same softmax and norms in another order, so it is not bit-exact: the step-1 loss stays within 0.28% of the base's, where the kit allows 1%.
 2. **Bit-exact message-gate mix (`halo/kernels/message_gate.py`):** runs Inkling-2-Mini's message-gate mix as a Triton kernel, matching the PyTorch reference bit for bit.
 3. **Bit-exact weightless RMS norms (`halo/kernels/weightless_rms_norm.py`):** runs Inkling 2's weightless RMS norms as a Triton kernel, matching the PyTorch reference bit for bit.
 
@@ -35,6 +35,8 @@ Measured with the official reference kit (`inkling2-mini-sft-lora-1gpu`, `1x NVI
 - `seq 8k, batch 2`: `2828.2` -> `3529.5` tokens/s/GPU (`1.247x`, peak mem `119.2` -> `104.5` GiB)
 - `seq 16k, batch 1`: `2620.7` -> `3210.1` tokens/s/GPU (`1.224x`, peak mem `119.2` -> `104.5` GiB)
 - `seq 32k, batch 1`: does not fit on base or head (both OOM)
+
+Write-up: https://chinesepowered-halo-halo-tokenization.static.hf.space/opt-inkling-sft-exact.html
 
 ## How to reproduce
 
